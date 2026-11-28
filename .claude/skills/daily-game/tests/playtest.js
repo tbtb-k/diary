@@ -318,6 +318,13 @@ let browser;
     check('ダメージの数字が威力で3段に変わる（大きいほど黄色く大きい。自機のダメージはピンクのまま）',
       nt.lo && nt.mid && nt.hi && nt.own && nt.lo.c === '#ffffff' && nt.mid.c === '#fff0a0' && nt.hi.c === '#ffd84a' && nt.lo.sz < nt.mid.sz && nt.mid.sz < nt.hi.sz && nt.own.c === '#ff4fb0' && !nt.own.t,
       JSON.stringify(nt));
+    // ダメージの数字は画面の端で切れない（Day 28：字の幅の半分だけ内がわに寄せる）
+    const ne = await page.evaluate(() => window.__game.debug.edgeNums());
+    await wait(60);
+    const no = await page.evaluate(() => window.__game.state().numOut);
+    await shot(page, '04f_edgenum_390');
+    check('ダメージの数字は画面の左右の端で切れない（端ぎりぎり・画面の外の敵でも内がわに寄る）', ne === 3 && no <= 0.5, `数字 ${ne} 個／はみ出し ${no}px`);
+    await page.evaluate(() => window.__game.debug.stepFx(1.5));
     // 粒の上限と後かたづけ（Day 14：画質が下がると上限も下がる／配列を作り直さない）
     const fx = await page.evaluate(() => {
       const d = window.__game.debug, before = d.fxArrays();
