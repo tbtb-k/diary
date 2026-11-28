@@ -300,8 +300,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 27, date: '2026-11-28' };
+const GAME = { day: 28, date: '2026-11-29' };
 const PATCH_NOTES = [
+  { day: 28, date: '2026-11-29', title: 'ダメージの数字が、画面の端で切れないよ！',
+    items: ['画面の左右ぎりぎりの敵に当てた数字も、画面の内がわに寄せて全部見えるようにしたよ', 'ボスの横に大きな黄色い数字が出ても、ちゃんと読めるよ'],
+    ask: 'ボスを画面の端に置いたまま攻撃して、数字が最後まで読めるか見てみてね！' },
   { day: 27, date: '2026-11-28', title: '新しい実績が3つ増えたよ！',
     items: ['💣「だいばくはつ」：ドカンの爆発で5体まきこむ', '🔗「誘爆リレー」：ドカンを3つつなげて爆発させる', '🎯「まよわず一直線」：3択を1回も引き直さずにクリアする'],
     ask: 'タイトルの「🏅 実績」で一覧を見て、新しい3つをねらってみてね！' },
@@ -1537,7 +1540,9 @@ function drawWorld() {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // ダメージの数字
   // （Day 25：威力の段ごとに字の大きさを変える。段ごとにまとめて描くので、字体の切りかえは3回まで）
+  // （Day 28：画面の端で切れないよう、字の幅の半分だけ内がわに寄せる。寄せ方は「○体まきこみ！」・コンボ数と共通の screenX）
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  numOut = 0;
   for (let t = 0; t < 3; t++) {
     let set = false;
     for (const n of FX.nums) {
@@ -1545,17 +1550,19 @@ function drawWorld() {
       let sz = NUM_TIER[t].sz;
       if (t === 2 && motion === 1) { const k = n.max - n.life; sz *= k < 0.08 ? 0.8 + k / 0.08 * 0.55 : Math.max(1, 1.35 - (k - 0.08) * 3); }
       if (t === 2 || !set) { ctx.font = `800 ${Math.round(sz)}px "Orbitron", sans-serif`; set = true; }
+      const hw = ctx.measureText(n.text).width / 2 + 3, x = screenX(n.x, hw);
+      numOut = Math.max(numOut, (Math.abs(x - cam.x) + hw - W / 2 / scale) * scale);
       ctx.globalAlpha = clamp(n.life / 0.65 * 1.6, 0, 1);
       const o = t === 2 ? 1.5 : 1;
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(n.text, n.x + o, n.y + o);
-      ctx.fillStyle = n.color; ctx.fillText(n.text, n.x, n.y);
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(n.text, x + o, n.y + o);
+      ctx.fillStyle = n.color; ctx.fillText(n.text, x, n.y);
     }
   }
   // 「○体まきこみ！」（Day 19）：大きめの文字で、出た瞬間に少しふくらむ
   for (const n of FX.nums) {
     if (!n.big) continue;
     const k = n.max - n.life, sc = k < 0.12 ? 0.7 + k / 0.12 * 0.45 : Math.max(1, 1.15 - (k - 0.12) * 1.5);
-    const hw = Math.max(0, W / 2 / scale - 62), x = clamp(n.x, cam.x - hw, cam.x + hw); // 画面の端で文字が切れないように
+    const x = screenX(n.x, 62); // 画面の端で文字が切れないように
     ctx.globalAlpha = clamp(n.life / n.max * 2.2, 0, 1);
     ctx.font = `900 ${Math.round(n.big * sc)}px "M PLUS Rounded 1c", sans-serif`;
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,4,10,.85)'; ctx.strokeText(n.text, x, n.y);
@@ -1565,6 +1572,9 @@ function drawWorld() {
   drawGemCombo();
   drawArrows();
 }
+// 世界の x を、画面の左右の端から m だけ内がわに収める（Day 28：文字が端で切れないように。数字・まきこみ・コンボで共通）
+let numOut = 0;                 // 直前のフレームで、ダメージ数字が画面の外にはみ出した最大の幅（px。テスト用）
+function screenX(x, m) { const hw = Math.max(0, W / 2 / scale - m); return clamp(x, cam.x - hw, cam.x + hw); }
 // ほしくずのコンボ数（Day 23）：5個つづけて拾うと自機の右上に「×N」。拾うたびにぴょこっとふくらみ、10の倍数は黄色く大きく
 let comboShown = 0;
 function drawGemCombo() {
@@ -1574,7 +1584,7 @@ function drawGemCombo() {
   const k = g.t - g.gemComboAt, ten = g.gemCombo % 10 === 0;
   const pop = reduceMotion ? 1 : (k < 0.08 ? 1 + (ten ? 0.55 : 0.3) * (1 - k / 0.08) : 1);
   const size = (g.gemCombo >= 30 ? 15 : 13) * (ten ? 1.15 : 1) * pop;
-  const hw = W / 2 / scale - 28, x = clamp(p.x + 22, cam.x - hw, cam.x + hw), y = p.y - 24;
+  const x = screenX(p.x + 22, 28), y = p.y - 24;
   ctx.setTransform(K, 0, 0, K, OX, OY);
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = clamp(g.gemComboT / 0.25, 0, 1);
@@ -1923,7 +1933,7 @@ window.__game = {
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest,
       arrows: arrowCount, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
-      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls };
+      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数
   sim(seconds, ctrl, chooser) {
@@ -1948,6 +1958,7 @@ window.__game = {
     trails() { return G.gems.filter(gm => gm.mag && gm.vx).length; },
     hurt(n) { G.player.inv = 0; hurt(n); },
     setTime(t) { G.t = t; G.nextRush = Math.ceil((t + 0.01) / 60) * 60; G.elites = G.elites.filter(x => x > t); },
+    edgeNums() { const hw = W / 2 / scale; FX.nums.length = 0; addNum(cam.x + hw - 2, G.player.y - 60, 123, '#ffffff'); addNum(cam.x - hw + 2, G.player.y - 80, 45, '#ffffff'); addNum(cam.x + hw + 30, G.player.y - 100, 8, '#ffffff'); return FX.nums.length; },
     hitOne(n) { spawnEnemy('brute'); const e = G.enemies[G.enemies.length - 1]; e.x = G.player.x + 60; e.y = G.player.y - 40; e.spd = 0; e.hp = 1e6; damage(e, n, 0, 0, 0); return FX.nums[FX.nums.length - 1] || null; },
     hitBoss(n) { const b = G.boss; if (!b || b.dead) return 0; const h = b.hp; damage(b, n, 0, 0, 0); return h - b.hp; },
     killOne(type) { const e = G.enemies.find(o => o.type === type && !o.dead); if (e) kill(e); return !!e; },
