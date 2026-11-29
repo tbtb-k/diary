@@ -276,6 +276,30 @@ let browser;
     await shot(page, '04c_galaxy_390');
     const oh = await page.evaluate(() => { const e = window.__orbE; const hit = e.hp < e.maxHp; e.dead = true; return hit; });
     check('進化したオービットの玉が、広がった輪の上の敵に当たる', oh);
+    // 進化：ノヴァLv6＋出力アップで「スーパーノヴァ」（Day 29）。輪が1.15倍に広がり、0.3秒あとに1.3倍の金色の輪がもう一度広がる
+    const ne0 = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      window.__keepW = Object.assign({}, g.weapons); window.__keepPow = g.passives.power || 0;
+      d.give('power', 0); d.give('nova', 6); const s0 = window.__game.state();
+      d.give('power', Math.max(1, window.__keepPow)); const s1 = window.__game.state();
+      // ほかの武器を止めて、ノヴァだけで当たるかを数える。1つ目の輪の外・2つ目の輪の内がわに動かない硬い敵を置く
+      ['pulse', 'orbit', 'chain'].forEach(w => { delete g.weapons[w]; });
+      g.enemies.forEach(e => { e.dead = true; });
+      d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1];
+      e.hp = e.maxHp = 1e6; e.x = g.player.x + s1.novaR + e.r + 12; e.y = g.player.y; e.spd = 0; e.speed = 0; e.kb = 0; e.kx = e.ky = 0; window.__novaE = e;
+      g.novaEcho = null; g.wt.nova = 0.05; window.__echo0 = g.novaEchoes || 0;
+      return { e0: s0.novaEvolved, r0: s0.novaR, e1: s1.novaEvolved, r1: s1.novaR, other: s1.evolved && s1.orbEvolved };
+    });
+    check('ノヴァLv6＋出力アップで進化する（出力なしでは進化しない）・輪が広がる', ne0.e0 === false && ne0.e1 === true && ne0.r1 > ne0.r0 && ne0.other === true, `輪 ${ne0.r0} → ${ne0.r1}`);
+    let ne1 = { echoes: 0, hit: false };
+    for (let i = 0; i < 10 && !(ne1.echoes > 0 && ne1.hit); i++) {
+      await wait(120);
+      ne1 = await page.evaluate(() => { const g = window.__game.world(), e = window.__novaE; e.x = g.player.x + window.__game.state().novaR + e.r + 12; e.y = g.player.y; return { echoes: (g.novaEchoes || 0) - window.__echo0, hit: e.hp < e.maxHp }; });
+      if (i === 2) await shot(page, '04g_supernova_390');
+    }
+    check('スーパーノヴァの2つ目の金色の輪が、1つ目の輪の外の敵に当たる', ne1.echoes >= 1 && ne1.hit, `2つ目の輪 ${ne1.echoes}回`);
+    // 武器は持っていた形に正確に戻す（give(w, 0) だと持ち物に0の武器が残り、実績「ぜんぶのせ」が取れてしまう）
+    await page.evaluate(() => { const g = window.__game.world(); window.__novaE.dead = true; g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('power', window.__keepPow); g.novaEcho = null; });
     // ほしくずをひろう範囲（Day 11：72→80）
     // 前の場面で引力フィールドを選んでいることがあるので、いったん0にしてから確かめる（Day 18）
     const mr = await page.evaluate(() => { const g = window.__game.world(), m = g.passives.magnet || 0; window.__game.debug.give('magnet', 0); const r = g.st.magnetR; window.__game.debug.give('magnet', m); return r; });
@@ -350,12 +374,18 @@ let browser;
     check('5:00 でボスが出る', (await page.evaluate(() => window.__game.state())).boss !== null);
     await wait(1200);
     // 遊んでいる最中に実績が取れると、その場で画面の上に小さく出る（Day 20）
-    const at = await page.evaluate(() => {
-      let have = {}; try { have = JSON.parse(localStorage.getItem('hs-ach') || '{}'); } catch (_) {}
-      const t = document.getElementById('achtoast'), r = t.getBoundingClientRect(), bb = document.getElementById('bossbar').getBoundingClientRect();
-      return { scene: window.__game.scene, boss: !!have.boss, on: t.classList.contains('on'), text: t.textContent, op: +getComputedStyle(t).opacity,
-        fits: r.left >= 0 && r.right <= innerWidth, below: r.top >= bb.bottom - 1, got: window.__game.world().achGot.map(a => a.id) };
-    });
+    // お知らせは1枚2.6秒で順番に出るので、入れかわりの途中（うすい瞬間）に当たらないよう、はっきり見えるまで少し待つ（Day 29）
+    let at = null;
+    for (let i = 0; i < 12; i++) {
+      at = await page.evaluate(() => {
+        let have = {}; try { have = JSON.parse(localStorage.getItem('hs-ach') || '{}'); } catch (_) {}
+        const t = document.getElementById('achtoast'), r = t.getBoundingClientRect(), bb = document.getElementById('bossbar').getBoundingClientRect();
+        return { scene: window.__game.scene, boss: !!have.boss, on: t.classList.contains('on'), text: t.textContent, op: +getComputedStyle(t).opacity,
+          fits: r.left >= 0 && r.right <= innerWidth, below: r.top >= bb.bottom - 1, got: window.__game.world().achGot.map(a => a.id) };
+      });
+      if (at.on && at.op > 0.5) break;
+      await wait(250);
+    }
     check('遊んでいる最中に実績が取れると、その場で「実績ゲット！」が出る（結果画面を待たない）', at.scene === 'play' && at.boss && at.on && at.op > 0.5 && /実績ゲット/.test(at.text) && at.fits && at.below && at.got.includes('boss'),
       `場面=${at.scene} 保存=${at.boss} 表示=「${at.text}」 はみ出しなし=${at.fits} ボスバーの下=${at.below} この回=${at.got.join(',')}`);
     await shot(page, '06_boss_390');
