@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Studio の活用事例（デンソー 工機部）。2026年11月30日作成。公開情報（Microsoft 導入事例）をもとにまとめています。">
+<title>進捗が遅れた案件に、AI エージェントが Teams で声をかけるようになりました。デンソー工機部の「AI 伴奏型」の業務づくり</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Studio</span>2026年11月30日／製造業（デンソー 工機部）・生産設備の設計と製作</p>
+
+  <h1>進捗が遅れた案件に、AI エージェントが Teams で声をかけるようになりました。デンソー工機部の「AI 伴奏型」の業務づくり</h1>
+
+  <div class="lead">
+    <p>デンソーで生産設備を作る工機部は、10年後にベテラン技術者の半数が引退するという見通しのなかで、設備づくりの技とスピードをどう保つかに悩んでいました。</p>
+    <p>そこで、Dynamics 365 に業務データを集め、Azure と Copilot Studio（AI エージェントを作れるツール）で、遅れた案件をフォローするエージェントなどを内製と外部の協力で作り始めました。</p>
+    <p>デンソーは、こうした AI の取り組み全体で作業工数を約20%減らし、年間約8万時間を生み出せると見込んでいます。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>たくさんの案件を同時に抱えていると、遅れ始めた案件に気づくのが遅れたり、気づいていても後回しにしてしまったりします。ベテランの頭の中にある「この設計は前にトラブルになった」という知恵も、本人が引退すると職場から消えてしまいます。</p>
+  <p>デンソーの工機部は、自社製品をつくるための専用設備を設計・製作する部署で、年間約1,500台の生産設備を手がけています。工機部長は、10年後にはベテラン技術者の半数が引退すると話しています。設備づくりは専門性が高く、穴を埋めるのは簡単ではありません。海外の設備メーカーがデジタル化と決定の速さで先を行くなか、これまでのやり方では、納期の長さとコストが増えていくという危機感がありました。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>工機部は2023年に AI を使った業務改革に着手し、まず1,000名を超える部員と直接話して「このままで10年後も設備づくりができるのか」と問いかけました。目指したのは、汎用の生成 AI を配るだけではなく、AI が人に寄りそって力を引き出す「AI 伴奏型」の業務です。2024年春に Dynamics 365（案件や取引先などの業務データを管理する仕組み）、Power BI（データを見える化する道具）、Copilot Studio の導入を決め、2024年中頃から Azure と Copilot Studio で AI の開発を始めました。</p>
+  <p>案件・担当者・コスト・取引先といったデータを結びつけて Dataverse（業務データの置き場）に入れ、財務や購買のシステムとはリアルタイムでつながるようにしました。メールや Teams の会話も「考えの足あと」として活用します。2025年にはデータ分析の基盤 Microsoft Fabric も入れて本格化し、いまは6つのプロジェクトが同時に進んでいます。開発は社内の設備DX推進室が全体をまとめ、内製と外部の会社の両方で進めています。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="進捗遅れ案件の自動フォローの流れ">
+      <li><div class="box">案件データを<br>Dynamics 365 に集約</div></li>
+      <li><div class="box">遅れている<br>案件が分かる</div></li>
+      <li><div class="box">AI エージェントが<br>Teams で声かけ</div></li>
+      <li><div class="box">担当者が<br>対応方針を返信</div></li>
+    </ol>
+    <figcaption>「進捗遅れ案件の自動フォロー チャット」のおおまかな流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>案件・担当者・コスト・取引先などのデータを結びつけて整理し、Dynamics 365 で使える形にします。データが整うほど、Copilot やエージェントの答えの精度が上がったとされています。</li>
+    <li>進捗が遅れている案件について、AI エージェントが担当者に Teams のチャットでフォローのメッセージを送ります。</li>
+    <li>担当者はその場で対応方針を返します。忘れや後回しを防ぎ、自分から動くきっかけにする仕組みで、すでに現場で使われています。</li>
+    <li>ほかにも、受注の予測、案件に合う設計者の割り当て、過去のトラブル情報から懸念と対策を示して若手の設計を支える仕組みなどを、同時に作っています。</li>
+  </ol>
+  <p class="src-note">※ 出典では、どのエージェントをどのツール（Azure・Copilot Studio・Fabric など）で作ったかまでは公開されていません。流れ図は記事の説明から作図しています。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>遅れた案件の確認は人の気づきだけが頼りでした。ベテランの知恵は個人の中にあり、部品の納期情報も紙で受け取って Excel に手で入力していました。</p></div>
+    <div class="after"><h3>いま</h3><p>AI エージェントが遅れた案件に Teams で声をかけ、担当者がすぐ方針を返します。過去のトラブル情報を若手の設計に生かす仕組みも作っています。</p></div>
+  </div>
+  <p>数字は、デンソーが公表した「作業工数を約20%削減し、年間約8万時間を生み出す見込み」です。これは工機部の AI の取り組み全体の見込みで、フォローのエージェント1つの効果ではありません。エージェントごとの効果は公表されていません。工機部長は、AI は人の力を高める「増幅器」だ、という意味のことを話しています。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>チームで「気づくのが遅れて困ったこと」を1つ選びます（期限切れが近い依頼、返事が止まっている案件など）。</li>
+    <li>その判断に使うデータが、どこに、どんな形で置かれているかを確かめます。表の列がそろっているだけでも、AI は扱いやすくなります。</li>
+    <li>Copilot Studio で、対象の一覧を読んで担当者に Teams で確認のメッセージを送る、小さなエージェントを試作します。最初は自分あてに送って試しましょう。</li>
+  </ol>
+  <p>必要なもの：Copilot Studio の利用環境と、案件の一覧などのデータです。Teams への送信や業務システムとのつなぎ込みでは、使える機能や料金が会社のライセンスや管理者の設定で変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>お手本が少なく、データのつなぎ込みにも手間がかかりました</strong>
+    <p>出典では、Copilot Studio は専門知識がなくても普段の言葉で作れて取り組みやすい一方、エージェント開発は先行事例や文献が少なく、試行錯誤が必要だったと担当の課長が話しています。基幹システムとの連携を夜間のまとめ処理からリアルタイムに変えるときは、データが動く中でエラーや矛盾が出ないよう細部を作り込みました。部品の納期情報は取引先側のデジタル化も必要で、調整は簡単ではないとされています。現場には反対の声もあり、担当者が思いを伝え続け、要望を集める箱も用意しました。</p>
+  </div>
+  <p>社内で真似するときは、エージェントが読めるデータの範囲と、メッセージを送る相手を先に決めておきましょう。AI はもっともらしい間違い（ハルシネーション）をすることがあるので、遅れの判断や提案は人が確かめてから動くようにしてください。部署の外に出せない情報が混ざらないかも確認が必要です。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、AI に答えを作らせるだけでなく、「気づいてほしいときに、人に声をかける」役を任せたことです。データを整えておけば、催促や確認のような小さな仕事から AI に任せられます。</p>
+  <p>自分の職場に置き換えると、返事が止まっている問い合わせや、期限が近い申請に AI エージェントが声をかける仕組みが考えられます。まずは「毎週だれかが手で確認している一覧」を1つ探してみてください。</p>
+
+  <footer>
+    <p>出典：Microsoft 導入事例「デンソー 工機部、Dynamics 365 を活用し 10 年先を見据えた AI 伴奏型のものづくりを実現」（2026年4月10日公開）<br>
+    <a href="https://www.microsoft.com/ja-jp/customers/story/26252-denso-corporation-dynamics-365">https://www.microsoft.com/ja-jp/customers/story/26252-denso-corporation-dynamics-365</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年11月30日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>
