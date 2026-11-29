@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Studio の活用事例（SIAG）。2026年11月30日作成。公開情報（Microsoft Customer Stories）をもとにまとめています。">
+<title>市民からの問い合わせの30%を、一次窓口で解決できるようになりました。イタリア・南チロルの行政 IT 会社 SIAG の2言語エージェント</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Studio</span>2026年11月30日／公共・行政 IT（SIAG）・市民からの問い合わせ対応</p>
+
+  <h1>市民からの問い合わせの30%を、一次窓口で解決できるようになりました。イタリア・南チロルの行政 IT 会社 SIAG の2言語エージェント</h1>
+
+  <div class="lead">
+    <p>イタリア・南チロル地方の自治体の IT を担う SIAG は、約40の別々のシステムに分かれた行政サービスと、イタリア語・ドイツ語の2言語対応、職員の大量退職に悩んでいました。</p>
+    <p>そこで、市民対応の仕組みを Dynamics 365 に1つにまとめ、Copilot Studio（AI エージェントを作れるツール）で、市民の質問に答えるエージェントや、案件の振り分けを助けるエージェントを作りました。</p>
+    <p>SIAG は、導入から数週間で、市民の案件の30%を一次窓口で解決できるようになったと公表しています。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>役所や社内の窓口に問い合わせたら、別の部署に回され、同じ説明を何度もくり返すことになった。どこに聞けばよいかも分からず、ウェブサイトをいくつも探し回った。そんな経験はないでしょうか。</p>
+  <p>SIAG（Südtiroler Informatik AG）は、南チロル州や市町村などに30年以上 IT サービスを提供してきた会社で、ボルツァーノの55万人の市民を支えています。長年のうちに、農業・医療・社会保障などの分野ごとに、さまざまな言語で作られた約40のシステムができあがり、つなぐのも保つのも難しくなっていました。市民は複数の窓口サイトを使い分け、部署ごとに同じ情報をくり返し伝える必要がありました。地域はイタリア語とドイツ語の文化圏にまたがり、両方の言語での対応が欠かせません。さらに、総支配人は、行政職員の3分の1がまもなく退職すると話しています。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>SIAG は、Dynamics 365 Customer Service と Contact Center（問い合わせや案件をまとめて管理する仕組み）で、市民との関係を管理する仕組み（CzRM）を作り、市民と職員が同じ土台の上でやり取りできるようにしました。その上に、Copilot Studio で作った AI エージェントを組み合わせています。新しい仕組みは、プログラムをほとんど書かない「ローコード・ノーコード」の作り方で進めています。</p>
+  <p>2025年8月に、まず40人の職員で案件管理を始めて使い勝手を確かめました。9月には電話を含む複数の窓口をつなぎ、さらに50人の職員に広げました。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="市民の問い合わせがエージェントと職員で処理される流れ">
+      <li><div class="box">市民が<br>電話・メールで質問</div></li>
+      <li><div class="box">エージェントが<br>2言語で答える</div></li>
+      <li><div class="box">案件を<br>振り分け・要約</div></li>
+      <li><div class="box">一次窓口の<br>職員が解決</div></li>
+    </ol>
+    <figcaption>CzRM と Copilot Studio のエージェントによる問い合わせ対応のおおまかな流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>市民の質問に普段の言葉で答えるエージェントを作りました。たとえば、身分証の更新のしかたや、大切な医療サービスの受け方を案内します。</li>
+    <li>電話の自動音声応答（IVR）は Copilot Studio の音声機能で作り、イタリア語とドイツ語の両方に対応させました。</li>
+    <li>案件の振り分けと、ナレッジ（よくある答えの蓄積）の管理を助けるエージェントを用意しました。書かれた言語に関係なく、知識を引き出せるようにしています。</li>
+    <li>案件を要約するエージェントで、職員がより価値の高い仕事に時間を使えるようにしました。</li>
+  </ol>
+  <p class="src-note">※ 流れ図は、記事にあるエージェントの役割を一般的な問い合わせ対応の順に並べたものです。SIAG が実際に使った設定や処理の順番は公開されていません。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>約40の別々のシステムに情報が分かれ、データもそろっていませんでした。市民は窓口サイトを渡り歩き、部署ごとに同じ説明をくり返していました。</p></div>
+    <div class="after"><h3>いま</h3><p>市民対応が1つの仕組みにまとまりました。導入から数週間で、電話でもメールでも、市民の案件の30%を一次窓口で解決できるようになりました。</p></div>
+  </div>
+  <p>30%は SIAG が公表した数字で、1年以内に60%を目指すとしています。また、人事の仕組みを約1週間で作れた（以前なら数か月かかった）とも書かれています。問い合わせの件数や、職員の作業時間がどれだけ減ったかは公表されていません。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>窓口によく来る質問を10個ほど書き出し、それぞれの答えがどの資料やサイトにあるかを確かめます。</li>
+    <li>Copilot Studio で、その資料を読ませた質問応答のエージェントを作り、まずは職員だけで試します。複数の言語で聞いても正しく答えるかも確かめます。</li>
+    <li>答えられなかった質問を記録し、資料を足したり、人の担当につなぐ道すじを決めたりします。</li>
+  </ol>
+  <p>必要なもの：Copilot Studio の利用環境と、公開してよい案内資料です。電話の自動応答や問い合わせ管理システムとのつなぎ込みは、会社のライセンスや管理者の設定で使える範囲が変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>まず「ばらばらのシステム」をまとめるところからでした</strong>
+    <p>出典では、何十年もかけて増えたシステムのつなぎ込みと保守の難しさ、データや手順がそろっていないこと、2言語での対応が大きな課題として挙げられています。SIAG はエージェントを作る前に、市民と職員が同じ土台で働ける仕組みにまとめ、少人数から段階的に広げました。記事の公開時点では、市民向けの AI の相談相手「EMMA」は2026年3月に公開予定で、住宅の担当部局が試していると書かれています。</p>
+  </div>
+  <p>社内で真似するときは、エージェントが読める資料に個人情報や内部向けの情報が混ざらないよう、範囲を先に決めましょう。AI はもっともらしい間違い（ハルシネーション）を答えることがあります。手続きや医療のような大事な案内は、人が答えを確かめ、迷ったら担当者につなぐ形にしてください。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、エージェントを足す前に、問い合わせの入口と記録を1つにまとめたことです。土台がそろうと、答える・振り分ける・要約するといった役割ごとのエージェントを、あとから順に足していけます。</p>
+  <p>自分の職場に置き換えると、社内のヘルプデスクや総務・人事の窓口でも、まず問い合わせの受け付けを1か所にまとめ、よくある質問から AI に答えさせる、という順番で進められそうです。海外の拠点がある職場なら、複数の言語で同じ答えを返せるかも試してみてください。</p>
+
+  <footer>
+    <p>出典：Microsoft Customer Stories「SIAG transforms public services and enhances support for citizens with Microsoft Dynamics 365, Power Platform, and AI agents」（2026年2月20日公開）<br>
+    <a href="https://www.microsoft.com/en/customers/story/26118-siag-dynamics-365-customer-service">https://www.microsoft.com/en/customers/story/26118-siag-dynamics-365-customer-service</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年11月30日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>

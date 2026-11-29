@@ -67,6 +67,8 @@
 | 2026-11-21 | Copilot Studio（Agent Builder 枠の代替） | Virgin Money | pages/jirei_20261121-copilot-studio-2.html | https://www.microsoft.com/en/customers/story/24471-virgin-money-microsoft-365-copilot |
 | 2026-11-23 | Agent Builder | 日本マイクロソフト（カスタマーゼロ・サポート業務最適化） | pages/jirei_20261123-agent-builder.html | https://news.microsoft.com/source/asia/features/nikkei-225-ai-agent-adoption-2026/?lang=ja |
 | 2026-11-23 | Copilot Studio | Microsoft サポート（Business Applications） | pages/jirei_20261123-copilot-studio.html | https://www.microsoft.com/en/customers/story/27645-microsoft-microsoft-copilot-studio |
+| 2026-11-30 | Copilot Studio | デンソー 工機部 | pages/jirei_20261130-copilot-studio.html | https://www.microsoft.com/ja-jp/customers/story/26252-denso-corporation-dynamics-365 |
+| 2026-11-30 | Copilot Studio（Agent Builder 枠の代替） | SIAG（南チロル） | pages/jirei_20261130-copilot-studio-2.html | https://www.microsoft.com/en/customers/story/26118-siag-dynamics-365-customer-service |
 
 ## ネタ帳（候補）
 
@@ -131,6 +133,13 @@
   https://www.microsoft.com/en/customers/story/23332-games-global-microsoft-copilot-studio
   Power Automate のワークショップが中心で、Studio は人事チャットボット1件のみ。年22,370時間などは自動化全体の数字。弱い。
 
+- **Copilot Studio?**｜KONE（2026-01-28、本文確認済み）
+  https://www.microsoft.com/en/customers/story/26034-kone-power-apps
+  Power Platform の市民開発が中心。Copilot Studio は、作り手（3,000人超）の質問に SharePoint の技術資料で答え、Power Apps／Automate 用のプロンプトを出すエージェント1件。エージェント単体の before・数字なし。弱い。
+- **Copilot Cowork?**｜Lilly（Copilot ブログ「Copilot at Microsoft Ignite」2026-11-17、本文確認済み）
+  https://microsoft.com/en-us/copilot/blog/2026/11/17/copilot-at-microsoft-ignite-expanding-whats-possible-with-intelligence-built-for-work
+  毎月5,000人超が Cowork を利用、研究者が実験前の多段階の調査を Cowork に任せる、の1段落のみ。before・手順なしで8ブロックが埋まらず見送り。詳しい顧客事例が出たら再検討。
+
 ### 見送り（その枠では記事にならない。読み直さなくてよい。枠の記載がないものは Agent Builder 枠）
 
 - OBC（2026-04-06）：「エージェントビルダー」は回答文を整えるツールづくりに一言出てくるだけ。
@@ -178,3 +187,4 @@
 - 2026-11-21：Agent Builder 枠は、WebSearch（標準）でも顧客事例が出ず、Copilot Studio を2本（Dow＝techcommunity 2025-03-18、Virgin Money＝顧客事例 2025-07-23。adoption.microsoft.com の一覧から本文確認して採用。どちらも公開から1年超）にした。2本とも Agent Builder の記載なし。Cowork 枠は休み（techcommunity「(Co)work in Progress」は架空の例のみ、ほかは製品ページ・パートナー記事）。Pulse の西欧向け記事（Ma'aden の月2,200時間など）はツール名がなく見送り。Virgin Money の顧客事例は WebFetch では要約のみ、curl で本文を取得。ブロックされたホストなし。
 - 2026-11-23：Agent Builder 枠は、日本マイクロソフトのカスタマーゼロ（news.microsoft.com の Source Asia 日本語記事 2026-07-27。サポート業務を数十の工程に分け Agent Builder で3つのエージェント、お客様環境で半年約1億円削減に寄与）で久しぶりに成立。news.microsoft.com は WebFetch では読めた（curl は Cloudflare で不可）。Copilot Studio 枠は Microsoft サポートの新しい顧客事例（27645、2026-11-18）。同じ回に Microsoft 系が2本になった（日本法人の社内例と米国のサポート部門）。Cowork 枠は休み（Ignite 2026 の techcommunity 記事は社名のみ、Inside Track 2026-11-12 は定着施策のみ）。Vanderlande の VIGO は再確認したが数字なし。www.softbank.jp は今回も名前解決できず読めなかった。
 - 2026-11-23：配信を「2日に1回（奇数日の朝 8:50）」から「週に1回（毎週月曜の朝 8:50）」に変更。毎回の本数（Agent Builder・Copilot Studio で2本＋Cowork は見つかった回だけ）はそのまま。
+- 2026-11-30：Agent Builder 枠は、WebSearch（標準・拡張）でも顧客事例が出ず、Copilot Studio を2本（デンソー工機部＝ja-jp 顧客事例 2026-04-10、SIAG＝顧客事例 2026-02-20。adoption.microsoft.com の一覧から本文確認して採用）にした。2本とも Agent Builder の記載なし。デンソーはどのエージェントをどのツールで作ったかが書かれていないため、記事にその旨を注記。Agent Factory ホワイトペーパー（2026-02）の NTT DATA は Foundry 中心で Agent Builder は一般論のみ。Cowork 枠は休み（Ignite の Lilly は1段落のみ）。Eide Bailly（Studio は計画のみ）も見送り。www.softbank.jp は今回も名前解決できず読めなかった。ja-jp 顧客事例は curl では混雑ページが返り、WebFetch で読んだ。
