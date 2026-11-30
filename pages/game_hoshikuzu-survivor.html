@@ -161,6 +161,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .stat.wide{grid-column:1/-1}
 .stat.wide b{font-size:30px;color:var(--yellow);text-shadow:0 0 12px rgba(255,216,74,.55)}
 .stack{display:grid;gap:10px;margin-top:18px}
+.res-combo{margin-top:10px;text-align:center;font-size:12px;color:var(--dim)}
+.res-combo:empty{display:none}
+.res-combo b{font:900 15px/1 var(--display);color:var(--cyan);margin-left:4px}
+.res-combo i{font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#0a0720;background:var(--yellow)}
+.res-combo small{margin-left:6px;font-size:11px}
 
 .hist{text-align:left;margin-top:16px;display:grid;gap:10px}
 /* 実績 */
@@ -286,6 +291,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
       <div class="stat"><b id="r-kills">0</b><span>倒した敵</span></div>
       <div class="stat"><b id="r-best">-</b><span>ベストスコア</span></div>
     </div>
+    <div class="res-combo" id="r-combo"></div>
     <div class="build-name" id="res-bname"></div>
     <div class="build" id="res-build"></div>
     <div class="stack">
@@ -300,8 +306,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 29, date: '2026-11-30' };
+const GAME = { day: 30, date: '2026-12-01' };
 const PATCH_NOTES = [
+  { day: 30, date: '2026-12-01', title: 'ほしくずコンボの「自己ベスト」！',
+    items: ['そのプレイでいちばん長くつづいたほしくずのコンボが、結果画面に出るよ', 'これまでの最高コンボを超えた瞬間、キラッと鳴って数字の上に「BEST!」が出るよ'],
+    ask: '引力フィールドやMAGNETでほしくずをまとめて吸って、自己ベストのコンボをのばしてみてね！' },
   { day: 29, date: '2026-11-30', title: 'ノヴァも「進化」するよ！',
     items: ['ノヴァをLv6にして、出力アップも持っていると「スーパーノヴァ」に進化！', '光の輪がひとまわり大きくなって、少しあとに金色の「2つ目の輪」がもう一度広がるよ（2つ目の輪はザコ用で、ボスには当たらないよ）'],
     ask: 'ノヴァ＋出力アップで進化させて、2重の輪で群れをなぎ払う気持ちよさを教えてね！' },
@@ -386,9 +395,6 @@ const PATCH_NOTES = [
   { day: 2, date: '2026-11-02', title: '強化を引き直せるようになった！',
     items: ['レベルアップ画面に「引き直す」ボタンを追加（1回のプレイで2回まで）', 'ほしい強化が出なかったときに、もう一度えらべるよ'],
     ask: 'リロールを使って、ねらった組み合わせを作れたか教えてね！' },
-  { day: 1, date: '2026-10-28', title: 'ゲーム誕生！',
-    items: ['武器4つと強化6つ', '敵4種類と強敵、5:00に現れるボス', 'ベスト記録・一時停止・効果音', '「感想を送る」ボタン'],
-    ask: 'まずは5分生き延びて、ボスを倒せるか試してみて！ むずかしさの感想がいちばんほしいな' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -498,7 +504,7 @@ function newGame(seed) {
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
     spawnAcc: 0, nextRush: 60, elites: [150, 225], boss: null, bossHeal: 0,
     pendingLevels: 0, rerolls: 2, ending: 0, done: false, over: false, clear: false, slow: 0, freeze: 0,
-    hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
+    hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
     achGot: [], achT: 0, killBase: store.get('hs-killsum', 0) || 0,
   };
   calcStats();
@@ -989,6 +995,12 @@ function collectXp(v) {
   g.xp += v;
   g.gemCombo++; g.gemComboT = 0.6; g.gemComboAt = g.t;
   Snd.play('gem', g.gemCombo);
+  // Day 30：そのプレイの最大コンボ。これまでの最高（10以上）を超えた瞬間に「BEST!」とキラッ
+  if (g.gemCombo > g.comboBest) g.comboBest = g.gemCombo;
+  if (g.comboBeatAt < 0 && g.comboPrev >= 10 && g.gemCombo > g.comboPrev) {
+    g.comboBeatAt = g.t; Snd.play('ach'); vib(12);
+    if (g.fxOn) FX.rings.push({ x: g.player.x, y: g.player.y, r: 12, max: 90, t: 0, dur: 0.45, color: '#ffd84a' });
+  }
   // 10個つづけて拾うごとに、キラッと鳴って自機から光がはじける
   if (g.gemCombo % 10 === 0) {
     g.gemChains++; Snd.play('chain');
@@ -1594,10 +1606,10 @@ function drawWorld() {
 let numOut = 0;                 // 直前のフレームで、ダメージ数字が画面の外にはみ出した最大の幅（px。テスト用）
 function screenX(x, m) { const hw = Math.max(0, W / 2 / scale - m); return clamp(x, cam.x - hw, cam.x + hw); }
 // ほしくずのコンボ数（Day 23）：5個つづけて拾うと自機の右上に「×N」。拾うたびにぴょこっとふくらみ、10の倍数は黄色く大きく
-let comboShown = 0;
+let comboShown = 0, comboBestShown = false;
 function drawGemCombo() {
   const g = G, p = g.player;
-  comboShown = 0;
+  comboShown = 0; comboBestShown = false;
   if (g.over || !g.fxOn || g.gemCombo < 5 || g.gemComboT <= 0) return;
   const k = g.t - g.gemComboAt, ten = g.gemCombo % 10 === 0;
   const pop = reduceMotion ? 1 : (k < 0.08 ? 1 + (ten ? 0.55 : 0.3) * (1 - k / 0.08) : 1);
@@ -1610,6 +1622,13 @@ function drawGemCombo() {
   const t = '×' + g.gemCombo;
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,10,24,.85)'; ctx.strokeText(t, x, y);
   ctx.fillStyle = ten || g.gemCombo >= 30 ? '#ffd84a' : '#3ef2ff'; ctx.fillText(t, x, y);
+  // Day 30：自己ベストを超えているあいだは、数字の上に小さく「BEST!」
+  comboBestShown = g.comboBeatAt >= 0 && g.gemCombo > g.comboPrev;
+  if (comboBestShown) {
+    const kb = g.t - g.comboBeatAt, bp = reduceMotion ? 1 : (kb < 0.12 ? 1 + 0.5 * (1 - kb / 0.12) : 1);
+    ctx.font = `900 ${Math.round(9 * bp)}px "Orbitron", sans-serif`;
+    ctx.lineWidth = 2.5; ctx.strokeText('BEST!', x, y - 13); ctx.fillStyle = '#ffd84a'; ctx.fillText('BEST!', x, y - 13);
+  }
   ctx.globalAlpha = 1; ctx.textAlign = 'center';
   comboShown = g.gemCombo;
 }
@@ -1764,6 +1783,8 @@ function finish() {
   store.set('hs-runs', (store.get('hs-runs', 0) || 0) + 1);
   if (g.clear) store.set('hs-clears', (store.get('hs-clears', 0) || 0) + 1);
   store.set('hs-killsum', (store.get('hs-killsum', 0) || 0) + g.kills);
+  const comboNew = g.comboBest >= 10 && g.comboBest > g.comboPrev;
+  if (g.comboBest > g.comboPrev) store.set('hs-combo', g.comboBest);
   const got = g.achGot.concat(unlockAch(g));
   clearAchToast();
   $('res-ach').innerHTML = got.length ? `<b>🏅 実績ゲット！</b>${got.map(a => `<span>${a.icon} ${a.name}</span>`).join('')}` : '';
@@ -1786,6 +1807,7 @@ function finish() {
   $('r-best').textContent = b2 ? fmtNum(b2.score) : '-';
   renderBuild($('res-build'));
   $('res-bname').textContent = buildName();
+  $('r-combo').innerHTML = g.comboBest >= 5 ? `ほしくず最大コンボ <b>×${g.comboBest}</b>${comboNew ? '<i>自己ベスト！</i>' : g.comboPrev >= 10 ? `<small>（最高 ×${g.comboPrev}）</small>` : ''}` : '';
   scene = 'result'; el.hud.hidden = true; el.bossbar.hidden = true; hideHint();
   show('result');
 }
@@ -1952,7 +1974,7 @@ window.__game = {
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest,
       arrows: arrowCount, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
-      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
+      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数
   sim(seconds, ctrl, chooser) {
