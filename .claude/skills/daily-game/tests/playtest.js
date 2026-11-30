@@ -328,6 +328,13 @@ let browser;
     await shot(page, '04e_gemcombo_390');
     await wait(900); const cbOff = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, combo: s.gemCombo }; });
     check('ほしくずを5個つづけて拾うと「×5」が出て、拾わずにいると消える（4個までは出ない）', cb4 === 0 && cb5 === 5 && cb20 === 20 && cbOff.shown === 0 && cbOff.combo === 0, `4個=${cb4} 5個=${cb5} 20個=${cb20} 0.9秒後=${cbOff.shown}`);
+    // コンボの自己ベスト（Day 30）：これまでの最高（ここでは25）に並んでも出ず、超えた瞬間に「BEST!」。最大コンボはそのプレイで覚える
+    await page.evaluate(() => { const g = window.__game.world(); g.comboPrev = 25; g.comboBeatAt = -1; });
+    await comboAt(25); await wait(60); const bb25 = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, best: s.comboBestShown }; });
+    await comboAt(26); await wait(60); const bb26 = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, best: s.comboBestShown, max: s.comboBest }; });
+    await shot(page, '04h_combobest_390');
+    await wait(900); const bbOff = (await page.evaluate(() => window.__game.state())).comboBestShown;
+    check('コンボがこれまでの最高を超えた瞬間に「BEST!」が出る（並んだだけでは出ない）', bb25.shown === 25 && !bb25.best && bb26.shown === 26 && bb26.best && bb26.max >= 26 && !bbOff, `25個=${bb25.best} 26個=${bb26.best} 最大=${bb26.max} 消えた後=${bbOff}`);
     // ダメージ数字の段（Day 25）：小さいダメージは白11px、15以上はうす黄色13px、30以上は黄色16px。自機が受けるダメージ（ピンク）は変わらない
     const nt = await page.evaluate(() => {
       const d = window.__game.debug; d.god(false); d.fxArrays()[1].length = 0;
@@ -426,6 +433,8 @@ let browser;
     await wait(400);
     const bname = await page.evaluate(() => document.getElementById('res-bname').textContent);
     check('結果画面にビルド名が出る', /型$/.test(bname), bname);
+    const rc = await page.evaluate(() => { const e = document.getElementById('r-combo'), r = e.getBoundingClientRect(); let saved = null; try { saved = JSON.parse(localStorage.getItem('hs-combo')); } catch (_) { } return { text: e.textContent, fits: r.width > 0 && r.left >= 0 && r.right <= innerWidth, saved, max: window.__game.world().comboBest }; });
+    check('結果画面に最大コンボと「自己ベスト！」が出て、記録が hs-combo に残る', new RegExp('×' + rc.max + '自己ベスト').test(rc.text) && rc.saved === rc.max && rc.fits, `${rc.text} 保存=${rc.saved}`);
     const achNew = await page.evaluate(() => [...document.querySelectorAll('#res-ach span')].map(x => x.textContent));
     const achHead = await page.evaluate(() => { const h = document.querySelector('#res-ach b'); return h ? h.textContent : ''; });
     check('5:00まで生きのびると、結果画面に「実績ゲット！」が出る', /実績ゲット/.test(achHead) && achNew.length >= 3 && achNew.some(t => /ブラックスターと対面/.test(t)), `${achHead} ${achNew.join(' / ')}`);
