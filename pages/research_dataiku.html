@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="AIプラットフォーム「Dataiku（データイク）」が何なのかを、非エンジニア向けにたとえ話と早見表で整理した調査メモ（2026年12月1日調べ・出典23件）。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>Dataiku（データイク）ってなに？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+/* Layout: 1本の読み物カラム。結論 → たとえ話と流れ図 → 早見表 → 最近の動き → 事例 → 基本情報 → 用語 → 注意 → 根拠 の順。
+   データ（四角）とレシピ（丸）の形は、実際の Dataiku の画面の描き方に合わせている。 */
+:root{
+  --bg:#F5F3EE;
+  --surface:#FFFFFF;
+  --sunk:#EDEAE2;
+  --ink:#1A1C1E;
+  --muted:#5C6168;
+  --line:#DDD8CC;
+  --line-strong:#C5BFB1;
+  --accent:#0F6B66;
+  --accent-soft:#DDEFEC;
+  --accent-ink:#0B4F4B;
+  --warm:#A9501A;
+  --warm-soft:#F7E6D9;
+  --ok:#24704B;   --ok-soft:#DCEFE3;
+  --cond:#855700; --cond-soft:#F6EBCF;
+  --no:#9A3A3A;   --no-soft:#F4E0E0;
+  --hl:#FFF6CF;
+  --font-display:"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121416;
+    --surface:#1A1D20;
+    --sunk:#16181B;
+    --ink:#E6E8EA;
+    --muted:#9BA1A8;
+    --line:#2B3035;
+    --line-strong:#3B4249;
+    --accent:#6FD0C7;
+    --accent-soft:#163331;
+    --accent-ink:#9BE3DB;
+    --warm:#F0A06E;
+    --warm-soft:#33241A;
+    --ok:#86D3A6;   --ok-soft:#18291F;
+    --cond:#E8C26E; --cond-soft:#2C2515;
+    --no:#EE9A9A;   --no-soft:#2E1C1C;
+    --hl:#2B2814;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121416;
+  --surface:#1A1D20;
+  --sunk:#16181B;
+  --ink:#E6E8EA;
+  --muted:#9BA1A8;
+  --line:#2B3035;
+  --line-strong:#3B4249;
+  --accent:#6FD0C7;
+  --accent-soft:#163331;
+  --accent-ink:#9BE3DB;
+  --warm:#F0A06E;
+  --warm-soft:#33241A;
+  --ok:#86D3A6;   --ok-soft:#18291F;
+  --cond:#E8C26E; --cond-soft:#2C2515;
+  --no:#EE9A9A;   --no-soft:#2E1C1C;
+  --hl:#2B2814;
+  color-scheme:dark;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.85;
+  -webkit-text-size-adjust:100%;
+  overflow-wrap:anywhere;
+}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{color:var(--accent-ink)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 72px}
+
+/* ヘッダー */
+header.top{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.eyebrow b{color:var(--accent);font-weight:700}
+h1{font-family:var(--font-display);font-size:clamp(28px,6vw,40px);line-height:1.3;margin:0 0 14px;letter-spacing:.01em}
+h1 .yomi{font-size:.55em;color:var(--muted);font-weight:700;display:inline-block}
+.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.meta li{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.meta li b{color:var(--ink);font-weight:500}
+
+/* セクション */
+section{padding-top:44px}
+h2{font-family:var(--font-display);font-size:clamp(21px,4.4vw,25px);line-height:1.4;margin:0 0 16px;display:flex;align-items:baseline;gap:12px}
+h2 .no{font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:0 9px;line-height:1.7;flex:none;transform:translateY(-3px)}
+h3{font-size:17px;margin:26px 0 8px;line-height:1.5}
+p{margin:0 0 14px}
+.note{font-size:13.5px;color:var(--muted)}
+sup.ref{font-size:11px;line-height:0;margin-left:1px;white-space:nowrap}
+sup.ref a{text-decoration:none;font-weight:700}
+
+/* 結論 */
+.answer{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:14px;padding:22px 22px 8px;margin-top:28px}
+.answer .label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 10px;margin-bottom:10px}
+.answer .big{font-size:clamp(18px,3.8vw,21px);font-weight:700;line-height:1.65;margin:0 0 14px}
+.answer ul{margin:0 0 14px;padding-left:1.2em}
+.answer li{margin-bottom:6px}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+
+/* たとえ話の表 */
+.analogy{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0 8px}
+.an-row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.an-row .k{font-weight:700;display:flex;align-items:center;gap:8px;line-height:1.5}
+.an-row .k small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.an-row .v{font-size:15px}
+.shape{flex:none;width:18px;height:18px;border:2.5px solid var(--accent);background:var(--accent-soft)}
+.shape.circle{border-radius:50%;border-color:var(--warm);background:var(--warm-soft)}
+.shape.line{border:none;background:none;height:auto;width:18px;font-size:15px;color:var(--muted);text-align:center}
+
+/* 流れ図 */
+.flowbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px 18px;margin:22px 0 8px}
+.flowbox .cap{font-size:13px;color:var(--muted);margin:0 0 14px}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.node{flex:1 1 0;min-width:0;text-align:center;font-size:13px;line-height:1.45;font-weight:500;padding:12px 4px;display:flex;align-items:center;justify-content:center;min-height:72px}
+.node.data{border:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px}
+.node.recipe{border:2.5px solid var(--warm);background:var(--warm-soft);border-radius:50%;aspect-ratio:1/1;max-width:92px;min-height:0;padding:6px}
+.node.out{border:2px dashed var(--line-strong);border-radius:10px}
+.edge{flex:none;color:var(--muted);font-size:15px;width:14px;text-align:center}
+.gov{margin-top:14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);padding:10px 14px;font-size:13.5px;text-align:center}
+.gov b{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);background:var(--accent-soft);border-radius:2px}
+.legend i.c{border-color:var(--warm);background:var(--warm-soft);border-radius:50%}
+@media (max-width:600px){
+  .flow{flex-direction:column;align-items:stretch;gap:2px}
+  .node{flex:none;min-height:0;padding:10px 12px;font-size:14px}
+  .node br{display:none}
+  .node.recipe{aspect-ratio:auto;max-width:none;border-radius:999px;margin:0 28px;padding:8px 12px}
+  .edge{width:auto;transform:rotate(90deg);line-height:1;padding:2px 0}
+  .an-row{grid-template-columns:1fr;gap:4px}
+}
+
+/* 豆知識 */
+.aside{display:flex;gap:14px;align-items:flex-start;background:var(--warm-soft);border-radius:12px;padding:14px 16px;margin:18px 0 0;font-size:14.5px}
+.aside .ic{flex:none;font-family:var(--font-display);font-size:13px;color:var(--warm);border:1.5px solid var(--warm);border-radius:999px;padding:0 9px;line-height:1.8;margin-top:1px}
+.aside p{margin:0}
+
+/* 機能カード */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px}
+.card .n{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.card h3{margin:2px 0 6px;font-size:16px}
+.card p{font-size:14.5px;margin:0 0 6px}
+.card .term{font-size:12.5px;color:var(--muted)}
+
+/* 早見表 */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+thead th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--sunk);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.focus td{background:var(--hl)}
+td.q{font-weight:700;width:36%}
+td.j{white-space:nowrap;width:1%}
+td.r{white-space:nowrap;width:1%}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 11px;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--ok-soft)}
+.pill.cond{color:var(--cond);background:var(--cond-soft)}
+.pill.no{color:var(--no);background:var(--no-soft)}
+.pill-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:10px}
+/* スマホでは表を1行ずつのカードに組み替える（疑問 → 判定と根拠 → ひとこと） */
+@media (max-width:600px){
+  .table-wrap{overflow-x:visible}
+  table{min-width:0}
+  thead{display:none}
+  table,tbody{display:block}
+  tbody tr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr.focus{background:var(--hl)}
+  tbody tr.focus td{background:none}
+  td{display:block;padding:0;border:none;width:auto}
+  td.q{grid-row:1;grid-column:1 / -1;width:auto}
+  td.j{grid-row:2;grid-column:1;width:auto}
+  td.r{grid-row:2;grid-column:2;width:auto;font-size:12.5px}
+  td:nth-child(3){grid-row:3;grid-column:1 / -1}
+}
+
+/* タイムライン */
+.tl{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 18px 30px}
+.tl li::before{content:"";position:absolute;left:1px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.tl li.big::before{background:var(--accent)}
+.tl .d{display:block;font-size:13px;font-weight:700;color:var(--accent)}
+.tl .t{display:block;font-weight:700;line-height:1.55}
+.tl .s{display:block;font-size:14.5px;color:var(--ink)}
+
+/* 比較（Copilot Studio） */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.vs > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.vs h3{margin:0 0 6px;font-size:15.5px}
+.vs p{font-size:14.5px;margin:0}
+@media (max-width:600px){.vs{grid-template-columns:1fr}}
+.guess{display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line-strong);border-radius:6px;padding:0 7px;line-height:1.8;vertical-align:1px}
+
+/* 事例 */
+.cases{display:grid;gap:10px;margin-top:16px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.case .who{font-weight:700;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.case .who small{font-weight:400;color:var(--muted);font-size:12.5px}
+.case p{font-size:14.5px;margin:4px 0 0}
+
+/* 基本情報 */
+dl.facts{display:grid;grid-template-columns:130px 1fr;margin:16px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+dl.facts dt,dl.facts dd{padding:10px 14px;border-bottom:1px solid var(--line);margin:0;font-size:14.5px}
+dl.facts dt{font-weight:700;background:var(--sunk)}
+dl.facts dt:last-of-type,dl.facts dd:last-of-type{border-bottom:none}
+@media (max-width:600px){
+  dl.facts{grid-template-columns:1fr}
+  dl.facts dt{border-bottom:none;padding-bottom:2px}
+  dl.facts dd{padding-top:2px}
+}
+
+/* 用語 */
+dl.glossary{margin:16px 0 0}
+dl.glossary dt{font-weight:700;margin-top:12px}
+dl.glossary dt small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
+dl.glossary dd{margin:2px 0 0;font-size:14.5px;padding-left:14px;border-left:3px solid var(--accent-soft)}
+
+/* 注意 */
+.caution{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.caution li{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--cond);border-radius:10px;padding:12px 16px;font-size:14.5px}
+.caution b{display:block;margin-bottom:2px}
+
+/* 根拠 */
+ol.src{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+ol.src li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;scroll-margin-top:16px}
+ol.src li:target{outline:2px solid var(--accent);outline-offset:2px}
+.src .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.src .num{font-weight:700;color:var(--accent)}
+.src .title{font-weight:700}
+.src .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:0 8px;line-height:1.9;border:1px solid var(--line-strong);color:var(--muted)}
+.tag.official{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.tag.third{color:var(--warm);border-color:var(--warm);background:var(--warm-soft)}
+.tag.date{color:var(--ink)}
+.tag.read{color:var(--ok);border-color:var(--ok)}
+.tag.search{color:var(--cond);border-color:var(--cond)}
+.src .sum{font-size:14px;margin:2px 0 4px}
+.src .url{font-size:12px;color:var(--muted);word-break:break-all}
+
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer p{margin:0 0 8px}
+footer ul{margin:6px 0 0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow"><b>調査メモ</b>　2026年12月1日 調べ</p>
+  <h1>Dataiku<span class="yomi">（データイク）</span>ってなに？</h1>
+  <p class="lead">「名前は聞くけど、結局なにをするAIなの？」を、プログラミングを知らない人でも読めるように整理しました。たとえ話 → 早見表 → 最近の動き → 日本での使われ方、の順に読めば全体がつかめます。</p>
+  <ul class="meta">
+    <li>対象：<b>Dataiku</b>（米 Dataiku 社のAIプラットフォーム）</li>
+    <li>出典：<b>23件</b>（公式17・第三者6）</li>
+    <li>情報の鮮度：<b>2026年11月</b>の発表まで</li>
+  </ul>
+</header>
+
+<section class="answer" aria-label="結論">
+  <span class="label">ひとことで言うと</span>
+  <p class="big">Dataiku は、会社の中で<mark>「データを集める → 整える → 予測AIや生成AIで使う → 結果を共有する → ちゃんと管理する」までを1か所でできる、企業向けの“AIの共同キッチン”</mark>のようなサービスです。</p>
+  <ul>
+    <li><b>プログラミングができない人も、できる人も、同じ画面で一緒に作れる</b>のがいちばんの特徴です。クリックやドラッグ＆ドロップで作業でき、書ける人は Python や SQL（どちらもプログラムの言葉）でも書けます。<sup class="ref"><a href="#s13">[13]</a><a href="#s15">[15]</a></sup></li>
+    <li>ChatGPT（OpenAI）や Claude（Anthropic）など<b>いろいろな会社の生成AIを、切り替えながら安全に使う仕組み</b>（LLM Mesh）を持っています。<sup class="ref"><a href="#s2">[2]</a><a href="#s9">[9]</a></sup></li>
+    <li>2026年は<b>「AIエージェント（自分で考えて作業するAI）を作る・まとめて管理する」方向へ大きく進化</b>しました。言葉で頼むと分析の仕組みを組み立ててくれる「Cobuild」や、Copilot Studio など他社ツールのエージェントも一覧で管理できる「Agent Management」が登場しています。<sup class="ref"><a href="#s1">[1]</a><a href="#s2">[2]</a><a href="#s4">[4]</a></sup></li>
+  </ul>
+  <p class="note">ChatGPT のように「話しかけて答えをもらう」ための道具というより、<b>会社がAIを“作って・使って・管理する”ための作業場</b>だと考えるとイメージしやすいです。</p>
+</section>
+
+<section id="analogy">
+  <h2><span class="no">1</span>キッチンにたとえると</h2>
+  <p>Dataiku の画面は、本当に料理のような言葉でできています。データを加工する手順のことを、Dataiku 自身も<b>「レシピ」</b>と呼んでいます。<sup class="ref"><a href="#s11">[11]</a></sup></p>
+  <div class="analogy">
+    <div class="an-row">
+      <div class="k"><span class="shape" aria-hidden="true"></span><span>データセット<small>画面では四角で表示</small></span></div>
+      <div class="v"><b>食材が入った容器</b>。売上の表、顧客リスト、センサーの記録など。Snowflake や BigQuery など40種類以上の保管場所から取り出せます。<sup class="ref"><a href="#s14">[14]</a></sup></div>
+    </div>
+    <div class="an-row">
+      <div class="k"><span class="shape circle" aria-hidden="true"></span><span>レシピ<small>画面では丸で表示</small></span></div>
+      <div class="v"><b>調理の手順</b>。「空欄を消す」「月ごとに合計する」などをクリックで組む“ビジュアルレシピ”と、プログラムで書く“コードレシピ”、生成AIや予測AIを使うレシピなどがあります。<sup class="ref"><a href="#s11">[11]</a></sup></div>
+    </div>
+    <div class="an-row">
+      <div class="k"><span class="shape line" aria-hidden="true">⇢</span><span>Flow<small>フロー</small></span></div>
+      <div class="v"><b>キッチン全体の作業の流れ図</b>。どの食材をどの手順で加工して、何ができたかが1枚の図で見えるので、作った人以外も中身を追えます。<sup class="ref"><a href="#s11">[11]</a><a href="#s13">[13]</a></sup></div>
+    </div>
+    <div class="an-row">
+      <div class="k"><span class="shape line" aria-hidden="true">✓</span><span>ガバナンス<small>統制・管理</small></span></div>
+      <div class="v"><b>衛生管理と帳簿</b>。誰が何を作ったか、AIにいくら使ったか、危ない使い方をしていないかを記録・チェックする仕組みです。<sup class="ref"><a href="#s10">[10]</a><a href="#s16">[16]</a></sup></div>
+    </div>
+  </div>
+
+  <div class="flowbox" role="figure" aria-label="Dataikuでの作業の流れの例：売上の記録を整えて予測AIを作り、結果を共有する。全体をガバナンスが見守る">
+    <p class="cap">例：「来月の売上を予測したい」をDataikuで作ると、こんな流れ図になります</p>
+    <div class="flow">
+      <div class="node data">売上の<br>記録</div>
+      <div class="edge" aria-hidden="true">→</div>
+      <div class="node recipe">整える</div>
+      <div class="edge" aria-hidden="true">→</div>
+      <div class="node data">きれいな<br>データ</div>
+      <div class="edge" aria-hidden="true">→</div>
+      <div class="node recipe">予測AI<br>を作る</div>
+      <div class="edge" aria-hidden="true">→</div>
+      <div class="node data">来月の<br>予測</div>
+      <div class="edge" aria-hidden="true">→</div>
+      <div class="node out">グラフや<br>アプリで共有</div>
+    </div>
+    <div class="gov"><b>ガバナンス</b>：この流れ全体を「誰が作った？」「AIの費用は？」「リスクは？」と見守る</div>
+    <div class="legend"><span><i></i>データ（四角）</span><span><i class="c"></i>レシピ＝加工の手順（丸）</span></div>
+  </div>
+
+  <div class="aside">
+    <span class="ic">豆知識</span>
+    <p>社名は<b>「データ」＋「俳句」</b>を組み合わせた造語だそうです。会社のキャッチフレーズは「Everyday AI」で、“誰もが日常的にAIの恩恵を受けられる世界”を目指していると説明されています。<sup class="ref"><a href="#s13">[13]</a></sup></p>
+  </div>
+</section>
+
+<section id="features">
+  <h2><span class="no">2</span>できることを5つに分けると</h2>
+  <div class="cards">
+    <div class="card">
+      <div class="n">01</div>
+      <h3>データをつないで整える</h3>
+      <p>社内のいろいろな場所にあるデータを取り込み、100種類以上の加工部品で、クリック操作できれいにします。Excelでの手作業をここに置き換える使い方もあります。<sup class="ref"><a href="#s15">[15]</a><a href="#s17">[17]</a></sup></p>
+    </div>
+    <div class="card">
+      <div class="n">02</div>
+      <h3>予測AIを作る</h3>
+      <p>「来月どれくらい売れるか」「どのお客さまが解約しそうか」などを予測するAIを作れます。<b>AutoML</b>という、予測モデルを自動で作ってくれる機能があります。<sup class="ref"><a href="#s14">[14]</a><a href="#s15">[15]</a></sup></p>
+      <p class="term">予測AI＝過去のデータからパターンを学んで、先を当てる仕組み</p>
+    </div>
+    <div class="card">
+      <div class="n">03</div>
+      <h3>生成AIをまとめて使う</h3>
+      <p><b>LLM Mesh</b> という“中継所”を通して、OpenAI・Anthropic・Google など複数社の生成AIを切り替えて使えます。予算の上限や安全チェックもここでかけます。<sup class="ref"><a href="#s2">[2]</a><a href="#s9">[9]</a><a href="#s10">[10]</a></sup></p>
+      <p class="term">LLM＝ChatGPTやClaudeの中で文章を考えている“頭脳”</p>
+    </div>
+    <div class="card">
+      <div class="n">04</div>
+      <h3>AIエージェントを作る</h3>
+      <p>データを調べたり手順を進めたりする<b>AIエージェント</b>を作れます。エージェント機能は2025年2月に追加され、2026年にはさらに強化されました。<sup class="ref"><a href="#s1">[1]</a><a href="#s17">[17]</a></sup></p>
+      <p class="term">AIエージェント＝指示を受けて、自分で段取りを考えて作業するAI</p>
+    </div>
+    <div class="card">
+      <div class="n">05</div>
+      <h3>見守って管理する</h3>
+      <p>作ったAIの承認・記録・コスト管理まで、同じ場所でできます。2026年からは<b>他社ツールで作ったAIエージェント</b>もまとめて一覧にできる製品が加わりました。<sup class="ref"><a href="#s4">[4]</a><a href="#s16">[16]</a></sup></p>
+    </div>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2><span class="no">3</span>これってできる？早見表</h2>
+  <p>よく出てきそうな疑問を、公式発表と記事で確かめた結果です。黄色い行が、Dataiku のいちばんの特徴です。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>疑問</th><th>判定</th><th>ひとこと</th><th>根拠</th></tr></thead>
+      <tbody>
+        <tr class="focus"><td class="q">プログラミングなしで使える？</td><td class="j"><span class="pill ok">○ できる</span></td><td>クリックやドラッグ＆ドロップでデータ加工・分析・予測AIづくりができます。</td><td class="r"><a href="#s13">[13]</a><a href="#s16">[16]</a></td></tr>
+        <tr class="focus"><td class="q">プログラマーも一緒に使える？</td><td class="j"><span class="pill ok">○ できる</span></td><td>Python・SQL・R で書く“コードレシピ”を、クリックで作った部分と同じ流れ図の中に混ぜられます。</td><td class="r"><a href="#s11">[11]</a><a href="#s15">[15]</a></td></tr>
+        <tr><td class="q">売上予測などの予測AIを作れる？</td><td class="j"><span class="pill ok">○ できる</span></td><td>AutoML（予測モデルの自動作成）があります。</td><td class="r"><a href="#s14">[14]</a><a href="#s15">[15]</a></td></tr>
+        <tr><td class="q">ChatGPT や Claude などの生成AIを使える？</td><td class="j"><span class="pill ok">○ できる</span></td><td>LLM Mesh 経由で、OpenAI・Anthropic・AWS Bedrock・Google Gemini・Microsoft Foundry などにつなげます。</td><td class="r"><a href="#s2">[2]</a><a href="#s9">[9]</a></td></tr>
+        <tr><td class="q">生成AIの使いすぎ（費用）を止められる？</td><td class="j"><span class="pill cond">△ 条件つき</span></td><td>ドル建ての予算を決め、超えたら止める設定ができます。ただし利用者別・部署別などの細かい上限は「Advanced LLM Mesh」ライセンスが必要です。</td><td class="r"><a href="#s10">[10]</a></td></tr>
+        <tr><td class="q">個人情報などの危ない入力を防げる？</td><td class="j"><span class="pill ok">○ できる</span></td><td>入力と出力をチェックし、個人情報・不適切な表現・プロンプトインジェクション（AIをだます入力）を見つけて、伏せる／止める／知らせることができる、と公式は説明しています。</td><td class="r"><a href="#s23">[23]</a></td></tr>
+        <tr><td class="q">言葉でお願いしたら作ってくれる？</td><td class="j"><span class="pill cond">△ 条件つき</span></td><td>「Cobuild」が2026年6月18日に一般提供開始。目的を伝えると、流れ図ごとプロジェクトを組み立ててくれます。バージョン14.7以上と対応エディションが必要です。</td><td class="r"><a href="#s2">[2]</a><a href="#s3">[3]</a></td></tr>
+        <tr><td class="q">Copilot Studio など他社で作ったエージェントもまとめて管理できる？</td><td class="j"><span class="pill cond">△ 条件つき</span></td><td>「Agent Management」が2026年9月24日に発表（10月に一般提供予定と案内）。Copilot Studio・Azure Foundry・Agentforce などをつなげますが、見える範囲は相手のツール次第です。</td><td class="r"><a href="#s4">[4]</a></td></tr>
+        <tr><td class="q">Claude Code などのAIコーディングツールから操作できる？</td><td class="j"><span class="pill ok">○ できる</span></td><td>「Dataiku Headless」が Claude Code・Codex 向けのプラグインとして出ています。Cursor や GitHub Copilot などにも対応と案内されています。</td><td class="r"><a href="#s5">[5]</a><a href="#s6">[6]</a></td></tr>
+        <tr><td class="q">日本語で使える？</td><td class="j"><span class="pill ok">○ できる</span></td><td>画面は日本語に対応しています。国内には日本法人と販売パートナーがあります。</td><td class="r"><a href="#s14">[14]</a><a href="#s16">[16]</a></td></tr>
+        <tr><td class="q">無料で試せる？</td><td class="j"><span class="pill ok">○ できる</span></td><td>自分のPCやサーバーに入れる無料版（Free Edition、最大3人）と、クラウドで試せる14日間の無料トライアルがあります。</td><td class="r"><a href="#s12">[12]</a></td></tr>
+        <tr><td class="q">料金は公開されている？</td><td class="j"><span class="pill no">✕ 非公開</span></td><td>有料版の価格は公開されておらず、見積もり制です。</td><td class="r"><a href="#s12">[12]</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pill-legend"><span><span class="pill ok">○ できる</span> 公式発表・記事で確認</span><span><span class="pill cond">△ 条件つき</span> ライセンス・版・時期などの条件あり</span><span><span class="pill no">✕ 非公開</span> 公開情報なし</span></div>
+</section>
+
+<section id="news">
+  <h2><span class="no">4</span>2025〜2026年の主な動き</h2>
+  <p>ここ1年ほどで「データ分析の道具」から「AIエージェントを作って管理する土台」へと、看板を大きく掛け替えています。</p>
+  <ol class="tl">
+    <li><span class="d">2025年2月</span><span class="t">AIエージェント機能を追加</span><span class="s">製品アップデートは約1か月半に1回のペースと紹介されています。<sup class="ref"><a href="#s17">[17]</a></sup></span></li>
+    <li><span class="d">2025年4月・5月</span><span class="t">国内の販売パートナーが拡大</span><span class="s">日鉄ソリューションズ（4月）、日立ソリューションズ（5月）が販売を開始。NTTデータ先端技術は2024年2月からクラウド版「Dataiku Cloud」を提供しています。<sup class="ref"><a href="#s14">[14]</a><a href="#s15">[15]</a><a href="#s16">[16]</a></sup></span></li>
+    <li class="big"><span class="d">2026年3月9日</span><span class="t">「Platform for AI Success」を発表</span><span class="s">新しい看板のもと、3つの製品を打ち出しました：<b>Agent Management</b>（エージェントの一覧管理）、<b>Cobuild</b>（言葉で頼むと作ってくれるAI）、<b>Reasoning Systems</b>（業界別の判断支援。最初は製造業向け）。<sup class="ref"><a href="#s1">[1]</a></sup></span></li>
+    <li class="big"><span class="d">2026年6月18日</span><span class="t">Cobuild の一般提供が開始</span><span class="s">6月11日に発表。バージョン14.7.0で使えるようになり、流れ図の画面にある「COBUILD」ボタンからチャット形式で頼めます。<sup class="ref"><a href="#s2">[2]</a><a href="#s3">[3]</a></sup></span></li>
+    <li><span class="d">2026年6月22日付</span><span class="t">Gartner の評価で5年連続「リーダー」</span><span class="s">調査会社 Gartner の「AI Platforms for Data Science and ML」部門の評価（マジック・クアドラント）。会社自身による発表です。<sup class="ref"><a href="#s7">[7]</a></sup></span></li>
+    <li class="big"><span class="d">2026年9月24日</span><span class="t">Agent Management を発表、Cobuild も拡張</span><span class="s">社内のあちこちで作られたAIエージェントを1つの台帳にまとめる製品（10月に一般提供予定と案内）。同時に、データに普通の言葉で質問できる「Cobuild Insights」、Claude Code などから Dataiku を操作できる「Dataiku Headless」も発表されました。<sup class="ref"><a href="#s4">[4]</a><a href="#s5">[5]</a><a href="#s6">[6]</a></sup></span></li>
+    <li><span class="d">2026年11月3日</span><span class="t">IDC の「エージェント型AIプラットフォーム」評価でリーダー</span><span class="s">IDC が初めて行ったこの分野の評価で、LLM Mesh を土台にした管理・安全面が評価されたと会社は説明しています。<sup class="ref"><a href="#s8">[8]</a></sup></span></li>
+  </ol>
+</section>
+
+<section id="copilot">
+  <h2><span class="no">5</span>Copilot Studio とはどう違うの？</h2>
+  <p><span class="guess">筆者の整理</span> このサイトでよく扱う Microsoft Copilot Studio と並べると、得意な場所がちがいます。以下は公式発表をもとにした筆者の整理で、両社が比べているわけではありません。</p>
+  <div class="vs">
+    <div>
+      <h3>Copilot Studio</h3>
+      <p>Microsoft 365 や Teams の中で働く<b>“会話するエージェント”を手軽に作る</b>のが得意。社員が普段使う画面の中で、質問に答えたり手続きを進めたりします。</p>
+    </div>
+    <div>
+      <h3>Dataiku</h3>
+      <p>データの準備から予測AI・生成AI・エージェントまでを<b>“データ担当と現場が一緒に作り、管理する作業場”</b>が得意。どのクラウドやどのAIを使っていても、横断してまとめるのが売りです。</p>
+    </div>
+  </div>
+  <p style="margin-top:14px">おもしろいのは、Dataiku の <b>Agent Management が Copilot Studio のエージェントも一覧に載せられる</b>と案内されている点です。つまり「ライバル」というより、<b>Copilot Studio で作ったエージェントを、ほかのツールで作ったものと一緒に見張る側</b>にもなれます。<sup class="ref"><a href="#s4">[4]</a></sup></p>
+</section>
+
+<section id="cases">
+  <h2><span class="no">6</span>日本ではどう使われている？</h2>
+  <p>公式発表や記事で名前が出ている国内の例です。効果の数字は各社・Dataiku側の発表によるものです。</p>
+  <div class="cases">
+    <div class="case">
+      <div class="who">CCCMKホールディングス<small>2026年2月24日発表／データマーケティング</small></div>
+      <p>Vポイントの購買データなどを使う分析を全社で標準化。定型分析の効率化と、営業部門が自分で分析できる環境づくりが狙い。日鉄ソリューションズが導入を支援。<sup class="ref"><a href="#s19">[19]</a></sup></p>
+    </div>
+    <div class="case">
+      <div class="who">日本航空（JAL）<small>2024年3月29日発表／航空</small></div>
+      <p>DX戦略の一環で、顧客データの分析基盤を強化し、お客さま一人ひとりに合った提案につなげる取り組み。野村総合研究所が導入を支援。<sup class="ref"><a href="#s20">[20]</a></sup></p>
+    </div>
+    <div class="case">
+      <div class="who">村田製作所<small>2023年2月発表／電子部品</small></div>
+      <p>データサイエンス業務とその品質の標準化を支える基盤として採用。クリック操作とプログラムの両方に対応する点が評価されたとされます。<sup class="ref"><a href="#s21">[21]</a></sup></p>
+    </div>
+    <div class="case">
+      <div class="who">オーケー<small>日付不明／スーパーマーケット</small></div>
+      <p>客数の予測を起点に、現場で使えるAIの基盤を構築。データを取り込んで整える作業が「3〜8時間」から「15〜16分程度」に縮んだと紹介されています。<sup class="ref"><a href="#s22">[22]</a></sup></p>
+    </div>
+    <div class="case">
+      <div class="who">海外の例（ある世界的な消費財メーカー）<small>2025年の講演より</small></div>
+      <p>340人超の利用者で8,200件の分析プロジェクトを進め、利用者のうちデータサイエンティストは15%、<b>残り85%はビジネス部門の人</b>だったと紹介されています（スポンサー記事内の講演内容）。<sup class="ref"><a href="#s17">[17]</a></sup></p>
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px">ほかに、カネカや LIXIL も国内の採用企業として紹介されています（2023年時点）。<sup class="ref"><a href="#s13">[13]</a></sup></p>
+</section>
+
+<section id="facts">
+  <h2><span class="no">7</span>会社と料金の基本</h2>
+  <dl class="facts">
+    <dt>創業</dt><dd>2013年、フランス・パリ。いまの本社は米国ニューヨーク。<sup class="ref"><a href="#s13">[13]</a><a href="#s18">[18]</a></sup></dd>
+    <dt>日本</dt><dd>2021年に日本へ進出し、2022年に日本法人 Dataiku Japan を設立。<sup class="ref"><a href="#s13">[13]</a></sup></dd>
+    <dt>お客さまの数</dt><dd>世界で600社以上（2023年）→ 700社超（2025年）と紹介されています。<sup class="ref"><a href="#s13">[13]</a><a href="#s17">[17]</a></sup></dd>
+    <dt>資金調達</dt><dd>2022年12月に2億ドルを調達し、企業価値は37億ドル（2021年の46億ドルからは下がった形）。<sup class="ref"><a href="#s18">[18]</a></sup></dd>
+    <dt>比べられやすい相手</dt><dd>Databricks、DataRobot など。<sup class="ref"><a href="#s18">[18]</a></sup></dd>
+    <dt>使い方の形</dt><dd>自社のサーバーやクラウドに入れる形と、Dataiku が運用するクラウド版（Dataiku Cloud）があります。<sup class="ref"><a href="#s14">[14]</a></sup></dd>
+    <dt>料金</dt><dd>無料版（Free Edition：自分で入れる・最大3人）と14日間の無料トライアルあり。有料版は見積もり制で、価格は公開されていません。<sup class="ref"><a href="#s12">[12]</a></sup></dd>
+  </dl>
+</section>
+
+<section id="glossary">
+  <h2><span class="no">8</span>出てきた言葉のミニ辞典</h2>
+  <dl class="glossary">
+    <dt>ノーコード／ローコード</dt><dd>プログラムを書かずに（または少しだけ書いて）、画面操作で仕組みを作ること。</dd>
+    <dt>データセット</dt><dd>表の形にまとまったデータのかたまり。Dataiku の画面では四角で描かれます。</dd>
+    <dt>レシピ</dt><dd>データを加工する1つの手順。Dataiku の画面では丸で描かれます。</dd>
+    <dt>Flow<small>フロー</small></dt><dd>データとレシピをつないだ、作業全体の流れ図。</dd>
+    <dt>AutoML<small>オートエムエル</small></dt><dd>予測AI（機械学習モデル）を、いろいろ試しながら自動で作ってくれる機能。</dd>
+    <dt>LLM<small>エルエルエム</small></dt><dd>大規模言語モデル。ChatGPT や Claude の中で文章を考えている“頭脳”。</dd>
+    <dt>LLM Mesh<small>エルエルエム・メッシュ</small></dt><dd>Dataiku と各社のLLMのあいだに立つ“中継所”。どのAIを使うかの切り替え、費用の上限、安全チェックをまとめて担当します。</dd>
+    <dt>AIエージェント</dt><dd>指示を受けて、自分で段取りを考え、道具を使いながら作業を進めるAI。</dd>
+    <dt>ガバナンス</dt><dd>「誰が・何を・どう使っているか」を記録し、ルールどおりか確かめる管理の仕組み。</dd>
+    <dt>Cobuild<small>コビルド</small></dt><dd>Dataiku の中で、目的を言葉で伝えると分析や予測の仕組みを組み立ててくれるAI（2026年6月〜）。</dd>
+  </dl>
+</section>
+
+<section id="caution">
+  <h2><span class="no">9</span>説明するときの注意点</h2>
+  <ul class="caution">
+    <li><b>公式サイトの本文は、この調査では直接開けませんでした</b>Dataiku 公式サイト（dataiku.com）は調査環境から接続できず、公式ページの内容は検索サービス経由で確かめています。数字や日付を社外に出すときは、公式ページで最終確認してください。</li>
+    <li><b>使える機能は、版・契約・時期で変わります</b>Cobuild はバージョン14.7以上と対応エディションが必要、費用の細かい上限は Advanced LLM Mesh ライセンスが必要、Agent Management は2026年10月提供予定と案内された新製品です。</li>
+    <li><b>効果の数字は自己申告です</b>「作業時間が◯%減った」などの数字は、導入企業や Dataiku 側の発表・スポンサー記事によるもので、第三者が検証したものではありません。</li>
+    <li><b>看板（呼び名）がよく変わります</b>「Everyday AI」「ユニバーサルAIプラットフォーム」「Platform for AI Success」と、時期によって打ち出し方が変わっています。古い記事を読むときは日付に注意してください。</li>
+  </ul>
+</section>
+
+<section id="sources">
+  <h2><span class="no">10</span>根拠</h2>
+  <p class="note">タグの意味：<b>本文を確認</b>＝記事の本文を直接読んだもの／<b>検索経由で確認</b>＝調査環境から直接開けず、検索サービスが返した内容で確かめたもの。</p>
+  <ol class="src">
+    <li id="s1"><div class="head"><span class="num">[1]</span><a class="title" href="https://www.dataiku.com/company/news/dataiku-launches-the-platform-for-ai-success">Dataiku Launches the Platform for AI Success</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">発表 2026-03-09</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">新しい看板「Platform for AI Success」と、Agent Management・Cobuild・Reasoning Systems の3製品を発表。Reasoning Systems は製造業向けから提供。</p>
+      <p class="url">https://www.dataiku.com/company/news/dataiku-launches-the-platform-for-ai-success</p></li>
+    <li id="s2"><div class="head"><span class="num">[2]</span><a class="title" href="https://www.dataiku.com/company/news/dataiku-cobuild-general-availability">Dataiku Announces General Availability of Dataiku Cobuild</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">発表 2026-06-11（一般提供 6/18）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">Cobuild は業務の目的を、管理の効いた本番用のAIプロジェクトに変えるAI。Dataiku AI Services か、LLM Mesh 経由で自社のモデル（Snowflake Cortex AI、OpenAI、Anthropic、AWS Bedrock、Google Gemini、Microsoft Foundry、Databricks など）で動かせる。</p>
+      <p class="url">https://www.dataiku.com/company/news/dataiku-cobuild-general-availability</p></li>
+    <li id="s3"><div class="head"><span class="num">[3]</span><a class="title" href="https://community.dataiku.com/discussion/45826/dataiku-cobuild-%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%81%AE%E3%81%94%E9%80%A3%E7%B5%A1">Dataiku Cobuild リリースのご連絡（Dataiku Community）</a></div>
+      <div class="tags"><span class="tag official">公式（コミュニティ告知）</span><span class="tag date">2026年6月（v14.7.0 は 2026-06-18 リリース）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">バージョン14.7.0で Cobuild が利用可能に。Dataiku Cloud は設定画面からセルフアップグレード可能。フロー画面の「COBUILD」ボタンからチャット画面を開く。</p>
+      <p class="url">https://community.dataiku.com/discussion/45826/</p></li>
+    <li id="s4"><div class="head"><span class="num">[4]</span><a class="title" href="https://www.dataiku.com/company/news/dataiku-agent-management-general-availability">Dataiku Launches Agent Management for enterprise AI agents</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">発表 2026-09-24</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">社内のエージェントを1つの台帳にまとめる単体製品。Microsoft Copilot Studio・Azure Foundry・Salesforce Agentforce・AWS Bedrock・Databricks・Google・Snowflake Cortex・Dataiku に接続。一般提供は2026年10月予定（公式ブログでは10月15日）。連携の深さは各プラットフォームが公開している内容次第。</p>
+      <p class="url">https://www.dataiku.com/company/news/dataiku-agent-management-general-availability</p></li>
+    <li id="s5"><div class="head"><span class="num">[5]</span><a class="title" href="https://www.dataiku.com/company/news/dataiku-expands-cobuild-capability">Dataiku expands Cobuild to turn questions into governed AI</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">発表 2026-09-24</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">Cobuild Insights（管理されたデータに普通の言葉で質問）、Dataiku Headless（Claude Code・Codex・Cursor 向け）、Agent Management 内の Cobuild を発表。</p>
+      <p class="url">https://www.dataiku.com/company/news/dataiku-expands-cobuild-capability</p></li>
+    <li id="s6"><div class="head"><span class="num">[6]</span><a class="title" href="https://www.dataiku.com/blog/dataiku-headless">Dataiku Headless: build in your favorite coding agent, review and ship in Dataiku</a></div>
+      <div class="tags"><span class="tag official">公式ブログ</span><span class="tag date">日付不明（2026年秋）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">Claude Code・Codex のプラグインマーケットプレイスから導入でき、Cursor・GitHub Copilot・AWS Kiro なども対応。接続に使うAPIキーの権限の範囲でだけ操作でき、作成・変更は Cobuild が担う。</p>
+      <p class="url">https://www.dataiku.com/blog/dataiku-headless</p></li>
+    <li id="s7"><div class="head"><span class="num">[7]</span><a class="title" href="https://www.dataiku.com/company/news/dataiku-named-a-5x-leader-by-gartner-in-the-magic-quadrant-for-ai-platforms-dsml">Dataiku Named a Leader for 5th Consecutive Time in the 2026 Gartner Magic Quadrant for AI Platforms for Data Science and ML</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">レポート日付 2026-06-22</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">2026年の Gartner マジック・クアドラントで5回連続リーダー。会社自身の発表。</p>
+      <p class="url">https://www.dataiku.com/company/news/dataiku-named-a-5x-leader-by-gartner-in-the-magic-quadrant-for-ai-platforms-dsml</p></li>
+    <li id="s8"><div class="head"><span class="num">[8]</span><a class="title" href="https://www.dataiku.com/company/news/dataiku-recognized-in-idc-marketscape-for-Worldwide-Agentic-AI-Platforms">Dataiku recognized in IDC MarketScape for Worldwide Agentic AI Platforms</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">発表 2026-11-03</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">IDC が初めて行ったエージェント型AIプラットフォーム評価でリーダー。LLM Mesh による管理・安全面が評価されたと説明。</p>
+      <p class="url">https://www.dataiku.com/company/news/dataiku-recognized-in-idc-marketscape-for-Worldwide-Agentic-AI-Platforms</p></li>
+    <li id="s9"><div class="head"><span class="num">[9]</span><a class="title" href="https://www.dataiku.com/product/key-capabilities/llm-mesh/">The Dataiku LLM Mesh: enforce a secure gateway</a></div>
+      <div class="tags"><span class="tag official">公式（製品ページ）</span><span class="tag date">日付不明</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">アプリと各社のLLMのあいだに立つ“安全な出入口”。複数のクラウド・AIサービスにつながり、自社で動かすモデルにも対応。</p>
+      <p class="url">https://www.dataiku.com/product/key-capabilities/llm-mesh/</p></li>
+    <li id="s10"><div class="head"><span class="num">[10]</span><a class="title" href="https://doc.dataiku.com/dss/latest/generative-ai/cost-control.html">Cost Control — Dataiku DSS 15 documentation</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明（DSS 15 版）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">生成AIの費用にドル建ての予算を設定でき、提供元・プロジェクト・接続・利用者ごとに範囲を絞れる。上限に達したら問い合わせを止められる。独自の上限設定には Advanced LLM Mesh ライセンスが必要。</p>
+      <p class="url">https://doc.dataiku.com/dss/latest/generative-ai/cost-control.html</p></li>
+    <li id="s11"><div class="head"><span class="num">[11]</span><a class="title" href="https://knowledge.dataiku.com/latest/data-preparation/visual-recipes/concept-recipes.html">Concept: Recipes（Dataiku Knowledge Base）</a></div>
+      <div class="tags"><span class="tag official">公式（学習サイト）</span><span class="tag date">日付不明（Dataiku 15 版）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">Flow はプロジェクトの流れ図。データセットは四角、レシピは丸で表示。レシピにはビジュアル（クリック）、コード（Python・R・SQL）、LLM、機械学習、プラグインの種類がある。</p>
+      <p class="url">https://knowledge.dataiku.com/latest/data-preparation/visual-recipes/concept-recipes.html</p></li>
+    <li id="s12"><div class="head"><span class="num">[12]</span><a class="title" href="https://www.dataiku.com/product/get-started">Get started with Dataiku（無料版・トライアル）</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">日付不明</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">自分で入れる Free Edition は最大3ユーザー。クラウドの無料トライアルは14日間（別の案内ページでは15日間とあり、表記にゆれあり）。有料版は見積もり制。</p>
+      <p class="url">https://www.dataiku.com/product/get-started ／ https://www.dataiku.com/dss/editions/</p></li>
+    <li id="s13"><div class="head"><span class="num">[13]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/1529189.html">Dataiku Japanが戦略説明会、「誰もが日常的にAIから恩恵を得られる世界を目指す」</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2023-09-06</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">2013年パリ創業・本社ニューヨーク、2021年に日本進出・翌年 Dataiku Japan 設立、世界600社以上。「AIもドラッグ＆ドロップでできるようなプラットフォーム」。社名は「データ」と「俳句」の造語。国内採用企業にカネカ、LIXIL。</p>
+      <p class="url">https://cloud.watch.impress.co.jp/docs/news/1529189.html</p></li>
+    <li id="s14"><div class="head"><span class="num">[14]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/1568467.html">NTTデータ先端技術、AI／機械学習プラットフォームのSaaS版「Dataiku Cloud」を提供</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2024-02-14</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Dataiku Cloud はサーバー管理を Dataiku 側が行うクラウド版。40種類以上のデータソース接続、視覚的なデータ準備、AutoML、ダッシュボード。日本語GUIに対応。</p>
+      <p class="url">https://cloud.watch.impress.co.jp/docs/news/1568467.html</p></li>
+    <li id="s15"><div class="head"><span class="num">[15]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/2005402.html">日鉄ソリューションズ、米DataikuのユニバーサルAIプラットフォームを販売</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2025-04-10（発表 4/9）</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">ビジネスユーザーはノーコードの画面と100種類以上のデータ加工部品・AutoML で、データの専門家は Python や SQL のレシピで作業できる、と説明。</p>
+      <p class="url">https://cloud.watch.impress.co.jp/docs/news/2005402.html</p></li>
+    <li id="s16"><div class="head"><span class="num">[16]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/2017441.html">日立ソリューションズ、ユニバーサルAIプラットフォーム「Dataiku」を提供</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2025-05-27</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">データ接続・準備からAIモデル／AIエージェントの開発、運用管理、AIガバナンスまでを1つのプラットフォームで実現。プログラミング知識がないビジネスユーザーでもノーコードで使える。</p>
+      <p class="url">https://cloud.watch.impress.co.jp/docs/news/2017441.html</p></li>
+    <li id="s17"><div class="head"><span class="num">[17]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/topic/special/2010963.html">エンジニア以外もAIを使いこなす時代へ、「Dataiku」が実現するデータ統合と生成AI活用</a></div>
+      <div class="tags"><span class="tag third">スポンサー記事（提供：Dataiku Japan）</span><span class="tag date">掲載 2025-05-12</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">セミナー講演の記事。AIエージェント機能は2025年2月に追加、更新は約1か月半ごと、顧客700超。ある消費財メーカーでは利用者の85%がビジネス部門。Excel作業の置き換え事例にも言及。</p>
+      <p class="url">https://cloud.watch.impress.co.jp/docs/topic/special/2010963.html</p></li>
+    <li id="s18"><div class="head"><span class="num">[18]</span><a class="title" href="https://techcrunch.com/2022/12/13/ai-and-analytics-platform-dataiku-raises-200m-at-a-reduced-valuation/">AI and analytics platform Dataiku raises $200M at a reduced valuation</a></div>
+      <div class="tags"><span class="tag third">第三者（TechCrunch）</span><span class="tag date">掲載 2022-12-13</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">シリーズFで2億ドル調達、企業価値37億ドル（2021年8月は46億ドル）。ニューヨーク拠点で2013年にパリで創業。競合として Databricks と DataRobot を挙げる。</p>
+      <p class="url">https://techcrunch.com/2022/12/13/ai-and-analytics-platform-dataiku-raises-200m-at-a-reduced-valuation/</p></li>
+    <li id="s19"><div class="head"><span class="num">[19]</span><a class="title" href="https://www.dataiku.com/ja/company/news/cccmkhd-adopts-dataiku">CCCMKホールディングスが Dataiku を全社導入（Dataiku Japan ニュース）</a></div>
+      <div class="tags"><span class="tag official">公式（共同発表）</span><span class="tag date">発表 2026-02-24</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">分析作業の重複や属人化を減らし、定型分析の効率化と営業部門のセルフ分析環境を整備。日鉄ソリューションズが導入支援。</p>
+      <p class="url">https://www.dataiku.com/ja/company/news/cccmkhd-adopts-dataiku</p></li>
+    <li id="s20"><div class="head"><span class="num">[20]</span><a class="title" href="https://www.nri.com/jp/news/info/20240329_1.html">JAL、DX戦略の一環で Dataiku を導入（野村総合研究所 ニュースリリース）</a></div>
+      <div class="tags"><span class="tag official">公式（JAL・NRI・Dataiku Japan の共同発表）</span><span class="tag date">発表 2024-03-29</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">顧客データの分析基盤を強化し、一人ひとりのニーズに合った提案を目指す。分析担当者間で分析手法の統一が進むとしている。</p>
+      <p class="url">https://www.nri.com/jp/news/info/20240329_1.html</p></li>
+    <li id="s21"><div class="head"><span class="num">[21]</span><a class="title" href="https://www.dataiku.com/ja/company/news/murata-manufacturing-adopts-dataiku">村田製作所が Dataiku を採用（Dataiku Japan ニュース）</a></div>
+      <div class="tags"><span class="tag official">公式</span><span class="tag date">2023年2月（検索結果の表記）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">データサイエンス業務と品質の標準化の取り組みを支援。GUIとコーディングの両方に対応する点などが評価された。</p>
+      <p class="url">https://www.dataiku.com/ja/company/news/murata-manufacturing-adopts-dataiku</p></li>
+    <li id="s22"><div class="head"><span class="num">[22]</span><a class="title" href="https://www.dataiku.com/ja/blog/ok-corporation">オーケー株式会社の事例（Dataiku Japan ブログ）</a></div>
+      <div class="tags"><span class="tag official">公式ブログ</span><span class="tag date">日付不明</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">客数予測を起点に現場で使えるAI基盤を構築。データの取り込み・整形（ETL）が3〜8時間から15〜16分程度に短縮されたと紹介。</p>
+      <p class="url">https://www.dataiku.com/ja/blog/ok-corporation</p></li>
+    <li id="s23"><div class="head"><span class="num">[23]</span><a class="title" href="https://www.dataiku.com/product/key-capabilities/guard-services/">Dataiku LLM Guard Services</a></div>
+      <div class="tags"><span class="tag official">公式（製品ページ）</span><span class="tag date">日付不明</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">生成AIへの入力と出力を確認し、個人情報・不適切な内容・禁止語・プロンプトインジェクションを検出。伏せる、止める、管理者に知らせる、のいずれかで対応できると説明。</p>
+      <p class="url">https://www.dataiku.com/product/key-capabilities/guard-services/</p></li>
+  </ol>
+</section>
+
+<footer>
+  <p>調査日：2026年12月1日。公開情報（公式発表・公式ドキュメント・ニュース記事）だけをもとにしています。製品の提供状況は契約・版・時期によって変わるため、導入の判断には最新の公式情報を確認してください。</p>
+  <p>出典の日付一覧：</p>
+  <ul>
+    <li>2026-11-03 [8] ／ 2026-09-24 [4][5] ／ 2026-06-22 [7] ／ 2026-06-18 [3] ／ 2026-06-11 [2] ／ 2026-03-09 [1] ／ 2026-02-24 [19]</li>
+    <li>2025-05-27 [16] ／ 2025-05-12 [17] ／ 2025-04-10 [15] ／ 2024-03-29 [20] ／ 2024-02-14 [14] ／ 2023-09-06 [13] ／ 2023-02 [21] ／ 2022-12-13 [18]</li>
+    <li>日付不明：[6]（2026年秋）[9][10][11][12][22][23]</li>
+  </ul>
+</footer>
+
+</div>
+</body>
+</html>
