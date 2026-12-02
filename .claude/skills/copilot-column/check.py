@@ -12,12 +12,15 @@ import sys
 SKILL = pathlib.Path(__file__).resolve().parent
 VOID = {"meta", "br", "hr", "img", "input", "link", "wbr", "source", "area", "col", "base"}
 SECTIONS = [
+    ("howto", "事務局コラムの作り方"), ("instructions", "Copilot への指示"),
     ("info", "まずは基本情報"), ("what", "ひとことで言うと"), ("scenes", "こんなときに便利"),
     ("steps", "使い方"), ("prompts", "そのまま使える頼み方の例"), ("tips", "うまく使うコツと注意点"),
-    ("notfound", "うまく出てこないときは"), ("challenge", "今週の5分チャレンジ"),
-    ("post", "社内で紹介するときの文"), ("sources", "出典"),
+    ("notfound", "うまく出てこないときは"), ("challenge", "今週の5分チャレンジ"), ("sources", "出典"),
 ]
-INFO_ROWS = ["使える場所", "使える人", "提供状況", "管理者の設定", "日本語"]
+# Copilot に渡す文に入る節（data-kit）。この順で並べる
+KIT_ORDER = ["instructions", "material", "info", "what", "scenes", "steps", "prompts", "tips", "notfound", "challenge", "sources"]
+INFO_ROWS = ["機能の名前", "使える場所", "使える人", "提供状況", "管理者の設定", "日本語"]
+ONELINE = "添付した HTML ファイルの「Copilot への指示」に従って、「素材」の内容から事務局コラムを作成してください。"
 SITE = "https://tbtb-k.github.io/diary/pages/"
 
 
@@ -173,21 +176,37 @@ def check(path):
         if len(plain(txt)) < 30:
             warn.append(f"頼み方の例 {i} が短すぎます（{len(plain(txt))} 字）")
 
-    # 投稿用の文
-    post = re.search(r'<pre class="ptext" id="post-text">(.*?)</pre>', s, re.S)
-    if not post:
-        ng.append('投稿用の文（<pre class="ptext" id="post-text">）がありません')
-    else:
-        pt = html.unescape(post.group(1))
-        if no and not pt.startswith(f"【Copilot ちょいワザ通信 No.{no}】"):
-            ng.append(f"投稿用の文が「【Copilot ちょいワザ通信 No.{no}】」で始まっていません")
-        if url not in pt:
-            ng.append(f"投稿用の文にこの号の URL（{url}）がありません")
-        n = len(re.sub(r"\s+", "", pt.replace(url, "")))
-        if not 120 <= n <= 450:
-            ng.append(f"投稿用の文が {n} 字です（URL を除いて 150〜350 字が目安）")
-        elif not 150 <= n <= 350:
-            warn.append(f"投稿用の文が {n} 字です（目安 150〜350 字）")
+    # 事務局コラムの作り方（保存ボタン・1行・まとめてコピー）
+    if no:
+        want = f'<a class="btn" id="save" href="{p.name}" download="choiwaza_No{no}_{y}{mo}{d}.html">このページを保存</a>'
+        if want not in s:
+            ng.append(f"保存ボタンが {want} になっていません")
+    one = re.search(r'<pre class="ptext" id="oneline">(.*?)</pre>', s, re.S)
+    if not one or html.unescape(one.group(1)) != ONELINE:
+        ng.append("「添付と一緒に送る1行」が決まった文ではありません")
+    if 'data-target="kit-text"' not in s or '<pre class="ptext" id="kit-text">' not in s:
+        ng.append("「Copilot に渡す文をまとめてコピー」のボタンか、その中身（id=\"kit-text\"）がありません")
+
+    # Copilot への指示が正本（instructions.html）と同じか
+    canon_p = SKILL / "instructions.html"
+    ins = re.search(r'<section class="sec kitbox" id="instructions".*?</section>', s, re.S)
+    if canon_p.exists() and ins:
+        canon = re.search(r'<section class="sec kitbox" id="instructions".*?</section>', canon_p.read_text(encoding="utf-8"), re.S)
+        norm = lambda x: re.sub(r"\s+", " ", x).strip()
+        if not canon or norm(canon.group(0)) != norm(ins.group(0)):
+            ng.append("「Copilot への指示」が正本（.claude/skills/copilot-column/instructions.html）と違います。形式は毎号変えません")
+
+    # 素材の区切りと data-kit の並び
+    mat = re.search(r'<div class="divider" id="material" data-kit="【素材】">(.*?)</div>', s, re.S)
+    if not mat:
+        ng.append('素材の区切り（<div class="divider" id="material" data-kit="【素材】">）がありません')
+    elif f"{y}/{mo}/{d} 時点" not in mat.group(1) or (no and f"No.{no}" not in mat.group(1)):
+        ng.append(f"素材の区切りに「{y}/{mo}/{d} 時点」と「No.{no}」が入っていません")
+    order = re.findall(r'id="([a-z]+)"[^>]*\bdata-kit="', s)
+    if order != KIT_ORDER:
+        ng.append(f"data-kit の付いた節の並びが違います: {order}（正しくは {KIT_ORDER}）")
+    if "［" in pr:
+        warn.append("頼み方の例に［　］があります。読む人が書きかえる部分は〈　〉にします（［　］は事務局が書き入れる印）")
 
     # 出典
     src = section(s, "sources")
