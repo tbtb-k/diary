@@ -7,7 +7,7 @@
 
 | No. | 号 | 機能（日本語の見出し／英語の機能名） | ID | ファイル | メモ |
 |---|---|---|---|---|---|
-| 00 | 2026/12/02号 | チャットの中に「動く道具」を作れる／「App Blocks in M365 Copilot」 | MC1545695 RM577743 | `pages/column_20261202.html` | 試作号。会話の中で作り、完成形の見本にした |
+| 00 | 2026/12/02号 | チャットの中に「動く道具」を作れる／「App Blocks in M365 Copilot」 | MC1545695 RM577743 | `pages/column_20261202.html` | 試作号。会話の中で作り、完成形の見本にした。同日、事務局コラムの素材キットの形に作り替えた |
 
 <!-- 新しい号はこの上に1行ずつ足す（例：| 01 | 2026/12/03号 | 見出し／「English title」 | MC1234567 | `pages/column_20261203.html` | メモ | ） -->
 
@@ -26,5 +26,7 @@
 - 待ち：MC1559641 OneNote の新しい Copilot（2027年1月 GA 予定）
 
 ## 実行メモ
+
+- 2026-12-02：持ち主の希望で、ページを「そのまま読ませるコラム」から「社内の Copilot に渡すと決まった形式の事務局コラムができる素材キット」に変えた。社内投稿用の文（#post）はなくし、事務局コラムの作り方（#howto）・Copilot への指示（#instructions。正本は instructions.html）・素材の区切り（#material）を足した。仕事用の Copilot Chat は .html／.htm の添付に対応（Microsoft サポート「File formats supported by Microsoft Copilot」で確認）。貼り付けの文字数の上限は公式の記載が見つからなかったので、Copilot に渡す文は 6,000 字以内にしている（試作号は約3,600字）。
 
 - 2026-12-02：情報源の確認。`learn.microsoft.com/en-us/copilot/microsoft-365/release-notes`（GA の機能だけが載り、各機能に「Try this」の手順がある）と `mc.merill.net/rss.xml` は読めた。mc.merill.net の記事ページは1件ずつなら読めた（続けて読むと 403 になることがあるので、必要な2〜3件だけ読む）。`supersimple365.com`・`mwpro.co.uk`・`m365admin.handsontek.net` は環境の許可リスト外（CONNECT 403／DNS 解決できず）。`microsoft.github.io/mwkorea/`（韓国マイクロソフトのモダンワークチームの週刊解説）は読めた。
