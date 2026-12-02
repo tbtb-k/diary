@@ -166,6 +166,14 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .res-combo b{font:900 15px/1 var(--display);color:var(--cyan);margin-left:4px}
 .res-combo i{font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#0a0720;background:var(--yellow)}
 .res-combo small{margin-left:6px;font-size:11px}
+.rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;margin-top:12px;padding:4px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--faint)}
+.rate p{margin:0;font-size:12px;color:var(--dim);white-space:nowrap}
+.stars{display:flex;gap:0}
+.stars button{width:38px;height:42px;padding:0;border:0;background:none;font:400 26px/1 sans-serif;color:rgba(238,247,255,.28);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .12s,transform .12s,text-shadow .12s}
+.stars button.on{color:var(--yellow);text-shadow:0 0 12px rgba(255,216,74,.75);transform:scale(1.12)}
+.stars button:active{transform:scale(.9)}
+.rate small{flex-basis:100%;margin:-2px 0 4px;font-size:11px;color:var(--yellow);text-align:center}
+.rate small:empty{display:none}
 
 .hist{text-align:left;margin-top:16px;display:grid;gap:10px}
 /* 実績 */
@@ -294,6 +302,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
     <div class="res-combo" id="r-combo"></div>
     <div class="build-name" id="res-bname"></div>
     <div class="build" id="res-build"></div>
+    <div class="rate" id="res-rate">
+      <p>きょうのおもしろさは？</p>
+      <div class="stars" id="stars"><button data-n="1" aria-label="★1">★</button><button data-n="2" aria-label="★2">★</button><button data-n="3" aria-label="★3">★</button><button data-n="4" aria-label="★4">★</button><button data-n="5" aria-label="★5">★</button></div>
+      <small id="rate-msg"></small>
+    </div>
     <div class="stack">
       <button class="btn primary" id="b-retry">もう1回</button>
       <div class="row" style="margin:0"><button class="btn ghost" id="b-home">タイトルへ</button><button class="btn ghost" id="b-fb2">感想を送る</button></div>
@@ -306,8 +319,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 31, date: '2026-12-02' };
+const GAME = { day: 32, date: '2026-12-03' };
 const PATCH_NOTES = [
+  { day: 32, date: '2026-12-03', title: '★をタップするだけで感想が送れるよ',
+    items: ['結果画面に「きょうのおもしろさは？」の★1〜5を置いたよ', '★をタップすると、その数が入った感想フォームが開くよ。あとは「Submit」を押すだけ（ひとこと足してくれたらもっとうれしい！）'],
+    ask: '1回遊んだら、結果画面の★をタップして感想を送ってみてね！' },
   { day: 31, date: '2026-12-02', title: '強くなったぶん、ボスも本気！',
     items: ['Lv25をこえて強くなったときのボスが、もっとタフになったよ（1レベルごとにHP+7%→+12%）', 'とても強いビルドでも、ボス戦があっけなく終わらず、最後まで盛り上がるよ（Lv24までのボスは今までどおり）'],
     ask: 'Lv30以上まで育ててボスに挑んで、手ごたえがちょうどいいか教えてね！' },
@@ -1809,6 +1825,7 @@ function finish() {
   renderBuild($('res-build'));
   $('res-bname').textContent = buildName();
   $('r-combo').innerHTML = g.comboBest >= 5 ? `ほしくず最大コンボ <b>×${g.comboBest}</b>${comboNew ? '<i>自己ベスト！</i>' : g.comboPrev >= 10 ? `<small>（最高 ×${g.comboPrev}）</small>` : ''}` : '';
+  setStars(0);
   scene = 'result'; el.hud.hidden = true; el.bossbar.hidden = true; hideHint();
   show('result');
 }
@@ -1873,11 +1890,11 @@ function refreshTitle() {
 function renderHistory() {
   $('hist').innerHTML = PATCH_NOTES.map(n => `<section class="panel"><h3>${n.title}<span>DAY ${n.day} · ${n.date}</span></h3><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul></section>`).join('');
 }
-function feedbackURL() {
+function feedbackURL(stars) {
   const r = lastResult, ua = navigator.userAgent;
   const dev = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'PC';
   const body = [
-    '★ きょうのおもしろさ（1〜5）：',
+    `★ きょうのおもしろさ（1〜5）：${stars ? `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}（${stars}）` : ''}`,
     '',
     'よかったところ：',
     '',
@@ -1889,9 +1906,18 @@ function feedbackURL() {
     r ? `強化：${r.build}` : '',
     `端末：${dev} ${screen.width}×${screen.height}`,
   ].join('\n');
-  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[感想] Day ${GAME.day} ほしくずサバイバー`)}&body=${encodeURIComponent(body)}`;
+  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[感想] Day ${GAME.day} ほしくずサバイバー${stars ? ` ★${stars}` : ''}`)}&body=${encodeURIComponent(body)}`;
 }
 function openFeedback() { window.open(feedbackURL(), '_blank', 'noopener'); }
+/* 結果画面の ★1〜5（Day 32）：タップした数だけ★が光り、★入りの感想フォームが開く */
+function setStars(n) {
+  document.querySelectorAll('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
+  $('rate-msg').textContent = n ? `★${n} ありがとう！ 開いた画面で「Submit」を押すと届くよ` : '';
+}
+document.querySelectorAll('#stars button').forEach(b => b.onclick = () => {
+  const n = +b.dataset.n; setStars(n); Snd.play('pick');
+  window.open(feedbackURL(n), '_blank', 'noopener');
+});
 
 $('b-start').onclick = () => {
   if (!store.get('hs-seen-how', false)) { $('b-how-ok').textContent = 'はじめる'; $('b-how-ok').dataset.start = '1'; show('how'); return; }
