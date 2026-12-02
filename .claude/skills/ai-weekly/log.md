@@ -16,7 +16,6 @@
 | 07 | 2026/11/11号 | 11/04–11/10 | `pages/report_20261111.html` | 同上 |
 | 08 | 2026/11/18号 | 11/11–11/17 | `pages/report_20261118.html` | Ignite 初日（11/17）と M365 大規模障害（11/12–13）の週。本文 約8,700字 |
 | 09 | 2026/11/25号 | 11/18–11/24 | `pages/report_20261125.html` | Ignite 後半（Copilot Studio ブログ 11/18）、ワークフロー新部品、GPT-6.2 Sol。Anthropic 上場。本文 約9,600字 |
-
 | 10 | 2026/12/02号 | 11/25–12/01 | `pages/report_20261202.html` | Ignite 後の静かな週。Purview の Teams 用保持ポリシーが Copilot 対象外に（MC1481313）、Insights Agent GA、Agent Framework の不正パッケージ。本文 約8,500字 |
 
 <!-- 新しい号はこの上に1行ずつ足す（例：| 08 | 2026/11/18号 | 11/11–11/17 | `pages/report_20261118.html` | Ignite 週 | ） -->
