@@ -1,0 +1,30 @@
+# Copilot ちょいワザ通信 記録帳
+
+毎号の公開記録・ネタ帳・実行メモです。号数は「前号の番号＋1」です（試作号が No.00）。
+`check.py` と `candidates.py` はこのファイルの「紹介済み」の表を読みます。**英語の機能名は「」で囲み、MC／RM 番号は表の ID 列に書いてください**（同じ機能の2回目の紹介を防ぐため）。
+
+## 紹介済み
+
+| No. | 号 | 機能（日本語の見出し／英語の機能名） | ID | ファイル | メモ |
+|---|---|---|---|---|---|
+| 00 | 2026/12/02号 | チャットの中に「動く道具」を作れる／「App Blocks in M365 Copilot」 | MC1545695 RM577743 | `pages/column_20261202.html` | 試作号。会話の中で作り、完成形の見本にした |
+
+<!-- 新しい号はこの上に1行ずつ足す（例：| 01 | 2026/12/03号 | 見出し／「English title」 | MC1234567 | `pages/column_20261203.html` | メモ | ） -->
+
+## ネタ帳
+
+候補になりそうだが、まだ紹介していない機能です。使ったら消し、新しく見つけたら足します。「待ち」は、まだ GA の展開が終わっていない・条件を満たしていないものです。
+
+- 「Reference an attached PowerPoint deck’s style when creating a new presentation in PowerPoint」（release notes 2026-11-04 更新分・Windows／Mac）：既存のスライドのデザインを指定して、新しい資料を Copilot に作らせる。毎日の仕事に効くので有力
+- 「Navigate to your workbook changes directly from the Copilot chat pane response」（release notes 2026-11-04 更新分・Excel）：Copilot が変えた場所へ、返事の中のリンクから飛べる。単独だと小さいので「Excel の Copilot の結果を確かめるコツ」の形で
+- 「SharePoint list agent」（release notes 2026-11-04 更新分・Web）：言葉で頼むと SharePoint リストを作ってくれる
+- 「Web Link as a Reference in Copilot Notebooks」（release notes 2026-10-27 更新分・Web）：ノートブック（ワークスペース）の参照に Web のリンクを足せる。ワークスペースの話とまとめて
+- 「Planner: Planner Agent chat in Basic Plans」（release notes 2026-12-01 更新分）：Planner の基本プランで、チャットに「今週期限のタスクは？」と聞ける。要：日本語・対象ライセンスの確認
+- MC1559632 Copilot ワークスペースが会話の記憶を保持する（GA の記載あり。ワークスペースの GA（MC1559638）とあわせて紹介すると分かりやすい）
+- MC1239927 Teams 通訳エージェントの「逐次通訳」（GA。ただし管理者が有効にしないと使えない → 有効になっている前提の書き方はしない。紹介するなら「管理者の設定が必要」と明記）
+- 待ち：MC1562277 Teams のチャネル全体を対象に Copilot に質問・要約できる（2026年12月にパブリックプレビュー。GA の告知が出たら候補）
+- 待ち：MC1559641 OneNote の新しい Copilot（2027年1月 GA 予定）
+
+## 実行メモ
+
+- 2026-12-02：情報源の確認。`learn.microsoft.com/en-us/copilot/microsoft-365/release-notes`（GA の機能だけが載り、各機能に「Try this」の手順がある）と `mc.merill.net/rss.xml` は読めた。mc.merill.net の記事ページは1件ずつなら読めた（続けて読むと 403 になることがあるので、必要な2〜3件だけ読む）。`supersimple365.com`・`mwpro.co.uk`・`m365admin.handsontek.net` は環境の許可リスト外（CONNECT 403／DNS 解決できず）。`microsoft.github.io/mwkorea/`（韓国マイクロソフトのモダンワークチームの週刊解説）は読めた。
