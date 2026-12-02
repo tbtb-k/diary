@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot ちょいワザ通信 No.00｜App Blocks</title>
+<meta name="description" content="Copilot Chat の会話の中に、数字を変えて試せる計算ツールや比較表を作れる「App Blocks」の使い方。頼み方の例・コツ・見当たらないときの確認ポイントつき（2026/12/02号・No.00）">
+<style>
+body{margin:0}
+/* layout: 720px single-column column page; teal accent; light/dark tokens */
+:root{
+  --bg:#F6F7F3;
+  --surface:#FFFFFF;
+  --ink:#18201C;
+  --ink-2:#47524C;
+  --ink-3:#6F7A74;
+  --line:#DCE2DD;
+  --accent:#0E7466;
+  --accent-ink:#0A5A4F;
+  --accent-soft:#E2F2EE;
+  --sun:#A8540B;
+  --sun-soft:#FCF0E1;
+  --code-bg:#F1F4F1;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1412; --surface:#161D1A; --ink:#E9F0EC; --ink-2:#B5C1BA; --ink-3:#86928C; --line:#26302C;
+    --accent:#4CCDB4; --accent-ink:#7EDDCB; --accent-soft:#11302A;
+    --sun:#F0A858; --sun-soft:#2B2012; --code-bg:#1C2421;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1412; --surface:#161D1A; --ink:#E9F0EC; --ink-2:#B5C1BA; --ink-3:#86928C; --line:#26302C;
+  --accent:#4CCDB4; --accent-ink:#7EDDCB; --accent-soft:#11302A;
+  --sun:#F0A858; --sun-soft:#2B2012; --code-bg:#1C2421;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+  overflow-wrap:anywhere;
+}
+.wrap{max-width:720px; margin:0 auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+h2,h3{font-family:var(--f-head); line-height:1.45; margin:0}
+p{margin:0}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+/* 表紙 */
+.mast{padding:40px 0 28px; border-bottom:1px solid var(--line)}
+.mast-top{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:12.5px; color:var(--ink-3); letter-spacing:.04em}
+.mast-top .no{font-family:var(--f-mark); font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:2px 10px; border-radius:999px; letter-spacing:.06em}
+.mast-top .issue{margin:0}
+.brand{margin-top:14px; font-family:var(--f-head); font-weight:800; font-size:14px; color:var(--accent-ink); letter-spacing:.08em}
+.feature{margin-top:6px; font-size:clamp(26px, 6.2vw, 36px); font-weight:800; letter-spacing:.01em; word-break:keep-all; overflow-wrap:normal; line-break:strict}
+.feature small{display:block; margin-top:6px; font-size:.5em; font-weight:700; color:var(--ink-2); letter-spacing:.02em}
+.lead{margin-top:16px; font-size:17px; color:var(--ink-2)}
+.lead b{color:var(--ink)}
+
+/* 共通の節 */
+.sec{margin-top:44px}
+.sec-h{display:flex; align-items:baseline; gap:10px; margin-bottom:14px}
+.sec-h .num{font-family:var(--f-mark); font-weight:700; font-size:13px; color:var(--accent-ink); letter-spacing:.08em}
+.sec-h h2{font-size:21px; font-weight:800}
+.note{margin-top:10px; font-size:13px; color:var(--ink-3)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px}
+
+/* 基本情報 */
+.info{margin:0; display:grid; grid-template-columns:8.5em 1fr; gap:0; font-size:15px}
+.info dt,.info dd{padding:11px 0; border-top:1px solid var(--line); margin:0}
+.info dt:first-of-type,.info dd:first-of-type{border-top:0}
+.info dt{color:var(--ink-3); font-weight:700; font-size:13.5px; padding-right:12px}
+.st{display:inline-block; font-size:12.5px; font-weight:700; padding:1px 9px; border-radius:999px; margin-right:6px; vertical-align:1px}
+.st-ga{color:var(--accent-ink); background:var(--accent-soft)}
+.id{font-family:var(--f-mono); font-size:13px; color:var(--ink-2)}
+@media (max-width:520px){
+  .info{grid-template-columns:1fr}
+  .info dt{padding-bottom:0; border-top:1px solid var(--line)}
+  .info dd{padding-top:2px; border-top:0}
+}
+
+/* これまで／これから */
+.ba{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+.ba > div{border-radius:12px; padding:14px 16px; font-size:15px}
+.ba .before{background:var(--code-bg); color:var(--ink-2)}
+.ba .after{background:var(--accent-soft)}
+.ba b{display:block; font-family:var(--f-head); font-size:13px; letter-spacing:.06em; margin-bottom:4px}
+.ba .after b{color:var(--accent-ink)}
+@media (max-width:520px){.ba{grid-template-columns:1fr}}
+
+/* 動かせる見本 */
+.demo{margin-top:18px; border:1px dashed var(--accent); border-radius:14px; padding:16px 18px 18px; background:var(--surface)}
+.demo-cap{font-size:12.5px; color:var(--ink-3)}
+.bubble{margin:10px 0 14px auto; max-width:85%; width:fit-content; background:var(--accent-soft); border-radius:14px 14px 4px 14px; padding:9px 14px; font-size:14.5px}
+.blk{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--bg)}
+.blk-t{font-family:var(--f-head); font-weight:800; font-size:15px; margin-bottom:8px}
+.row{display:grid; grid-template-columns:6.5em 1fr 5.2em; align-items:center; gap:10px; font-size:14px; padding:4px 0}
+.row output{text-align:right}
+.row input{width:100%; accent-color:var(--accent)}
+.res{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:14px}
+.res strong{font-size:20px; color:var(--accent-ink)}
+
+/* 使い道 */
+.scenes{display:grid; gap:12px}
+.scene h3{font-size:16.5px; font-weight:800}
+.scene .who{display:inline-block; font-size:12px; font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:1px 9px; border-radius:999px; margin-bottom:6px}
+.scene p{margin-top:4px; font-size:15px; color:var(--ink-2)}
+
+/* 3ステップ */
+.steps{list-style:none; margin:0; padding:0; counter-reset:s; display:grid; gap:10px}
+.steps li{counter-increment:s; position:relative; padding:14px 16px 14px 58px; background:var(--surface); border:1px solid var(--line); border-radius:14px}
+.steps li::before{content:counter(s); position:absolute; left:16px; top:13px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--surface); font-family:var(--f-mark); font-weight:700; display:grid; place-items:center; font-size:15px}
+.steps b{display:block; font-family:var(--f-head)}
+.steps span{font-size:15px; color:var(--ink-2)}
+
+/* 頼み方の例・投稿文 */
+.prompt{margin-top:14px}
+.prompt-h{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px}
+.prompt-h h3{font-size:15.5px; font-weight:800}
+.ptext{margin:0; white-space:pre-wrap; font-family:var(--f-body); font-size:15px; line-height:1.8; background:var(--code-bg); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+button.copy{flex:none; font:inherit; font-size:13px; font-weight:700; color:var(--accent-ink); background:var(--surface); border:1px solid var(--accent); border-radius:999px; padding:5px 14px; cursor:pointer; min-height:34px}
+button.copy:hover{background:var(--accent-soft)}
+button.copy:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* コツ・見当たらないとき */
+.list{margin:0; padding-left:1.3em}
+.list li{margin-block:8px}
+.list li::marker{color:var(--accent)}
+.list b{font-family:var(--f-head)}
+
+/* 今週のチャレンジ */
+.challenge{background:var(--sun-soft); border-radius:16px; padding:20px 22px}
+.challenge .sec-h .num{color:var(--sun)}
+.challenge p{font-size:15.5px}
+
+/* 配信担当の方へ */
+.post{border-top:2px solid var(--ink); padding-top:26px}
+.post .sec-h .num{color:var(--ink-3)}
+
+/* 出典 */
+.sources ol{margin:0; padding-left:1.6em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px}
+.sources .pub{color:var(--ink-3)}
+
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top"><span class="no">No.00</span><p class="issue">2026/12/02号</p><span>試作号</span><span>READ ≈ 4 MIN</span></div>
+  <p class="brand">Copilot ちょいワザ通信</p>
+  <h1 class="feature">チャットの中に<wbr>「動く道具」を<wbr>作れる<small>App Blocks（アップ ブロックス）</small></h1>
+  <p class="lead">Copilot Chat に「〜を計算できるツールを作って」と頼むと、<b>数字を変えて試せる計算ツールや比較表が、会話の中にそのまま出てくる</b>ようになりました。答えを読むだけでなく、自分で動かして確かめられます。</p>
+</header>
+
+<section class="sec" id="info">
+  <div class="sec-h"><span class="num">01</span><h2>まずは基本情報</h2></div>
+  <div class="card">
+    <dl class="info">
+      <dt>使える場所</dt><dd>Microsoft 365 Copilot Chat（Web・Windows／Mac のアプリ・iPhone・Android）</dd>
+      <dt>使える人</dt><dd>Microsoft 365 Copilot のライセンスを持っている人。無料の Copilot Chat の利用者も対象です</dd>
+      <dt>提供状況</dt><dd><span class="st st-ga">一般提供（GA）</span>2026年10月下旬〜11月上旬に順次展開<br><span class="id">MC1545695 ／ RM577743</span></dd>
+      <dt>管理者の設定</dt><dd>不要（発表では「対応は不要」とされています）</dd>
+      <dt>日本語</dt><dd>発表には、対応言語についての記載はありません</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="what">
+  <div class="sec-h"><span class="num">02</span><h2>ひとことで言うと</h2></div>
+  <p>「答えの文章」ではなく「<b>触れる道具</b>」を返してもらえる機能です。計算ツール、ダッシュボード（数字をまとめて見る画面）、入力フォーム、計画表、比較ツールなどを、頼んだその場で会話の中に作ってくれます。</p>
+  <div class="ba">
+    <div class="before"><b>これまで</b>作ってもらったアプリは、チャットの横に開く別の画面で確認していました。</div>
+    <div class="after"><b>これから</b>会話の中にそのまま出てきて、チャットを離れずに数字を変えて試せます。</div>
+  </div>
+  <div class="demo" aria-label="App Blocks のイメージ">
+    <p class="demo-cap">▼ イメージ（このページで動かせる見本です。実際の画面とは見た目が違います）</p>
+    <p class="bubble">人数・時間・時給を入れると、会議のコストが出る計算ツールを作って</p>
+    <div class="blk">
+      <p class="blk-t">会議コスト計算ツール</p>
+      <div class="row"><label for="d-n">参加人数</label><input id="d-n" type="range" min="2" max="20" value="6"><output class="mono" id="o-n" for="d-n">6人</output></div>
+      <div class="row"><label for="d-m">会議の時間</label><input id="d-m" type="range" min="15" max="120" step="15" value="60"><output class="mono" id="o-m" for="d-m">60分</output></div>
+      <div class="row"><label for="d-w">時給（平均）</label><input id="d-w" type="range" min="1500" max="6000" step="500" value="3000"><output class="mono" id="o-w" for="d-w">3,000円</output></div>
+      <div class="res"><span>1回あたり <strong class="mono" id="r-1">18,000円</strong></span><span>毎週なら1年で <strong class="mono" id="r-y">936,000円</strong></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="scenes">
+  <div class="sec-h"><span class="num">03</span><h2>こんなときに便利</h2></div>
+  <div class="scenes">
+    <div class="card scene"><span class="who">営業・企画</span><h3>見積もりの「もしも」をその場で</h3><p>単価・数量・値引き率を変えると、合計金額と利益がすぐ変わる計算ツールに。打ち合わせ前の準備で、条件を何通りも試せます。</p></div>
+    <div class="card scene"><span class="who">総務・人事</span><h3>研修やイベントの計画づくり</h3><p>日数とテーマを入れると、時間配分の表が出てくるプランナーに。コマ数を変えたときの組み直しが楽になります。</p></div>
+    <div class="card scene"><span class="who">チームリーダー</span><h3>どの案にするかの比較</h3><p>3つの案を「費用・期間・手間」で比べる比較ツールに。重視する点を変えると順位が入れかわるので、話し合いの材料になります。</p></div>
+  </div>
+  <p class="note">※ 使い方のアイデアです。決まったひな形が用意されているわけではありません。</p>
+</section>
+
+<section class="sec" id="steps">
+  <div class="sec-h"><span class="num">04</span><h2>使い方は3ステップ</h2></div>
+  <ol class="steps">
+    <li><b>Copilot Chat を開く</b><span>Web、パソコンのアプリ、スマホのアプリのどれからでもかまいません。</span></li>
+    <li><b>「このチャットの中で使える◯◯を作って」と頼む</b><span>計算ツール・比較表・フォームなど、ほしい形をはっきり書きます。入力する項目と、出してほしい結果も添えます。</span></li>
+    <li><b>数字を変えて試し、直したいところは言葉で頼む</b><span>「グラフも付けて」「単位を千円にして」のように、追加の注文で仕上げていきます。</span></li>
+  </ol>
+</section>
+
+<section class="sec" id="prompts">
+  <div class="sec-h"><span class="num">05</span><h2>そのまま使える頼み方の例</h2></div>
+  <p>コピーして Copilot Chat に貼り付ければ、そのまま試せます。［　］の中は自分の仕事に合わせて変えてください。</p>
+  <div class="prompt">
+    <div class="prompt-h"><h3>① 会議のコストを計算する</h3><button class="copy" type="button" data-target="p1">コピー</button></div>
+    <pre class="ptext" id="p1">参加人数・会議の時間（分）・1人あたりの時給を入れると、会議1回のコストと、毎週続けた場合の1年分のコストが出る計算ツールを、このチャットの中で使える形で作ってください。数字はスライダーで変えられるようにしてください。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-h"><h3>② 3つの案を比べる</h3><button class="copy" type="button" data-target="p2">コピー</button></div>
+    <pre class="ptext" id="p2">次の3つの案を「費用・期間・手間」で比べる比較ツールを、このチャットの中で使える形で作ってください。重視する項目の重みを変えると、総合点と順位が変わるようにしてください。
+・A案：［費用・期間・手間を書く］
+・B案：［費用・期間・手間を書く］
+・C案：［費用・期間・手間を書く］</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-h"><h3>③ 研修の時間配分を考える</h3><button class="copy" type="button" data-target="p3">コピー</button></div>
+    <pre class="ptext" id="p3">［新人研修］の計画を立てたいです。研修の日数と1日のコマ数を入れると、次のテーマごとの時間配分が表で出るプランナーを、このチャットの中で使える形で作ってください。テーマ：［ビジネスマナー、社内システム、部署紹介、OJT］</pre>
+  </div>
+</section>
+
+<section class="sec" id="tips">
+  <div class="sec-h"><span class="num">06</span><h2>うまく使うコツと注意点</h2></div>
+  <ul class="list">
+    <li><b>形をはっきり言う。</b>「計算ツール」「比較表」「入力フォーム」など、ほしい道具の名前を入れると伝わりやすくなります。</li>
+    <li><b>入れる項目・出したい結果・単位を書く。</b>「人数と時間を入れて、金額を円で出す」のように書くと、思いどおりの形に近づきます。</li>
+    <li><b>計算は一度だけ手で確かめる。</b>かんたんな数字を入れて、電卓の答えと合うかを見てから使いましょう。見た目が整っていても、式がまちがっていることはありえます。</li>
+    <li><b>「その場で考えるための道具」と割り切る。</b>業務システムの代わりではありません。正式な数字は、これまでどおりの方法で残しましょう。</li>
+    <li><b>社外秘の数字は会社のルールに沿って。</b>チャットに入れてよい情報の範囲は、社内のルールに従ってください。</li>
+  </ul>
+</section>
+
+<section class="sec" id="notfound">
+  <div class="sec-h"><span class="num">07</span><h2>うまく出てこないときは</h2></div>
+  <ul class="list">
+    <li><b>ふつうの文章や表で返ってきた。</b>「このチャットの中で操作できるツールにしてください」ともう一度頼んでみましょう。</li>
+    <li><b>まだ届いていないかも。</b>展開は11月上旬に終わる予定とされていますが、組織によって届くのが遅れることがあります。</li>
+    <li><b>アプリを最新にする。</b>パソコンやスマホのアプリで出ないときは、アプリを更新するか、Web 版で試してみてください。</li>
+    <li><b>それでも出ないとき。</b>管理者の設定は不要とされている機能です。社内の Copilot の問い合わせ窓口に「App Blocks が使えない」と伝えてください。</li>
+  </ul>
+</section>
+
+<section class="sec challenge" id="challenge">
+  <div class="sec-h"><span class="num">TRY</span><h2>今週の5分チャレンジ</h2></div>
+  <p>いつも電卓や Excel でやっている「ちょっとした計算」を1つ思い浮かべて、ツールにしてもらいましょう。交通費の精算、残業時間の集計、イベントの予算など、何でもかまいません。できたら数字を2〜3回変えて、手で計算した答えと合っているか確かめてみてください。</p>
+</section>
+
+<section class="sec post" id="post">
+  <div class="sec-h"><span class="num">FOR SENDERS</span><h2>社内で紹介するときの文</h2></div>
+  <p>Teams やメールで紹介するときに、そのまま貼れる文です。</p>
+  <div class="prompt">
+    <div class="prompt-h"><h3>投稿用の文</h3><button class="copy" type="button" data-target="post-text">コピー</button></div>
+    <pre class="ptext" id="post-text">【Copilot ちょいワザ通信 No.00】チャットの中に「動く計算ツール」を作れるようになりました
+
+Copilot Chat に「人数と時間を入れると会議のコストが出る計算ツールを作って」のように頼むと、数字を変えて試せる計算ツールや比較表が、会話の中にそのまま出てきます（App Blocks という機能です）。11月上旬までに順次使えるようになっていて、追加の設定はいりません。
+
+今週は、いつも電卓や Excel でやっている小さな計算を1つ、ツールにしてみませんか？ 使い方と、コピーして使える頼み方の例はこちらです。
+https://tbtb-k.github.io/diary/pages/column_20261202.html</pre>
+  </div>
+</section>
+
+<section class="sec sources" id="sources">
+  <div class="sec-h"><span class="num">SOURCES</span><h2>出典</h2></div>
+  <ol>
+    <li><a href="https://mc.merill.net/message/MC1545695">MC1545695 App Blocks in M365 Copilot</a> <span class="pub">— Microsoft 365 メッセージセンター（公開アーカイブ）、2026-11-09</span></li>
+    <li><a href="https://mc.merill.net/message/RM577743">RM577743 Microsoft Copilot (Microsoft 365): App Blocks</a> <span class="pub">— Microsoft 365 ロードマップ（公開アーカイブ）、2026-11-06 更新</span></li>
+    <li><a href="https://microsoft.github.io/mwkorea/copilot/CopilotChatAppBlocks/">Copilot Chat의 App Blocks（韓国マイクロソフト モダンワークチームの解説）</a> <span class="pub">— ModernWork Korea、2026-10-26</span></li>
+  </ol>
+</section>
+
+<footer class="foot">
+  Copilot ちょいワザ通信 No.00｜公開情報をもとにまとめています。画面や提供時期は組織によって違うことがあります。使う前に出典もあわせて確認してください。
+</footer>
+
+</div>
+<script>
+(function(){
+  var yen = function(v){ return Math.round(v).toLocaleString("ja-JP") + "円"; };
+  var n = document.getElementById("d-n"), m = document.getElementById("d-m"), w = document.getElementById("d-w");
+  function calc(){
+    var one = n.value * (m.value / 60) * w.value;
+    document.getElementById("o-n").textContent = n.value + "人";
+    document.getElementById("o-m").textContent = m.value + "分";
+    document.getElementById("o-w").textContent = yen(w.value);
+    document.getElementById("r-1").textContent = yen(one);
+    document.getElementById("r-y").textContent = yen(one * 52);
+  }
+  if(n && m && w){ [n, m, w].forEach(function(el){ el.addEventListener("input", calc); }); calc(); }
+
+  document.querySelectorAll("button.copy").forEach(function(b){
+    b.addEventListener("click", function(){
+      var src = document.getElementById(b.dataset.target);
+      if(!src) return;
+      var text = src.textContent;
+      var done = function(ok){
+        b.textContent = ok ? "コピーしました" : "選んでコピーしてください";
+        setTimeout(function(){ b.textContent = "コピー"; }, 1800);
+      };
+      var fallback = function(){
+        var ok = false;
+        try{
+          var r = document.createRange(); r.selectNodeContents(src);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          ok = document.execCommand("copy"); s.removeAllRanges();
+        }catch(_){}
+        done(ok);
+      };
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+      }else{ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
