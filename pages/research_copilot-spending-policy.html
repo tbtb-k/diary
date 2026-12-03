@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Microsoft 365 Copilot の従量課金（Copilot Credits）を使うために必要な「支出ポリシー」とは何か、設定方法、部門が多い企業でのベストプラクティスを、2026/12/04 時点の公式情報にもとづいてまとめたページです。">
+<title>支出ポリシー入門：Copilotの従量課金を部門ごとに管理する</title>
+<style>
+body{margin:0}
+/* layout: 760px single column; same grammar as the event issues, blue accent */
+:root{
+  --bg:#FAFAFB;
+  --surface:#FFFFFF;
+  --ink:#17181C;
+  --ink-2:#4F535C;
+  --ink-3:#767B86;
+  --line:#E3E5EA;
+  --accent:#1F55C9;
+  --accent-ink:#1A47A8;
+  --accent-soft:#EEF3FD;
+  --cat-app:#C2410C;
+  --cat-studio:#6D3FC7;
+  --cat-iq:#0F766E;
+  --cat-admin:#1F55C9;
+  --cat-platform:#56651F;
+  --ok:#1F7A45; --ok-bg:#E6F4EB;
+  --roll:#2563A8; --roll-bg:#E6EFFA;
+  --pre:#8A5A00; --pre-bg:#FBF0D9;
+  --dev:#5B5550; --dev-bg:#EFECEA;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121317; --surface:#1A1C21; --ink:#EEF0F4; --ink-2:#BEC3CC; --ink-3:#8F95A0; --line:#2C2F36;
+    --accent:#7FA6FF; --accent-ink:#9DBBFF; --accent-soft:#16203A;
+    --cat-app:#F07A3A; --cat-studio:#B79CFF; --cat-iq:#5CC8B8; --cat-admin:#7FA6FF; --cat-platform:#AFC76A;
+    --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+    --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121317; --surface:#1A1C21; --ink:#EEF0F4; --ink-2:#BEC3CC; --ink-3:#8F95A0; --line:#2C2F36;
+  --accent:#7FA6FF; --accent-ink:#9DBBFF; --accent-soft:#16203A;
+  --cat-app:#F07A3A; --cat-studio:#B79CFF; --cat-iq:#5CC8B8; --cat-admin:#7FA6FF; --cat-platform:#AFC76A;
+  --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+  --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px; margin-inline:auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+p{text-wrap:pretty}
+
+/* masthead */
+.mast{padding-block:40px 20px; border-bottom:5px solid var(--accent); position:relative}
+.mast::after{content:""; position:absolute; left:0; right:0; bottom:-11px; border-bottom:1px solid var(--accent)}
+.mast-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; letter-spacing:.08em; color:var(--ink-3)}
+.wordmark{font-family:var(--f-mark); font-weight:800; font-size:clamp(2.6rem,10.5vw,4.4rem); line-height:1; letter-spacing:-.035em; margin:18px 0 6px}
+.wordmark b{color:var(--accent); font-weight:800}
+.issue-row{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px}
+.issue{font-family:var(--f-head); font-weight:700; font-size:1.25rem; margin:0}
+.period{font-size:13px; color:var(--ink-2); margin:0}
+.lede{margin:10px 0 0; color:var(--ink-2); font-size:15px}
+
+/* 3-line summary */
+.summary{margin-top:40px}
+.label{font-family:var(--f-head); font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--accent-ink); margin:0 0 10px}
+.summary ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.summary li{display:grid; grid-template-columns:22px 1fr; gap:8px; font-size:1.02rem; line-height:1.75; text-wrap:pretty}
+.summary li::before{content:""; width:10px; height:10px; margin-top:.62em; background:var(--accent); border-radius:1px; transform:rotate(45deg)}
+
+/* toc */
+.toc{margin-top:36px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding-block:14px}
+.toc ol{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 24px}
+.toc a{display:flex; align-items:center; gap:10px; padding:5px 0; color:var(--ink); text-decoration:none; font-size:15px}
+.toc a:hover{color:var(--accent)}
+.toc .dot{width:9px; height:9px; border-radius:50%; background:var(--c, var(--ink-3)); flex:none}
+.toc .n{margin-left:auto; font-size:12px; color:var(--ink-3)}
+@media (max-width:560px){.toc ol{grid-template-columns:1fr}}
+
+/* sections */
+.sec{margin-top:56px; scroll-margin-top:16px}
+.sec-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding-bottom:10px; border-bottom:2px solid var(--cat)}
+.sec-tag{font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--surface); background:var(--cat); padding:2px 8px; border-radius:3px}
+.sec-head h2{font-family:var(--f-head); font-size:1.35rem; line-height:1.4; margin:0; text-wrap:balance}
+.sec-head .count{margin-left:auto; font-size:12px; color:var(--ink-3)}
+.sec-note{font-size:14px; color:var(--ink-2); margin:12px 0 0}
+.sec > p.body{margin:16px 0 0}
+
+/* overview diagram */
+.map{margin-top:18px; display:grid; gap:10px}
+.map-row{border:1px solid var(--line); border-radius:8px; background:var(--surface); padding:12px 14px}
+.map-cap{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:0 0 8px; font-family:var(--f-head); font-size:13px; font-weight:700; color:var(--ink-2)}
+.map-cap small{font-weight:400; color:var(--ink-3); font-size:12px}
+.modes{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.mode{border-radius:6px; background:var(--bg); border:1px solid var(--line); border-top:3px solid var(--cat-app); padding:8px 10px; min-width:0}
+.mode b{display:block; font-family:var(--f-mark); font-size:15px; line-height:1.3}
+.mode span{display:block; font-size:12.5px; color:var(--ink-2); line-height:1.5; margin-top:2px}
+.mode i{display:inline-block; font-style:normal; font-size:11px; margin-top:6px; padding:0 7px; border-radius:999px}
+.iqs{display:flex; flex-wrap:wrap; gap:6px}
+.iqs span{font-size:12.5px; padding:2px 10px; border-radius:999px; border:1px solid var(--line); background:var(--bg)}
+.map-split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+.map-row.iq{border-left:4px solid var(--cat-iq)}
+.map-row.admin{border-left:4px solid var(--cat-admin)}
+.map-row.studio{border-left:4px solid var(--cat-studio)}
+.map-row p{margin:0; font-size:13.5px; color:var(--ink-2); line-height:1.7}
+@media (max-width:560px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))} .map-split{grid-template-columns:1fr}}
+
+/* status legend */
+.legend{margin:18px 0 0; padding:12px 14px; border-radius:8px; background:var(--accent-soft); font-size:13.5px; line-height:1.75}
+.legend p{margin:0 0 6px; font-family:var(--f-head); font-weight:700; color:var(--accent-ink); font-size:12.5px; letter-spacing:.06em}
+.legend ul{list-style:none; margin:0; padding:0; display:grid; gap:4px}
+.legend li{display:grid; grid-template-columns:8.5em minmax(0,1fr); gap:8px; align-items:baseline}
+@media (max-width:560px){.legend li{grid-template-columns:1fr; gap:0}}
+
+/* numbers */
+.stats{list-style:none; margin:18px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.stats li{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 12px 10px; min-width:0}
+.stats .v{display:block; font-family:var(--f-mark); font-weight:800; font-size:1.6rem; line-height:1.15; color:var(--accent-ink); font-variant-numeric:tabular-nums}
+.stats .v small{font-size:.6em; font-weight:700; margin-left:2px}
+.stats .k{display:block; font-size:12.5px; color:var(--ink-2); line-height:1.55; margin-top:6px}
+.stats .s{display:block; font-size:11px; color:var(--ink-3); margin-top:4px}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* items */
+.item{padding-block:26px; border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:12px}
+.date{font-family:var(--f-mono); color:var(--ink-2); font-variant-numeric:tabular-nums}
+.st{display:inline-flex; align-items:center; gap:6px; padding:1px 9px; border-radius:999px; font-weight:700; font-size:11.5px; letter-spacing:.03em}
+.st::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+.st-ok{color:var(--ok); background:var(--ok-bg)}
+.st-roll{color:var(--roll); background:var(--roll-bg)}
+.st-pre{color:var(--pre); background:var(--pre-bg)}
+.st-dev{color:var(--dev); background:var(--dev-bg)}
+.st-note{color:var(--ink-2); background:transparent; border:1px solid var(--line)}
+.id{font-family:var(--f-mono); font-size:11px; color:var(--ink-3); border:1px solid var(--line); padding:0 6px; border-radius:3px}
+.item h3{font-family:var(--f-head); font-size:1.13rem; line-height:1.55; margin:8px 0 12px; text-wrap:balance}
+.rows{margin:0; display:grid; gap:10px}
+.rows > div{display:grid; grid-template-columns:9.6em minmax(0,1fr); gap:2px 16px}
+.rows dt{font-family:var(--f-head); font-size:12.5px; font-weight:700; color:var(--ink-3); padding-top:.2em; letter-spacing:.02em}
+.rows dd{margin:0; text-wrap:pretty; min-width:0}
+.rows dd ul{margin:0; padding-left:1.2em}
+.rows dd li{margin-block:3px}
+.rows .field{background:var(--accent-soft); border-radius:6px; padding:10px 12px; margin-top:2px}
+.rows .field dt{color:var(--accent-ink)}
+.src{margin:12px 0 0; font-size:12.5px; color:var(--ink-3); line-height:1.7}
+.src a{word-break:break-word}
+@media (max-width:560px){.rows > div{grid-template-columns:1fr}}
+
+/* japan notes */
+.notes{margin-top:56px; border:1px dashed var(--ink-3); border-radius:8px; padding:18px 18px 10px; scroll-margin-top:16px}
+.notes h2{font-family:var(--f-head); font-size:1.15rem; margin:0 0 4px}
+.notes ol{margin:10px 0 0; padding-left:1.4em; display:grid; gap:8px; font-size:15px}
+.notes li::marker{font-family:var(--f-mono); color:var(--accent-ink); font-weight:700}
+
+/* term */
+.term{margin-top:56px; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:4px; padding:22px 22px 18px; scroll-margin-top:16px}
+.term .word{font-family:var(--f-head); font-size:1.5rem; font-weight:700; margin:0; line-height:1.4}
+.term .yomi{font-size:13px; color:var(--ink-3); margin:0 0 14px}
+.term h3{font-family:var(--f-head); font-size:13px; letter-spacing:.06em; color:var(--accent-ink); margin:16px 0 4px}
+.term p{margin:0}
+.term ul{margin:0; padding-left:1.2em}
+.term li{margin-block:4px}
+.say{margin-top:14px; padding:12px 14px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 6px 6px 0}
+
+/* schedule */
+.sched{list-style:none; margin:14px 0 0; padding:0}
+.sched li{display:grid; grid-template-columns:9.5em minmax(0,1fr); gap:4px 16px; padding-block:12px; border-bottom:1px solid var(--line)}
+.sched .when{font-family:var(--f-mono); font-size:13.5px; color:var(--accent-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.sched .what b{font-family:var(--f-head)}
+.sched .what small{display:block; color:var(--ink-3); font-size:12.5px}
+@media (max-width:560px){.sched li{grid-template-columns:1fr}}
+
+/* sources */
+.sources ol{margin:14px 0 0; padding-left:1.8em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px; padding-left:4px}
+.sources li::marker{font-family:var(--f-mono); color:var(--ink-3)}
+.sources .pub{color:var(--ink-3)}
+.sources a{word-break:break-word}
+
+.back{display:inline-block; margin-top:14px; font-size:12.5px; color:var(--ink-3); text-decoration:none}
+.back:hover{color:var(--accent)}
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+/* spending-policy memo additions */
+:root{ --warn:#B4470B; --warn-bg:#FDEFE3; --tip:#0F766E; --tip-bg:#E2F3F0; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --warn:#F59A5B; --warn-bg:#2E1C10; --tip:#5CC8B8; --tip-bg:#10282A; } }
+:root[data-theme="dark"]{ --warn:#F59A5B; --warn-bg:#2E1C10; --tip:#5CC8B8; --tip-bg:#10282A; }
+
+.wordmark.jp{font-family:var(--f-head); font-size:clamp(2.2rem,9vw,3.6rem); letter-spacing:-.02em}
+.sec h3.sub{font-family:var(--f-head); font-size:1.08rem; line-height:1.55; margin:30px 0 8px; padding-left:10px; border-left:4px solid var(--cat)}
+.sec p{margin:12px 0 0}
+.sec ul.plain{margin:10px 0 0; padding-left:1.3em}
+.sec ul.plain li{margin-block:5px}
+
+/* analogy & callouts */
+.callout{margin:16px 0 0; padding:12px 14px; border-radius:8px; background:var(--accent-soft); font-size:15px; line-height:1.8}
+.callout b.h{display:block; font-family:var(--f-head); font-size:12.5px; letter-spacing:.06em; color:var(--accent-ink); margin-bottom:2px}
+.callout.warn{background:var(--warn-bg)} .callout.warn b.h{color:var(--warn)}
+.callout.tip{background:var(--tip-bg)} .callout.tip b.h{color:var(--tip)}
+
+/* four things a policy decides */
+.four{list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.four li{background:var(--surface); border:1px solid var(--line); border-top:3px solid var(--cat); border-radius:8px; padding:10px 12px; min-width:0}
+.four b{display:block; font-family:var(--f-head); font-size:15px}
+.four small{display:block; font-family:var(--f-mono); font-size:11px; color:var(--ink-3); letter-spacing:.06em}
+.four span{display:block; font-size:13.5px; color:var(--ink-2); line-height:1.65; margin-top:4px}
+@media (max-width:560px){.four{grid-template-columns:1fr}}
+
+/* tables */
+.tbl-wrap{margin-top:14px; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:8px; background:var(--surface)}
+table.tbl{border-collapse:collapse; width:100%; min-width:560px; font-size:13.5px; line-height:1.65}
+.tbl th,.tbl td{padding:9px 11px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+.tbl thead th{font-family:var(--f-head); font-size:12.5px; color:var(--ink-2); background:var(--bg); white-space:nowrap}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td b{font-family:var(--f-head)}
+.tbl tbody th{min-width:6.5em; font-family:var(--f-head); font-size:12.5px; color:var(--ink-2); background:var(--bg)}
+.tbl .mono{font-size:12.5px}
+.tbl-note{margin:8px 0 0; font-size:12.5px; color:var(--ink-3)}
+@media (max-width:600px){.tbl-wrap::before{content:"← 表は横にスクロールできます →"; display:block; position:sticky; left:0; width:max-content; font-size:11.5px; color:var(--ink-3); padding:6px 11px 0}}
+
+/* steps */
+.steps{list-style:none; margin:16px 0 0; padding:0; counter-reset:st}
+.steps > li{position:relative; padding:0 0 18px 44px; counter-increment:st}
+.steps > li::before{content:counter(st); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%; background:var(--cat); color:var(--surface); font-family:var(--f-mark); font-weight:800; display:grid; place-items:center; font-size:15px}
+.steps > li::after{content:""; position:absolute; left:14px; top:34px; bottom:4px; width:2px; background:var(--line)}
+.steps > li:last-child::after{display:none}
+.steps h4{font-family:var(--f-head); font-size:1.02rem; margin:2px 0 4px; line-height:1.5}
+.steps .where{display:inline-block; font-family:var(--f-mono); font-size:12px; color:var(--accent-ink); background:var(--accent-soft); padding:1px 8px; border-radius:4px; margin:2px 0 6px; word-break:break-word}
+.steps ul{margin:4px 0 0; padding-left:1.2em; font-size:15px}
+.steps ul li{margin-block:4px}
+.steps p{margin:6px 0 0; font-size:15px}
+
+/* precedence example */
+.flow{margin-top:14px; display:grid; gap:8px}
+.flow .row{display:grid; grid-template-columns:7.5em minmax(0,1fr); gap:10px; align-items:start; background:var(--surface); border:1px solid var(--line); border-left-width:4px; border-radius:8px; padding:10px 12px}
+.flow .tag{font-family:var(--f-head); font-weight:700; font-size:12.5px; color:var(--cat); padding-top:2px}
+.flow .row p{margin:0; font-size:14.5px; line-height:1.7}
+.flow .row.ok{border-left:4px solid var(--ok)} .flow .row.ng{border-left:4px solid var(--warn)}
+@media (max-width:560px){.flow .row{grid-template-columns:1fr; gap:2px}}
+
+/* best practices */
+.bp{list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; counter-reset:bp}
+.bp > li{min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:14px 16px 12px; counter-increment:bp}
+.bp h4{font-family:var(--f-head); font-size:1.03rem; line-height:1.55; margin:0 0 6px; display:flex; gap:10px; align-items:baseline}
+.bp h4::before{content:counter(bp, decimal-leading-zero); font-family:var(--f-mono); font-size:12px; color:var(--surface); background:var(--cat); padding:1px 7px; border-radius:3px; flex:none}
+.bp p{margin:4px 0 0; font-size:15px}
+.bp .why{margin-top:8px; font-size:13px; color:var(--ink-2); border-top:1px dashed var(--line); padding-top:6px}
+.bp .why b{color:var(--ink-3); font-family:var(--f-head); font-size:12px; letter-spacing:.04em; margin-right:4px}
+
+/* Q&A */
+.qa{margin-top:14px; display:grid; gap:8px}
+.qa details{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:0 14px}
+.qa summary{cursor:pointer; padding:11px 0; font-family:var(--f-head); font-weight:700; font-size:15px; line-height:1.6; list-style:none; display:flex; gap:8px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"Q"; font-family:var(--f-mark); color:var(--accent-ink); flex:none}
+.qa details[open] summary{border-bottom:1px dashed var(--line)}
+.qa .a{padding:10px 0 12px; font-size:15px}
+.qa .a p{margin:0}
+.qa summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+
+/* fact / recommendation / inference labels */
+.lb{display:inline-block; font-family:var(--f-head); font-size:11px; font-weight:700; line-height:1.6; padding:0 7px; border-radius:4px; vertical-align:2px; white-space:nowrap}
+.lb-fact{color:var(--ok); background:var(--ok-bg)}
+.lb-rec{color:var(--tip); background:var(--tip-bg)}
+.lb-guess{color:var(--pre); background:var(--pre-bg)}
+.bp h4 .lb{margin-left:auto; flex:none}
+.order{margin:12px 0 0; padding-left:1.6em; display:grid; gap:4px}
+.order li::marker{font-family:var(--f-mono); color:var(--cat); font-weight:700}
+.notes li .lb{margin-left:4px}
+.legend.lbs li{grid-template-columns:5em minmax(0,1fr)}
+@media (max-width:560px){.legend.lbs li{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top mono"><span>COPILOT COST MANAGEMENT · SPENDING POLICY</span><span>READ ≈ 25 MIN（冒頭だけなら2分）</span></div>
+  <h1 class="wordmark jp"><b>支出</b>ポリシー入門</h1>
+  <div class="issue-row">
+    <p class="issue">しくみ・設定方法・部門が多い企業での設計のコツ</p>
+    <p class="period mono">2026/12/04 時点の公式情報にもとづく</p>
+  </div>
+  <p class="lede">「Coworkを使いたいのに使えない」「支出ポリシーがないと動かない」という話の正体を、管理者でなくても読めるように整理しました。前半で仕組みと設定手順を、後半で部門が多い企業での設計のコツをまとめています。Microsoftの公式情報にもとづく事実と、筆者のおすすめ・推測は、ラベルで分けて書いています。</p>
+</header>
+
+<section class="summary" aria-labelledby="sum-h">
+  <p class="label" id="sum-h">まずはこの3行</p>
+  <ul>
+    <li><span><b>支出ポリシー（Spending policy）</b>は、Copilot Creditsを使う従量課金の機能（Cowork、Code、Autopilotなど）について、「だれが・どの機能を・月にいくらまで・どの財布で」使えるかを決めるルールです。1つもないと、Copilotライセンスを持っていても従量課金の機能は使えません。</span></li>
+    <li><span>設定場所は <b>Microsoft 365 管理センター ＞ Copilot ＞ Cost management</b>。最初に「Get Started」で既定のポリシーを有効にし、その後セキュリティグループごとにポリシーを足していきます。新しく作れるのはグローバル管理者と課金管理者だけです。</span></li>
+    <li><span>部門が多い企業では、<b>「部門ごとのセキュリティグループ＋部門ごとのポリシー（必要なら部門ごとの請求先）」</b>が基本形です。1人が複数のポリシーに入ると、上限は合算されず「1人あたりの上限が最も高い1つ」だけが効くので、重ならない設計にしましょう。</span></li>
+  </ul>
+</section>
+
+<div class="legend lbs">
+  <p>このページのラベル</p>
+  <ul>
+    <li><span><span class="lb lb-fact">公式</span></span><span>Microsoft Learn やメッセージセンターに書かれている事実です。</span></li>
+    <li><span><span class="lb lb-rec">推奨</span></span><span>公式のルールをもとにした、筆者のおすすめの進め方です。</span></li>
+    <li><span><span class="lb lb-guess">推測</span></span><span>公式に明記がなく、仕組みから考えた見立てです。実際の画面で確かめてください。</span></li>
+  </ul>
+</div>
+
+<nav class="toc" aria-label="目次">
+  <ol>
+    <li><a href="#what" style="--c:var(--cat-admin)"><span class="dot"></span>支出ポリシーとは</a></li>
+    <li><a href="#diff" style="--c:var(--cat-platform)"><span class="dot"></span>似ている3つの仕組みの違い</a></li>
+    <li><a href="#roles" style="--c:var(--cat-studio)"><span class="dot"></span>必要な管理者ロール</a></li>
+    <li><a href="#setup" style="--c:var(--cat-iq)"><span class="dot"></span>設定手順</a></li>
+    <li><a href="#overlap" style="--c:var(--cat-app)"><span class="dot"></span>重なったとき・異動したとき</a></li>
+    <li><a href="#bp" style="--c:var(--cat-iq)"><span class="dot"></span>多部門企業のベストプラクティス<span class="n mono">12項目</span></a></li>
+    <li><a href="#pitfall"><span class="dot"></span>よくある落とし穴<span class="n mono">10項目</span></a></li>
+    <li><a href="#monitor" style="--c:var(--cat-admin)"><span class="dot"></span>使い方を見る・見直す</a></li>
+    <li><a href="#faq" style="--c:var(--cat-studio)"><span class="dot"></span>よくある質問</a></li>
+    <li><a href="#next" style="--c:var(--accent)"><span class="dot"></span>これからの予定</a></li>
+    <li><a href="#sources"><span class="dot"></span>出典一覧</a></li>
+  </ol>
+</nav>
+
+<!-- ============ WHAT ============ -->
+<section class="sec" id="what" style="--cat:var(--cat-admin)">
+  <header class="sec-head"><span class="sec-tag">Basics</span><h2>支出ポリシーとは</h2></header>
+  <p class="body">2026年9月に発表された新しい料金の考え方（MC1479276）では、Copilotの費用は「2本立て」です <span class="lb lb-fact">公式</span>。毎日の仕事で使うAIは定額のライセンスで、長い時間をかけて任せる高度なAIは使った分だけの従量課金で払います。</p>
+
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col"></th><th scope="col">ユーザーサブスクリプションライセンス（USL）</th><th scope="col">従量課金（UBB）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">何の費用か</th><td>毎日のAI（会議の要約、文書の下書き、分析など）。Autoでのモデル選択も含みます</td><td>高度なAI（Cowork、Code、Autopilot、SharePointの新しいエージェント的な作業、新しいフロンティアモデルなど）</td></tr>
+        <tr><th scope="row">払い方</th><td>1人あたりの月額（定額）</td><td>使った分だけ <b>Copilot Credits</b> を消費</td></tr>
+        <tr><th scope="row">使えるようになる条件</th><td>ライセンスを割り当てる</td><td>USL ＋ <b>支出ポリシー</b> ＋ 支払いに使えるクレジット（請求方法）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tbl-note">出典：Understanding the USL and UBB（Microsoft Learn）／MC1479276。UBBの機能を使うにはUSLも必要、と説明されています。</p>
+
+  <p><b>支出ポリシー（Spending policy）</b>は、このうち従量課金の側を管理するルールです。管理者がポリシーを1つも作っていない組織では、Copilotライセンスを持っている人でも従量課金の機能は使えません <span class="lb lb-fact">公式</span>。2027年1月末からは、ライセンスを持つ人にはCowork・Code・Autopilotの入口が既定で見えるようになりますが、ポリシーがない人には「アクセスを申請」か「詳細を見る」の案内が出るだけで、勝手に使えるようになったり課金が始まったりはしません（MC1546354）。</p>
+
+  <div class="callout">
+    <b class="h">たとえるなら：法人カードの利用ルール</b>
+    Copilotライセンスは定額の「社員食堂パス」、従量課金の機能は都度払いの「お店」です。支出ポリシーは、そのお店で使える法人カードに付けるルールで、「だれが持つか」「どのお店で使えるか」「月いくらまでか」「どの部署の口座から引き落とすか」を決めます。カードを配られていない人は、お店の前まで来ても支払いができません。
+  </div>
+
+  <h3 class="sub">1つのポリシーで決める4つのこと</h3>
+  <ul class="four">
+    <li><small>SCOPE</small><b>対象（だれが）</b><span>ユーザー（セキュリティグループ単位）か、Copilot Studioのエージェント・環境。</span></li>
+    <li><small>AGENTS AND SERVICES</small><b>サービス（なにに）</b><span>Cowork、Codeなど、このポリシーでクレジットを使ってよい機能。</span></li>
+    <li><small>LIMITS AND ALERTS</small><b>上限（いくらまで）</b><span>ポリシー全体の月の上限と、1人あたりの月の上限。近づいたらメールで通知。</span></li>
+    <li><small>BILLING METHOD</small><b>請求方法（どの財布で）</b><span>どのAzureサブスクリプション（や前払い分）から払うか。</span></li>
+  </ul>
+  <p class="sec-note">Coworkを対象にしたポリシーでは、これに加えて「使えるAIモデルの組み合わせ（モデルテンプレート）」も選べます。</p>
+
+  <h3 class="sub">「配る」のではなく「上限を決める」仕組み</h3>
+  <p>公式ドキュメントは、支出ポリシーを「limit-based（上限型）」の仕組みだと説明しています <span class="lb lb-fact">公式</span>。部署にクレジットを前もって配ったり確保したりするものではなく、「ここまでなら使ってよい」という天井を決めるものです。そのため、ポリシーを作っただけで費用が確定するわけではなく、実際に使った分が請求されます。ポリシーを削除しても、クレジットが戻ったりリセットされたりはしません。</p>
+  <p>上限に達した人は、その月の残りの期間は対象の機能が使えなくなり、翌月1日にリセットされます <span class="lb lb-fact">公式</span>。本人は管理者に「クレジットの追加」を申請できます。</p>
+  <p class="sec-note">Power Platform 管理センターの「容量の割り当て」は、環境ごとにクレジットを実際に配る仕組みで、考え方が違います。詳しくは<a href="research_power-platform-credit-allocation.html">Power Platformのクレジットは環境間で付け替えられる？</a>をご覧ください。</p>
+
+  <h3 class="sub">対象になる主なサービス（2026/12/04時点）</h3>
+  <ul class="plain">
+    <li><b>Copilotアプリの高度な機能</b>：Cowork、Code、Autopilot、SharePointとOneDriveの高度な作業、Copilot ChatやOfficeで従量課金のモデルを使う場合</li>
+    <li><b>アプリやエージェントから使うもの</b>：Work IQ API、Copilot Managed Runtime（アプリの実行）、Copilot Agents with Work IQ、Windows 365 Agent、Sales Development agent</li>
+    <li><b>Teamsなどの機能</b>：Teams Phone Agent、逐次通訳、Intelligent Call Delegation、ClipchampのCopilot動画作成、Opal ほか</li>
+    <li><b>Copilot Studio</b>：自分で切り替えた（オプトインした）環境・エージェントだけが対象</li>
+  </ul>
+  <p class="sec-note">対象は順次増えます。Cowork・Code・SharePoint/OneDriveの高度な作業は、Copilotライセンスが必要と明記されています（Microsoft Learnの対象サービス一覧より）。</p>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ DIFF ============ -->
+<section class="sec" id="diff" style="--cat:var(--cat-platform)">
+  <header class="sec-head"><span class="sec-tag">Not the same</span><h2>似ている3つの仕組みの違い</h2></header>
+  <p class="body">「ポリシー」「従量課金」という言葉は、管理画面の3か所に出てきます。名前は似ていますが、対象も設定する場所も別物です。社内で話すときは、どれのことかをはっきりさせましょう。</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col"></th><th scope="col">① 支出ポリシー</th><th scope="col">② 従量課金の「課金ポリシー」</th><th scope="col">③ Copilot Studioの課金プラン・容量割り当て</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">設定する場所</th><td>Microsoft 365 管理センター ＞ Copilot ＞ Cost management</td><td>Microsoft 365 管理センター ＞ Billing ＞ Pay-as-you-go</td><td>Power Platform 管理センター</td></tr>
+        <tr><th scope="row">主な対象</th><td>Cowork、Code、Autopilot、Work IQ APIなど（このページの話）</td><td>ライセンスのない人がCopilot Chatで使うエージェント、SharePointエージェント、Retrieval API（プレビュー）</td><td>Copilot Studioのエージェント（環境ごと）</td></tr>
+        <tr><th scope="row">決めること</th><td>対象・サービス・上限・請求方法</td><td>請求先のAzureサブスクリプションと対象ユーザー、予算</td><td>従量課金プランの紐づけと、前払いクレジットの環境への割り当て</td></tr>
+        <tr><th scope="row">関係</th><td colspan="3">③の環境は、①のリソースベースのポリシーに移すこともできます（オプトイン）。移した環境では、③の割り当てと課金プランは効かなくなります <span class="lb lb-fact">公式</span>。②は今のところ①とは別の画面で管理します。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tbl-note">Microsoft 365 BackupやSharePointの追加ストレージなど、Copilot以外の従量課金も②の画面（Billing ＞ Pay-as-you-go）で管理します。</p>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ ROLES ============ -->
+<section class="sec" id="roles" style="--cat:var(--cat-studio)">
+  <header class="sec-head"><span class="sec-tag">Roles</span><h2>必要な管理者ロール</h2></header>
+  <p class="body">「作る」「直す」「見る」で必要なロールが違います <span class="lb lb-fact">公式</span>。Microsoftは、できるだけ権限の小さいロールを使うよう勧めています。</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">ロール</th><th scope="col">できること</th></tr></thead>
+      <tbody>
+        <tr><td><b>グローバル管理者</b>・<b>課金管理者</b><br><span class="mono">Global / Billing administrator</span></td><td>最初の有効化（Get Started）、ポリシーの新規作成、請求方法の追加・選択・変更、ポリシーごとの請求方法の上書き。M365管理センターからのAzureサブスクリプション新規作成はグローバル管理者のみ</td></tr>
+        <tr><td><b>AI管理者</b>・<b>ライセンス管理者</b><br><span class="mono">AI / License administrator</span></td><td>既存ポリシーの編集（対象・サービス・上限・アラートなど）。新規作成はできません</td></tr>
+        <tr><td><b>AI閲覧者</b>・<b>グローバル閲覧者</b>など<br><span class="mono">AI Reader / Global Reader</span></td><td>消費ダッシュボードとレポートの閲覧のみ。経理や部門の担当者に向いています</td></tr>
+        <tr><td><b>グローバル管理者</b></td><td>「従量課金の機能を申請できる人」の設定（Copilot ＞ Settings）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tbl-note">Copilot Studioを移す場合、公式は「Power Platform管理者 → AI管理者」「環境管理者 → AI閲覧者」の割り当てを目安として示しています。Power Platform側のロールが自動でMicrosoft 365のロールになるわけではありません。</p>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section class="sec" id="setup" style="--cat:var(--cat-iq)">
+  <header class="sec-head"><span class="sec-tag">How to</span><h2>設定手順</h2></header>
+  <p class="body">ボタンの名前は英語表示を基本にし、日本語版のMicrosoft Learnでの訳を（ ）で添えています。実際の画面の日本語表示は、時期や言語設定によって違うことがあります。</p>
+
+  <h3 class="sub">始める前に用意するもの</h3>
+  <ul class="plain">
+    <li><b>請求先のAzureサブスクリプション</b>：Copilot Creditsの請求先です。なければMicrosoft 365 管理センターから作れます（グローバル管理者が必要）。</li>
+    <li><b>MACC（Azureの利用コミット）がある会社</b>：コミットを含む請求アカウントに紐づいたサブスクリプションを選ばないと、利用額がコミットに数えられないことがあります <span class="lb lb-fact">公式</span>。</li>
+    <li><b>CSP（パートナー経由）の会社</b>：パートナーの請求アカウントに紐づいたサブスクリプションを使います。</li>
+    <li><b>対象者のセキュリティグループ</b>：特定の人だけを対象にするには、Microsoft Entraのセキュリティグループが必要です。</li>
+    <li><b>前払い分（あれば）</b>：Copilot Creditの事前購入プラン（P3）や、Copilot Studioの容量パック。</li>
+  </ul>
+
+  <h3 class="sub">A. 最初の1回：既定のポリシーを有効にする</h3>
+  <ol class="steps">
+    <li>
+      <h4>Cost managementを開く</h4>
+      <span class="where">Microsoft 365 管理センター ＞ Copilot ＞ Cost management（コスト管理）</span>
+      <p>グローバル管理者か課金管理者でサインインします。</p>
+    </li>
+    <li>
+      <h4>Get Started（開始する）を選ぶ</h4>
+      <p>「Activate the default spending policy for your organization」（組織の既定の支出ポリシーを有効にする）という横のパネルが開きます。</p>
+    </li>
+    <li>
+      <h4>Billing method（請求方法）を選ぶ</h4>
+      <ul>
+        <li>組織の既定のサブスクリプションを選びます。後から作るポリシーでも、これが既定で使われます。</li>
+        <li>P3が付いたサブスクリプションがあれば自動で選ばれ、容量パックが見つかればそれが既定になります。</li>
+        <li>払う順番は「容量パック → P3 → 従量課金」です。前払い分を使い切ると、自動で従量課金に切り替わって使い続けられます <span class="lb lb-fact">公式</span>。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>上限を決める</h4>
+      <ul>
+        <li><b>ポリシー全体の月の上限</b>：「Don't limit monthly spending」（制限しない）か「Limit monthly spending」（制限する）を選びます。</li>
+        <li><b>1人あたりの月の上限</b>（任意）：1人がクレジットを使い切ってしまうのを防ぐため、公式も設定を検討するよう勧めています。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>Define alerts（アラートの定義）</h4>
+      <ul>
+        <li>使用量がしきい値（クレジット数か%）に達したときにメールを受け取る人を選びます。超えると、月がリセットされるかポリシーを変えるまで毎日届きます。</li>
+        <li>1人あたりの上限を決めた場合は、本人向けの通知のしきい値も設定できます。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>Auto-apply new services（新しいサービスの自動適用）を確認する</h4>
+      <p>既定でオンです。オンのままだと、Microsoftが今後追加する対応サービスやエージェントが、自動でこのポリシーの対象に加わります。新しいサービスは確認してから追加したい場合はオフにします。</p>
+    </li>
+    <li>
+      <h4>対象を確認して Activate（アクティブ化）</h4>
+      <p>何もしなければ<b>組織全体・すべてのユーザー</b>が対象になります。特定のグループやサービスに絞りたいときは、先に「Customize setup configuration」（セットアップ構成のカスタマイズ）を選びます。Activateのあと「Manage Configuration」（構成の管理）を選ぶと、Configuration（構成）タブに移ります。</p>
+    </li>
+  </ol>
+  <div class="callout warn">
+    <b class="h">ここが大事</b>
+    既定のポリシーに設定した上限は、会社全体の上限ではありません。後から作るポリシーはそれぞれ独立した上限を持ち、既定のポリシーの上限を引き継ぎません <span class="lb lb-fact">公式</span>。会社全体で最大いくらになるかは、すべてのポリシーの上限を足して考える必要があります。
+  </div>
+
+  <h3 class="sub">B. 部門ごとのポリシーを追加する（IDベース）</h3>
+  <ol class="steps">
+    <li>
+      <h4>+ Add spending policy</h4>
+      <span class="where">Cost management ＞ Configuration（構成）タブ</span>
+      <p>ポリシーはいくつでも作れます。</p>
+    </li>
+    <li>
+      <h4>Policy scope（対象）</h4>
+      <ul>
+        <li>名前を付け、スコープに <b>Identity</b>（IDベース）を選びます。</li>
+        <li>既定は「All users」（すべてのユーザー）。部門に絞るなら「Specific groups」（特定のグループ）に切り替え、グループを選びます。複数選べます。</li>
+        <li>特定の人を入れるには、その人を<b>セキュリティグループに入れてから</b>グループを選ぶしかありません <span class="lb lb-fact">公式</span>。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>Select agents and services（エージェントとサービス）</h4>
+      <p>このポリシーでクレジットを使ってよい機能にチェックを入れます。Auto-apply new servicesもここで決めます。</p>
+    </li>
+    <li>
+      <h4>Set limits and alerts（上限とアラート）</h4>
+      <ul>
+        <li>1人あたりの月の上限は、<b>月2,000クレジット以上</b>が目安として示されています。</li>
+        <li>ポリシー全体の上限は、対象になる人数に対して最低ラインを満たす必要があります。最低ラインを下回る上限は保存できず、最低ラインは満たすが目安より低い場合は、保存はできますが、より良い上限が提案されます <span class="lb lb-fact">公式</span>。</li>
+        <li>ポリシーのアラートと、本人向けの通知を設定します。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>Model templates（モデルテンプレート）※Coworkを選んだときだけ</h4>
+      <ul>
+        <li>「Apply model selection automatically」（Microsoftに最適なモデルを選ばせる）か、「Customize model selection」（使うモデルの組み合わせを選ぶ）を選びます。</li>
+        <li>テンプレートは2つ以上のモデルを含める必要があり、「Required」のモデルは外せません。複数のポリシーで使い回せます。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>Select billing method（請求方法）</h4>
+      <p>既定では、既定のポリシーと同じ請求方法が入ります。グローバル管理者か課金管理者なら「Change」で上書きでき、<b>部門ごとに別のAzureサブスクリプションへ請求する</b>ことができます <span class="lb lb-fact">公式</span>。あとから変えても、対象や上限などの設定はそのまま残ります。</p>
+    </li>
+    <li>
+      <h4>確認して Create spending policy</h4>
+      <p>対象・上限・通知・サービス・自動適用・請求方法を確認して作成します。作ったポリシーは、対象の人にすぐ適用されます。</p>
+    </li>
+  </ol>
+
+  <h3 class="sub">C. 「使いたい」と申請できる人を決める</h3>
+  <ol class="steps">
+    <li>
+      <h4>申請の可否を設定する</h4>
+      <span class="where">Copilot ＞ Settings ＞ All Settings ＞ Access to usage-based billing experiences</span>
+      <ul>
+        <li>「Choose who can request a spending policy」で、<b>All users</b>（既定）／<b>Specific users and groups</b>／<b>No users</b> から選びます。No usersにすると、申請の代わりに説明ページへのリンクが表示されます。</li>
+        <li>グローバル管理者が必要で、反映には最大24時間かかります。この設定は「申請できるか」を決めるだけで、これだけで使えるようにはなりません。</li>
+        <li>2026年12月中旬からは、申請できない人に社内の案内ページのURLを見せる設定が加わる予定です（MC1546354）。</li>
+      </ul>
+    </li>
+    <li>
+      <h4>届いた申請に対応する</h4>
+      <span class="where">Cost management ＞ Overview ＞ Top actions ＞ View requests</span>
+      <p>「Credit requests」ページに、初めて使いたい人や上限を上げたい人からの申請が並びます。ポリシーにグループごと追加する、上限を上げる、一覧を書き出すといった対応ができます。</p>
+    </li>
+    <li>
+      <h4>申請を社内の手続きに回す（任意）</h4>
+      <span class="where">Credit requests ＞ Request policies ＞ Add request policy</span>
+      <p>転送先のURLと、利用者に見せるメッセージを設定すると、申請をServiceNowや社内ポータルに回せます。サービス別の設定は「すべて」の設定より優先されます。回した申請も「Handled externally」として記録に残ります。</p>
+    </li>
+  </ol>
+
+  <h3 class="sub">D. Copilot Studioのエージェント・環境を対象にする（リソースベース）</h3>
+  <p>Copilot Studioの費用は、これまでPower Platform 管理センターで管理してきました。Microsoft 365 管理センターに移すかどうかは<b>選べます（オプトイン）</b>。リソースベースのポリシーを作るまでは、今までの設定がそのまま使われます <span class="lb lb-fact">公式</span>。</p>
+  <ol class="steps">
+    <li>
+      <h4>スコープに Resources を選ぶ</h4>
+      <span class="where">Configuration ＞ Add spending policy ＞ Policy scope: Resources</span>
+      <ul>
+        <li><b>Specific resource</b>：選んだエージェントだけ（環境をまたいで選べます）</li>
+        <li><b>Specific environments</b>：選んだ環境の中の対象をまとめて</li>
+        <li><b>All environments</b>：すべての環境（今後作る環境も含む）</li>
+      </ul>
+    </li>
+    <li>
+      <h4>上限と請求方法を決める</h4>
+      <p>ポリシー全体の月の上限に加えて、エージェント1体あたりの上限も決められます（例：全体10,000クレジット、1体1,000クレジット）。</p>
+    </li>
+    <li>
+      <h4>反映を待って確認する</h4>
+      <p>環境を紐づけてから反映まで最大12分かかります。Power Platform 管理センターの容量の画面にも、Microsoft 365側で管理されていることが表示されます。</p>
+    </li>
+  </ol>
+  <div class="callout warn">
+    <b class="h">Copilot Studioを移すときの注意</b>
+    移した環境では、Power Platform側の容量の割り当てと課金プランが効かなくなります。All environmentsを選ぶと全環境が一度に切り替わるため、公式もまずSpecific environmentsで試すよう勧めています。また、AI Builder（プロンプトなど）が使うクレジットは対象外なので、AI Builderを使う環境やエージェントは移さないよう案内されています <span class="lb lb-fact">公式</span>。ポリシーから外せば、Power Platform側の設定に自動で戻ります。IDベースのポリシーをリソースベースに変えることはできないので、別に作ります。
+  </div>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ OVERLAP ============ -->
+<section class="sec" id="overlap" style="--cat:var(--cat-app)">
+  <header class="sec-head"><span class="sec-tag">Rules</span><h2>ポリシーが重なったとき・異動したとき</h2></header>
+  <p class="body">部門が多い企業でいちばん混乱しやすいのがここです。1人が同じサービスについて複数のポリシーに入っているとき、次の順で<b>1つだけ</b>が選ばれます <span class="lb lb-fact">公式</span>。</p>
+  <ol class="order">
+    <li>ユーザー1人あたりの上限が<b>最も高い</b>ポリシー</li>
+    <li>同じなら、ポリシー全体の上限が<b>最も大きい</b>ポリシー</li>
+    <li>それも同じなら、<b>いちばん新しく作った</b>ポリシー</li>
+  </ol>
+  <p>1人あたりの上限がないポリシーは、全体の上限をその人の上限とみなして比べます。選ばれたポリシーの設定がまるごと使われ、ほかのポリシーの上限やサービスと合算はされません。上限に達しても、別のポリシーに切り替わることはありません <span class="lb lb-fact">公式</span>。</p>
+
+  <div class="flow">
+    <div class="row ok"><span class="tag">例1 重なり</span><p>佐藤さんは「全社（1人2,000）」と「営業部（1人3,000）」の両方に入っています。→ 1人あたりの上限が高い<b>営業部</b>のポリシーが使われます。</p></div>
+    <div class="row ng"><span class="tag">例2 落とし穴</span><p>「全社（1人5,000）」と「営業部（1人2,000）」だと、→ <b>全社</b>のポリシーが使われます。営業部のポリシーは佐藤さんには効かず、請求も営業部の請求先ではなく全社の請求先に付きます。</p></div>
+    <div class="row"><span class="tag">例3 上限到達</span><p>営業部のポリシーで上限に達したら、全社のポリシーに切り替わることはなく、翌月1日まで使えません。本人はクレジットの追加を申請できます。</p></div>
+    <div class="row"><span class="tag">例4 異動</span><p>開発部のポリシーで500クレジット使った人が、同じ月に営業部のグループへ移りました。→ 営業部のポリシーがすぐ効きますが、使った500クレジットは引き継がれ、営業部の上限に数えられます。異動で上限がリセットされることはありません <span class="lb lb-fact">公式</span>。</p></div>
+  </div>
+  <p class="sec-note">例2で「上限なし」のポリシーが重なった場合、全体の上限が無制限として比べられるため、そちらが選ばれる可能性が高いと考えられます <span class="lb lb-guess">推測</span>。上限なしのポリシーを全員向けに残すときは注意してください。</p>
+
+  <h3 class="sub">Copilot Studioのエージェントの場合</h3>
+  <ul class="plain">
+    <li><b>Microsoft 365 管理センターのポリシーが、Power Platform 管理センターの設定より優先</b>されます。</li>
+    <li><b>リソースベース（エージェントや環境）が、IDベース（使う人）より優先</b>されます。たとえば人事のエージェントにポリシーがあれば、だれが使っても人事エージェントのポリシーが使われます。</li>
+    <li>同じ種類が重なったときは、1体あたり（1人あたり）の上限が高い方が使われ、合算はされません。上限に達しても、使う人のIDベースのポリシーには切り替わりません <span class="lb lb-fact">公式</span>。</li>
+  </ul>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ BEST PRACTICES ============ -->
+<section class="sec" id="bp" style="--cat:var(--cat-iq)">
+  <header class="sec-head"><span class="sec-tag">Best practices</span><h2>部門が多い企業でのベストプラクティス</h2><span class="count mono">12項目</span></header>
+  <p class="body">Microsoftは「多部門企業ならこう組む」という型までは示していません。ここでは、公式のルール（上の重なり方や請求方法の上書きなど）から、部門が多い企業で困りにくい進め方を整理しました。各項目の「根拠」に、もとにした公式の記載を書いています。</p>
+
+  <ol class="bp">
+    <li>
+      <h4>既定のポリシーの役割を最初に決める<span class="lb lb-rec">推奨</span></h4>
+      <p>最初のGet Startedで作る既定のポリシーは、何もしなければ「組織全体・すべてのユーザー」が対象です。部門が多い企業では、次のどちらかにしておくと、後から作る部門のポリシーと意図せず重なりにくくなります。</p>
+      <ul class="plain">
+        <li>既定のポリシーは、情報システム部門やパイロットのグループだけに絞る</li>
+        <li>全員向けに残すなら、1人あたりの上限を部門のポリシーより低くする</li>
+      </ul>
+      <p class="why"><b>根拠</b>重なったときは「1人あたりの上限が高い方」がまるごと使われます。全員向けの既定のポリシーの上限が高いと、部門のポリシーが効かなくなります。</p>
+    </li>
+    <li>
+      <h4>部門ごとのセキュリティグループで「1人＝1ポリシー」にする<span class="lb lb-rec">推奨</span></h4>
+      <p>部門ごとにMicrosoft Entraのセキュリティグループを作り、同じサービスについて1人が複数のポリシーに入らないように設計すると、「どの上限・どの請求先が効くか」を説明しやすくなります。兼務の人は「主に所属するグループだけに入れる」など、ルールを先に決めておきましょう。</p>
+      <p class="why"><b>根拠</b>特定の人はセキュリティグループ経由でしか指定できません。重なったポリシーは合算されず、上限に達しても別のポリシーに切り替わりません。</p>
+    </li>
+    <li>
+      <h4>請求の分け方を2つの型から選ぶ<span class="lb lb-rec">推奨</span></h4>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th scope="col"></th><th scope="col">A. 請求先も部門ごとに分ける</th><th scope="col">B. 請求先は1つ、社内で付け替える</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">やり方</th><td>部門のポリシーごとに請求方法を上書きし、部門ごとのAzureサブスクリプションに請求する</td><td>すべてのポリシーを全社共通のサブスクリプションに請求し、ポリシー別のレポートで部門に配賦する</td></tr>
+            <tr><th scope="row">向いている会社</th><td>部門ごとに予算やコストセンターが分かれていて、Azureのサブスクリプションも部門別に持っている</td><td>情報システム部門がまとめて予算を持ち、月ごとに社内で配賦している</td></tr>
+            <tr><th scope="row">気をつけること</th><td>上書きできるのはグローバル管理者と課金管理者だけ。P3（事前購入）やMACCをどのサブスクリプションで使うかを先に決める</td><td>レポートの「Cost」は前払い分と従量課金を含む見込み額で、請求書と一致しないことがある</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="why"><b>根拠</b>請求方法の上書きは「部門ごとの請求（departmental billing）」のための機能と説明されています。P3は課金方法で選んだサブスクリプションに付いて表示され、MACCはコミットを含む請求アカウントのサブスクリプションでないと数えられないことがあります。</p>
+    </li>
+    <li>
+      <h4>上限は「1人あたり」と「ポリシー全体」の両方を入れる<span class="lb lb-rec">推奨</span></h4>
+      <p>1人あたりの上限は、管理画面の案内では<b>月2,000クレジット以上</b>が目安です（従量課金の定価1クレジット＝$0.01で換算すると約$20）。ポリシー全体の上限は「対象人数 × 1人あたりの上限」を最大として、実際に使う人の見込みで決めます。</p>
+      <p>例：営業部50人 × 2,000クレジット ＝ 最大100,000クレジット（定価換算で約$1,000／月）。最初の1〜2か月は見込みで置き、実際の使い方を見て調整するのがおすすめです。</p>
+      <p class="why"><b>根拠</b>1人あたりの上限は任意ですが、公式も「1人が使い切るのを防ぐため」に設定を勧めています。最低ラインを下回る上限は保存できません。事前購入（P3）を使うと単価は割引になります。</p>
+    </li>
+    <li>
+      <h4>アラートは部門の予算責任者にも届ける<span class="lb lb-rec">推奨</span></h4>
+      <p>ポリシーのアラートの受信者に、IT管理者だけでなく、その部門の予算責任者も入れておくと、上限に近づいたときの判断が早くなります。1人あたりの上限を決めたポリシーでは、本人向けの通知もオンにして、本人が使いすぎに気づけるようにしましょう。</p>
+      <p class="why"><b>根拠</b>アラートのしきい値はクレジット数か%で決められ、超えると月がリセットされるかポリシーを変えるまで毎日メールが届きます。本人向けの通知は、1人あたりの上限があるときだけ設定できます。</p>
+    </li>
+    <li>
+      <h4>「新しいサービスの自動適用」をポリシーごとに決める<span class="lb lb-rec">推奨</span></h4>
+      <p>慎重に進めたい部門のポリシーはオフにして、新しいサービスはメッセージセンターで内容を確かめてから手動で追加する運用が安心です。パイロットの部門だけオンにして先に試す、という分け方もできます。</p>
+      <p class="why"><b>根拠</b>既定はオンで、新しく対応したサービスやエージェントが自動でポリシーの対象に加わります。MC1470425でも、既存のポリシーを見直し、将来のサービスを自動で含めたくないものはオフにするよう案内されています。</p>
+    </li>
+    <li>
+      <h4>Coworkのモデルは「モデルテンプレート」で数種類にそろえる<span class="lb lb-rec">推奨</span></h4>
+      <p>テンプレートは複数のポリシーで使い回せるので、「標準（費用を抑える組み合わせ）」「研究開発（新しいモデルも含む）」のように数種類だけ作って部門のポリシーに割り当てると、管理が楽になります。</p>
+      <p class="why"><b>根拠</b>モデルテンプレートは今のところCoworkだけが対象です。2つ以上のモデルを選ぶ必要があり、名前は後から変えられません。ポリシーに紐づいているテンプレートは削除できないので、命名のルールを先に決めておきましょう。</p>
+    </li>
+    <li>
+      <h4>申請の入口を社内の手続きにつなぐ<span class="lb lb-rec">推奨</span></h4>
+      <p>2027年1月末からは、Copilotライセンスを持つ人にCowork・Code・Autopilotの入口が既定で見えるようになります。それまでに「申請できる人」を決め、申請をServiceNowなどの社内ワークフローに回す設定を用意しておくと、部門の承認者が判断する流れを作れます。申請させない場合は、12月中旬から設定できる社内案内のURLを用意しておきましょう。</p>
+      <p class="why"><b>根拠</b>MC1546354（入口の表示と申請の設定）、Monitor Copilot Credit spending（カスタム要求ポリシー）。社内に回した申請も「Handled externally」として管理センターに残ります。</p>
+    </li>
+    <li>
+      <h4>「作る人・直す人・見る人」でロールを分ける<span class="lb lb-rec">推奨</span></h4>
+      <p>ポリシーの作成と請求先の設定はグローバル管理者か課金管理者、日々の上限の変更はAI管理者、部門長や経理は閲覧用のロール（AI閲覧者、グローバル閲覧者など）、というように分けると、強い権限を使う場面を減らせます。管理者でない部門のマネージャーは、Viva Insightsの消費ダッシュボードで自分のチームの使い方を見られます。</p>
+      <p class="why"><b>根拠</b>公式も最小権限のロールを勧めています。Viva Insightsの消費ダッシュボードは、マネージャーには既定で自分のグループの範囲で表示されます。MC1557727では、支出ポリシーの管理を別の管理者や部門のリーダーに任せる機能がFrontierで予告されています。</p>
+    </li>
+    <li>
+      <h4>Copilot Studioは「環境ごと」に別の流れで移す<span class="lb lb-rec">推奨</span></h4>
+      <p>部門ごとにPower Platformの環境を分けている会社なら、部門の環境を対象にしたリソースベースのポリシー（Specific environments）を1部門ずつ作ると、エージェントの費用も部門単位で管理できます。All environmentsは、全環境のPower Platform側の割り当てが一度に置き換わるので、最後にしましょう。</p>
+      <p class="why"><b>根拠</b>公式もSpecific environmentsから始めるよう勧めています。AI Builderを使う環境は対象外なので移さないよう案内されています。</p>
+    </li>
+    <li>
+      <h4>異動・兼務のときの運用を決めておく<span class="lb lb-rec">推奨</span></h4>
+      <p>グループを移すと新しいポリシーがすぐ効きますが、その月に使った分は引き継がれます。月の途中で異動した人は、新しい部門で「すでに上限に近い」状態から始まることがあるので、人事異動が多い時期は上限やアラートを見直すタイミングにしておくと安心です。</p>
+      <p class="why"><b>根拠</b>使った量は異動やポリシーの変更でリセットされません（MC1470425、Managing AI experiences enabled by usage-based billing）。</p>
+    </li>
+    <li>
+      <h4>月に1回、ポリシー別の利用率を見直す<span class="lb lb-rec">推奨</span></h4>
+      <p>Consumption（消費）タブのポリシー別の表で「上限の利用率」を見て、上限に張り付いている部門は上限を上げるか使い方を見直し、ほとんど使われていない部門は活用の支援に回す、という見直しを定例にしましょう。</p>
+      <p class="why"><b>根拠</b>ポリシー別の表には、対象・実際に使った人数・使ったクレジット・見込みの費用・上限・利用率・請求方法が並びます。設定に問題があるポリシーには、改善の提案が出ることもあります（MC1470425）。</p>
+    </li>
+  </ol>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ PITFALLS ============ -->
+<aside class="notes" id="pitfall" aria-labelledby="pitfall-h">
+  <h2 id="pitfall-h">よくある落とし穴</h2>
+  <p class="sec-note">「設定したのに思った通りにならない」ときは、まずここを確かめてください。</p>
+  <ol>
+    <li><b>ライセンスがあるだけでは、従量課金の機能は使えません。</b>支出ポリシーと、支払いに使えるクレジット（請求方法）が必要です。<span class="lb lb-fact">公式</span></li>
+    <li><b>既定のポリシーの上限は「会社全体の上限」ではありません。</b>追加したポリシーは、それぞれ独立した上限を持ちます。<span class="lb lb-fact">公式</span></li>
+    <li><b>全員向けのポリシーの上限が高いと、部門のポリシーが効きません。</b>1人あたりの上限が高い方が選ばれるためです。<span class="lb lb-fact">公式</span></li>
+    <li><b>上限は合算されず、上限に達しても別のポリシーには切り替わりません。</b><span class="lb lb-fact">公式</span></li>
+    <li><b>個人を直接は指定できません。</b>セキュリティグループに入れてから、そのグループを選びます。<span class="lb lb-fact">公式</span></li>
+    <li><b>「新しいサービスの自動適用」は既定でオンです。</b>新しく対応したサービスが、自動でポリシーの対象になります。<span class="lb lb-fact">公式</span></li>
+    <li><b>Copilot StudioでAll environmentsを選ぶと、全環境が一度に切り替わります。</b>AI Builderのクレジットは対象外です。<span class="lb lb-fact">公式</span></li>
+    <li><b>IDベースのポリシーは、リソースベースに変えられません。</b>必要なら新しく作ります。<span class="lb lb-fact">公式</span></li>
+    <li><b>ライセンスのない人向けのCopilot Chatのエージェント、SharePointエージェント、Retrieval APIは、ここでは設定しません。</b>Billing ＞ Pay-as-you-go の「課金ポリシー」の担当です。<span class="lb lb-fact">公式</span></li>
+    <li><b>ダッシュボードの数字はリアルタイムではありません。</b>Overviewは4時間ごと、Consumptionは2時間ごとに更新され、書き出したレポートはその時点のスナップショットです。<span class="lb lb-fact">公式</span></li>
+  </ol>
+</aside>
+
+<!-- ============ MONITOR ============ -->
+<section class="sec" id="monitor" style="--cat:var(--cat-admin)">
+  <header class="sec-head"><span class="sec-tag">Monitor</span><h2>使い方を見る・見直す</h2></header>
+  <p class="body">支出ポリシーは作って終わりではなく、使われ方を見て上限や対象を直していくものです。だれが何で見るかを整理しました <span class="lb lb-fact">公式</span>。</p>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th scope="col">見る人</th><th scope="col">場所</th><th scope="col">わかること</th></tr></thead>
+      <tbody>
+        <tr><td><b>管理者</b></td><td>Cost management ＞ Overview<br><span class="mono">4時間ごとに更新</span></td><td>使ったクレジットの合計、前払い分と従量課金の内訳、上限に近いポリシーと人、届いている申請</td></tr>
+        <tr><td><b>管理者・閲覧ロール</b></td><td>Cost management ＞ Consumption<br><span class="mono">2時間ごとに更新</span></td><td>ポリシー別（既定の表示）、人別、グループ別、エージェント・サービス別の利用。ポリシー別では上限の利用率と請求方法も見られます</td></tr>
+        <tr><td><b>部門のマネージャー</b></td><td>Viva Insightsの消費ダッシュボード</td><td>自分のグループのCoworkとWork IQ APIの使い方、上限に近い人数。値は参考で、正式な請求額は管理センターで確認します</td></tr>
+        <tr><td><b>使っている本人</b></td><td>Coworkで <span class="mono">/cost</span> と入力</td><td>開いているタスクで使ったおおよそのクレジット</td></tr>
+        <tr><td><b>自動化したい人</b></td><td>Microsoft GraphのCost Management API</td><td>ポリシーの管理や、テナント・ユーザー単位の消費の取得（クレジット単位で、金額や請求書は含みません）</td></tr>
+        <tr><td><b>計画する人</b></td><td>Copilot Credit Estimator</td><td>Coworkを使ったときのクレジットの見込みの試算</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="plain">
+    <li>実行中のタスクが1人あたりの上限を超えた場合、そのタスクは止まらずに最後まで動きます。超えた分はポリシーの上限に数えられず、請求もされない（Microsoftの判断による）と説明されています <span class="lb lb-fact">公式</span>。</li>
+    <li>Consumptionタブの「実際に使った人数」は、ポリシーの対象者数ではなく、その期間にクレジットを使った人の数です。</li>
+    <li>過去の期間を見るときも、「上限」と「利用率」は今の上限で計算されます。上限を途中で変えた月は注意して読みましょう。</li>
+  </ul>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq" style="--cat:var(--cat-studio)">
+  <header class="sec-head"><span class="sec-tag">FAQ</span><h2>よくある質問</h2></header>
+  <div class="qa">
+    <details>
+      <summary>支出ポリシーを作ると、それだけでお金がかかりますか？</summary>
+      <div class="a"><p>作っただけで費用が決まるわけではありません。支出ポリシーはクレジットを確保するものではなく、上限を決めるものなので、実際に使った分が請求されます。ただし前払い（P3や容量パック）を買った場合は、その購入額は別にかかります。</p></div>
+    </details>
+    <details>
+      <summary>部門にクレジットを「配る」ことはできますか？</summary>
+      <div class="a"><p>支出ポリシーは配るのではなく、部門ごとに「月いくらまで」の天井を決める仕組みです。部門のポリシーの月の上限が、実質的な部門の予算になります。請求先も分けたい場合は、ポリシーごとに請求方法（Azureサブスクリプション）を上書きします。</p></div>
+    </details>
+    <details>
+      <summary>上限に達した人はどうなりますか？</summary>
+      <div class="a"><p>その月の残りの期間は、対象の機能が使えなくなり、翌月1日にリセットされます。本人はクレジットの追加を申請でき、管理者は上限を上げる、別のポリシーのグループに移すなどで対応します。グループを移しても、その月に使った分は引き継がれます。</p></div>
+    </details>
+    <details>
+      <summary>Copilotライセンスがない人も使えますか？</summary>
+      <div class="a"><p>Cowork・Code・SharePoint/OneDriveの高度な作業などは、Copilotライセンスが必要と明記されています。ライセンスのない人が使うCopilot Chatのエージェントなどは、支出ポリシーではなく、Billing ＞ Pay-as-you-goの課金ポリシーで設定します。</p></div>
+    </details>
+    <details>
+      <summary>まず何から始めればいいですか？</summary>
+      <div class="a"><p>おすすめは、①請求先のサブスクリプションと請求の分け方（A型かB型か）を決める、②既定のポリシーをITやパイロットのグループに絞って有効にする、③上限・アラート・自動適用の考え方を決めて部門のポリシーを1つずつ足す、④2027年1月末までに申請の設定と社内の案内を整える、の順です <span class="lb lb-rec">推奨</span>。</p></div>
+    </details>
+  </div>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ NEXT ============ -->
+<section class="sec" id="next" style="--cat:var(--accent)">
+  <header class="sec-head"><span class="sec-tag">Upcoming</span><h2>これからの予定</h2></header>
+  <ol class="sched">
+    <li><span class="when">2026/11〜</span><span class="what"><b>支出ポリシーの管理を別の管理者に任せる機能（Frontier）</b><small>あわせてAIの支出の予測や、使い方の異常の知らせも。MC1557727。</small></span></li>
+    <li><span class="when">2026/12 中旬</span><span class="what"><b>申請の設定に「社内の案内URL」が加わる</b><small>「Specific users」か「No users」を選んだときに使えます。MC1546354。</small></span></li>
+    <li><span class="when">2026/12</span><span class="what"><b>支出ポリシーの管理を部門のリーダーに任せる機能（Frontier）</b><small>MC1557727。</small></span></li>
+    <li><span class="when">2027/01 末</span><span class="what"><b>ライセンスを持つ人にCowork・Code・Autopilotの入口が既定で表示</b><small>旧設定「Allow users to discover and use AI experiences enabled by usage-based billing」は廃止。Deferredリリースの組織は2月末。MC1546354。</small></span></li>
+  </ol>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="sec sources" id="sources" style="--cat:var(--ink-3)">
+  <header class="sec-head"><span class="sec-tag">Sources</span><h2>出典一覧</h2></header>
+  <ol>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/plan/usage-based-billing-overview-copilot-credits" target="_blank" rel="noopener">Understand usage-based billing and cost management for Copilot Credits</a> <span class="pub">— Microsoft Learn, 最終更新 2026/12/02</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/plan/user-subscription-license-usage-based-billing" target="_blank" rel="noopener">Understanding the user subscription license (USL) and usage-based billing (UBB)</a> <span class="pub">— Microsoft Learn, 最終更新 2026/11/03</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-copilot-credits-setup" target="_blank" rel="noopener">Set up usage-based billing for Copilot Credits</a>（<a href="https://learn.microsoft.com/ja-jp/copilot/implement/usage-based-billing-copilot-credits-setup" target="_blank" rel="noopener">日本語版</a>） <span class="pub">— Microsoft Learn, 最終更新 2026/11/11</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-manage-copilot-credits" target="_blank" rel="noopener">Managing AI experiences enabled by usage-based billing</a>（<a href="https://learn.microsoft.com/ja-jp/copilot/implement/usage-based-billing-manage-copilot-credits" target="_blank" rel="noopener">日本語版</a>） <span class="pub">— Microsoft Learn, 最終更新 2026/11/11</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-manage-copilot-studio-costs" target="_blank" rel="noopener">Manage Copilot Studio costs in the Microsoft 365 admin center</a> <span class="pub">— Microsoft Learn, 最終更新 2026/11/03</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-copilot-credits-monitor-spending" target="_blank" rel="noopener">Monitor Copilot Credit spending</a> <span class="pub">— Microsoft Learn, 最終更新 2026/11/17</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/request-access-usage-based-billing-experiences" target="_blank" rel="noopener">Access requests to usage-based billing experiences</a> <span class="pub">— Microsoft Learn, 最終更新 2026/11/12</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-copilot-credits-csp-partner-macc" target="_blank" rel="noopener">Usage-based billing guidance for CSPs, partner-managed customers, and MACC</a> <span class="pub">— Microsoft Learn, 最終更新 2026/11/03</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/plan/pay-as-you-go-overview" target="_blank" rel="noopener">Microsoft Copilot pay-as-you-go service overview</a> <span class="pub">— Microsoft Learn, 最終更新 2026/11/03</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/viva/insights/org-team-insights/ai-cost-dashboard" target="_blank" rel="noopener">How to use the Consumption Dashboard in Insights</a> <span class="pub">— Microsoft Learn, 最終更新 2026/09/08</span></li>
+    <li><a href="https://mc.merill.net/message/MC1479276" target="_blank" rel="noopener">MC1479276 Microsoft Copilot: Evolving the Copilot pricing model and new FinOps capabilities for AI</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/09/25</span></li>
+    <li><a href="https://mc.merill.net/message/MC1470425" target="_blank" rel="noopener">MC1470425 Microsoft Copilot Cost Management: September Updates</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/09/10</span></li>
+    <li><a href="https://mc.merill.net/message/MC1546354" target="_blank" rel="noopener">MC1546354 Discover usage-based billing (UBB) experiences like Cowork, Code, and Autopilot</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/09</span></li>
+    <li><a href="https://mc.merill.net/message/MC1557727" target="_blank" rel="noopener">MC1557727 Agent 365 Business Analytics app experience</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/17</span></li>
+  </ol>
+  <p class="sec-note">このサイトの関連ページ：<a href="research_cowork-app-credit.html">Coworkアプリのクレジットはどこから引かれる？</a>／<a href="research_power-platform-credit-allocation.html">Power Platformのクレジットは環境間で付け替えられる？</a>／<a href="research_copilot-studio-credit.html">Copilot Studio のクレジットはいつかかる？</a>／<a href="event_ignite-2026-ai-matome.html">Ignite 2026 AIアップデートまとめ（全日程）</a></p>
+</section>
+
+<footer class="foot">
+  支出ポリシー入門 ｜ 作成 2026/12/04（日本時間）<br>
+  2026/12/04 時点で確認できたMicrosoftの公式情報（Microsoft Learn、メッセージセンター）をもとにしています。画面の名前や仕様は変わることがあるので、設定の前に最新のドキュメントを確かめてください。「推奨」「推測」のラベルが付いた部分は筆者の見立てで、Microsoftの公式見解ではありません。金額の換算は従量課金の定価（1クレジット＝$0.01）による目安です。
+</footer>
+
+</div>
+</body>
+
+</html>
