@@ -201,6 +201,38 @@ let browser;
     });
     await wait(450); await shot(page, '04c_link_390');
     await page.evaluate(() => { window.__game.debug.god(false); const p = window.__game.world().player; p.hp = p.maxHp; });
+    // ドカンの群れ（Day 33）：2:15 に3体、そのあと1分ごとに4→5体が、爆発の輪におさまるかたまりで来る。1つの爆発で群れぜんぶが誘爆し、自機に当たるのは1回だけ
+    const pk = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
+      const t0 = g.t, packs0 = g.packs; d.setTime(134.9);
+      const next = g.nextPack;
+      window.__game.sim(0.2, () => [0, 0]);
+      const first = g.enemies.filter(e => e.pack && !e.dead), n1 = first.length;
+      const spread = Math.max(...first.flatMap(a => first.map(b => Math.hypot(a.x - b.x, a.y - b.y))));
+      const sizes = [d.pack(), d.pack(), d.pack()]; // 4・5・5（5体で頭打ち）
+      // 4体の群れを自機の近くに運んで、爆発させる
+      g.enemies.forEach(e => { if (e.pack !== g.packs - 2 && !e.dead) e.dead = true; });
+      const grp = g.enemies.filter(e => !e.dead), c = grp[0], ox = p.x + 95 - c.x, oy = p.y - c.y;
+      grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; e.kb = 0; });
+      d.god(false); d.give('regen', 0); p.hp = p.maxHp; p.inv = 0;
+      const hp0 = p.hp, b0 = g.booms, l0 = g.linkBest; g.linkBest = 0;
+      window.__game.sim(2, () => [0, 0]);
+      const r = { next, n1, spread: Math.round(spread), sizes, gone: grp.every(e => e.dead), booms: g.booms - b0, hurt: Math.round(hp0 - p.hp), links: g.linkBest };
+      g.linkBest = Math.max(l0, g.linkBest); p.hp = p.maxHp; d.setTime(t0); g.packs = packs0;
+      return r;
+    });
+    check('ドカンの群れが 2:15 に3体→4体→5体（頭打ち）でかたまって来て、1つの爆発で全部が誘爆し自機に当たるのは1回だけ', pk.next === 135 && pk.n1 === 3 && pk.spread < 80 && pk.sizes.join() === '4,5,5' && pk.gone && pk.booms === 4 && pk.hurt === 18 && pk.links === 4, JSON.stringify(pk));
+    // 群れが近づいてくる見た目をスクリーンショットで残す
+    await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0;
+      const pack = g.enemies; d.pack(); const c = pack[0], ox = p.x - c.x, oy = p.y - 170 - c.y;
+      pack.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; });
+      for (let i = 0; i < 6; i++) { d.spawn('drifter', 1); const v = g.enemies[g.enemies.length - 1]; v.x = p.x - 80 + i * 30; v.y = p.y - 110 + (i % 2) * 20; v.spd = 0; v.hp = 1e6; }
+    });
+    await wait(500); await shot(page, '04i_pack_390');
+    await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { e.dead = true; }); window.__game.debug.god(false); const p = g.player; p.hp = p.maxHp; });
     // Day 27 の実績3つ：誘爆3つで「誘爆リレー」がその場で取れる。だいばくはつ・まよわず一直線は条件のとおりに判定される
     await wait(700);
     const na = await page.evaluate(() => {
