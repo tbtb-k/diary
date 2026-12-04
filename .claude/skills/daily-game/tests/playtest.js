@@ -488,6 +488,30 @@ let browser;
     const achList = await page.evaluate(() => ({ got: document.querySelectorAll('#achs li.got').length, all: document.querySelectorAll('#achs li').length, total: window.__game.ACH.length }));
     check('実績がリロード後も残り、タイトルの一覧で見られる', achN >= 3 && (await visible(page, 'ach')) && achList.got === achN && achList.all === achList.total, `${achBtn.trim()} / 一覧 ${achList.got}/${achList.all}`);
     await shot(page, '08_ach_390');
+    // 実績一覧の並び（Day 34）：まだのものが上で大きく、取ったものは下に2列で Day つき。全部取ると「ぜんぶ取ったよ」
+    const achLay = await page.evaluate(() => {
+      const box = document.querySelector('#achs'), uls = [...box.querySelectorAll('ul')];
+      const todo = box.querySelector('ul.todo'), gotl = box.querySelector('ul.gotl');
+      const cols = gotl ? getComputedStyle(gotl).gridTemplateColumns.split(' ').length : 0;
+      const r = gotl && gotl.children.length >= 2 ? [gotl.children[0].getBoundingClientRect(), gotl.children[1].getBoundingClientRect()] : null;
+      const res = {
+        todoFirst: !!todo && uls[0] === todo && !todo.querySelector('li.got'),
+        gotAll: !!gotl && gotl.querySelectorAll('li').length === gotl.querySelectorAll('li.got').length,
+        cols, side: !!r && Math.abs(r[0].top - r[1].top) < 2 && r[1].left > r[0].right - 1,
+        day: !!gotl && /Day \d+ で取ったよ/.test(gotl.textContent),
+        overflow: box.scrollWidth > box.clientWidth + 1,
+      };
+      // 全部取った状態
+      const keep = localStorage.getItem('hs-ach'); const all = {}; window.__game.ACH.forEach(a => { all[a.id] = 1; });
+      localStorage.setItem('hs-ach', JSON.stringify(all)); window.__game.renderAch();
+      res.allMsg = /ぜんぶ取ったよ/.test(box.textContent) && !box.querySelector('ul.todo') && box.querySelectorAll('li.got').length === window.__game.ACH.length;
+      localStorage.setItem('hs-ach', keep); window.__game.renderAch();
+      return res;
+    });
+    check('実績の一覧は、まだのものが上・取ったものは下に2列（取った日の Day つき）、全部取ると「ぜんぶ取ったよ」', achLay.todoFirst && achLay.gotAll && achLay.cols === 2 && achLay.side && achLay.day && !achLay.overflow && achLay.allMsg, JSON.stringify(achLay));
+    await page.setViewportSize({ width: 360, height: 740 }); await wait(150);
+    await shot(page, '08b_ach_360');
+    await page.setViewportSize({ width: 390, height: 844 }); await wait(150);
     await page.click('#b-ach-close');
     const again = await page.evaluate(() => { const g = window.__game; g.start(3, true); g.debug.god(true); g.debug.setTime(301); g.debug.god(false); g.debug.hurt(9999); g.hold(false); return true; });
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});

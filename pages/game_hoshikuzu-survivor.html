@@ -177,7 +177,17 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 
 .hist{text-align:left;margin-top:16px;display:grid;gap:10px}
 /* 実績 */
-.achs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.achs{margin-top:16px;text-align:left}
+.achs ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.achs h3{margin:16px 0 8px;font-size:13px;font-weight:800;color:var(--dim);display:flex;align-items:center;gap:8px}
+.achs h3:first-child{margin-top:0}
+.achs h3::after{content:'';flex:1;height:1px;background:var(--faint)}
+.achs h3.gh{color:var(--yellow)}
+.achs ul.gotl{grid-template-columns:1fr 1fr}
+.achs ul.gotl li{grid-template-columns:24px 1fr;gap:6px;padding:8px 9px;border-radius:12px;font-size:11px;line-height:1.3}
+.achs ul.gotl li b{font-size:12.5px;line-height:1.3}
+.achs ul.gotl li .md{font-size:17px}
+.achs .all{margin:0;padding:12px;border-radius:14px;font-size:13.5px;font-weight:800;text-align:center;color:var(--yellow);background:rgba(255,216,74,.08);border:1px solid rgba(255,216,74,.45)}
 .achs li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--faint);font-size:13px;line-height:1.45;color:var(--dim)}
 .achs li b{display:block;font-size:14.5px;color:var(--ink)}
 .achs li .md{font-size:22px;text-align:center;filter:grayscale(1) opacity(.35)}
@@ -244,7 +254,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
   <div class="inner">
     <h2 class="big jp">実績</h2>
     <p class="sub" id="ach-sub"></p>
-    <ul class="achs" id="achs"></ul>
+    <div class="achs" id="achs"></div>
     <div class="stack"><button class="btn ghost" id="b-ach-close">とじる</button></div>
   </div>
 </div>
@@ -319,8 +329,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 33, date: '2026-12-04' };
+const GAME = { day: 34, date: '2026-12-05' };
 const PATCH_NOTES = [
+  { day: 34, date: '2026-12-05', title: '実績の一覧が見やすくなったよ！',
+    items: ['まだ取ってない実績が上に「つぎのねらい」として並ぶよ', '取った実績は下に2列で小さくまとまって、何日目の版で取ったかも出るよ'],
+    ask: 'タイトルの「🏅 実績」を開いて、つぎにねらう実績を1つ決めてから遊んでみてね！' },
   { day: 33, date: '2026-12-04', title: 'ドカンが群れでやってくる！',
     items: ['2:15 から1分ごとに、ドカン（コーラルのトゲ玉）が3〜5体かたまってやってくるよ', '1つが爆発すると、群れぜんぶが誘爆！ 自機に当たるのは1回だけだよ'],
     ask: '「ドカンの群れ！」が出たら、敵がたくさんいるところに連れこんで、まとめて誘爆させてみてね！' },
@@ -408,9 +421,6 @@ const PATCH_NOTES = [
   { day: 5, date: '2026-11-05', title: '強敵とボスの来る方向がわかる！',
     items: ['オレンジの強敵と赤いボスが画面の外にいるとき、画面のふちに矢印が出るよ', '近づくと矢印は消えるよ'],
     ask: '矢印のおかげで、強敵から逃げやすくなったか教えてね！' },
-  { day: 4, date: '2026-11-04', title: '最初の強化が、早くもらえる！',
-    items: ['はじめの2レベルは、レベルアップに必要なほしくずを少なくしたよ', '序盤の「まだ弱い…」時間が短くなったよ'],
-    ask: 'はじめの30秒が、退屈じゃなくなったか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -1889,7 +1899,12 @@ function clearAchToast() { achQ.length = 0; achBusy = false; clearTimeout(achTim
 function renderAch() {
   const have = loadAch(), n = ACH.filter(a => have[a.id]).length;
   $('ach-sub').textContent = `${n} / ${ACH.length} こ ゲット！ 取れたらその場で知らせるよ`;
-  $('achs').innerHTML = ACH.map(a => `<li class="${have[a.id] ? 'got' : ''}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${a.d}</span></li>`).join('');
+  // Day 34：まだの実績を上に「つぎのねらい」として大きく、取った実績は下に2列で小さくまとめる（取った日の Day つき）
+  const todo = ACH.filter(a => !have[a.id]), got = ACH.filter(a => have[a.id]);
+  $('achs').innerHTML =
+    (todo.length ? `<h3>🎯 つぎのねらい（あと${todo.length}こ）</h3><ul class="todo">${todo.map(a => `<li><span class="md">${a.icon}</span><span><b>${a.name}</b>${a.d}</span></li>`).join('')}</ul>`
+      : '<p class="all">🌟 ぜんぶ取ったよ！ すごい！</p>') +
+    (got.length ? `<h3 class="gh">🏅 ゲット済み（${got.length}こ）</h3><ul class="gotl">${got.map(a => `<li class="got" title="${a.d}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${typeof have[a.id] === 'number' ? `Day ${have[a.id]} で取ったよ` : '取ったよ'}</span></li>`).join('')}</ul>` : '');
 }
 function refreshTitle() {
   const best = store.get('hs-best', null), runs = store.get('hs-runs', 0) || 0, clears = store.get('hs-clears', 0) || 0;
@@ -2007,7 +2022,7 @@ function frame(ts) {
    テスト用の窓口（遊びには影響しない）
    ================================================================ */
 window.__game = {
-  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH,
+  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch,
   get scene() { return scene; },
   world: () => G,
   start(seed = 1, holdIt = true) { startGame(seed); hold = holdIt; return true; },
