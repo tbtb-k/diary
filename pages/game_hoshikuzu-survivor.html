@@ -329,8 +329,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 34, date: '2026-12-05' };
+const GAME = { day: 35, date: '2026-12-06' };
 const PATCH_NOTES = [
+  { day: 35, date: '2026-12-06', title: 'ドカンの群れが、ばらけなくなったよ',
+    items: ['逃げ回って群れが遠くにはなれたとき、群れがかたまりのまま近くに戻ってくるようにしたよ', 'だから、遠くへ逃げたあとでも、群れごとまとめて誘爆させられるよ'],
+    ask: '「ドカンの群れ！」が出たら、いったん遠くまで逃げてから、敵の多いところに群れを連れこんでみてね！' },
   { day: 34, date: '2026-12-05', title: '実績の一覧が見やすくなったよ！',
     items: ['まだ取ってない実績が上に「つぎのねらい」として並ぶよ', '取った実績は下に2列で小さくまとまって、何日目の版で取ったかも出るよ'],
     ask: 'タイトルの「🏅 実績」を開いて、つぎにねらう実績を1つ決めてから遊んでみてね！' },
@@ -418,9 +421,6 @@ const PATCH_NOTES = [
   { day: 6, date: '2026-11-06', title: '新しい敵「ぷるぷる」が登場！',
     items: ['明るいピンクの丸い敵は、倒すと小さな2体に分かれるよ', '小さい子はすばしっこいから、なぎ払ってね'],
     ask: '分かれる敵を、武器でまとめて倒せて気持ちよかったか教えてね！' },
-  { day: 5, date: '2026-11-05', title: '強敵とボスの来る方向がわかる！',
-    items: ['オレンジの強敵と赤いボスが画面の外にいるとき、画面のふちに矢印が出るよ', '近づくと矢印は消えるよ'],
-    ask: '矢印のおかげで、強敵から逃げやすくなったか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -695,7 +695,10 @@ function spawnBoss() {
 function relocate(e) {
   const p = G.player, moving = p.mvx || p.mvy;
   const a = (moving ? Math.atan2(p.mvy, p.mvx) : rng() * TAU) + (rng() - 0.5) * 1.8;
-  e.x = p.x + Math.cos(a) * G.spawnR; e.y = p.y + Math.sin(a) * G.spawnR; e.kx = e.ky = 0;
+  const ox = p.x + Math.cos(a) * G.spawnR - e.x, oy = p.y + Math.sin(a) * G.spawnR - e.y;
+  // ドカンの群れ（Day 35）：近くにいる同じ群れのなかまも同じだけ動かして、かたまりのまま置き直す（ばらけると誘爆しなくなるため）
+  const mates = e.pack ? G.enemies.filter(o => o.pack === e.pack && !o.dead && o.fuse == null && Math.hypot(o.x - e.x, o.y - e.y) < PACK.gap * 4) : [e];
+  for (const o of mates) { o.x += ox; o.y += oy; o.kx = o.ky = 0; }
 }
 
 /* ---- 敵の動き ---- */

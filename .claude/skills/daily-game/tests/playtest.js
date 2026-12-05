@@ -223,6 +223,23 @@ let browser;
       return r;
     });
     check('ドカンの群れが 2:15 に3体→4体→5体（頭打ち）でかたまって来て、1つの爆発で全部が誘爆し自機に当たるのは1回だけ', pk.next === 135 && pk.n1 === 3 && pk.spread < 80 && pk.sizes.join() === '4,5,5' && pk.gone && pk.booms === 4 && pk.hurt === 18 && pk.links === 4, JSON.stringify(pk));
+    // 群れの置き直し（Day 35）：群れが自機から遠くはなれすぎたら、ばらけずにかたまりのまま近くへ置き直される
+    const rl = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
+      const packs0 = g.packs; d.pack();
+      const grp = g.enemies.filter(e => e.pack && !e.dead), c = grp[0];
+      const before = grp.map(e => [e.x - c.x, e.y - c.y]);
+      const ox = p.x + g.spawnR + 600 - c.x, oy = p.y - c.y;
+      grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; });
+      window.__game.sim(1 / 60, () => [0, 0]);
+      const keep = Math.max(...grp.map((e, i) => Math.hypot(e.x - grp[0].x - before[i][0], e.y - grp[0].y - before[i][1])));
+      const far = Math.max(...grp.map(e => Math.hypot(e.x - p.x, e.y - p.y)));
+      const r = { n: grp.length, alive: grp.every(e => !e.dead), keep: Math.round(keep), far: Math.round(far), lim: Math.round(g.spawnR + 240) };
+      g.enemies.forEach(e => { e.dead = true; }); g.packs = packs0; d.god(false); p.hp = p.maxHp;
+      return r;
+    });
+    check('ドカンの群れが遠くはなれすぎたら、かたまりの形のまま自機の近くへ置き直される', rl.n >= 3 && rl.alive && rl.keep <= 6 && rl.far < rl.lim, JSON.stringify(rl));
     // 群れが近づいてくる見た目をスクリーンショットで残す
     await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
