@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="仕事を回す7つの型を、週に1回・5分で振り返るチェックリスト。14項目にチェックすると点数と型ごとの達成度がその場で出て、週ごとの記録、来週意識する型、Copilot用の振り返りプロンプトのコピーまでできる。4点セットの4本目。">
+<title>仕事を回す 4 振り返り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday learning: a weekly logbook, light and encouraging
+   IDEA the route map as an inspection sheet: every station shows a gauge of how well it ran this week
+   PICTURE 7 station gauges (5 on the loop, 2 on the express line) filling as you tick the boxes
+   COLOUR white ground, ink #15171b, loop green #00a05a, habit amber #ffb400, caution red #d8231c; night #0e1116
+   TYPE Figtree 800 for numbers + Noto Sans JP
+   LAYOUT laptop: title left and week switcher right, station gauges beneath, then checklist with a sticky score panel; phone: stacked, gauges as rows */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1116);
+  --ink:light-dark(#15171b,#eceef2);
+  --sub:light-dark(#4b5160,#a9b0bd);
+  --rule:light-dark(#dfe2e8,#2a2f38);
+  --soft:light-dark(#f3f5f7,#161a21);
+  --bar:light-dark(#15171b,#05070a);
+  --green:light-dark(#00a05a,#2fcf86);
+  --green-ink:light-dark(#006b3c,#5fe0a3);
+  --green-soft:light-dark(#e3f5ec,#11261c);
+  --amber:#ffb400;
+  --amber-ink:light-dark(#7a5200,#ffcf5c);
+  --amber-soft:light-dark(#fff4d6,#2b230f);
+  --red:light-dark(#d8231c,#ff6b61);
+  --link:light-dark(#0a5cff,#7aa2ff);
+  --f-d:"Figtree","Noto Sans JP",system-ui,sans-serif;
+  --f-b:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--f-b);overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+p{margin:0 0 .8em}
+button{font-family:inherit}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin-inline:auto}
+.read{max-width:44em}
+h1,h2,h3{line-height:1.3;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:900;margin-bottom:12px}
+h3{font-size:16px;font-weight:900}
+
+.series{background:var(--bar);color:#fff;padding:10px max(5vw,16px)}
+.series-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.series .home{color:#c9ced8;font-size:13px;text-decoration:none}
+.series .home:hover{color:#fff;text-decoration:underline}
+.sname{font-weight:700;font-size:14px;margin-right:auto}
+.stops{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 0}
+.stops li{display:flex;align-items:center}
+.stops li+li::before{content:"";width:18px;height:3px;background:#00a05a;margin:0 4px}
+.stops a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:13px;padding:6px 4px;min-height:36px}
+.stops i{font:800 12px/1 var(--f-d);font-style:normal;width:22px;height:22px;border-radius:50%;border:3px solid #00a05a;display:grid;place-items:center;background:#15171b}
+.stops a[aria-current] i{background:#00a05a}
+.stops a[aria-current]{font-weight:700}
+.stops a:hover{text-decoration:underline}
+
+.hero{padding-bottom:20px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1{font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1.12;letter-spacing:-.02em}
+.part{font-weight:700;color:var(--green-ink);margin:10px 0 14px}
+.part span{white-space:nowrap}
+.lede{font-size:17px;max-width:36em;margin:0}
+.weeknav{border-top:2px solid var(--ink);padding-top:12px}
+.wl{font-size:13px;color:var(--sub);margin:0}
+.wk{font:800 clamp(22px,2.6vw,28px)/1.3 var(--f-d);margin:2px 0 10px}
+.wbtn{display:flex;flex-wrap:wrap;gap:8px}
+.wbtn button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.wbtn button:hover:not(:disabled){border-color:var(--ink)}
+.wbtn button:disabled{opacity:.4;cursor:default}
+.wbtn button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+
+/* 駅ごとのゲージ */
+.gauges{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.gauges::before{content:"";position:absolute;left:calc(100%/14);width:calc(100%*4/7);top:26px;height:8px;margin-top:-4px;background:var(--green);border-radius:4px}
+.gauges::after{content:"";position:absolute;left:calc(100%*11/14);width:calc(100%/7);top:26px;height:8px;margin-top:-4px;background:var(--amber);border-radius:4px}
+.gauges li{display:grid;justify-items:center;text-align:center;gap:6px;position:relative;z-index:1;padding:0 4px}
+.sdot{--c:var(--green);width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p,0)*1%),var(--rule) 0);display:grid;place-items:center;transition:background .3s}
+.h .sdot{--c:var(--amber)}
+.sdot span{width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:800 15px/1 var(--f-d);transition:background .3s,color .3s}
+.sdot.full span{background:var(--c);color:var(--bg)}
+.h .sdot.full span{color:#2b1d00}
+.gname{font-size:14px;font-weight:700;line-height:1.4}
+.gsc{font:800 14px/1 var(--f-d);color:var(--sub);white-space:nowrap}
+.gcap{font-size:14px;color:var(--sub);margin-top:14px}
+
+/* チェックリストと点数 */
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+.grp{border:0;margin:0;padding:16px 0 14px;border-top:1px solid var(--rule)}
+.grp:first-child{border-top:2px solid var(--ink)}
+.grp legend{float:left;width:100%;padding:0;margin-bottom:8px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:10px}
+.gm{width:28px;height:28px;border-radius:50%;border:4px solid var(--green);display:grid;place-items:center;font:800 13px/1 var(--f-d)}
+.grp.h .gm{border-color:var(--amber)}
+.ck{clear:both;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15.5px;line-height:1.65}
+.ck:hover{background:var(--soft)}
+.ck input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--green);cursor:pointer}
+.grp.h .ck input{accent-color:#e0a000}
+.ck small{display:block;font-size:13px;color:var(--sub)}
+
+.panel{position:sticky;top:16px;background:var(--soft);border-radius:12px;padding:20px}
+.ps{font-size:14px;font-weight:700;margin:0}
+.score{margin:2px 0 8px;display:flex;align-items:baseline;gap:8px}
+.score b{font:800 64px/1 var(--f-d)}
+.score small{font:700 18px/1 var(--f-d);color:var(--sub)}
+.meter{height:12px;border-radius:6px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--green);border-radius:6px;transition:width .3s}
+.msg{font-size:15px;font-weight:700;margin:10px 0 12px;line-height:1.6}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 14px}
+.sw div{background:var(--bg);border-radius:8px;padding:8px 12px}
+.sw dt{font-size:12.5px;color:var(--sub);font-weight:700}
+.sw dd{margin:0;font-size:14px;font-weight:700;line-height:1.5}
+.focus{border:0;margin:0 0 12px;padding:0}
+.focus legend{font-size:14px;font-weight:700;padding:0;margin-bottom:6px}
+.focus legend small{font-weight:500;color:var(--sub);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);font-size:13.5px;font-weight:700;cursor:pointer}
+.chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--link);outline-offset:2px}
+.panel label.ml{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.panel textarea{width:100%;min-height:84px;font:16px/1.6 var(--f-b);color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;padding:8px 12px;resize:vertical}
+.panel textarea:focus{outline:none;border-color:var(--green)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.btns button{min-height:44px;border-radius:999px;border:1.5px solid var(--green);background:var(--bg);color:var(--green-ink);font-weight:700;font-size:14px;cursor:pointer;padding:0 10px}
+.btns button.pri{background:var(--green);color:var(--bg)}
+.btns button:hover{filter:brightness(.96)}
+.btns button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.mbar{display:none}
+.pnote{font-size:12.5px;color:var(--sub);margin:10px 0 0;line-height:1.6}
+
+/* 週ごとの記録 */
+.hist{display:grid;gap:8px;max-width:760px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:12px;align-items:center;font-size:14px}
+.hrow .hl{white-space:nowrap;font-weight:700}
+.hrow .hb{height:16px;border-radius:4px;background:var(--soft);overflow:hidden}
+.hrow .hb i{display:block;height:100%;background:var(--green);border-radius:4px}
+.hrow.cur .hl{color:var(--green-ink)}
+.hrow .hv{font:800 15px/1 var(--f-d);text-align:right;white-space:nowrap}
+.empty{color:var(--sub);font-size:15px;margin:0}
+
+.tips{background:var(--amber-soft)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tip{background:var(--bg);border-radius:10px;padding:16px 18px}
+.tip h3{margin-bottom:6px}
+.tip p{font-size:15px;line-height:1.75;margin:0}
+.back{margin-top:22px;font-weight:700}
+footer{border-top:1px solid var(--rule);font-size:13px;color:var(--sub)}
+footer p{margin:0}
+@media (max-width:860px){
+  .hero-grid,.main{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static;scroll-margin-top:8px}
+  .mbar{display:flex;align-items:center;gap:8px;position:sticky;bottom:0;z-index:5;background:var(--ink);color:var(--bg);border-radius:12px 12px 0 0;padding:10px 16px;margin:0 -4px}
+  .mbar span{font-size:13px;font-weight:700}
+  .mbar b{font:800 24px/1 var(--f-d)}
+  .mbar small{font:700 13px/1 var(--f-d);opacity:.8}
+  .mbar>i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}
+  .mbar>i>i{display:block;height:100%;width:0;background:var(--green);border-radius:4px}
+  .mbar a{color:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
+  .cols3{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .gauges{grid-template-columns:minmax(0,1fr);gap:8px}
+  .gauges::before,.gauges::after{display:none}
+  .gauges li{grid-template-columns:44px minmax(0,1fr) auto;justify-items:start;text-align:left;gap:12px;align-items:center;padding:0}
+  .sdot{width:44px;height:44px}
+  .sdot span{width:30px;height:30px;font-size:14px}
+  .hrow{grid-template-columns:6.5em minmax(0,1fr) 3.6em}
+}
+</style>
+</head>
+<body>
+
+<nav class="series" aria-label="シリーズ「仕事を回す人になる」">
+  <div class="wrap series-in">
+    <a class="home" href="../index.html">← 一覧へ</a>
+    <span class="sname">仕事を“回す”人になる</span>
+    <ol class="stops">
+      <li><a href="skill_shigoto-01-zentaizou.html"><i>1</i>全体像</a></li>
+      <li><a href="skill_shigoto-02-kata.html"><i>2</i>7つの型</a></li>
+      <li><a href="skill_shigoto-03-drill.html"><i>3</i>練習ドリル</a></li>
+      <li><a href="skill_shigoto-04-checklist.html" aria-current="page"><i>4</i>振り返り</a></li>
+    </ol>
+  </div>
+</nav>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1>週に1回、5分の振り返り</h1>
+        <p class="part"><span>振り返りチェックリスト（4点セットの4）</span></p>
+        <p class="lede">この1週間の仕事を思い出して、できたものにチェックを付けてください。7つの型それぞれに2項目、全部で14項目です。満点を目指すより、「来週はこれ1つ」を決めることのほうが大事です。</p>
+      </div>
+      <div class="weeknav">
+        <p class="wl">記録する週</p>
+        <p class="wk" id="wk" aria-live="polite">今週</p>
+        <div class="wbtn">
+          <button type="button" id="prev">← 前の週</button>
+          <button type="button" id="today">今週</button>
+          <button type="button" id="next">次の週 →</button>
+        </div>
+      </div>
+    </div>
+
+    <ol class="gauges" id="gauges" aria-label="型ごとの今週の達成度">
+      <li data-t="0"><span class="sdot"><span>1</span></span><span class="gname">ゴールを確かめる</span><span class="gsc">0 / 2</span></li>
+      <li data-t="1"><span class="sdot"><span>2</span></span><span class="gname">仮説をつくる</span><span class="gsc">0 / 2</span></li>
+      <li data-t="2"><span class="sdot"><span>3</span></span><span class="gname">たたき台にする</span><span class="gsc">0 / 2</span></li>
+      <li data-t="3"><span class="sdot"><span>4</span></span><span class="gname">早めに壁打ちする</span><span class="gsc">0 / 2</span></li>
+      <li data-t="4"><span class="sdot"><span>5</span></span><span class="gname">すぐ直す</span><span class="gsc">0 / 2</span></li>
+      <li data-t="5" class="h"><span class="sdot"><span>A</span></span><span class="gname">結論から話す</span><span class="gsc">0 / 2</span></li>
+      <li data-t="6" class="h"><span class="sdot"><span>B</span></span><span class="gname">締め切りより早く出す</span><span class="gsc">0 / 2</span></li>
+    </ol>
+    <p class="gcap">チェックを付けると、駅のまわりの輪が埋まっていきます。2つともできた型は、駅が塗りつぶされます。</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:20px" aria-label="チェックリスト">
+  <div class="wrap main">
+    <form id="list" onsubmit="return false">
+      <fieldset class="grp" data-t="0"><legend><span class="gm">1</span>ゴールを確かめる</legend>
+        <label class="ck" for="c0"><input type="checkbox" id="c0"><span>仕事を頼まれたとき、目的（何のため・誰のため）を確かめた</span></label>
+        <label class="ck" for="c1"><input type="checkbox" id="c1"><span>期限と「どこまでやるか（完成度・分量）」を確かめた</span></label>
+      </fieldset>
+      <fieldset class="grp" data-t="1"><legend><span class="gm">2</span>仮説をつくる</legend>
+        <label class="ck" for="c2"><input type="checkbox" id="c2"><span>調べ始める前に「たぶん○○」と仮説を書いた、または口にした</span></label>
+        <label class="ck" for="c3"><input type="checkbox" id="c3"><span>仮説の確かめ方（見るデータ・聞く相手）を決めてから動いた</span></label>
+      </fieldset>
+      <fieldset class="grp" data-t="2"><legend><span class="gm">3</span>たたき台にする</legend>
+        <label class="ck" for="c4"><input type="checkbox" id="c4"><span>見た目より先に、骨組み（見出しや目次）を作った</span></label>
+        <label class="ck" for="c5"><input type="checkbox" id="c5"><span>3割くらいの段階で、人に見せられる形にした</span></label>
+      </fieldset>
+      <fieldset class="grp" data-t="3"><legend><span class="gm">4</span>早めに壁打ちする</legend>
+        <label class="ck" for="c6"><input type="checkbox" id="c6"><span>完成前に、少なくとも1回は誰かに方向性を見てもらった</span></label>
+        <label class="ck" for="c7"><input type="checkbox" id="c7"><span>相談するとき、「特に見てほしい点」と自分の考えを添えた</span></label>
+      </fieldset>
+      <fieldset class="grp" data-t="4"><legend><span class="gm">5</span>すぐ直す</legend>
+        <label class="ck" for="c8"><input type="checkbox" id="c8"><span>もらった意見を、その日か翌日のうちに反映して返した</span></label>
+        <label class="ck" for="c9"><input type="checkbox" id="c9"><span>反映しなかった意見には、理由を添えて返事をした</span></label>
+      </fieldset>
+      <fieldset class="grp h" data-t="5"><legend><span class="gm">A</span>結論から話す</legend>
+        <label class="ck" for="c10"><input type="checkbox" id="c10"><span>報告や相談の最初のひと言を、結論かお願いにした</span></label>
+        <label class="ck" for="c11"><input type="checkbox" id="c11"><span>チャットやメールの1行目に、結論か用件を書いた</span></label>
+      </fieldset>
+      <fieldset class="grp h" data-t="6"><legend><span class="gm">B</span>締め切りより早く出す</legend>
+        <label class="ck" for="c12"><input type="checkbox" id="c12"><span>自分の締め切りを、本当の締め切りより前に置いた</span></label>
+        <label class="ck" for="c13"><input type="checkbox" id="c13"><span>遅れや問題に気づいたら、その日のうちに相手に伝えた<small>そういう場面がなかった週は、チェックしてOKです</small></span></label>
+      </fieldset>
+    </form>
+
+    <div class="mbar" aria-hidden="true"><span>点数</span><b id="mscore">0</b><small>／ 14</small><i><i id="mmeter"></i></i><a href="#panel" tabindex="-1">結果へ ↓</a></div>
+
+    <aside class="panel" id="panel" aria-label="今週の結果">
+      <p class="ps" id="pweek">今週の点数</p>
+      <p class="score" aria-live="polite"><b id="score">0</b><small>／ 14</small></p>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <p class="msg" id="msg">この1週間を思い出しながら、できたものにチェックしてみましょう。</p>
+      <dl class="sw">
+        <div><dt>よくできた型</dt><dd id="best">—</dd></div>
+        <div><dt>伸びしろの型</dt><dd id="weak">—</dd></div>
+      </dl>
+      <fieldset class="focus">
+        <legend>来週はこれ1つだけ意識する<small id="rec"></small></legend>
+        <div class="chips" id="chips">
+          <label><input type="radio" name="focus" id="f0" value="0"><span>① ゴール</span></label>
+          <label><input type="radio" name="focus" id="f1" value="1"><span>② 仮説</span></label>
+          <label><input type="radio" name="focus" id="f2" value="2"><span>③ たたき台</span></label>
+          <label><input type="radio" name="focus" id="f3" value="3"><span>④ 壁打ち</span></label>
+          <label><input type="radio" name="focus" id="f4" value="4"><span>⑤ すぐ直す</span></label>
+          <label><input type="radio" name="focus" id="f5" value="5"><span>A 結論から</span></label>
+          <label><input type="radio" name="focus" id="f6" value="6"><span>B 早く出す</span></label>
+        </div>
+      </fieldset>
+      <label class="ml" for="memo">一言メモ</label>
+      <textarea id="memo" placeholder="例：研修資料、3割で見せたら方向違いに早く気づけた"></textarea>
+      <div class="btns">
+        <button type="button" id="copySum">振り返りをコピー</button>
+        <button type="button" class="pri" id="copyAi">Copilot用にコピー</button>
+      </div>
+      <p class="pnote" id="copyMsg">「Copilot用にコピー」は、振り返りの内容に「来週の行動を提案して」というお願いを付けてコピーします。記録はこのブラウザの中だけに保存されます。</p>
+    </aside>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px" aria-labelledby="h-hist">
+  <div class="wrap">
+    <h2 id="h-hist">週ごとの点数</h2>
+    <div class="hist" id="hist"></div>
+    <p class="empty" id="empty">まだ記録がありません。チェックを付けると、ここに週ごとの点数が並びます。</p>
+  </div>
+</section>
+
+<section class="band tips" aria-labelledby="h-tips">
+  <div class="wrap">
+    <h2 id="h-tips">続けるための3つのコツ</h2>
+    <div class="cols3">
+      <article class="tip"><h3>毎週、同じ時間に</h3><p>金曜の夕方など、Outlookの予定表に「振り返り 5分」を毎週の予定として入れておくと、忘れずに続けられます。</p></article>
+      <article class="tip"><h3>全部できなくてOK</h3><p>14点満点を目指す必要はありません。いちばん大事なのは「来週はこれ1つ」を決めること。1つずつ増やしていきましょう。</p></article>
+      <article class="tip"><h3>点数より変化を見る</h3><p>先週より1つ増えたら、それで十分な前進です。下がった週は「忙しかったんだな」と受け止めて、来週の1つを決め直せばOKです。</p></article>
+    </div>
+    <p class="back">型を忘れたら <a href="skill_shigoto-02-kata.html">「2 7つの型」</a>、場面で練習したくなったら <a href="skill_shigoto-03-drill.html">「3 練習ドリル」</a> へ。全体を見直すなら <a href="skill_shigoto-01-zentaizou.html">「1 全体像ガイド」</a> へ。</p>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap"><p>シリーズ「仕事を“回す”人になる」4／4　振り返りチェックリスト。2026年12月作成。チェックとメモはこのブラウザの中だけに保存され、どこにも送られません。別のパソコンやブラウザでは見えません。</p></div>
+</footer>
+
+<script>
+{
+  const KEY = "shigoto-check-v1";
+  const NAMES = ["① ゴールを確かめる", "② 仮説をつくる", "③ たたき台にする", "④ 早めに壁打ちする", "⑤ すぐ直す", "A 結論から話す", "B 締め切りより早く出す"];
+  const N = 14;
+  let db = { weeks: {} };
+  try { const raw = localStorage.getItem(KEY); if (raw) db = Object.assign(db, JSON.parse(raw)); } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {} };
+
+  const pad = n => String(n).padStart(2, "0");
+  const keyOf = d => {
+    const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    m.setDate(m.getDate() - (m.getDay() + 6) % 7);
+    return `${m.getFullYear()}-${pad(m.getMonth() + 1)}-${pad(m.getDate())}`;
+  };
+  const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const shift = (k, days) => { const d = dateOf(k); d.setDate(d.getDate() + days); return keyOf(d); };
+  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const rangeLabel = k => { const s = dateOf(k), e = dateOf(k); e.setDate(e.getDate() + 6); return `${md(s)}（月）〜${md(e)}（日）`; };
+
+  const NOW = keyOf(new Date());
+  let cur = NOW;
+  const week = (k, make) => {
+    if (!db.weeks[k] && make) db.weeks[k] = { c: Array(N).fill(false), focus: null, memo: "" };
+    return db.weeks[k];
+  };
+  const typeScores = w => NAMES.map((_, t) => (w ? (w.c[t * 2] ? 1 : 0) + (w.c[t * 2 + 1] ? 1 : 0) : 0));
+  const total = w => (w ? w.c.filter(Boolean).length : 0);
+
+  const $ = id => document.getElementById(id);
+  const boxes = [...Array(N)].map((_, i) => $("c" + i));
+  const radios = [...document.querySelectorAll('input[name="focus"]')];
+
+  const list = (idx) => idx.length === 0 ? "—" : idx.length > 3 ? idx.slice(0, 2).map(i => NAMES[i]).join("、") + ` ほか${idx.length - 2}つ` : idx.map(i => NAMES[i]).join("、");
+
+  const paint = () => {
+    const w = week(cur, false);
+    $("wk").textContent = rangeLabel(cur);
+    $("pweek").textContent = cur === NOW ? "今週の点数" : `${md(dateOf(cur))}の週の点数`;
+    $("next").disabled = cur >= NOW;
+    $("today").disabled = cur === NOW;
+    boxes.forEach((b, i) => { b.checked = !!(w && w.c[i]); });
+    radios.forEach(r => { r.checked = !!(w && w.focus === r.value); });
+    if (document.activeElement !== $("memo")) $("memo").value = w ? w.memo : "";
+
+    const s = typeScores(w), sum = total(w);
+    document.querySelectorAll("#gauges li").forEach(li => {
+      const v = s[+li.dataset.t], dot = li.querySelector(".sdot");
+      dot.style.setProperty("--p", v * 50);
+      dot.classList.toggle("full", v === 2);
+      li.querySelector(".gsc").textContent = `${v} / 2`;
+    });
+    $("score").textContent = sum;
+    $("meter").style.width = (sum / N * 100) + "%";
+    $("mscore").textContent = sum;
+    $("mmeter").style.width = (sum / N * 100) + "%";
+    $("msg").textContent = sum === 0 ? "この1週間を思い出しながら、できたものにチェックしてみましょう。"
+      : sum <= 5 ? "ループが動き出しました。来週は1つだけ意識してみましょう。"
+      : sum <= 10 ? "ループが回り始めています。この調子です！"
+      : "いい回し方です。この調子で続けましょう！";
+    const max = Math.max(...s), min = Math.min(...s);
+    const best = sum === 0 ? [] : s.map((v, i) => v === max ? i : -1).filter(i => i >= 0);
+    const weak = sum === 0 || max === min ? [] : s.map((v, i) => v === min ? i : -1).filter(i => i >= 0);
+    $("best").textContent = list(best);
+    $("weak").textContent = sum > 0 && max === min ? "ばらつきなし" : list(weak);
+    $("rec").textContent = weak.length ? `おすすめ：${NAMES[weak[0]]}` : "";
+
+    const keys = Object.keys(db.weeks).filter(k => { const x = db.weeks[k]; return x.c.some(Boolean) || x.memo || x.focus !== null; }).sort().reverse().slice(0, 12);
+    $("empty").hidden = keys.length > 0;
+    $("hist").innerHTML = keys.map(k => {
+      const v = total(db.weeks[k]);
+      return `<div class="hrow${k === cur ? " cur" : ""}"><span class="hl">${md(dateOf(k))}の週</span><span class="hb"><i style="width:${v / N * 100}%"></i></span><span class="hv">${v} / ${N}</span></div>`;
+    }).join("");
+  };
+
+  boxes.forEach((b, i) => b.addEventListener("change", () => { week(cur, true).c[i] = b.checked; save(); paint(); }));
+  radios.forEach(r => r.addEventListener("change", () => { week(cur, true).focus = r.value; save(); paint(); }));
+  let t;
+  $("memo").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { week(cur, true).memo = $("memo").value; save(); paint(); }, 300); });
+  $("prev").addEventListener("click", () => { cur = shift(cur, -7); paint(); });
+  $("next").addEventListener("click", () => { if (cur < NOW) { cur = shift(cur, 7); paint(); } });
+  $("today").addEventListener("click", () => { cur = NOW; paint(); });
+
+  const summary = () => {
+    const w = week(cur, false), s = typeScores(w), sum = total(w);
+    const done = [], todo = [];
+    boxes.forEach((b, i) => { const txt = b.parentElement.querySelector("span").firstChild.textContent.trim(); (b.checked ? done : todo).push(`・${txt}`); });
+    const max = Math.max(...s), min = Math.min(...s);
+    return [
+      `仕事の回し方 振り返り（${rangeLabel(cur)}）`,
+      `点数：${sum} / ${N}`,
+      `型ごと：${NAMES.map((n, i) => `${n.split(" ")[0]} ${s[i]}/2`).join("、")}`,
+      `よくできた型：${sum === 0 ? "なし" : NAMES.filter((_, i) => s[i] === max).join("、")}`,
+      `伸びしろの型：${sum === 0 || max === min ? "特になし" : NAMES.filter((_, i) => s[i] === min).join("、")}`,
+      `来週意識すること：${w && w.focus !== null ? NAMES[+w.focus] : "未設定"}`,
+      `メモ：${w && w.memo ? w.memo : "なし"}`,
+      "",
+      "できたこと",
+      ...(done.length ? done : ["・なし"]),
+      "",
+      "できなかったこと",
+      ...(todo.length ? todo : ["・なし"])
+    ].join("\n");
+  };
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove(); return ok;
+    }
+  };
+  const flash = async (btn, text) => {
+    const label = btn.textContent;
+    const ok = await copyText(text);
+    btn.textContent = ok ? "コピーしました" : "コピーできませんでした";
+    setTimeout(() => { btn.textContent = label; }, 1800);
+  };
+  $("copySum").addEventListener("click", e => flash(e.currentTarget, summary()));
+  $("copyAi").addEventListener("click", e => flash(e.currentTarget,
+    "次は、私の今週の仕事の振り返りです。「仕事を回す7つの型」（ゴールを確かめる、仮説をつくる、たたき台にする、早めに壁打ちする、すぐ直す、結論から話す、締め切りより早く出す）で自己採点しました。\n" +
+    "来週意識する型（未設定なら、伸びしろの型）を伸ばすために、明日から試せる具体的な行動を3つ提案してください。私の仕事は（自分の仕事の内容。例：社内でのCopilotの推進）です。\n\n" + summary()));
+
+  paint();
+}
+</script>
+</body>
+</html>
