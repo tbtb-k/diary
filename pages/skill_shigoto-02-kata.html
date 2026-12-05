@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="仕事を早く小さく回すための7つの型（ゴール確認・仮説・たたき台・壁打ち・すぐ直す・結論から話す・早く出す）を、フレーズ、Copilot推進の場面での惜しい例とデキる例、Copilotのプロンプト例つきで解説。4点セットの2本目。">
+<title>仕事を回す 2 7つの型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday learning: calm, practical, a little playful
+   IDEA a loop-line route map: each station of the loop opens its own guide page, like a station's information board
+   PICTURE the same route diagram as part 1, every station a link to its type
+   COLOUR white ground, ink #15171b, loop green #00a05a, habit amber #ffb400, caution red #d8231c; night #0e1116
+   TYPE Figtree 800 for numbers + Noto Sans JP
+   LAYOUT laptop: series bar, title left and how-to-read panel right, route beneath, then one section per type; phone: stacked, route vertical */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1116);
+  --ink:light-dark(#15171b,#eceef2);
+  --sub:light-dark(#4b5160,#a9b0bd);
+  --rule:light-dark(#dfe2e8,#2a2f38);
+  --soft:light-dark(#f3f5f7,#161a21);
+  --bar:light-dark(#15171b,#05070a);
+  --green:light-dark(#00a05a,#2fcf86);
+  --green-ink:light-dark(#006b3c,#5fe0a3);
+  --green-soft:light-dark(#e3f5ec,#11261c);
+  --amber:#ffb400;
+  --amber-ink:light-dark(#7a5200,#ffcf5c);
+  --amber-soft:light-dark(#fff4d6,#2b230f);
+  --red:light-dark(#d8231c,#ff6b61);
+  --red-soft:light-dark(#fde8e6,#2f1614);
+  --link:light-dark(#0a5cff,#7aa2ff);
+  --f-d:"Figtree","Noto Sans JP",system-ui,sans-serif;
+  --f-b:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--f-b);overflow-x:clip}
+a{color:var(--link);text-underline-offset:3px}
+p{margin:0 0 .8em}
+ul{margin:0;padding-left:1.2em}
+.band{padding-block:clamp(32px,4.5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin-inline:auto}
+.read{max-width:44em}
+h1,h2,h3{line-height:1.3;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+h3{font-size:16px;font-weight:900}
+
+.series{background:var(--bar);color:#fff;padding:10px max(5vw,16px)}
+.series-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.series .home{color:#c9ced8;font-size:13px;text-decoration:none}
+.series .home:hover{color:#fff;text-decoration:underline}
+.sname{font-weight:700;font-size:14px;margin-right:auto}
+.stops{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 0}
+.stops li{display:flex;align-items:center}
+.stops li+li::before{content:"";width:18px;height:3px;background:#00a05a;margin:0 4px}
+.stops a{display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:13px;padding:6px 4px;min-height:36px}
+.stops i{font:800 12px/1 var(--f-d);font-style:normal;width:22px;height:22px;border-radius:50%;border:3px solid #00a05a;display:grid;place-items:center;background:#15171b}
+.stops a[aria-current] i{background:#00a05a}
+.stops a[aria-current]{font-weight:700}
+.stops a:hover{text-decoration:underline}
+
+.hero{padding-bottom:12px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1{font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1.12;letter-spacing:-.02em}
+.part{font-weight:700;color:var(--green-ink);margin:10px 0 14px}
+.part span{white-space:nowrap}
+.lede{font-size:17px;max-width:36em;margin:0}
+.howto{border-top:2px solid var(--ink);padding-top:12px;font-size:14px}
+.howto b{display:block;font-size:14px;margin-bottom:4px}
+.howto ol{margin:0;padding-left:1.4em;color:var(--sub);columns:2;column-gap:20px}
+.howto li{break-inside:avoid}
+
+.route{position:relative;padding-top:72px;margin:20px 0 0}
+.route>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.route svg text{font:700 13px var(--f-b);fill:var(--sub);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.stations{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.stations a{display:grid;justify-items:center;align-content:start;text-align:center;padding:0 10px 6px;color:inherit;text-decoration:none;border-radius:10px}
+.stations a:hover b{text-decoration:underline;text-underline-offset:4px}
+.stations a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.dot{width:44px;height:44px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);display:grid;place-items:center;font:800 17px/1 var(--f-d);position:relative;z-index:1;transition:border-color .15s}
+.stations a:hover .dot{border-color:var(--green)}
+.stations b{font-size:18px;font-weight:900;margin-top:12px;line-height:1.35}
+.stations small{font-size:14px;color:var(--sub);line-height:1.55;margin-top:4px}
+.express{margin-top:24px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:10px 28px;align-items:center;background:var(--amber-soft);border-left:10px solid var(--amber);border-radius:6px;padding:14px 20px}
+.ex-h{margin:0;font-weight:900;font-size:15px}
+.ex{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;line-height:1.45;color:inherit;text-decoration:none}
+.ex:hover b{text-decoration:underline}
+.badge{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--amber);color:#2b1d00;display:grid;place-items:center;font:800 16px/1 var(--f-d)}
+.ex b{font-size:16px}
+.ex small{font-size:14px;color:var(--sub)}
+.route figcaption{font-size:14px;color:var(--sub);margin-top:12px}
+
+.note{background:var(--soft);border-radius:10px;padding:14px 18px;font-size:14.5px;line-height:1.75;margin-top:28px}
+.note b{color:var(--green-ink)}
+
+/* 型ごとのセクション */
+.kata{border-top:1px solid var(--rule);scroll-margin-top:8px}
+.k-head{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:6px 20px;align-items:center;margin-bottom:26px}
+.k-mark{width:72px;height:72px;border-radius:50%;border:9px solid var(--green);display:grid;place-items:center;font:800 26px/1 var(--f-d);grid-column:1;grid-row:1/3}
+.k-head h2{grid-column:2;grid-row:1}
+.h .k-mark{border-color:var(--amber)}
+.k-one{font-size:17px;font-weight:700;color:var(--green-ink);margin:0;line-height:1.6;grid-column:2;grid-row:2}
+.h .k-one{color:var(--amber-ink)}
+.k-up{grid-column:3;grid-row:1/3;font-size:13px;white-space:nowrap;align-self:start}
+.k-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 40px;align-items:start}
+.k-grid h3,.k-foot h3,.vs h3{margin-bottom:8px}
+.k-why p{font-size:15.5px}
+.pit{background:var(--soft);border-radius:10px;padding:16px 18px}
+.pit ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px;line-height:1.7}
+.pit li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px}
+.pit li::before{content:"";width:10px;height:10px;border-radius:50%;border:2.5px solid var(--red);margin-top:8px}
+.phr{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.phr li{border-left:4px solid var(--green);padding:4px 0 4px 12px;font-size:15.5px;font-weight:500;line-height:1.65}
+.h .phr li{border-left-color:var(--amber)}
+.vs{margin-top:28px}
+.scene{font-size:15px;color:var(--sub);margin-bottom:10px}
+.scene b{color:var(--ink)}
+.vs-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ng,.ok{border-radius:10px;padding:14px 18px;font-size:15px;line-height:1.75}
+.ng{background:var(--red-soft)}
+.ok{background:var(--green-soft)}
+.ng b,.ok b{display:block;font-size:14px;margin-bottom:4px}
+.ng b{color:var(--red)}
+.ok b{color:var(--green-ink)}
+.ng p,.ok p{margin:0}
+.k-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px;margin-top:16px}
+.step{background:var(--amber-soft);border-radius:10px;padding:14px 18px;font-size:15px;line-height:1.75}
+.step h3{color:var(--amber-ink)}
+.step p{margin:0}
+.ai{border:1.5px dashed var(--green);border-radius:10px;padding:14px 18px}
+.ai h3{color:var(--green-ink)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--rule)}
+.pr:first-of-type{border-top:0;padding-top:0}
+.pr p{margin:0;font-size:15px;line-height:1.75}
+.copy{font:700 13px/1 var(--f-b);min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--green);background:var(--bg);color:var(--green-ink);cursor:pointer;white-space:nowrap}
+.copy:hover{background:var(--green-soft)}
+.copy:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.copy.done{background:var(--green);color:var(--bg);border-color:var(--green)}
+.mini-prep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.mini-prep span{background:var(--amber-soft);border-radius:6px;padding:8px 6px;text-align:center;font-size:13px;line-height:1.4;font-weight:700}
+.mini-prep span:first-child,.mini-prep span:last-child{background:var(--amber);color:#2b1d00}
+.mini-prep small{display:block;font-weight:500;font-size:12px}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0 4px;position:relative}
+.week span{text-align:center;font:700 13px/1 var(--f-b);padding:8px 0;border-top:6px solid var(--rule)}
+.week span.go{border-top-color:var(--green)}
+.week span.me{border-top-color:var(--amber)}
+.week span.dl{border-top-color:var(--red)}
+.week small{display:block;font-size:12px;font-weight:500;color:var(--sub);margin-top:4px;line-height:1.3}
+
+.nextband{background:var(--amber-soft)}
+.nextband p{margin:0}
+.nextband a{font-weight:900;font-size:18px}
+.refs{font-size:14px;color:var(--sub);line-height:1.8;padding-left:1.2em;margin:0}
+footer{border-top:1px solid var(--rule);font-size:13px;color:var(--sub)}
+footer p{margin:0}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .express{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ex-h{grid-column:1/-1}
+  .k-grid,.k-foot{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .howto ol{columns:1}
+  .route{padding-top:4px}
+  .stations{grid-template-columns:minmax(0,1fr)}
+  .stations a{grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;justify-items:start;text-align:left;column-gap:14px;padding:0 0 16px 46px}
+  .stations a .dot{grid-row:1/3}
+  .stations b{margin-top:6px}
+  .stations small{margin-top:0}
+  .express{grid-template-columns:minmax(0,1fr)}
+  .k-head{grid-template-columns:56px minmax(0,1fr)}
+  .k-mark{width:56px;height:56px;border-width:7px;font-size:21px}
+  .k-up{display:none}
+  .vs-row{grid-template-columns:minmax(0,1fr)}
+  .mini-prep{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<nav class="series" aria-label="シリーズ「仕事を回す人になる」">
+  <div class="wrap series-in">
+    <a class="home" href="../index.html">← 一覧へ</a>
+    <span class="sname">仕事を“回す”人になる</span>
+    <ol class="stops">
+      <li><a href="skill_shigoto-01-zentaizou.html"><i>1</i>全体像</a></li>
+      <li><a href="skill_shigoto-02-kata.html" aria-current="page"><i>2</i>7つの型</a></li>
+      <li><a href="skill_shigoto-03-drill.html"><i>3</i>練習ドリル</a></li>
+      <li><a href="skill_shigoto-04-checklist.html"><i>4</i>振り返り</a></li>
+    </ol>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1>7つの型で、ループを回す</h1>
+        <p class="part"><span>7つの型（4点セットの2）</span>　<span>読む時間 約20分</span></p>
+        <p class="lede">1本目で見た「5つのステップと2つの習慣」を、1つずつ型として解説します。通して読んでも、気になる駅だけ拾い読みしてもOK。路線図の駅を押すと、その型へ飛べます。</p>
+      </div>
+      <div class="howto">
+        <b>どの型も、この順番で書いています</b>
+        <ol>
+          <li>ひとことで言うと</li>
+          <li>なぜ効くの？</li>
+          <li>つまずきやすいところ</li>
+          <li>そのまま使えるフレーズ</li>
+          <li>惜しい例とデキる例</li>
+          <li>今日からできる小さな一歩</li>
+          <li>Copilotに手伝ってもらう</li>
+        </ol>
+      </div>
+    </div>
+
+    <figure class="route" id="route">
+      <svg aria-hidden="true"></svg>
+      <ol class="stations" aria-label="5つのステップ（押すと解説へ移動）">
+        <li><a href="#k1"><span class="dot">1</span><b>ゴールを確かめる</b><small>目的と期限を先に聞く</small></a></li>
+        <li><a href="#k2"><span class="dot">2</span><b>仮説をつくる</b><small>「たぶん○○」と見当をつける</small></a></li>
+        <li><a href="#k3"><span class="dot">3</span><b>たたき台にする</b><small>3割の出来で、まず形にする</small></a></li>
+        <li><a href="#k4"><span class="dot">4</span><b>早めに壁打ちする</b><small>5分だけ、方向を見てもらう</small></a></li>
+        <li><a href="#k5"><span class="dot">5</span><b>すぐ直す</b><small>その日のうちに直して返す</small></a></li>
+      </ol>
+      <div class="express">
+        <p class="ex-h">ループを速く回す<br>2つの習慣</p>
+        <a class="ex" href="#kA"><span class="badge">A</span><b>結論から話す</b><small>壁打ちも報告も短く済む</small></a>
+        <a class="ex" href="#kB"><span class="badge">B</span><b>締め切りより早く出す</b><small>直すための時間が残る</small></a>
+      </div>
+      <figcaption>駅や習慣を押すと、その型の解説へ移動します。</figcaption>
+    </figure>
+
+    <div class="note read"><b>プロンプト例の使い方</b>　各型の最後に、Copilotを壁打ち相手にするためのプロンプト例があります。「コピー」を押して貼り付け、（ ）の部分を自分の内容に置き換えて使ってください。社内の情報を入れるときは、会社が認めた環境（会社のアカウントでサインインした Microsoft 365 Copilot など）で使いましょう。</div>
+  </div>
+</header>
+
+<!-- ① -->
+<section class="band kata" id="k1" aria-labelledby="t1">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">1</span>
+      <h2 id="t1">ゴールを確かめる</h2>
+      <p class="k-one">動き出す前に「何のため・誰のため・いつまでに・どこまで」を確かめる。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>やり直しのいちばん大きな原因は、作り方のまずさではなく「作るものの取り違え」です。頼んだ人の頭の中にある完成イメージは、口に出した依頼よりも広かったり狭かったりします。</p>
+        <p>最初の1〜2分の確認で、あとの何日分もの作業が守られます。聞くのは失礼ではなく、相手の時間を大切にすることです。</p>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「これは、どこで何に使う予定ですか？」</li>
+          <li>「誰が見る資料ですか？」</li>
+          <li>「いつまでに、どのくらいの完成度があればいいですか？」</li>
+          <li>「いちばん知りたいことを1つ挙げるとしたら、何ですか？」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>「聞いたら、わかっていないと思われそう」と遠慮してしまう</li>
+          <li>「資料を作って」という依頼の言葉だけを受け取り、使い道を聞かない</li>
+          <li>期限は聞いても、「どこまでやればいいか（完成度・分量）」は聞かない</li>
+          <li>確認した内容をメモに残さず、あとで「言った・言わない」になる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>情報システム部から「Copilotの研修資料を作ってほしい」と頼まれた。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>すぐに、Copilotの機能を網羅した60枚の資料を作り始める。2週間後に見せると「新入社員向けに30分で、という話だったんだけど…」と言われる。</p></div>
+        <div class="ok"><b>デキる例</b><p>「誰向けで、何分の研修ですか？終わったあと、受講者に何ができるようになってほしいですか？」と確認。「新入社員向け・30分・メールの下書きを自分で作れる状態」とわかり、10枚で十分だと判断できた。</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>次に仕事を頼まれたら、メモの一番上に「目的／見る人／期限／完成度」の4行を書く。埋まらない行だけ、その場で質問する。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>上司から「（依頼の内容）」と頼まれました。依頼の目的・見る人・期限・完成度をはっきりさせるために、上司に確認すべき質問を5つ挙げてください。</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>次の依頼メールを読んで、書かれていないけれど確認したほうがいい点を挙げてください。（依頼メールを貼り付け）</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② -->
+<section class="band kata" id="k2" aria-labelledby="t2">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">2</span>
+      <h2 id="t2">仮説をつくる</h2>
+      <p class="k-one">情報がそろう前に「たぶん、答えはこうだ」と見当をつけ、それを確かめるように動く。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>全部調べてから考えようとすると、調べる範囲がどこまでも広がって、いつまでも結論が出ません。仮説があると「何を見れば確かめられるか」が決まり、作業がぐっと絞れます。</p>
+        <p>仮説は外れてもかまいません。外れたとわかれば、次の仮説に進めます。外れることも前進です。</p>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「たぶん○○だと思います。理由は△△です」</li>
+          <li>「今の仮説は○○です。□□を見て確かめます」</li>
+          <li>「もし外れていたら、次は××を疑います」</li>
+          <li>「現時点での見立てなので、変わるかもしれません」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>「間違っていたら恥ずかしい」と、仮説を口に出さない</li>
+          <li>情報集めそのものが目的になり、結論が出ない</li>
+          <li>一度立てた仮説にこだわり、合わないデータを見ないふりをする</li>
+          <li>仮説だけ立てて、確かめ方を決めないまま動く</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>「Copilot Studioで作ったエージェント、公開したのにあまり使われていないみたい。原因を調べて」と頼まれた。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>利用ログ、全部門へのアンケート、他社の事例…と手当たり次第に集め始める。1週間たっても「まだ調査中です」としか言えない。</p></div>
+        <div class="ok"><b>デキる例</b><p>「たぶん、エージェントがあること自体が知られていない。案内が一度のメールだけだったから」と仮説を置き、「対象部署の5人に知っているか聞く」と決める。2日で仮説が当たりだとわかり、Teamsでの案内のしかたを見直す打ち手にすぐ移れた。</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>調べものを始める前に、「たぶん○○。なぜなら△△」を1行だけメモしてから手を動かす。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>（問題の内容）について、考えられる原因の仮説を5つ挙げてください。それぞれ、どのデータや聞き取りで確かめられるかも添えてください。</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>私の仮説は「（自分の仮説）」です。この仮説が間違っているとしたら、どんな理由が考えられますか？反対の立場から3つ挙げてください。</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ -->
+<section class="band kata" id="k3" aria-labelledby="t3">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">3</span>
+      <h2 id="t3">たたき台にする</h2>
+      <p class="k-one">3割の出来でいいので、まず「目に見える形」にする。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>頭の中にある考えは、人に見せられないうえ、自分でも穴に気づきにくいものです。形にした瞬間に、足りないところやおかしいところが見えてきます。</p>
+        <p>相手にとっても、ゼロから考えるより「目の前のたたき台を直す」ほうが、ずっと意見を出しやすくなります。</p>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「まだ3割ですが、骨組みだけ作りました」</li>
+          <li>「見た目はまだ整えていません。中身の方向だけ見てください」</li>
+          <li>「A案とB案を作ってみました。どちらの方向が近いですか？」</li>
+          <li>「空欄のところは、まだ決めきれていない部分です」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>色やデザイン、言い回しなど、見た目から整え始めてしまう</li>
+          <li>最初から全部のページを作ろうとして、時間がかかる</li>
+          <li>「たたき台です」と言わずに出して、完成品として評価されてしまう</li>
+          <li>迷っている点を隠して、1案だけをきれいに見せようとする</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>事務局として、社内向けの「Copilot活用事例集」を作ることになった。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>1本目の事例記事をデザインまで作り込み、3日かけて仕上げてから見せる。「そもそも事例集の並び、部門別じゃなくて業務別のほうがよくない？」と言われ、作り直しに。</p></div>
+        <div class="ok"><b>デキる例</b><p>目次案を「部門別」と「業務別」の2案、事例1本分は見出しだけ、という版を30分で作って見せる。並び方が先に決まったので、中身を作り始めてからのやり直しがなかった。</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>次の資料作りでは、最初の30分で「見出しだけの版」を作る。中身は箇条書き、見た目はそのままでOK。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>（テーマ）について、（読む人）向けの資料の骨組みを作ってください。スライド5枚程度で、各スライドの見出しと、入れるべき内容を箇条書きでお願いします。</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>次の骨組みについて、足りない観点や、順番がおかしいところがあれば指摘してください。（骨組みを貼り付け）</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ -->
+<section class="band kata" id="k4" aria-labelledby="t4">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">4</span>
+      <h2 id="t4">早めに壁打ちする</h2>
+      <p class="k-one">完成する前に、短い時間で相手に方向を見てもらう。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>ひとりで考えていると、自分の思い込みには気づけません。人の目を通すと、数分で「そこはもう決まっているよ」「その前提は違うよ」がわかります。</p>
+        <p>相手の時間をもらうからこそ、短く・早く・見てほしい点をはっきりさせて頼むのがコツです。自分の考えを添えて相談するのが「壁打ち」、何も持たずに聞くのは「丸投げ」です。</p>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「5分だけいいですか？方向性だけ見てほしくて」</li>
+          <li>「特に見てほしいのは○○の部分です」</li>
+          <li>「私は○○がいいと考えていますが、気になる点はありますか？」</li>
+          <li>「チャットで送るので、お手すきのときに一言いただけますか？」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>「何を見てほしいか」を伝えずに渡して、誤字の指摘ばかり返ってくる</li>
+          <li>話しやすい人にだけ聞いて、決める立場の人には聞かずに安心してしまう</li>
+          <li>自分の考えを持たずに「どうしたらいいですか？」と聞く</li>
+          <li>もらった意見に反論して、相手が次から意見を言いにくくなる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>全社向けの「Copilot利用ガイドライン」の案を作っている。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>全部書き上げてから、情報セキュリティの担当者に正式なレビューを依頼。公開直前に「入力してはいけない情報の定義が、社内規程と合っていない」と指摘され、公開が2週間延びる。</p></div>
+        <div class="ok"><b>デキる例</b><p>目次と「入力してはいけない情報」の部分だけを先に担当者へ送り、「ここが社内規程と合っているかだけ見てください」と頼む。最初の週のうちに定義をそろえられ、予定どおり公開できた。</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>今週の仕事から1つ選んで、「方向性だけ見てください」と5分の壁打ちを1回やってみる。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>あなたは私の上司です。次の案を読んで、上司ならツッコミを入れそうな点を、厳しめに5つ挙げてください。（案を貼り付け）</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>次の案を、経営層・現場の社員・情報セキュリティ担当のそれぞれの立場で読んだとき、気にしそうな点を挙げてください。（案を貼り付け）</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ -->
+<section class="band kata" id="k5" aria-labelledby="t5">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">5</span>
+      <h2 id="t5">すぐ直す</h2>
+      <p class="k-one">もらった意見を、熱いうちに反映して返す。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>意見をくれた人は、それがどう活かされたかを気にしています。早く直して返すと「ちゃんと聞いてくれる人だ」と伝わり、次も意見をもらいやすくなります。</p>
+        <p>時間がたつほど、意見の背景を自分も相手も忘れてしまい、直しにくくなります。直すのは、意見をもらったその日がいちばん楽です。</p>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「ありがとうございます。今日中に直してお送りします」</li>
+          <li>「3点のうち2点を反映しました。残り1点は○○の理由で、今回はこのままにしています」</li>
+          <li>「確認ですが、○○という意味で合っていますか？」</li>
+          <li>「直した版です。変えたところに色を付けています」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>意見が全部そろってから直そうとして、返すのが遅くなる</li>
+          <li>言われたとおりに直すだけで、「なぜその意見が出たか」を考えない</li>
+          <li>反映しなかった意見を、何も言わずにスルーする</li>
+          <li>落ち込んでしまい、直す手が止まる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>社内ポータルに公開したCopilotのFAQに、「探している答えが見つからない」というコメントが付いた。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>「次の定期更新（3か月後）でまとめて直そう」と保留にする。その間に同じ質問がヘルプデスクに何件も届く。</p></div>
+        <div class="ok"><b>デキる例</b><p>その日のうちにコメントした人に「何を探していましたか？」と聞き、答えをFAQに追記。探すときに使われそうな言葉を見出しに入れて、「いただいた声で追記しました」と返事をした。</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>意見をもらったら、その場で「いつまでに直すか」を相手に伝える。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>次のフィードバックを「すぐ直せること」「考えが必要なこと」「今回は見送ること」に分けて、直す順番を提案してください。（フィードバックを貼り付け）</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>次の文章を、あとに書くフィードバックを踏まえて直してください。直した版と、変更点の一覧を両方出してください。（元の文章とフィードバックを貼り付け）</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A -->
+<section class="band kata h" id="kA" aria-labelledby="tA">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">A</span>
+      <h2 id="tA">結論から話す</h2>
+      <p class="k-one">最初のひと言で、結論か「お願いしたいこと」を言う。理由や経緯はそのあと。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>結論がわからないまま話を聞くと、相手は「この話はどこに向かうのか」を考えながら聞くことになり、疲れてしまいます。結論が先なら、理由を聞きながら判断できます。</p>
+        <p>壁打ちも報告も短くなるので、ループ全体が速く回ります。よく使われる順番は、次の4つです（頭文字をとってPREPとも呼ばれます）。</p>
+        <div class="mini-prep" aria-label="結論、理由、具体例、結論の順に話す">
+          <span>結論<small>○○です</small></span><span>理由<small>なぜなら</small></span><span>具体例<small>たとえば</small></span><span>結論<small>だから○○</small></span>
+        </div>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「結論から言うと、○○です」</li>
+          <li>「今日お願いしたいことは1つです」</li>
+          <li>「ポイントは3つあります。1つ目は…」</li>
+          <li>「先に、よくないお知らせからお伝えします」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>「まず○○して、次に…」と、起きた順に話し始めてしまう</li>
+          <li>自分の結論が決まっていないまま話し始める</li>
+          <li>よくない知らせほど、前置きが長くなる</li>
+          <li>チャットやメールで、用件が最後の行に埋もれている</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>現場から「Copilot Studioで作ったエージェントが、古い規程の内容を答えている」と連絡があった。上司にTeamsのチャットで報告する。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>「さきほど営業部の方から連絡がありまして、エージェントを使っていたところ、ある質問をしたら…」と経緯から長文で書き、何をしてほしいのかが最後まで読まないとわからない。</p></div>
+        <div class="ok"><b>デキる例</b><p>「【報告と判断のお願い】結論：規程案内エージェントが古い規程を答えていたため、公開を一時停止しました。お願い：規程ファイルを差し替えたあとの再公開でよいか、ご判断ください。経緯は下に書きます。」</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>報告やチャットを送る前に、1行目が結論か用件になっているかだけ見直す。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>次の報告文を、結論から始まる形に書き直してください。1行目に結論、次に理由を2〜3個、最後にお願いしたいことを書いてください。（報告文を貼り付け）</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>次の内容を、上司に30秒で口頭報告するときの話し方にまとめてください。（内容を貼り付け）</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- B -->
+<section class="band kata h" id="kB" aria-labelledby="tB">
+  <div class="wrap">
+    <div class="k-head">
+      <span class="k-mark">B</span>
+      <h2 id="tB">締め切りより早く出す</h2>
+      <p class="k-one">自分の締め切りを、本当の締め切りより前に置く。そして最初の数日で一気に進める。</p>
+      <a class="k-up" href="#route">路線図へ戻る ↑</a>
+    </div>
+    <div class="k-grid">
+      <div class="k-why">
+        <h3>なぜ効くの？</h3>
+        <p>締め切りぎりぎりに出すと、意見をもらっても直す時間がありません。早めに出せば、直す時間も、思わぬトラブルに対応する時間も残ります。</p>
+        <p>仕事は「後半でなんとかなる」と思いがちですが、実際は後半ほど割り込みが入ります。最初の数日で一気に進めておくのが、いちばんの保険です。</p>
+        <div class="week" aria-label="金曜締め切りの仕事で、水曜を自分の締め切りにする例">
+          <span class="go">月<small>骨組みに着手</small></span><span class="go">火<small>途中で相談</small></span><span class="me">水<small>自分の締め切り</small></span><span>木<small>直す・予備</small></span><span class="dl">金<small>本当の締め切り</small></span>
+        </div>
+        <h3 style="margin-top:18px">そのまま使えるフレーズ</h3>
+        <ul class="phr">
+          <li>「水曜までに一度お出しします」</li>
+          <li>「金曜締め切りなので、水曜に途中版を見ていただけますか？」</li>
+          <li>「このままだと1日遅れそうです。○○を削れば間に合います」</li>
+          <li>「予定より早くできたので、お送りします」</li>
+        </ul>
+      </div>
+      <div class="pit">
+        <h3>つまずきやすいところ</h3>
+        <ul>
+          <li>「まだ時間がある」と、最初の数日を別の仕事に使ってしまう</li>
+          <li>締め切りを相手と確認せず、思い込みで決めている</li>
+          <li>遅れそうだとわかっても言い出せず、当日を迎える</li>
+          <li>人に頼む作業（データの取り出しなど）に手を付けるのが遅い</li>
+        </ul>
+      </div>
+    </div>
+    <div class="vs">
+      <p class="scene"><b>場面：</b>来週の部長会で使う「Copilot導入の効果まとめ」を、金曜までに作ってほしいと頼まれた。</p>
+      <div class="vs-row">
+        <div class="ng"><b>惜しい例</b><p>月〜水は別の仕事を片付け、木曜に着手。必要なデータの取り出しに思ったより時間がかかり、金曜の夜に提出。部長は目を通す時間がないまま部長会へ。</p></div>
+        <div class="ok"><b>デキる例</b><p>頼まれた月曜のうちに、骨組みづくりとデータの取り出しに着手。データに時間がかかるとわかり、火曜に「数字は水曜に出ます」と先に伝えた。水曜に提出し、木曜に部長と中身をすり合わせられた。</p></div>
+      </div>
+    </div>
+    <div class="k-foot">
+      <div class="step"><h3>今日からできる小さな一歩</h3><p>次に締め切りを聞いたら、カレンダーに「自分の締め切り」を2日前に書き込む。</p></div>
+      <div class="ai">
+        <h3>Copilotに手伝ってもらう</h3>
+        <div class="pr"><p>（仕事の内容）を金曜までに仕上げたいです。今日が月曜として、途中で人に見せるタイミングも入れた、日ごとの進め方を提案してください。</p><button class="copy" type="button">コピー</button></div>
+        <div class="pr"><p>この仕事（内容）で、時間がかかりそうな作業や、ほかの人を待つ必要がありそうな作業を洗い出し、先に手を付けるべき順に並べてください。</p><button class="copy" type="button">コピー</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band nextband">
+  <div class="wrap">
+    <p class="read" style="margin-bottom:10px">型は、読んだだけでは使えるようになりません。次は、Copilot推進の8つの場面で「自分ならどう動くか」を考えてみましょう。</p>
+    <p><a href="skill_shigoto-03-drill.html">次は「3 練習ドリル」へ →</a></p>
+  </div>
+</section>
+
+<section class="band" style="padding-block:32px">
+  <div class="wrap"><div class="read">
+    <h2 style="font-size:20px;margin-bottom:8px">下じきにした考え方</h2>
+    <ul class="refs">
+      <li>内田和成『仮説思考 BCG流 問題発見・解決の発想法』東洋経済新報社（2006）… ② 仮説をつくる</li>
+      <li>安宅和人『イシューからはじめよ』英治出版（2010）… ① ゴールを確かめる</li>
+      <li>バーバラ・ミント『新版 考える技術・書く技術』ダイヤモンド社（1999）… A 結論から話す</li>
+      <li>中島聡『なぜ、あなたの仕事は終わらないのか』文響社（2016）… B 締め切りより早く出す</li>
+    </ul>
+  </div></div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap"><p>シリーズ「仕事を“回す”人になる」2／4　7つの型。2026年12月作成。登場する場面や人物は説明用の例です。</p></div>
+</footer>
+
+<script>
+{
+  const fig = document.getElementById("route");
+  const svg = fig.querySelector("svg");
+  const draw = () => {
+    const r = fig.getBoundingClientRect();
+    const p = [...fig.querySelectorAll(".dot")].map(d => {
+      const b = d.getBoundingClientRect();
+      return { x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height / 2, rad: b.width / 2 };
+    });
+    if (p.length < 5) return;
+    const vertical = Math.abs(p[0].y - p[4].y) > 10;
+    const R = 18, a = p[1], z = p[4], g = p[0].rad;
+    let back, head, label = "", start = "";
+    const main = `M${p[0].x} ${p[0].y}L${z.x} ${z.y}`;
+    if (!vertical) {
+      const yT = z.y - 50;
+      back = `M${z.x} ${z.y - g}V${yT + R}Q${z.x} ${yT} ${z.x - R} ${yT}H${a.x + R}Q${a.x} ${yT} ${a.x} ${yT + R}V${a.y - g - 10}`;
+      head = `M${a.x - 9} ${a.y - g - 12}L${a.x + 9} ${a.y - g - 12}L${a.x} ${a.y - g - 1}Z`;
+      label = `<text x="${(a.x + z.x) / 2}" y="${yT - 9}" text-anchor="middle">直したら、また②へ（もう1周）</text>`;
+      start = `<text x="${p[0].x}" y="${yT + 4}" text-anchor="middle">スタート</text><path d="M${p[0].x} ${yT + 12}V${p[0].y - g - 6}" stroke="var(--sub)" stroke-width="2" stroke-dasharray="3 4"/>`;
+    } else {
+      const xL = Math.max(14, a.x - 44);
+      back = `M${z.x - g} ${z.y}H${xL + R}Q${xL} ${z.y} ${xL} ${z.y - R}V${a.y + R}Q${xL} ${a.y} ${xL + R} ${a.y}H${a.x - g - 10}`;
+      head = `M${a.x - g - 12} ${a.y - 9}L${a.x - g - 12} ${a.y + 9}L${a.x - g - 1} ${a.y}Z`;
+    }
+    svg.innerHTML =
+      `<path d="${back}" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>` +
+      `<path d="${head}" fill="var(--green)" opacity=".8"/>` +
+      `<path d="${main}" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/>` + label + start;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(fig);
+  if (document.fonts) document.fonts.ready.then(draw);
+
+  const copyText = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (_) {
+      const t = document.createElement("textarea");
+      t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.append(t); t.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+      t.remove(); return ok;
+    }
+  };
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".copy");
+    if (!btn) return;
+    const text = btn.previousElementSibling.textContent.trim();
+    const ok = await copyText(text);
+    btn.textContent = ok ? "コピーしました" : "コピーできませんでした";
+    btn.classList.toggle("done", ok);
+    setTimeout(() => { btn.textContent = "コピー"; btn.classList.remove("done"); }, 1800);
+  });
+}
+</script>
+</body>
+</html>
