@@ -201,6 +201,38 @@ let browser;
     });
     await wait(450); await shot(page, '04c_link_390');
     await page.evaluate(() => { window.__game.debug.god(false); const p = window.__game.world().player; p.hp = p.maxHp; });
+    // ドカンの群れ（Day 33）：2:15 に3体、そのあと1分ごとに4→5体が、爆発の輪におさまるかたまりで来る。1つの爆発で群れぜんぶが誘爆し、自機に当たるのは1回だけ
+    const pk = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
+      const t0 = g.t, packs0 = g.packs; d.setTime(134.9);
+      const next = g.nextPack;
+      window.__game.sim(0.2, () => [0, 0]);
+      const first = g.enemies.filter(e => e.pack && !e.dead), n1 = first.length;
+      const spread = Math.max(...first.flatMap(a => first.map(b => Math.hypot(a.x - b.x, a.y - b.y))));
+      const sizes = [d.pack(), d.pack(), d.pack()]; // 4・5・5（5体で頭打ち）
+      // 4体の群れを自機の近くに運んで、爆発させる
+      g.enemies.forEach(e => { if (e.pack !== g.packs - 2 && !e.dead) e.dead = true; });
+      const grp = g.enemies.filter(e => !e.dead), c = grp[0], ox = p.x + 95 - c.x, oy = p.y - c.y;
+      grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; e.kb = 0; });
+      d.god(false); d.give('regen', 0); p.hp = p.maxHp; p.inv = 0;
+      const hp0 = p.hp, b0 = g.booms, l0 = g.linkBest; g.linkBest = 0;
+      window.__game.sim(2, () => [0, 0]);
+      const r = { next, n1, spread: Math.round(spread), sizes, gone: grp.every(e => e.dead), booms: g.booms - b0, hurt: Math.round(hp0 - p.hp), links: g.linkBest };
+      g.linkBest = Math.max(l0, g.linkBest); p.hp = p.maxHp; d.setTime(t0); g.packs = packs0;
+      return r;
+    });
+    check('ドカンの群れが 2:15 に3体→4体→5体（頭打ち）でかたまって来て、1つの爆発で全部が誘爆し自機に当たるのは1回だけ', pk.next === 135 && pk.n1 === 3 && pk.spread < 80 && pk.sizes.join() === '4,5,5' && pk.gone && pk.booms === 4 && pk.hurt === 18 && pk.links === 4, JSON.stringify(pk));
+    // 群れが近づいてくる見た目をスクリーンショットで残す
+    await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0;
+      const pack = g.enemies; d.pack(); const c = pack[0], ox = p.x - c.x, oy = p.y - 170 - c.y;
+      pack.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; });
+      for (let i = 0; i < 6; i++) { d.spawn('drifter', 1); const v = g.enemies[g.enemies.length - 1]; v.x = p.x - 80 + i * 30; v.y = p.y - 110 + (i % 2) * 20; v.spd = 0; v.hp = 1e6; }
+    });
+    await wait(500); await shot(page, '04i_pack_390');
+    await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { e.dead = true; }); window.__game.debug.god(false); const p = g.player; p.hp = p.maxHp; });
     // Day 27 の実績3つ：誘爆3つで「誘爆リレー」がその場で取れる。だいばくはつ・まよわず一直線は条件のとおりに判定される
     await wait(700);
     const na = await page.evaluate(() => {
@@ -456,11 +488,49 @@ let browser;
     const achList = await page.evaluate(() => ({ got: document.querySelectorAll('#achs li.got').length, all: document.querySelectorAll('#achs li').length, total: window.__game.ACH.length }));
     check('実績がリロード後も残り、タイトルの一覧で見られる', achN >= 3 && (await visible(page, 'ach')) && achList.got === achN && achList.all === achList.total, `${achBtn.trim()} / 一覧 ${achList.got}/${achList.all}`);
     await shot(page, '08_ach_390');
+    // 実績一覧の並び（Day 34）：まだのものが上で大きく、取ったものは下に2列で Day つき。全部取ると「ぜんぶ取ったよ」
+    const achLay = await page.evaluate(() => {
+      const box = document.querySelector('#achs'), uls = [...box.querySelectorAll('ul')];
+      const todo = box.querySelector('ul.todo'), gotl = box.querySelector('ul.gotl');
+      const cols = gotl ? getComputedStyle(gotl).gridTemplateColumns.split(' ').length : 0;
+      const r = gotl && gotl.children.length >= 2 ? [gotl.children[0].getBoundingClientRect(), gotl.children[1].getBoundingClientRect()] : null;
+      const res = {
+        todoFirst: !!todo && uls[0] === todo && !todo.querySelector('li.got'),
+        gotAll: !!gotl && gotl.querySelectorAll('li').length === gotl.querySelectorAll('li.got').length,
+        cols, side: !!r && Math.abs(r[0].top - r[1].top) < 2 && r[1].left > r[0].right - 1,
+        day: !!gotl && /Day \d+ で取ったよ/.test(gotl.textContent),
+        overflow: box.scrollWidth > box.clientWidth + 1,
+      };
+      // 全部取った状態
+      const keep = localStorage.getItem('hs-ach'); const all = {}; window.__game.ACH.forEach(a => { all[a.id] = 1; });
+      localStorage.setItem('hs-ach', JSON.stringify(all)); window.__game.renderAch();
+      res.allMsg = /ぜんぶ取ったよ/.test(box.textContent) && !box.querySelector('ul.todo') && box.querySelectorAll('li.got').length === window.__game.ACH.length;
+      localStorage.setItem('hs-ach', keep); window.__game.renderAch();
+      return res;
+    });
+    check('実績の一覧は、まだのものが上・取ったものは下に2列（取った日の Day つき）、全部取ると「ぜんぶ取ったよ」', achLay.todoFirst && achLay.gotAll && achLay.cols === 2 && achLay.side && achLay.day && !achLay.overflow && achLay.allMsg, JSON.stringify(achLay));
+    await page.setViewportSize({ width: 360, height: 740 }); await wait(150);
+    await shot(page, '08b_ach_360');
+    await page.setViewportSize({ width: 390, height: 844 }); await wait(150);
     await page.click('#b-ach-close');
     const again = await page.evaluate(() => { const g = window.__game; g.start(3, true); g.debug.god(true); g.debug.setTime(301); g.debug.god(false); g.debug.hurt(9999); g.hold(false); return true; });
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
     const achAgain = await page.evaluate(() => document.querySelectorAll('#res-ach span').length);
     check('一度取った実績は、もう一度「ゲット」と出ない', again && achAgain === 0, `出た数=${achAgain}`);
+    // 結果画面の ★1〜5（Day 32）：タップした数だけ光り、★入りの感想フォームが開く。次の結果画面では消えている
+    const rate = await page.evaluate(() => {
+      const st = () => [...document.querySelectorAll('#stars button')].map(b => b.classList.contains('on') ? 1 : 0).join('');
+      const before = st(); let u = ''; const o = window.open; window.open = x => { u = x; return null; };
+      document.querySelector('#stars button[data-n="4"]').click(); window.open = o;
+      const r = document.getElementById('res-rate').getBoundingClientRect();
+      return { before, after: st(), url: decodeURIComponent(u), msg: document.getElementById('rate-msg').textContent, w: r.width, h: r.height };
+    });
+    check('結果画面の★をタップすると、その数が光って★入りの感想フォームが開く', rate.before === '00000' && rate.after === '11110' && rate.url.startsWith('https://github.com/tbtb-k/diary/issues/new?') && rate.url.includes('ほしくずサバイバー ★4') && rate.url.includes('★★★★☆（4）') && rate.msg.includes('★4') && rate.w > 200 && rate.h >= 40, `${rate.after} / ${rate.msg}`);
+    await wait(250); await shot(page, '07b_rate_390');
+    const rate2 = await page.evaluate(() => { const g = window.__game; g.start(3, true); g.debug.hurt(9999); g.hold(false); return true; });
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    const stars2 = await page.evaluate(() => [...document.querySelectorAll('#stars button.on')].length + '/' + document.getElementById('rate-msg').textContent.length);
+    check('次の結果画面では★が消えて、また選べる', rate2 && stars2 === '0/0', stars2);
     await page.click('#b-home');
     await wait(200);
     const fb = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb1').click(); window.open = o; return u; });

@@ -166,10 +166,28 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .res-combo b{font:900 15px/1 var(--display);color:var(--cyan);margin-left:4px}
 .res-combo i{font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#0a0720;background:var(--yellow)}
 .res-combo small{margin-left:6px;font-size:11px}
+.rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;margin-top:12px;padding:4px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--faint)}
+.rate p{margin:0;font-size:12px;color:var(--dim);white-space:nowrap}
+.stars{display:flex;gap:0}
+.stars button{width:38px;height:42px;padding:0;border:0;background:none;font:400 26px/1 sans-serif;color:rgba(238,247,255,.28);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .12s,transform .12s,text-shadow .12s}
+.stars button.on{color:var(--yellow);text-shadow:0 0 12px rgba(255,216,74,.75);transform:scale(1.12)}
+.stars button:active{transform:scale(.9)}
+.rate small{flex-basis:100%;margin:-2px 0 4px;font-size:11px;color:var(--yellow);text-align:center}
+.rate small:empty{display:none}
 
 .hist{text-align:left;margin-top:16px;display:grid;gap:10px}
 /* 実績 */
-.achs{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.achs{margin-top:16px;text-align:left}
+.achs ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.achs h3{margin:16px 0 8px;font-size:13px;font-weight:800;color:var(--dim);display:flex;align-items:center;gap:8px}
+.achs h3:first-child{margin-top:0}
+.achs h3::after{content:'';flex:1;height:1px;background:var(--faint)}
+.achs h3.gh{color:var(--yellow)}
+.achs ul.gotl{grid-template-columns:1fr 1fr}
+.achs ul.gotl li{grid-template-columns:24px 1fr;gap:6px;padding:8px 9px;border-radius:12px;font-size:11px;line-height:1.3}
+.achs ul.gotl li b{font-size:12.5px;line-height:1.3}
+.achs ul.gotl li .md{font-size:17px}
+.achs .all{margin:0;padding:12px;border-radius:14px;font-size:13.5px;font-weight:800;text-align:center;color:var(--yellow);background:rgba(255,216,74,.08);border:1px solid rgba(255,216,74,.45)}
 .achs li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--faint);font-size:13px;line-height:1.45;color:var(--dim)}
 .achs li b{display:block;font-size:14.5px;color:var(--ink)}
 .achs li .md{font-size:22px;text-align:center;filter:grayscale(1) opacity(.35)}
@@ -236,7 +254,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
   <div class="inner">
     <h2 class="big jp">実績</h2>
     <p class="sub" id="ach-sub"></p>
-    <ul class="achs" id="achs"></ul>
+    <div class="achs" id="achs"></div>
     <div class="stack"><button class="btn ghost" id="b-ach-close">とじる</button></div>
   </div>
 </div>
@@ -294,6 +312,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
     <div class="res-combo" id="r-combo"></div>
     <div class="build-name" id="res-bname"></div>
     <div class="build" id="res-build"></div>
+    <div class="rate" id="res-rate">
+      <p>きょうのおもしろさは？</p>
+      <div class="stars" id="stars"><button data-n="1" aria-label="★1">★</button><button data-n="2" aria-label="★2">★</button><button data-n="3" aria-label="★3">★</button><button data-n="4" aria-label="★4">★</button><button data-n="5" aria-label="★5">★</button></div>
+      <small id="rate-msg"></small>
+    </div>
     <div class="stack">
       <button class="btn primary" id="b-retry">もう1回</button>
       <div class="row" style="margin:0"><button class="btn ghost" id="b-home">タイトルへ</button><button class="btn ghost" id="b-fb2">感想を送る</button></div>
@@ -306,8 +329,17 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 31, date: '2026-12-02' };
+const GAME = { day: 34, date: '2026-12-05' };
 const PATCH_NOTES = [
+  { day: 34, date: '2026-12-05', title: '実績の一覧が見やすくなったよ！',
+    items: ['まだ取ってない実績が上に「つぎのねらい」として並ぶよ', '取った実績は下に2列で小さくまとまって、何日目の版で取ったかも出るよ'],
+    ask: 'タイトルの「🏅 実績」を開いて、つぎにねらう実績を1つ決めてから遊んでみてね！' },
+  { day: 33, date: '2026-12-04', title: 'ドカンが群れでやってくる！',
+    items: ['2:15 から1分ごとに、ドカン（コーラルのトゲ玉）が3〜5体かたまってやってくるよ', '1つが爆発すると、群れぜんぶが誘爆！ 自機に当たるのは1回だけだよ'],
+    ask: '「ドカンの群れ！」が出たら、敵がたくさんいるところに連れこんで、まとめて誘爆させてみてね！' },
+  { day: 32, date: '2026-12-03', title: '★をタップするだけで感想が送れるよ',
+    items: ['結果画面に「きょうのおもしろさは？」の★1〜5を置いたよ', '★をタップすると、その数が入った感想フォームが開くよ。あとは「Submit」を押すだけ（ひとこと足してくれたらもっとうれしい！）'],
+    ask: '1回遊んだら、結果画面の★をタップして感想を送ってみてね！' },
   { day: 31, date: '2026-12-02', title: '強くなったぶん、ボスも本気！',
     items: ['Lv25をこえて強くなったときのボスが、もっとタフになったよ（1レベルごとにHP+7%→+12%）', 'とても強いビルドでも、ボス戦があっけなく終わらず、最後まで盛り上がるよ（Lv24までのボスは今までどおり）'],
     ask: 'Lv30以上まで育ててボスに挑んで、手ごたえがちょうどいいか教えてね！' },
@@ -389,12 +421,6 @@ const PATCH_NOTES = [
   { day: 5, date: '2026-11-05', title: '強敵とボスの来る方向がわかる！',
     items: ['オレンジの強敵と赤いボスが画面の外にいるとき、画面のふちに矢印が出るよ', '近づくと矢印は消えるよ'],
     ask: '矢印のおかげで、強敵から逃げやすくなったか教えてね！' },
-  { day: 4, date: '2026-11-04', title: '最初の強化が、早くもらえる！',
-    items: ['はじめの2レベルは、レベルアップに必要なほしくずを少なくしたよ', '序盤の「まだ弱い…」時間が短くなったよ'],
-    ask: 'はじめの30秒が、退屈じゃなくなったか教えてね！' },
-  { day: 3, date: '2026-11-03', title: '強敵を倒すと、一瞬ピタッ！',
-    items: ['オレンジの強敵を倒した瞬間、ほんの一瞬だけ時間が止まって光の輪が広がるよ', '倒した手ごたえがぐっと強くなったよ'],
-    ask: '強敵を倒したときの「ピタッ」が気持ちいいか、じゃまじゃないか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -482,6 +508,8 @@ const ET = {
 };
 // 自爆する敵「ドカン」：近づくとチカチカして、少したってから爆発する
 const BOMB = { near: 72, fuse: 0.9, r: 80, dmg: 18, hit: 45, chainFuse: 0.16 }; // chainFuse：誘爆までの間（Day 26）
+// ドカンの群れ（Day 33）：2:15 から1分ごとに、ドカンが3→4→5体かたまって同じ向きから来る。gap は真ん中からの間（爆発の輪 80 の中におさまる）
+const PACK = { at: 135, every: 60, first: 3, most: 5, gap: 30 };
 const hpScale = t => 1 + t / 180 + (t / 330) * (t / 330);
 const xpNeed = L => Math.floor((5 + L * 2.5 + L * L * 0.1) * (L <= 2 ? 0.8 : 1)); // 序盤(Lv1〜2)は早めに最初の強化がもらえる
 
@@ -503,7 +531,7 @@ function newGame(seed) {
     weapons: { pulse: 1 }, passives: {}, st: null,
     wt: { pulse: 0.3, nova: 2, chain: 1, orbitAng: 0 },
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
-    spawnAcc: 0, nextRush: 60, elites: [150, 225], boss: null, bossHeal: 0,
+    spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0,
     pendingLevels: 0, rerolls: 2, ending: 0, done: false, over: false, clear: false, slow: 0, freeze: 0,
     hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
     achGot: [], achT: 0, killBase: store.get('hs-killsum', 0) || 0,
@@ -603,6 +631,7 @@ function director(dt) {
   while (g.spawnAcc >= 1) { g.spawnAcc -= 1; if (g.enemies.length < MAX_EN) spawnEnemy(pickType(t)); }
   if (g.boss) return;
   if (t >= g.nextRush) { rush(); g.nextRush += 60; }
+  if (t >= g.nextPack) { bombPack(); g.nextPack += PACK.every; }
   if (g.elites.length && t >= g.elites[0]) { g.elites.shift(); spawnEnemy('elite'); banner('強敵 出現！', 'オレンジの星を倒すと、大きなほしくずと回復', '#ff7a3d', true); }
   if (t >= BOSS_AT) spawnBoss();
 }
@@ -629,6 +658,19 @@ function rush() {
   const g = G, n = 18 + Math.floor(g.t / 60) * 6, base = rng() * TAU;
   for (let i = 0; i < n; i++) spawnEnemy(i % 3 === 2 && g.t >= 120 ? 'darter' : 'drifter', base + i * TAU / n, g.spawnR * 0.8);
   banner('RUSH!', 'まわりから敵が押し寄せてくる！', '#ff4fb0');
+}
+// ドカンの群れ（Day 33）：1体を真ん中に、まわりに輪になって同じ速さで来る。どれか1つが爆発すると全部が誘爆する
+function bombPack() {
+  const g = G, p = g.player, n = Math.min(PACK.most, PACK.first + g.packs), a = rng() * TAU;
+  const cx = p.x + Math.cos(a) * g.spawnR, cy = p.y + Math.sin(a) * g.spawnR, q0 = rng() * TAU, out = [];
+  for (let i = 0; i < n && g.enemies.length < MAX_EN; i++) {
+    const e = spawnEnemy('bomber'), q = q0 + i * TAU / (n - 1), rr = i ? PACK.gap : 0;
+    e.x = cx + Math.cos(q) * rr; e.y = cy + Math.sin(q) * rr; e.spd = ET.bomber.spd; e.pack = g.packs + 1;
+    out.push(e);
+  }
+  g.packs++;
+  banner('ドカンの群れ！', '敵の群れに連れこんで、まとめて誘爆！', '#ff6b4a', true);
+  return out;
 }
 function spawnBoss() {
   const e = spawnEnemy('boss', rng() * TAU, G.spawnR * 0.72);
@@ -1809,6 +1851,7 @@ function finish() {
   renderBuild($('res-build'));
   $('res-bname').textContent = buildName();
   $('r-combo').innerHTML = g.comboBest >= 5 ? `ほしくず最大コンボ <b>×${g.comboBest}</b>${comboNew ? '<i>自己ベスト！</i>' : g.comboPrev >= 10 ? `<small>（最高 ×${g.comboPrev}）</small>` : ''}` : '';
+  setStars(0);
   scene = 'result'; el.hud.hidden = true; el.bossbar.hidden = true; hideHint();
   show('result');
 }
@@ -1856,7 +1899,12 @@ function clearAchToast() { achQ.length = 0; achBusy = false; clearTimeout(achTim
 function renderAch() {
   const have = loadAch(), n = ACH.filter(a => have[a.id]).length;
   $('ach-sub').textContent = `${n} / ${ACH.length} こ ゲット！ 取れたらその場で知らせるよ`;
-  $('achs').innerHTML = ACH.map(a => `<li class="${have[a.id] ? 'got' : ''}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${a.d}</span></li>`).join('');
+  // Day 34：まだの実績を上に「つぎのねらい」として大きく、取った実績は下に2列で小さくまとめる（取った日の Day つき）
+  const todo = ACH.filter(a => !have[a.id]), got = ACH.filter(a => have[a.id]);
+  $('achs').innerHTML =
+    (todo.length ? `<h3>🎯 つぎのねらい（あと${todo.length}こ）</h3><ul class="todo">${todo.map(a => `<li><span class="md">${a.icon}</span><span><b>${a.name}</b>${a.d}</span></li>`).join('')}</ul>`
+      : '<p class="all">🌟 ぜんぶ取ったよ！ すごい！</p>') +
+    (got.length ? `<h3 class="gh">🏅 ゲット済み（${got.length}こ）</h3><ul class="gotl">${got.map(a => `<li class="got" title="${a.d}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${typeof have[a.id] === 'number' ? `Day ${have[a.id]} で取ったよ` : '取ったよ'}</span></li>`).join('')}</ul>` : '');
 }
 function refreshTitle() {
   const best = store.get('hs-best', null), runs = store.get('hs-runs', 0) || 0, clears = store.get('hs-clears', 0) || 0;
@@ -1873,11 +1921,11 @@ function refreshTitle() {
 function renderHistory() {
   $('hist').innerHTML = PATCH_NOTES.map(n => `<section class="panel"><h3>${n.title}<span>DAY ${n.day} · ${n.date}</span></h3><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul></section>`).join('');
 }
-function feedbackURL() {
+function feedbackURL(stars) {
   const r = lastResult, ua = navigator.userAgent;
   const dev = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'PC';
   const body = [
-    '★ きょうのおもしろさ（1〜5）：',
+    `★ きょうのおもしろさ（1〜5）：${stars ? `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}（${stars}）` : ''}`,
     '',
     'よかったところ：',
     '',
@@ -1889,9 +1937,18 @@ function feedbackURL() {
     r ? `強化：${r.build}` : '',
     `端末：${dev} ${screen.width}×${screen.height}`,
   ].join('\n');
-  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[感想] Day ${GAME.day} ほしくずサバイバー`)}&body=${encodeURIComponent(body)}`;
+  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[感想] Day ${GAME.day} ほしくずサバイバー${stars ? ` ★${stars}` : ''}`)}&body=${encodeURIComponent(body)}`;
 }
 function openFeedback() { window.open(feedbackURL(), '_blank', 'noopener'); }
+/* 結果画面の ★1〜5（Day 32）：タップした数だけ★が光り、★入りの感想フォームが開く */
+function setStars(n) {
+  document.querySelectorAll('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
+  $('rate-msg').textContent = n ? `★${n} ありがとう！ 開いた画面で「Submit」を押すと届くよ` : '';
+}
+document.querySelectorAll('#stars button').forEach(b => b.onclick = () => {
+  const n = +b.dataset.n; setStars(n); Snd.play('pick');
+  window.open(feedbackURL(n), '_blank', 'noopener');
+});
 
 $('b-start').onclick = () => {
   if (!store.get('hs-seen-how', false)) { $('b-how-ok').textContent = 'はじめる'; $('b-how-ok').dataset.start = '1'; show('how'); return; }
@@ -1965,7 +2022,7 @@ function frame(ts) {
    テスト用の窓口（遊びには影響しない）
    ================================================================ */
 window.__game = {
-  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH,
+  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch,
   get scene() { return scene; },
   world: () => G,
   start(seed = 1, holdIt = true) { startGame(seed); hold = holdIt; return true; },
@@ -1973,7 +2030,7 @@ window.__game = {
   state() {
     if (!G) return { scene };
     const p = G.player;
-    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest,
+    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, packs: G.packs, nextPack: G.nextPack,
       arrows: arrowCount, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
@@ -1999,7 +2056,8 @@ window.__game = {
     gemFreq(c) { return gemFreq(c); },
     trails() { return G.gems.filter(gm => gm.mag && gm.vx).length; },
     hurt(n) { G.player.inv = 0; hurt(n); },
-    setTime(t) { G.t = t; G.nextRush = Math.ceil((t + 0.01) / 60) * 60; G.elites = G.elites.filter(x => x > t); },
+    setTime(t) { G.t = t; G.nextRush = Math.ceil((t + 0.01) / 60) * 60; G.nextPack = PACK.at + Math.max(0, Math.ceil((t + 0.01 - PACK.at) / PACK.every)) * PACK.every; G.elites = G.elites.filter(x => x > t); },
+    pack() { return bombPack().length; },
     edgeNums() { const hw = W / 2 / scale; FX.nums.length = 0; addNum(cam.x + hw - 2, G.player.y - 60, 123, '#ffffff'); addNum(cam.x - hw + 2, G.player.y - 80, 45, '#ffffff'); addNum(cam.x + hw + 30, G.player.y - 100, 8, '#ffffff'); return FX.nums.length; },
     hitOne(n) { spawnEnemy('brute'); const e = G.enemies[G.enemies.length - 1]; e.x = G.player.x + 60; e.y = G.player.y - 40; e.spd = 0; e.hp = 1e6; damage(e, n, 0, 0, 0); return FX.nums[FX.nums.length - 1] || null; },
     hitBoss(n) { const b = G.boss; if (!b || b.dead) return 0; const h = b.hp; damage(b, n, 0, 0, 0); return h - b.hp; },
