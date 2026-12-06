@@ -1,6 +1,6 @@
 // AI社員オフィス（pages/office_ai-shain.html）の通しチェック。
 // リポジトリの直下で：node .claude/skills/office-manager/check.js [画像の保存先フォルダ]
-// ページをブラウザで開いて、エラーが出ないこと・依頼ボード・名簿・会話・朝会・会議室が動くことを確かめ、
+// ページをブラウザで開いて、エラーが出ないこと・依頼ボード・名簿・会話・朝会・会議室・使用量メーターが動くことを確かめ、
 // パソコン幅とスマホ幅のスクリーンショットを撮る（画像は自分の目で見て確かめる）。
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -31,6 +31,7 @@ async function run(b, name, viewport){
     summary:typeof window.officeSummary === 'function' && !!window.officeSummary().staff.length,
     talksBox:!!document.getElementById('tlist') && document.getElementById('tlist').children.length > 0,
     talks:talks.length,
+    meters:!!document.getElementById('usage') && document.getElementById('usage').children.length > 0 && !!document.getElementById('cost') && document.getElementById('cost').children.length > 0,
     budget:!document.getElementById('budget').hidden && /\d+\s*\/\s*\d+/.test(document.getElementById('budget').innerText),
   }));
   await p.screenshot({ path:path.join(OUT, name + '_full.png'), fullPage:true });
@@ -48,6 +49,7 @@ async function run(b, name, viewport){
   await p.click('#talk-chips button:has-text("解散")');
   await p.locator('#order').screenshot({ path:path.join(OUT, name + '_order.png') });
   await p.locator('#talks').screenshot({ path:path.join(OUT, name + '_talks.png') });
+  await p.locator('#meters').screenshot({ path:path.join(OUT, name + '_meters.png') });
   let replayOk = true;
   if(info.talks){
     await p.click('#tlist .tbtn >> nth=0');
@@ -66,6 +68,7 @@ async function run(b, name, viewport){
   if(!meetingOpen) ng.push('朝会が開きませんでした');
   if(!info.talksBox) ng.push('会議室（やりとりの記録）が表示されていません');
   if(!info.budget) ng.push('会議室の「今週のサブエージェント」の回数が表示されていません（office.json の budget を確かめる）');
+  if(!info.meters) ng.push('使用量メーター（#usage・#cost）が表示されていません（office.json の usage・cost を確かめる）');
   if(!replayOk) ng.push('会議室の「▶ 会議室で再生」で記録が再生されませんでした');
   return { name, ng, info, talk };
 }
