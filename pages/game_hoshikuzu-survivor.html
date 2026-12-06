@@ -329,8 +329,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 35, date: '2026-12-06' };
+const GAME = { day: 36, date: '2026-12-07' };
 const PATCH_NOTES = [
+  { day: 36, date: '2026-12-07', title: 'スパークが進化！「ギガボルト」',
+    items: ['スパークをLv6にして、引力フィールドも持っていると「ギガボルト」に進化するよ', '雷が遠くまで跳ねるようになって、太い金色の3本目の雷が群れにも落ちるよ（金色の雷はザコ専用）'],
+    ask: 'スパークと引力フィールドをねらって育てて、ギガボルトで群れをまとめてしびれさせてみてね！' },
   { day: 35, date: '2026-12-06', title: 'ドカンの群れが、ばらけなくなったよ',
     items: ['逃げ回って群れが遠くにはなれたとき、群れがかたまりのまま近くに戻ってくるようにしたよ', 'だから、遠くへ逃げたあとでも、群れごとまとめて誘爆させられるよ'],
     ask: '「ドカンの群れ！」が出たら、いったん遠くまで逃げてから、敵の多いところに群れを連れこんでみてね！' },
@@ -418,9 +421,6 @@ const PATCH_NOTES = [
   { day: 7, date: '2026-11-07', title: '結果画面に「ビルド名」が出るよ！',
     items: ['その回の強化の組み合わせから、「雷鳴スパーク型」みたいな名前が付くよ', '武器をたくさん育てると「オールラウンド型」になるよ'],
     ask: '自分のビルド名を見て、次はちがう名前を狙ってみてね！' },
-  { day: 6, date: '2026-11-06', title: '新しい敵「ぷるぷる」が登場！',
-    items: ['明るいピンクの丸い敵は、倒すと小さな2体に分かれるよ', '小さい子はすばしっこいから、なぎ払ってね'],
-    ask: '分かれる敵を、武器でまとめて倒せて気持ちよかったか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -796,6 +796,8 @@ const pulseEvolved = () => !!(G.weapons.pulse >= 6 && G.passives.cool >= 1);
 const orbitEvolved = () => !!(G.weapons.orbit >= 6 && G.passives.thrust >= 1);
 // 進化：ノヴァLv6＋出力アップ（1以上）→ スーパーノヴァ（Day 29）
 const novaEvolved = () => !!(G.weapons.nova >= 6 && G.passives.power >= 1);
+// 進化：スパークLv6＋引力フィールド（1以上）→ ギガボルト（Day 36）
+const sparkEvolved = () => !!(G.weapons.chain >= 6 && G.passives.magnet >= 1);
 // ノヴァの輪の大きさとダメージ（1つ目の輪。進化すると2つ目の輪が少しおくれて広がる）
 const novaShape = (L, dmgMul) => { const evo = L >= 6 && novaEvolved(); return { evo, R: 95 * (1 + 0.25 * (L >= 2) + 0.25 * (L >= 5)) * (evo ? 1.15 : 1), dmg: 14 * (L >= 3 ? 1.4 : 1) * (L >= 6 ? 1.4 : 1) * dmgMul }; };
 function novaBlast(R, dmg, color, kb, crowd) {
@@ -862,26 +864,33 @@ function weapons(dt) {
   if (W.chain) {
     g.wt.chain -= dt;
     if (g.wt.chain <= 0) {
-      const L = W.chain, strikes = L >= 5 ? 2 : 1, jumps = 2 + 2 * (L >= 2) + 2 * (L >= 6), dmg = 11 * (L >= 3 ? 1.3 : 1) * st.dmg;
+      // 進化（ギガボルト）すると：跳ぶ距離 125→165、3本目の金色の雷（ザコ専用。ボスには落ちず、ボスへも跳ねない）
+      const L = W.chain, evo = sparkEvolved(), strikes = (L >= 5 ? 2 : 1) + (evo ? 1 : 0), jumps = 2 + 2 * (L >= 2) + 2 * (L >= 6), dmg = 11 * (L >= 3 ? 1.3 : 1) * st.dmg, hop = evo ? 165 : 125;
+      if (evo && !g.sparkEvoShown) { g.sparkEvoShown = true; banner('ギガボルト！', 'スパークが進化したよ', '#ffd84a', true); }
       const cands = [];
       for (const e of g.enemies) { if (e.dead) continue; const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy < 290 * 290) cands.push(e); }
       let any = false;
-      for (let s = 0; s < strikes && cands.length; s++) {
+      for (let s = 0; s < strikes; s++) {
+        const crowd = evo && s === strikes - 1; // 進化で足された1本は、群れを払うための雷
+        if (crowd) { for (let i = cands.length - 1; i >= 0; i--) if (cands[i].type === 'boss') cands.splice(i, 1); }
+        if (!cands.length) break;
         const bi = s === 0 ? cands.indexOf(bossInRange(290)) : -1;
         let cur = cands.splice(bi >= 0 ? bi : Math.floor(rng() * cands.length), 1)[0];
         const hitSet = new Set([cur]), pts = [[p.x, p.y], [cur.x, cur.y]];
         damage(cur, dmg, 0, 0, 0); any = true;
+        let hits = 1;
         for (let j = 0; j < jumps; j++) {
-          let nx = null, nd = 125 * 125;
-          query(cur.x, cur.y, 125, o => {
-            if (o.dead || hitSet.has(o)) return;
+          let nx = null, nd = hop * hop;
+          query(cur.x, cur.y, hop, o => {
+            if (o.dead || hitSet.has(o) || (crowd && o.type === 'boss')) return;
             const dx = o.x - cur.x, dy = o.y - cur.y, d2 = dx * dx + dy * dy;
             if (d2 < nd) { nd = d2; nx = o; }
           });
           if (!nx) break;
-          hitSet.add(nx); pts.push([nx.x, nx.y]); damage(nx, dmg, 0, 0, 0); cur = nx;
+          hitSet.add(nx); pts.push([nx.x, nx.y]); damage(nx, dmg, 0, 0, 0); cur = nx; hits++;
         }
-        if (g.fxOn) FX.bolts.push({ pts: jag(pts), life: 0.22 });
+        if (crowd) { g.gigaBolts = (g.gigaBolts || 0) + 1; g.gigaHits = (g.gigaHits || 0) + hits; }
+        if (g.fxOn) FX.bolts.push({ pts: jag(pts), life: 0.22, evo: crowd });
       }
       if (any) { g.wt.chain = 1.6 * (L >= 4 ? 0.75 : 1) * st.cd; Snd.play('spark'); }
       else g.wt.chain = 0.2;
@@ -1608,8 +1617,9 @@ function drawWorld() {
   for (const b of FX.bolts) {
     const a = b.life / 0.22;
     ctx.beginPath(); b.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.globalAlpha = a * 0.45; ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 6; ctx.stroke();
-    ctx.globalAlpha = a; ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 1.8; ctx.stroke();
+    // ギガボルトの3本目は、太い金色の雷
+    ctx.globalAlpha = a * (b.evo ? 0.6 : 0.45); ctx.strokeStyle = b.evo ? '#ffb02e' : '#ffd84a'; ctx.lineWidth = b.evo ? 10 : 6; ctx.stroke();
+    ctx.globalAlpha = a; ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = b.evo ? 3 : 1.8; ctx.stroke();
   }
   // 粒（Day 21：色と明るさ8段階ごとにまとめて1回で塗る。画面の外の粒は描かない）
   drawParts();
@@ -1755,6 +1765,7 @@ const EVO = [
   { w: 'pulse', p: 'cool', name: 'パルスストーム', done: () => pulseEvolved() },
   { w: 'orbit', p: 'thrust', name: 'ギャラクシー', done: () => orbitEvolved() },
   { w: 'nova', p: 'power', name: 'スーパーノヴァ', done: () => novaEvolved() },
+  { w: 'chain', p: 'magnet', name: 'ギガボルト', done: () => sparkEvolved() },
 ];
 function evoHint(o) {
   for (const e of EVO) {
@@ -1868,7 +1879,7 @@ const ACH = [
   { id: 'kill500', icon: '💥', name: 'なぎ払い', d: '1回で500体倒す', ok: g => g.kills >= 500 },
   { id: 'kill1000', icon: '🌌', name: 'ほしくず千体', d: 'これまでに合計1000体倒す', ok: g => (g.killBase || 0) + g.kills >= 1000 },
   { id: 'arsenal', icon: '🧰', name: 'ぜんぶのせ', d: '武器を4つとも持つ', ok: g => Object.keys(g.weapons).length >= 4 },
-  { id: 'evolve', icon: '⚡', name: 'はじめての進化', d: '武器を進化させる（パルスストーム／ギャラクシー／スーパーノヴァ）', ok: () => pulseEvolved() || orbitEvolved() || novaEvolved() },
+  { id: 'evolve', icon: '⚡', name: 'はじめての進化', d: '武器を進化させる（パルスストーム／ギャラクシー／スーパーノヴァ／ギガボルト）', ok: () => pulseEvolved() || orbitEvolved() || novaEvolved() || sparkEvolved() },
   { id: 'lv30', icon: '🚀', name: 'Lv30 到達', d: '1回でレベル30になる', ok: g => g.level >= 30 },
   // Day 27：ドカンの記録（Day 19 の chainBest・Day 26 の linkBest）と、引き直しなしのクリア
   { id: 'chain5', icon: '💣', name: 'だいばくはつ', d: 'ドカンの爆発で5体まきこむ', ok: g => (g.chainBest || 0) >= 5 },
@@ -2035,7 +2046,7 @@ window.__game = {
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, packs: G.packs, nextPack: G.nextPack,
       arrows: arrowCount, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
-      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
+      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数
   sim(seconds, ctrl, chooser) {
