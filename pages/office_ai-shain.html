@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0b0a" media="(prefers-color-scheme: dark)">
 <title>AI社員オフィス</title>
-<meta name="description" content="Claude Code の定期タスクとスキルを「AI社員」として、オフィスで働く様子を見られるページ。話しかけると、今週の分や今までの納品を見せてくれます。">
+<meta name="description" content="Claude Code の定期タスクとスキルを「AIエージェント」として、オフィスで働く様子を見られるページ。話しかけると、今週の分や今までの納品を見せてくれます。依頼もここから出せます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
@@ -172,6 +172,7 @@
        font-family:var(--font-serif); box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
   .who b{display:block; font-size:13.5px; line-height:1.3}
   .who span{display:block; font-size:11.5px; color:var(--sub); line-height:1.35}
+  .who span.warn{color:#c43a6c; font-weight:700}
   .pill{font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; background:var(--bg-soft); color:var(--sub)}
   .pill.work{background:var(--accent); color:#fff}
   .pill.done{background:var(--ok-soft); color:var(--ok)}
@@ -204,7 +205,7 @@
   .clients .n small{display:block; font-family:var(--font-sans); font-size:10px; color:var(--faint); font-weight:600}
 
   /* ── 発注 ── */
-  .order{padding:16px; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px}
+  .order{padding:16px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start}
   .order h2, .feed h2, .how h2{margin:0 0 4px; font-size:17px}
   .order .note{margin:0 0 10px; color:var(--sub); font-size:13px}
   .order textarea{width:100%; min-height:92px; resize:vertical; border:1px solid var(--line-strong); border-radius:12px; padding:10px 12px;
@@ -212,8 +213,38 @@
   .order textarea:focus{outline:2px solid var(--accent); outline-offset:0; border-color:transparent}
   .orow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px}
   .orow select{border:1px solid var(--line-strong); border-radius:10px; padding:8px 10px; background:var(--card); font-size:13.5px}
-  .slip{border:1px dashed var(--line-strong); border-radius:14px; padding:14px; background:var(--bg); min-height:100%}
-  .slip.empty{display:grid; place-items:center; text-align:center; color:var(--faint); font-size:13px}
+  .order .note b{color:var(--ink)}
+  .slip{border:1px dashed var(--line-strong); border-radius:14px; padding:14px; background:var(--bg); margin-top:12px}
+  .slip.empty{display:grid; place-items:center; text-align:center; color:var(--faint); font-size:13px; min-height:64px}
+  .slip details{margin-top:10px; border-top:1px dashed var(--line-strong); padding-top:8px}
+  .slip summary{cursor:pointer; font-size:12.5px; font-weight:700; color:var(--sub)}
+  .slip details[open] summary{margin-bottom:6px}
+  .slip blockquote{margin:0 0 8px; padding:8px 10px; border-left:3px solid var(--line-strong); background:var(--card); border-radius:0 10px 10px 0;
+                   font-size:13px; white-space:pre-wrap; max-height:120px; overflow:auto}
+  /* ── 依頼ボード ── */
+  .reqs{min-width:0}
+  .reqs h2{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .reqs h2 small{font-family:var(--font-mono); font-size:11px; color:var(--faint); font-weight:400}
+  .mgr{display:grid; grid-template-columns:26px 1fr; gap:8px; align-items:start; background:var(--bg); border:1px solid var(--line); border-radius:12px;
+       padding:9px 10px; margin:6px 0 10px; font-size:12.5px; color:var(--sub); line-height:1.55}
+  .mgr:empty{display:none}
+  .mgr .ava{width:26px; height:26px; font-size:11.5px}
+  .mgr b{display:block; color:var(--ink); font-size:12px}
+  .mgr ul{margin:2px 0 0; padding-left:1.1em}
+  .rlist{list-style:none; margin:0; padding:0; max-height:420px; overflow:auto}
+  .rlist li{display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:4px 9px; align-items:start; padding:9px 2px; border-top:1px solid var(--line)}
+  .rlist li:first-child{border-top:0}
+  .rlist li.fmsg{display:block}
+  .rlist .ava{width:22px; height:22px; font-size:10.5px; margin-top:1px}
+  .rlist .rt{font-size:13.5px; line-height:1.45; font-weight:700; min-width:0; overflow-wrap:anywhere}
+  .rlist .rt a{text-decoration:none; border-bottom:1px solid var(--line-strong)}
+  .rlist .rt a:hover{border-color:var(--accent)}
+  .rlist .rt .no{font-family:var(--font-mono); font-weight:500; font-size:11.5px; color:var(--faint); margin-right:5px}
+  .rlist .rs{grid-column:2 / -1; font-size:11.5px; color:var(--sub); line-height:1.5}
+  .rlist .rs a{color:var(--accent); font-weight:700}
+  .pill.wait{background:color-mix(in oklab,#c9821b 16%,transparent); color:#b0700f}
+  .pill.consult{background:color-mix(in oklab,#e0457b 15%,transparent); color:#c43a6c}
+  .pill.warn{background:color-mix(in oklab,#e0457b 15%,transparent); color:#c43a6c}
   .slip h3{margin:0 0 4px; font-size:14.5px; display:flex; align-items:center; gap:8px}
   .slip h3 .ava{width:26px; height:26px; font-size:12px}
   .slip p{margin:0 0 8px; font-size:13px; color:var(--sub)}
@@ -346,10 +377,10 @@
     <div class="eyebrow">
       <span class="live"><i></i>TBTB WORKS · AI社員オフィス</span>
       <span id="today">—</span>
-      <span>社員 7 名</span>
+      <span>エージェント 8 名</span>
     </div>
     <h1>AI社員、<em>働いてます</em>。</h1>
-    <p class="lead">このオフィスで働く7人は、あなたの Claude Code に<b>ほんとうにいる</b>メンバーです。6人は<b>定期タスク</b>として決まった曜日と時間に出勤し、資料を調べて、自分の席で書いて、納品ボックスに届けています。もう1人は、頼んだときだけ動く調べもの係。社員をクリックすると<b>話しかけられて</b>、「今週の分は？」「今までの全部見せて」と聞くと、実際に納品したものを見せてくれます。</p>
+    <p class="lead">このオフィスで働く8人のエージェントは、あなたの Claude Code に<b>ほんとうにいる</b>メンバーです。7人は<b>定期タスク</b>として決まった曜日と時間に出勤します。そのうち6人は、資料を調べて、自分の席で書いて、納品ボックスに届けています。<b>オフィス管理エージェント</b>は1日2回出勤して、あなたからの依頼を受け付けて担当に振り分け、みんながちゃんと出勤できたかを見回ります。残りの1人は、頼んだときだけ動く調べものエージェントです。エージェントをクリックすると<b>話しかけられます</b>。「今週の分は？」「今までの全部見せて」と聞くと、実際に納品したものを見せてくれます。</p>
   </section>
 
   <section class="stats" aria-label="いまの状況">
@@ -378,9 +409,9 @@
         </div>
       </div>
       <div class="map-wrap" id="map-wrap">
-        <canvas id="office" role="img" aria-label="AI社員がオフィスで働く様子。席・資料棚・カフェなどと社員が見下ろしで描かれています"></canvas>
+        <canvas id="office" role="img" aria-label="AIエージェントがオフィスで働く様子。席・資料棚・カフェなどとエージェントが見下ろしで描かれています"></canvas>
         <div class="clock"><div class="t" id="clk-t">--:--</div><div class="m" id="clk-m">いま</div></div>
-        <div class="hint-tap">社員をクリックで話しかける</div>
+        <div class="hint-tap">エージェントをクリックで話しかける</div>
         <div class="ticker" id="ticker" aria-live="polite"></div>
         <div class="night" id="night" hidden>
           <button class="x" type="button" id="night-x" aria-label="閉じる">×</button>
@@ -405,11 +436,11 @@
 
     <aside class="side">
       <div class="card panel">
-        <h2>社員名簿 <small>クリックで話しかける</small></h2>
+        <h2>エージェント名簿 <small>クリックで話しかける</small></h2>
         <ul class="roster" id="roster"></ul>
       </div>
       <div class="card panel detail" id="detail">
-        <p class="hint">社員をクリックすると、話しかけられます。オフィスの棚や席もクリックできます。</p>
+        <p class="hint">エージェントをクリックすると、話しかけられます。オフィスの棚や席もクリックできます。</p>
       </div>
       <div class="card panel">
         <h2>届け先 <small>累計の納品</small></h2>
@@ -418,35 +449,40 @@
     </aside>
 
     <section class="card order" id="order">
-      <div>
-        <h2>仕事を発注する</h2>
-        <p class="note">やってほしいことを書くと、いちばん合う社員が受付に来て「発注書」を作ります。発注書を Claude Code に貼ると、その社員の手順書（スキル）で本当に動きます。このページ自体は AI を動かしません。</p>
+      <div class="ofrm">
+        <h2>仕事を依頼する</h2>
+        <p class="note">やってほしいことを書くと、いちばん合うエージェントが受付に来ます。「GitHub で依頼を送る」を押して送ると、<b>オフィス管理エージェント</b>が 1日2回（12:13・20:13）受付トレイを見に来て、担当に振り分けます。進み具合は右の依頼ボードに出ます。</p>
         <label class="sr" for="order-text">やってほしいこと</label>
         <textarea id="order-text" placeholder="例：Copilot Studio の新しい機能を、来週の勉強会向けに3つ調べて"></textarea>
         <div class="orow">
           <label class="sr" for="order-who">担当</label>
           <select id="order-who"><option value="">担当：おまかせ</option></select>
-          <button class="btn accent" type="button" id="order-go">発注する</button>
+          <button class="btn accent" type="button" id="order-go">依頼する</button>
         </div>
+        <div class="slip empty" id="slip">依頼すると、ここに送り方が出ます</div>
       </div>
-      <div class="slip empty" id="slip">発注すると、ここに発注書が出ます</div>
+      <div class="reqs" id="reqs-box">
+        <h2>依頼ボード <small id="reqs-upd"></small></h2>
+        <div class="mgr" id="mgr-report"></div>
+        <ul class="rlist" id="reqs"><li class="fmsg">読み込み中…</li></ul>
+      </div>
     </section>
   </section>
 
   <div class="lower">
     <section class="card feed">
       <h2>業務日報</h2>
-      <p class="note">社員が実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームの更新履歴、ゲーム棚から集めています。</p>
+      <p class="note">エージェントが実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームの更新履歴、ゲーム棚から集めています。</p>
       <ol class="flist" id="feed"><li class="fmsg">読み込み中…</li></ol>
     </section>
     <section class="card how">
       <h2>このオフィスのしくみ</h2>
       <p class="note">見た目はオフィスですが、中身はふだん使っている Claude Code の機能です。</p>
       <div class="steps">
-        <div class="step"><i>1</i><div><b>社員 ＝ 定期タスク ＋ スキル</b><span>「いつ動くか」が定期タスク（スケジュール）、「どう仕事するか」がスキル（<code>.claude/skills/</code> の手順書）。この2つがそろうと、1人の社員として毎週出勤します。</span></div></div>
-        <div class="step"><i>2</i><div><b>状態はスケジュールからの「予定」</b><span>稼働中・完了は、定期タスクの時刻から計算しています。本当にうまくいったかは、毎回スマホに届く報告で確かめてください。オフィスを歩く様子は雰囲気の演出です。</span></div></div>
-        <div class="step"><i>3</i><div><b>話しかけて見せてくれるものは本物</b><span>「今週の分」「今までの全部」で出てくる一覧や業務日報は、サイトに実際に置かれたページとゲームの記録から集めています。返事の言い回しは決まった文で、AI が考えて答えているわけではありません。</span></div></div>
-        <div class="step"><i>4</i><div><b>社員を増やすには</b><span>Claude Code に「この仕事を毎週◯曜◯時にやって」と頼むと、新しい定期タスク（＝新入社員）ができます。このページの <code>STAFF</code> に1人ぶん足して席を決めると、オフィスにも出勤します。</span></div></div>
+        <div class="step"><i>1</i><div><b>エージェント ＝ 定期タスク ＋ スキル</b><span>「いつ動くか」が定期タスク（スケジュール）、「どう仕事するか」がスキル（<code>.claude/skills/</code> の手順書）。この2つがそろうと、1人のエージェントとして毎週出勤します。</span></div></div>
+        <div class="step"><i>2</i><div><b>依頼は GitHub の Issue で届く</b><span>依頼すると、このサイトの GitHub に「Issue」（連絡用の書き込み）ができます。オフィス管理エージェントが 12:13 と 20:13 に Issue を読み、自分でできる依頼（調べもの・このオフィスの手直し）はその場で片づけます。定期のエージェントへの依頼は「連絡帳」（<code>office.json</code>）に書いて、次の出勤で反映してもらいます。結果は Issue へのコメントと、この依頼ボードに出ます。</span></div></div>
+        <div class="step"><i>3</i><div><b>状態はスケジュールからの「予定」＋見回りの結果</b><span>稼働中・完了は、定期タスクの時刻から計算しています。前回うまく動けたかどうかは、オフィス管理エージェントが見回って確かめた結果です。オフィスを歩く様子は雰囲気の演出です。</span></div></div>
+        <div class="step"><i>4</i><div><b>話しかけて見せてくれるものは本物</b><span>「今週の分」「今までの全部」で出てくる一覧や業務日報は、サイトに実際に置かれたページとゲームの記録から集めています。返事の言い回しは決まった文で、AI が考えて答えているわけではありません。</span></div></div>
       </div>
     </section>
   </div>
@@ -501,86 +537,107 @@ const REPO = (() => {
 })();
 
 /* =========================================================
-   1. 社員（ここに1人ぶん足して seat を決めると、オフィスにも出勤します）
+   1. エージェント（ここに1人ぶん足して seat を決めると、オフィスにも出勤します）
    days：出勤する曜日（JS の数え方：日=0, 月=1 … 土=6）
-   at：定期タスクの時刻（日本時間） / win：作業中として表示する長さ（分）
+   at：定期タスクの時刻（日本時間。1日に何回か出勤するときは ["12:13", "20:13"] のように並べる） / win：作業中として表示する長さ（分）
    seat：自分の席のマス / route：仕事中に回る場所（desk は自分の席）と、そこでのひとこと
    deliver：できあがったものを届ける場所 / voice：話し方（casual＝くだけた / polite＝ていねい）
+   match：依頼の文にこの言葉があれば、このエージェントの担当にする（上から順に見る）
    ========================================================= */
 const STAFF = [
-  { id:"hoshino", name:"星野 あさひ", short:"あさひ", initial:"星", role:"ゲーム改良係", color:"#7b61ff", hair:"#3a2c5c", seat:[4,4],
+  { id:"game", name:"ゲーム改良エージェント", short:"ゲーム改良", initial:"ゲ", role:"ほしくずサバイバーを毎朝改良", color:"#7b61ff", hair:"#3a2c5c", seat:[4,4],
     job:"ゲーム「ほしくずサバイバー」を毎朝1つだけ良くして、テストに通った版を公開してるよ。",
     days:[0,1,2,3,4,5,6], at:"06:47", win:10, skill:"daily-game", inRepo:true, client:"me",
     route:[ {at:"desk", say:"感想とネタ帳を確認中"}, {at:"lab", say:"遊んでテスト中"}, {at:"desk", say:"改良して仕上げ中"} ], deliver:"outbox",
-    voice:"casual", hi:"おはよ！ゲーム改良係のあさひだよ。", quirk:"遊んだ感想をくれたら、次の朝いちばんに直すね！",
-    match:/ゲーム|ほしくず|サバイバー|改良|バグ|難しすぎ|簡単すぎ|ボス/, order:"issue" },
-  { id:"moriya", name:"守谷 けい", short:"けい", initial:"守", role:"管理ダイジェスト係", color:"#2f8f6b", hair:"#1f3a2f", seat:[6,4],
+    voice:"casual", hi:"おはよ！ゲーム改良エージェントだよ。", quirk:"遊んだ感想をくれたら、次の朝いちばんに直すね！",
+    match:/ほしくず|サバイバー|ボス|難しすぎ|簡単すぎ|バグ|ゲームの改良/, order:"issue" },
+  { id:"digest", name:"管理ダイジェストエージェント", short:"管理ダイジェスト", initial:"ダ", role:"管理者向けお知らせの仕分け", color:"#2f8f6b", hair:"#1f3a2f", seat:[6,4],
     job:"メッセージセンターの Copilot 関連のお知らせを、管理者さんが「放置するとどうなるか」で仕分けています。",
     days:[1], at:"07:07", win:8, skill:"copilot-digest", inRepo:true, client:"admin",
     route:[ {at:"docs", say:"お知らせを集めて仕分け中"}, {at:"desk", say:"前の号と見比べて執筆中"} ], deliver:"outbox",
-    voice:"polite", hi:"お疲れさまです。管理ダイジェスト担当の守谷です。", quirk:"勝手にオンになるものには、いつも印をつけています。",
-    match:/管理者|管理センター|メッセージセンター|お知らせ|テナント|ポリシー|ライセンス|既定/ },
-  { id:"jitsukawa", name:"実川 れい", short:"れい", initial:"実", role:"事例リサーチ係", color:"#e0457b", hair:"#4a1f2e", seat:[8,4],
+    voice:"polite", hi:"お疲れさまです。管理ダイジェストエージェントです。", quirk:"勝手にオンになるものには、いつも印をつけています。",
+    match:/管理者|管理センター|メッセージセンター|お知らせ|テナント|ポリシー|ライセンス|既定|ダイジェスト/ },
+  { id:"jirei", name:"事例リサーチエージェント", short:"事例リサーチ", initial:"事", role:"Copilot の活用事例を記事に", color:"#e0457b", hair:"#4a1f2e", seat:[8,4],
     job:"Agent Builder・Copilot Studio・Copilot Cowork の活用事例を探して、1本ずつ記事にしています。",
     days:[1], at:"08:50", win:12, skill:"weekly-jirei", inRepo:true, client:"beginner",
     route:[ {at:"library", say:"公開事例を読みこみ中"}, {at:"desk", say:"記事にまとめ中"} ], deliver:"outbox",
-    voice:"polite", hi:"こんにちは〜、事例リサーチ係の実川です。", quirk:"数字がちゃんと出ている事例を選ぶようにしていますよ〜。",
+    voice:"polite", hi:"こんにちは〜、事例リサーチエージェントです。", quirk:"数字がちゃんと出ている事例を選ぶようにしていますよ〜。",
     match:/事例|活用例|導入例|使い方の例|Agent Builder|Cowork/i },
-  { id:"mizuno", name:"水野 しゅう", short:"しゅう", initial:"水", role:"ニュース編集係", color:"#1f7ae0", hair:"#1c2a44", seat:[10,4],
+  { id:"news", name:"ニュースエージェント", short:"ニュース", initial:"ニ", role:"AI Weekly の編集", color:"#1f7ae0", hair:"#1c2a44", seat:[10,4],
     job:"1週間の Copilot・AI ニュースを集めて、10分で読める1枚「AI Weekly」にしています。",
     days:[3], at:"09:00", win:15, skill:"ai-weekly", inRepo:true, client:"se",
     route:[ {at:"news", say:"今週のニュースを集め中"}, {at:"docs", say:"公式発表で裏取り中"}, {at:"desk", say:"10分で読める号に編集中"} ], deliver:"outbox",
-    voice:"polite", hi:"どうも、ニュース編集係の水野です！", quirk:"AI のニュースは、今週も動きが多かったですよ。",
-    match:/ニュース|今週の話題|最新|動向|発表|話題/ },
-  { id:"kinoshita", name:"木下 ちょこ", short:"ちょこ", initial:"木", role:"コラム素材係", color:"#c9821b", hair:"#4a3018", seat:[5,7],
+    voice:"polite", hi:"どうも、ニュースエージェントです！", quirk:"AI のニュースは、今週も動きが多かったですよ。",
+    match:/ニュース|今週の話題|最新|動向|発表|話題|AI Weekly/i },
+  { id:"column", name:"コラム素材エージェント", short:"コラム素材", initial:"コ", role:"ちょいワザ通信の素材キット", color:"#c9821b", hair:"#4a3018", seat:[5,7],
     job:"正式リリースされた Copilot の便利機能を1つ選んで、社内コラムの素材キットにしてるよ。",
     days:[4], at:"07:53", win:8, skill:"copilot-column", inRepo:true, client:"office",
     route:[ {at:"docs", say:"今週の機能を1つ選定中"}, {at:"desk", say:"素材キットを作成中"} ], deliver:"outbox",
-    voice:"casual", hi:"やっほー、コラム素材係のちょこだよ。チョコ食べる？", quirk:"カフェコーナーのチョコケーキ、おすすめだよ〜。",
+    voice:"casual", hi:"やっほー、コラム素材エージェントだよ。チョコ食べる？", quirk:"カフェコーナーのチョコケーキ、おすすめだよ〜。",
     match:/コラム|ちょいワザ|便利|小ワザ|事務局|社内向け/ },
-  { id:"yusa", name:"遊佐 まつり", short:"まつり", initial:"遊", role:"パーティーゲーム職人", color:"#e6622a", hair:"#5a2410", seat:[7,7],
+  { id:"party", name:"パーティーゲームエージェント", short:"パーティーゲーム", initial:"パ", role:"ゲーム棚に新作を納品", color:"#e6622a", hair:"#5a2410", seat:[7,7],
     job:"友だちと集まって遊べるスマホゲームを1本作って、ゲーム棚に並べてるよ。",
     days:[3,6], at:"08:50", win:30, skill:"party-game-html", inRepo:false, client:"friends", shelfRepo:"tmp",
     route:[ {at:"news", say:"遊びのネタ探し中"}, {at:"desk", say:"ゲームを作ってるところ"}, {at:"lab", say:"通しプレイ中"} ], deliver:"shelf",
-    voice:"casual", hi:"はいはーい、パーティーゲーム職人のまつりだよ！", quirk:"今度の飲み会で、みんなで遊んでみてね！",
-    match:/パーティ|飲み会|みんなで|友だち|友達|対戦|宴会/ },
-  { id:"shirabe", name:"白部 しらべ", short:"しらべ", initial:"白", role:"調べもの係", color:"#5b6b7a", hair:"#2b333b", seat:[9,7],
-    job:"決まったシフトはありません。頼まれたときだけ、調べた結果を根拠リンクつきの1枚にまとめます。",
+    voice:"casual", hi:"はいはーい、パーティーゲームエージェントだよ！", quirk:"今度の飲み会で、みんなで遊んでみてね！",
+    match:/パーティ|飲み会|みんなで|友だち|友達|対戦|宴会|ゲーム棚|新作ゲーム/ },
+  { id:"research", name:"調べものエージェント", short:"調べもの", initial:"調", role:"頼まれたら調べて1枚に", color:"#5b6b7a", hair:"#2b333b", seat:[9,7],
+    job:"決まったシフトはありません。依頼が届くと、オフィス管理エージェントに呼ばれて、調べた結果を根拠リンクつきの1枚にまとめます。",
     days:[], at:null, win:0, skill:"research-onepager", inRepo:false, client:"anyone",
     route:[ {at:"library", say:"資料を当たり中"}, {at:"desk", say:"1枚にまとめ中"} ], deliver:"outbox",
-    voice:"polite", hi:"…あ、調べもの係の白部です。", quirk:"…調べものなら、いつでもどうぞ。",
+    voice:"polite", hi:"…あ、調べものエージェントです。", quirk:"…調べものなら、いつでもどうぞ。",
     match:/調べ|リサーチ|比較|違い|できる|対応|仕様|とは/ },
+  { id:"manager", name:"オフィス管理エージェント", short:"オフィス管理", initial:"管", role:"依頼の受付と見回り", color:"#0e8f9c", hair:"#173b40", seat:[11,6],
+    job:"1日2回、受付トレイ（GitHub の Issue）に届いた依頼を読んで担当に振り分け、自分でできるものはその場で片づけます。みんなが前回ちゃんと動けたかも見回って、このオフィスに反映しています。",
+    days:[0,1,2,3,4,5,6], at:["12:13", "20:13"], win:20, skill:"office-manager", inRepo:true, client:"owner",
+    route:[ {at:"reception", say:"依頼が届いてないか確認中"}, {at:"desk", say:"担当を決めて連絡帳に記入中"}, {at:"outbox", say:"納品と出勤の記録をチェック中"}, {at:"desk", say:"オフィスの日報を更新中"} ],
+    deliver:"reception", doneSay:"見回り完了！", doneTick:"見回りを終えました",
+    voice:"polite", hi:"お疲れさまです。オフィス管理エージェントです。", quirk:"依頼は 12:13 と 20:13 に、受付トレイを見に来ます。",
+    match:/オフィス|エージェント|名簿|依頼の状況|進み具合/,
+    lines:{ week:"今週片づけた依頼はこちらです。", weekNone:"今週片づけた依頼はまだありません。次の見回りは {next} です。",
+            last:"先週片づけた依頼はこちらです。", lastNone:"先週は片づけた依頼がありませんでした。",
+            month:"今月片づけた依頼はこちらです。", lastMonth:"先月片づけた依頼はこちらです。",
+            all:"これまでに片づけた依頼は {n} 件です。", allNone:"まだ片づけた依頼はありません。",
+            ordered:"承知しました。下のボタンで GitHub に送っていただければ、次の見回り（{next}）で受け取ります。" } },
 ];
+/* 依頼の文から担当を決めるときに見る順番（似た言葉がかぶるものを先に） */
+const PICK_ORDER = ["party", "game", "digest", "jirei", "news", "column", "manager", "research"];
 const BY_ID = Object.fromEntries(STAFF.map(s => [s.id, s]));
 STAFF.forEach((s, k) => s.idx = k);
 
 /* 届け先（取引先） */
 const CLIENTS = [
-  { id:"se",       name:"支援する SE（あなた）", what:"AI Weekly",              staff:"mizuno" },
-  { id:"admin",    name:"客先の管理者",          what:"Copilot 管理ダイジェスト", staff:"moriya" },
-  { id:"office",   name:"客先の推進事務局",      what:"ちょいワザ通信",           staff:"kinoshita" },
-  { id:"beginner", name:"AI を使い始めた人",     what:"活用事例の記事",           staff:"jitsukawa" },
-  { id:"friends",  name:"飲み会の友だち",        what:"パーティーゲーム",         staff:"yusa" },
-  { id:"me",       name:"通勤中のあなた",        what:"ほしくずサバイバー",       staff:"hoshino" },
-  { id:"anyone",   name:"調べてほしい人",        what:"調べものの1枚",            staff:"shirabe" },
+  { id:"se",       name:"支援する SE（あなた）", what:"AI Weekly",              staff:"news" },
+  { id:"admin",    name:"客先の管理者",          what:"Copilot 管理ダイジェスト", staff:"digest" },
+  { id:"office",   name:"客先の推進事務局",      what:"ちょいワザ通信",           staff:"column" },
+  { id:"beginner", name:"AI を使い始めた人",     what:"活用事例の記事",           staff:"jirei" },
+  { id:"friends",  name:"飲み会の友だち",        what:"パーティーゲーム",         staff:"party" },
+  { id:"me",       name:"通勤中のあなた",        what:"ほしくずサバイバー",       staff:"game" },
+  { id:"anyone",   name:"調べてほしい人",        what:"調べものの1枚",            staff:"research" },
+  { id:"owner",    name:"オフィスの持ち主（あなた）", what:"片づけた依頼",       staff:"manager", unit:"件" },
 ];
 
-/* シフト（月曜0:00からの分）を前もって計算 */
-STAFF.forEach(s => {
-  s.shifts = s.at ? s.days.map(d => { const start = monIdx(d) * 1440 + hm(s.at); return { start, end:start + s.win }; }) : [];
-  s.shiftLabel = !s.at ? "決まったシフトなし（呼ばれたら動く）"
-    : s.days.length === 7 ? `毎朝 ${fmtHM(hm(s.at))}`
-    : `毎週 ${s.days.map(d => WD[monIdx(d)]).join("・")}曜 ${fmtHM(hm(s.at))}`;
-});
+/* シフト（月曜0:00からの分）を前もって計算。オフィス管理エージェントが調べた本当の時刻があれば、あとで計算しなおす */
+function computeShifts(s){
+  const ats = s.at ? [].concat(s.at) : [];
+  s.shifts = ats.length ? s.days.flatMap(d => ats.map(a => { const start = monIdx(d) * 1440 + hm(a); return { start, end:start + s.win }; })).sort((a, b) => a.start - b.start) : [];
+  const times = ats.map(a => fmtHM(hm(a))).join("・");
+  s.shiftLabel = !ats.length ? "決まったシフトなし（呼ばれたら動く）"
+    : s.days.length === 7 ? `${ats.length > 1 ? "毎日" : "毎朝"} ${times}`
+    : `毎週 ${s.days.map(d => WD[monIdx(d)]).join("・")}曜 ${times}`;
+}
+STAFF.forEach(computeShifts);
 
 function statusAt(s, t){
   if(!s.shifts.length) return { k:"oncall" };
   const day = Math.floor(t / 1440);
-  const today = s.shifts.find(x => Math.floor(x.start / 1440) === day);
-  if(today){
-    if(t >= today.start && t < today.end) return { k:"work", p:(t - today.start) / (today.end - today.start), shift:today };
-    if(t < today.start) return { k:"before", shift:today };
-    return { k:"done", shift:today, next:nextShift(s, t) };
+  const today = s.shifts.filter(x => Math.floor(x.start / 1440) === day);
+  if(today.length){
+    const cur = today.find(x => t >= x.start && t < x.end);
+    if(cur) return { k:"work", p:(t - cur.start) / (cur.end - cur.start), shift:cur };
+    const up = today.find(x => t < x.start);
+    if(up) return { k:"before", shift:up };
+    return { k:"done", shift:today[today.length - 1], next:nextShift(s, t) };
   }
   return { k:"off", next:nextShift(s, t) };
 }
@@ -618,7 +675,7 @@ const ZONES = {
   cafe:     { name:"カフェコーナー",   sub:"ひと休み（おやつあり）",       spots:[[1,8],[1,9],[1,10],[2,9],[3,10],[2,11],[3,8]], label:[.4, 9.6, 40] },
   lab:      { name:"ゲームテスト席",   sub:"遊んで確かめる場所",           spots:[[11,1],[12,1],[13,1]], back:true, label:[12, 0, 74] },
   window:   { name:"窓ぎわ",          sub:"外をながめてひと息",           spots:[[5,1],[6,1],[7,1]], back:true, label:null },
-  reception:{ name:"受付",            sub:"発注はここで受けます",         spots:[[12,4,12.5,4.76],[11,4,11.75,4.72],[13,4,13.25,4.72]], label:[12.5, 5.3, 34] },
+  reception:{ name:"受付",            sub:"依頼はここで受けます",         spots:[[12,4,12.5,4.76],[11,4,11.75,4.72],[13,4,13.25,4.72]], label:[12.5, 5.3, 34] },
   outbox:   { name:"納品ボックス",     sub:"できた仕事をここに届ける",     spots:[[11,8,11.6,8.5]], face:1, label:[12.5, 8.5, 36] },
   shelf:    { name:"ゲーム棚",         sub:"友だちと遊ぶゲームを並べる",   spots:[[11,10,11.6,10.2],[11,9,11.6,9.7]], face:1, label:[12.5, 10.2, 56] },
 };
@@ -933,7 +990,7 @@ function drawWallItems(time){
     ctx.fillStyle = sh("#fbfbfa"); ctx.fillRect(2.5, 2.5, 81, 51);
     ctx.font = `700 7px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#2b6ccf"); ctx.textBaseline = "top"; ctx.fillText("今週の予定", 6, 5);
     ctx.font = `600 6px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#3b3530");
-    BOARD_LINES.forEach((ln, k) => ctx.fillText(ln, 6, 15 + k * 7.4));
+    BOARD_LINES.forEach((ln, k) => ctx.fillText(ln, 6, 15 + k * 7.4, 65));
     STAFF.slice(0, 4).forEach((s, k) => { ctx.fillStyle = sh(shade(s.color, .55)); ctx.fillRect(73, 6 + k * 11, 8, 8); });
     ctx.fillStyle = sh("#9aa0a8"); ctx.fillRect(10, 56, 40, 3);
   });
@@ -954,11 +1011,13 @@ function drawWallItems(time){
     ctx.fillText("本日のおやつ", 6, 14); ctx.fillText("チョコケーキ ☆", 6, 21);
   });
 }
+const BOARD_NAME = { game:"ゲーム", digest:"ダイジェスト", jirei:"事例", news:"ニュース", column:"コラム", party:"パーティー", manager:"見回り" };
 const BOARD_LINES = (() => {
-  const daily = STAFF.filter(s => s.days.length === 7).map(s => s.short);
-  const lines = daily.length ? [`毎朝  ${daily.join("・")}`] : [];
+  const nm = s => BOARD_NAME[s.id] || s.short;
+  const daily = STAFF.filter(s => s.days.length === 7).map(nm);
+  const lines = daily.length ? [`毎日  ${daily.join("・")}`] : [];
   WD.forEach((d, k) => {
-    const who = STAFF.filter(s => s.days.length && s.days.length < 7 && s.days.some(x => monIdx(x) === k)).map(s => s.short);
+    const who = STAFF.filter(s => s.days.length && s.days.length < 7 && s.days.some(x => monIdx(x) === k)).map(nm);
     if(who.length) lines.push(`${d}  ${who.join("・")}`);
   });
   return lines.slice(0, 5);
@@ -1033,6 +1092,10 @@ function drawFurn(o, time){
       ctx.font = `700 7px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#6b6157"); ctx.textBaseline = "top"; ctx.fillText("受付", 0, 0); ctx.restore();
       const [bx, by] = P(o.i + .7, o.j + .3, o.h);
       ellipse(bx, by, 3.5, 1.8, sh("#b48a2e")); ctx.beginPath(); ctx.arc(bx, by - 1, 3, Math.PI, 0); ctx.fillStyle = sh("#e0b44a"); ctx.fill();
+      /* 受付トレイ：受け付けている依頼の数だけ紙が積まれる */
+      box(o.i + .06, o.j + .08, .38, .34, 2.5, sh("#3d4752"), sh("#2c343c"), sh("#252c33"), o.h, false);
+      const nreq = Math.min(6, openReqs().length);
+      for(let k = 0; k < nreq; k++) box(o.i + .09 + (k % 2) * .012, o.j + .11, .32, .27, 1.1, sh(k === nreq - 1 ? "#ffffff" : "#f2efe9"), sh("#d9d4cb"), sh("#cfc9bf"), o.h + 2.5 + k * 1.5, false);
       break;
     }
     case "outbox": {
@@ -1188,7 +1251,7 @@ function updateChars(dt, t, nowMs){
     c.st = st;
     if(c.prevK !== null && c.prevK !== st.k){
       if(st.k === "work") ticker(`${wmLabel(t)}　${c.s.name}が仕事を始めました（${c.s.role}）`, c.s);
-      if(c.prevK === "work" && st.k === "done") c.deliver = true;
+      if(c.prevK === "work" && st.k !== "work") c.deliver = true;
     }
     c.prevK = st.k;
 
@@ -1226,9 +1289,9 @@ function arrived(c, st){
   if(t.home){ c.hidden = true; return; }
   if(c.goalKey === "deliver"){
     c.deliver = false;
-    say(c, "納品しました！", 4); burst(c);
-    if(mode === "week") parcels++;
-    ticker(`${wmLabel(simT)}　${c.s.name}が納品しました → ${CLIENTS.find(x => x.id === c.s.client).name}`, c.s);
+    say(c, c.s.doneSay || "納品しました！", 4); burst(c);
+    if(mode === "week" && !c.s.doneSay) parcels++;
+    ticker(c.s.doneTick ? `${wmLabel(simT)}　${c.s.name}が${c.s.doneTick}` : `${wmLabel(simT)}　${c.s.name}が納品しました → ${CLIENTS.find(x => x.id === c.s.client).name}`, c.s);
     c.goalKey = "idle:" + c.area; c.stay = 4;
   }else if(c.goalKey === "visit:reception" && c.visit && c.visit.say){
     say(c, c.visit.say, 4); burst(c);
@@ -1406,7 +1469,7 @@ function advance(dt){
   simT += rate * speedMul * dt;
   if(simT >= WEEK){ simT -= WEEK; resetPositions(simT); parcels = 0; }
 }
-const endedBefore = t => STAFF.reduce((n, s) => n + s.shifts.filter(x => x.end <= t).length, 0);
+const endedBefore = t => STAFF.reduce((n, s) => n + (s.doneSay ? 0 : s.shifts.filter(x => x.end <= t).length), 0);
 
 /* =========================================================
    6. 画面の部品（数字・名簿・くわしく・届け先）
@@ -1457,13 +1520,13 @@ function nowLine(c){
   const where = c.area === "desk" ? "自分の席" : ZONES[c.area] ? ZONES[c.area].name : "オフィス";
   if(st.k === "before") return `${where}で待機中。今日は ${fmtHM(st.shift.start)} から仕事です。`;
   if(st.k === "done") return `今日の仕事はおわり。${where}でひと休み中。`;
-  if(st.k === "oncall") return `${where}で待機中。発注があればすぐ動きます。`;
+  if(st.k === "oncall") return `${where}で待機中。依頼が届くと、オフィス管理エージェントに呼ばれて動きます。`;
   return `今日は担当の日ではありません。${where}にいます。次は ${wmLabel(st.next.start)}。`;
 }
 function renderDetail(){
   const box = $("detail");
   box.textContent = "";
-  if(!selected){ box.append(el("p", "hint", "社員をクリックすると、話しかけられます。オフィスの棚や席もクリックできます。")); return; }
+  if(!selected){ box.append(el("p", "hint", "エージェントをクリックすると、話しかけられます。オフィスの棚や席もクリックできます。")); return; }
   const s = selected.s;
   const head = el("div", "dhead");
   const ava = el("span", "ava", s.initial); ava.style.background = s.color;
@@ -1476,10 +1539,17 @@ function renderDetail(){
   row("シフト", s.shiftLabel);
   row("届け先", CLIENTS.find(x => x.id === s.client).name);
   row("手順書", skillNode(s));
-  row("納品", loaded ? `累計 ${deliveries.filter(d => d.staff === s.id).length} 件（今週 ${deliveries.filter(d => d.staff === s.id && d.when >= weekStart(0)).length} 件）` : "読み込み中…");
+  const mine = mineOf(s);
+  row(s.id === "manager" ? "片づけた依頼" : "納品", loaded ? `累計 ${mine.length} 件（今週 ${mine.filter(d => d.when >= weekStart(0)).length} 件）` : "読み込み中…");
+  if(s.lastRun){
+    const lr = s.lastRun, p = jstParts(lr.when);
+    row("前回の出勤", `${md(lr.when)} ${fmtHM(p.h * 60 + p.mi)} ${lr.ok ? "うまく動けました" : "⚠ うまく動けませんでした"}${lr.note ? `（${lr.note}）` : ""}`);
+  }
+  const mineReq = openReqs().filter(r => r.to === s.id);
+  if(mineReq.length) row("依頼", `${mineReq.length} 件うけもち中`);
   const btns = el("div", "dbtns");
   const tb = el("button", "btn accent", "話しかける"); tb.type = "button"; tb.addEventListener("click", () => openTalk(s));
-  const ob = el("button", "btn ghost", s.order === "issue" ? "要望を送る" : "発注する"); ob.type = "button";
+  const ob = el("button", "btn ghost", s.order === "issue" ? "感想・要望を送る" : "依頼する"); ob.type = "button";
   ob.addEventListener("click", () => goOrder(s));
   btns.append(tb, ob);
   box.append(head, now, dl, btns);
@@ -1546,20 +1616,22 @@ function ticker(text, s){
 }
 
 /* =========================================================
-   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・ゲーム棚）
+   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・ゲーム棚・オフィス管理エージェントの連絡帳）
    ========================================================= */
 let deliveries = [], loaded = false, loadFailed = false, weekCount = 0;
+/* office.json：オフィス管理エージェントが1日2回書きかえる連絡帳（依頼の一覧・前回の出勤の結果・日報） */
+let office = null, officeFailed = false, handled = [];
 let dataReady = null;
 const JIREI = { "agent-builder":"Agent Builder", "copilot-studio":"Copilot Studio", "copilot-cowork":"Copilot Cowork" };
 const GAMEKIND = { game:"みんなで遊ぶ", "1vs1":"2人対戦", solo:"ひとり用" };
 const ymd = s => `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)}`;
 function classify(f){
   let m;
-  if((m = f.match(/^report_(\d{8})\.html$/))) return { staff:"mizuno", title:`AI Weekly ${ymd(m[1])}号` };
-  if((m = f.match(/^admin_(\d{8})-copilot\.html$/))) return { staff:"moriya", title:`Copilot 管理ダイジェスト ${ymd(m[1])}号` };
-  if((m = f.match(/^column_(\d{8})\.html$/))) return { staff:"kinoshita", title:`Copilot ちょいワザ通信 ${ymd(m[1])}号` };
-  if((m = f.match(/^jirei_(\d{8})-(agent-builder|copilot-studio|copilot-cowork)(-\d+)?\.html$/))) return { staff:"jitsukawa", title:`${JIREI[m[2]]} の事例`, note:JIREI[m[2]], fetchTitle:true };
-  if(f.startsWith("research_")) return { staff:"shirabe", title:"調べもの", fetchTitle:true };
+  if((m = f.match(/^report_(\d{8})\.html$/))) return { staff:"news", title:`AI Weekly ${ymd(m[1])}号` };
+  if((m = f.match(/^admin_(\d{8})-copilot\.html$/))) return { staff:"digest", title:`Copilot 管理ダイジェスト ${ymd(m[1])}号` };
+  if((m = f.match(/^column_(\d{8})\.html$/))) return { staff:"column", title:`Copilot ちょいワザ通信 ${ymd(m[1])}号` };
+  if((m = f.match(/^jirei_(\d{8})-(agent-builder|copilot-studio|copilot-cowork)(-\d+)?\.html$/))) return { staff:"jirei", title:`${JIREI[m[2]]} の事例`, note:JIREI[m[2]], fetchTitle:true };
+  if(f.startsWith("research_")) return { staff:"research", title:"調べもの", fetchTitle:true };
   return null;
 }
 async function cachedJSON(url, minutes){
@@ -1590,18 +1662,22 @@ async function loadDeliveries(){
       const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=pages/game_hoshikuzu-survivor.html&per_page=100`, 20);
       for(const c of arr){
         const m = (c.commit?.message || "").match(/^Daily game Day (\d+):\s*([^\n]+)/);
-        if(m) items.push({ staff:"hoshino", title:`ほしくずサバイバー Day ${m[1]}`, note:m[2], url:"game_hoshikuzu-survivor.html", when:new Date(c.commit.committer.date) });
+        if(m) items.push({ staff:"game", title:`ほしくずサバイバー Day ${m[1]}`, note:m[2], url:"game_hoshikuzu-survivor.html", when:new Date(c.commit.committer.date) });
       }
     })());
     jobs.push((async () => {
       const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/tmp/contents/`, 20);
       for(const f of arr){
         const m = f.name.match(/^(game|1vs1|solo)_(\d{4})(\d{2})(\d{2})_[\w-]+\.html$/i);
-        if(m) items.push({ staff:"yusa", title:`${GAMEKIND[m[1].toLowerCase()]}ゲーム`, note:GAMEKIND[m[1].toLowerCase()], url:`https://${REPO.owner}.github.io/tmp/${f.name}`,
+        if(m) items.push({ staff:"party", title:`${GAMEKIND[m[1].toLowerCase()]}ゲーム`, note:GAMEKIND[m[1].toLowerCase()], url:`https://${REPO.owner}.github.io/tmp/${f.name}`,
                            when:new Date(`${m[2]}-${m[3]}-${m[4]}T09:00:00+09:00`), fetchTitle:true, ext:true });
       }
     })());
   }
+  jobs.push((async () => {
+    try{ office = await cachedJSON("../office.json", 2); }catch(_){ office = null; officeFailed = true; }
+    applyOffice();
+  })());
   const res = await Promise.allSettled(jobs);
   deliveries = items.sort((a, b) => b.when - a.when);
   loaded = true; loadFailed = res[0].status === "rejected" && !deliveries.length;
@@ -1610,11 +1686,91 @@ async function loadDeliveries(){
   renderClients();
   renderWeekCount();
   if(selected) renderDetail();
+  renderReqs();
+  paintRosterSub();
+  if(!inFrame) hydrateTitles($("feed"));
+}
+function paintRosterSub(){
   STAFF.forEach(s => {
-    const last = deliveries.find(d => d.staff === s.id);
+    if(s.lastRun && !s.lastRun.ok){ s.subEl.textContent = `⚠ 前回（${md(s.lastRun.when)}）うまく動けませんでした`; s.subEl.classList.add("warn"); return; }
+    s.subEl.classList.remove("warn");
+    const last = mineOf(s)[0];
     s.subEl.textContent = last ? `${s.role} · 前回 ${md(last.when)}` : s.role;
   });
-  if(!inFrame) hydrateTitles($("feed"));
+}
+/* そのエージェントの「納品」（オフィス管理エージェントは、片づけた依頼） */
+const mineOf = s => s.id === "manager" ? handled : deliveries.filter(d => d.staff === s.id);
+
+/* ── 依頼ボード ── */
+const REQ = {
+  todo:    { k:"before",  t:"受付済み" },
+  doing:   { k:"work",    t:"対応中" },
+  wait:    { k:"wait",    t:"次の出勤で対応" },
+  done:    { k:"done",    t:"完了" },
+  consult: { k:"consult", t:"相談したいこと" },
+  declined:{ k:"off",     t:"見送り" },
+};
+const OPEN_REQ = ["todo", "doing", "wait", "consult"];
+const issueLink = no => `https://github.com/${REPO.owner}/${REPO.repo}/issues/${no}`;
+const reqList = () => office && Array.isArray(office.requests) ? office.requests.filter(r => r && r.no && r.title) : [];
+const openReqs = () => reqList().filter(r => OPEN_REQ.includes(r.status));
+const safeDate = v => { const d = new Date(v); return isNaN(d) ? null : d; };
+const absURL = u => /^https:\/\//.test(u) ? u : null;
+function applyOffice(){
+  handled = reqList().filter(r => r.status === "done" && safeDate(r.done)).map(r => {
+    const to = BY_ID[r.to];
+    return { staff:"manager", title:r.title, note:`#${r.no}${to && to.id !== "manager" ? ` → ${to.name}` : ""}${r.note ? `・${r.note}` : ""}`,
+             url:absURL(r.url) || issueLink(r.no), when:safeDate(r.done), ext:true };
+  }).sort((a, b) => b.when - a.when);
+  const ag = office && office.agents || {};
+  STAFF.forEach(s => {
+    const a = ag[s.id], when = a && safeDate(a.last);
+    s.lastRun = when ? { when, ok:a.ok !== false, note:typeof a.note === "string" ? a.note : "" } : null;
+  });
+}
+function renderReqs(){
+  const ul = $("reqs"), rep = $("mgr-report"), m = BY_ID.manager;
+  ul.textContent = ""; rep.textContent = "";
+  if(!office){
+    ul.append(el("li", "fmsg", officeFailed ? "依頼ボードを読めませんでした。サイト（GitHub Pages）で開くと、ここに依頼の進み具合が出ます。" : "読み込み中…"));
+    return;
+  }
+  const up = safeDate(office.updated);
+  setText($("reqs-upd"), up ? `${md(up)} ${fmtHM(jstParts(up).h * 60 + jstParts(up).mi)} 更新` : "");
+  const rp = office.report, lines = rp && Array.isArray(rp.lines) ? rp.lines.filter(t => typeof t === "string").slice(0, 5) : [];
+  if(lines.length){
+    const ava = el("span", "ava", m.initial); ava.style.background = m.color;
+    const d = el("div"), at = safeDate(rp.at);
+    d.append(el("b", null, `${m.name}の日報${at ? `（${md(at)} ${fmtHM(jstParts(at).h * 60 + jstParts(at).mi)}）` : ""}`));
+    const ul2 = el("ul"); lines.forEach(t => ul2.append(el("li", null, t))); d.append(ul2);
+    rep.append(ava, d);
+  }
+  const rank = r => OPEN_REQ.includes(r.status) ? 0 : 1;
+  const reqs = reqList().slice().sort((a, b) => rank(a) - rank(b) || b.no - a.no).slice(0, 30);
+  if(!reqs.length){
+    ul.append(el("li", "fmsg", `まだ依頼はありません。左から送ってみてください。届いた依頼は、次の見回り（${realNext(m)}）でここに並びます。`));
+    return;
+  }
+  reqs.forEach(r => ul.append(reqItem(r)));
+}
+function reqItem(r){
+  const s = BY_ID[r.to] || BY_ID.manager;
+  const li = el("li");
+  const ava = el("span", "ava", s.initial); ava.style.background = s.color; ava.title = s.name;
+  const rt = el("div", "rt"); rt.append(el("span", "no", `#${r.no}`));
+  const a = el("a", null, r.title); a.href = issueLink(r.no); a.target = "_blank"; a.rel = "noopener"; rt.append(a);
+  const st = REQ[r.status] || REQ.todo;
+  const rs = el("div", "rs");
+  const got = safeDate(r.got);
+  let info = `${s.name}${got ? ` · 受付 ${md(got)}` : ""}`;
+  if(r.status === "wait" && s.at) info += ` · 次の出勤 ${realNext(s)}`;
+  if(r.status === "done" && safeDate(r.done)) info += ` · 完了 ${md(safeDate(r.done))}`;
+  rs.append(document.createTextNode(info));
+  if(r.note) rs.append(el("br"), document.createTextNode(r.note));
+  const u = absURL(r.url);
+  if(u){ const ra = el("a", null, "できたものを見る →"); ra.href = u; ra.target = "_blank"; ra.rel = "noopener"; rs.append(" ", ra); }
+  li.append(ava, rt, el("span", "pill " + st.k, st.t), rs);
+  return li;
 }
 /* ページの本当の題名を読みにいく（同じサイト・ゲーム棚のページ） */
 const titleJobs = new Map();
@@ -1656,7 +1812,7 @@ function renderFeed(){
     const txt = el("div", "txt");
     txt.append(document.createTextNode(`${s.name}が `), linkFor(d), document.createTextNode(" を納品"));
     const to = CLIENTS.find(x => x.id === s.client).name;
-    txt.append(el("small", null, d.staff === "hoshino" && d.note ? `${to}へ · ${d.note}` : `${to}へ`));
+    txt.append(el("small", null, d.staff === "game" && d.note ? `${to}へ · ${d.note}` : `${to}へ`));
     li.append(ava, txt);
     ol.append(li);
   });
@@ -1666,7 +1822,7 @@ function renderClients(){
   ul.textContent = "";
   CLIENTS.forEach(cl => {
     const s = BY_ID[cl.staff];
-    const n = deliveries.filter(d => d.staff === cl.staff).length;
+    const n = mineOf(s).length;
     const li = el("li");
     li.append(el("b", null, cl.name));
     const sp = el("span"); const i = el("i"); i.style.background = s.color;
@@ -1695,8 +1851,9 @@ const VOICE = {
            all:"今までのはこれ！全部で {n} 件あるよ。", allNone:"まだ記録がないんだ。", next:"次は {next} からだよ。",
            busy:"いまは{say}！ちょっとなら話せるよ。", back:"もう退勤してたけど、呼ばれたから戻ってきたよ！",
            unknown:"うーん、それはまだ答えられないや。「今週の分は？」「今までの全部」「次はいつ？」なら答えられるよ！",
-           order:"いいよ！何をしてほしいか書いてくれたら、発注書を作るね。",
-           ordered:"承りました！発注書を作ったよ。Claude Code に貼ると、わたしの手順書で動くよ。",
+           order:"いいよ！何をしてほしいか書いてくれたら、依頼の送り方を出すね。",
+           ordered:"了解！下のボタンで GitHub に依頼を送ってね。オフィス管理エージェントが {next} の見回りで受け取って、わたしに回してくれるよ。",
+           reqs:"わたし宛ての依頼はこれだよ。", reqsNone:"いま、わたし宛ての依頼はないよ。何かあれば「仕事を頼みたい」って言ってね！",
            issue:"了解！感想・要望は Issue で受け取るね。下のボタンから送ってくれたら、次の朝いちばんに見るよ。",
            fail:"ごめん、いま記録が読めないみたい。サイトで開くと見られるよ。", thanks:"どういたしまして！またいつでも話しかけてね。" },
   polite:{ week:"今週分はこれです。", weekNone:"今週はまだです。次は {next} に作ります。", last:"先週の分はこちらです。", lastNone:"先週は記録がありませんでした。",
@@ -1704,12 +1861,17 @@ const VOICE = {
            all:"今までのはこれです。全部で {n} 件あります。", allNone:"まだ記録がありません。", next:"次は {next} からです。",
            busy:"いまは{say}ですが、少しならどうぞ。", back:"もう退勤していましたが、呼ばれたので戻ってきました。",
            unknown:"すみません、それにはまだ答えられません。「今週の分は？」「今までの全部」「次はいつ？」ならお答えできます。",
-           order:"承知しました。お願いしたいことを書いていただければ、発注書を作ります。",
-           ordered:"承りました。発注書を作りました。Claude Code に貼っていただくと、わたしの手順書で動きます。",
+           order:"承知しました。お願いしたいことを書いていただければ、依頼の送り方をお出しします。",
+           ordered:"承りました。下のボタンで GitHub に依頼を送ってください。オフィス管理エージェントが {next} の見回りで受け取って、わたしに回してくれます。",
+           reqs:"わたし宛ての依頼はこちらです。", reqsNone:"いま、わたし宛ての依頼はありません。",
            issue:"承知しました。ご要望は Issue で受け取ります。",
            fail:"すみません、いま記録が読めません。サイトで開くと見られます。", thanks:"どういたしまして。またいつでもどうぞ。" },
 };
-const ONCALL = { weekNone:"今週はまだ依頼がありません。何か調べましょうか？", next:"決まったシフトはありません。呼ばれたらすぐ動きます。" };
+const ONCALL = { weekNone:"今週はまだ依頼がありません。何か調べましょうか？", next:"決まったシフトはありません。依頼が届くと、オフィス管理エージェントに呼ばれて動きます。" };
+/* そのエージェントだけの言い回し（なければ話し方の決まった文） */
+const tx = (s, key) => (s.lines && s.lines[key]) || VOICE[s.voice][key];
+const mgrNext = () => realNext(BY_ID.manager);
+Object.assign(BY_ID.manager.lines, { reqs:"いま受け付けている依頼はこちらです。", reqsNone:"いま受け付けている依頼はありません。「仕事を頼みたい」からどうぞ。" });
 const talk = { mode:null, s:null, pendingOrder:false, timers:[] };
 const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
 function realNext(s){
@@ -1758,13 +1920,25 @@ function listNode(items, group){
     const li = el("li");
     li.append(el("time", null, md(d.when)));
     const div = el("div"); div.append(linkFor(d));
-    if(d.note && d.staff !== "yusa") div.append(el("small", null, d.note));
+    if(d.note && d.staff !== "party") div.append(el("small", null, d.note));
+    li.append(div); ul.append(li);
+  });
+  return ul;
+}
+function reqListNode(list){
+  const ul = el("ul", "dlist");
+  list.forEach(r => {
+    const s = BY_ID[r.to] || BY_ID.manager, st = REQ[r.status] || REQ.todo;
+    const li = el("li"); li.append(el("time", null, `#${r.no}`));
+    const div = el("div"); const a = el("a", null, r.title); a.href = absURL(r.url) || issueLink(r.no); a.target = "_blank"; a.rel = "noopener";
+    div.append(a, el("small", null, `${st.t} · ${s.short}${r.status === "wait" && s.at ? `（次の出勤 ${realNext(s)}）` : ""}${r.note ? ` · ${r.note}` : ""}`));
     li.append(div); ul.append(li);
   });
   return ul;
 }
 function intentOf(t){
   if(talk.pendingOrder) return "orderText";
+  if(/依頼の状況|進み具合|進捗|宛ての依頼|受付中|依頼は[？?]|依頼どう/.test(t)) return "reqs";
   if(/先週/.test(t)) return "last";
   if(/先月/.test(t)) return "lastMonth";
   if(/今月/.test(t)) return "month";
@@ -1780,20 +1954,25 @@ function intentOf(t){
 async function reply(s, intent, text){
   if(intent !== "order" && intent !== "orderText") talk.pendingOrder = false;
   const v = VOICE[s.voice];
-  const needsData = ["week", "last", "month", "lastMonth", "all"].includes(intent);
+  const needsData = ["week", "last", "month", "lastMonth", "all", "reqs"].includes(intent);
   if(needsData && !loaded){ addSys("記録を読み込んでいます…"); await dataReady; }
-  if(needsData && loadFailed) return staffSay(s, v.fail);
-  const mine = deliveries.filter(d => d.staff === s.id);
+  if(needsData && intent !== "reqs" && loadFailed && s.id !== "manager") return staffSay(s, v.fail);
+  const mine = mineOf(s);
   const within = (a, b) => mine.filter(d => d.when >= a && (!b || d.when < b));
   switch(intent){
-    case "week": { const it = within(weekStart(0)); return it.length ? staffSay(s, v.week, listNode(it)) : staffSay(s, s.at ? fill(v.weekNone, { next:realNext(s) }) : ONCALL.weekNone); }
-    case "last": { const it = within(weekStart(1), weekStart(0)); return staffSay(s, it.length ? v.last : v.lastNone, it.length ? listNode(it) : null); }
-    case "month": { const it = within(monthStart(0)); return staffSay(s, it.length ? v.month : v.none, it.length ? listNode(it) : null); }
-    case "lastMonth": { const it = within(monthStart(1), monthStart(0)); return staffSay(s, it.length ? v.lastMonth : v.none, it.length ? listNode(it) : null); }
+    case "week": { const it = within(weekStart(0)); return it.length ? staffSay(s, tx(s, "week"), listNode(it)) : staffSay(s, s.at ? fill(tx(s, "weekNone"), { next:realNext(s) }) : ONCALL.weekNone); }
+    case "last": { const it = within(weekStart(1), weekStart(0)); return staffSay(s, it.length ? tx(s, "last") : tx(s, "lastNone"), it.length ? listNode(it) : null); }
+    case "month": { const it = within(monthStart(0)); return staffSay(s, it.length ? tx(s, "month") : v.none, it.length ? listNode(it) : null); }
+    case "lastMonth": { const it = within(monthStart(1), monthStart(0)); return staffSay(s, it.length ? tx(s, "lastMonth") : v.none, it.length ? listNode(it) : null); }
     case "all": {
-      if(!mine.length) return staffSay(s, v.allNone);
-      const note = s.id === "hoshino" ? "（ゲームの更新記録から、新しい順に読めた分だけ出してるよ）" : "";
-      return staffSay(s, fill(v.all, { n:mine.length }) + note, listNode(mine, true));
+      if(!mine.length) return staffSay(s, tx(s, "allNone"));
+      const note = s.id === "game" ? "（ゲームの更新記録から、新しい順に読めた分だけ出してるよ）" : "";
+      return staffSay(s, fill(tx(s, "all"), { n:mine.length }) + note, listNode(mine, true));
+    }
+    case "reqs": {
+      if(!office) return staffSay(s, officeFailed ? "依頼ボードが読めませんでした。サイト（GitHub Pages）で開くと見られます。" : "依頼ボードは、オフィス管理エージェントの最初の見回りのあとに出ます。");
+      const it = s.id === "manager" ? openReqs() : openReqs().filter(r => r.to === s.id);
+      return staffSay(s, it.length ? tx(s, "reqs") : tx(s, "reqsNone"), it.length ? reqListNode(it) : null);
     }
     case "next": return staffSay(s, s.at ? fill(v.next, { next:realNext(s) }) + `（${s.shiftLabel}）` : ONCALL.next);
     case "job": { const sp = el("span"); sp.append(document.createTextNode(" 手順書は "), skillNode(s), document.createTextNode(" です。")); return staffSay(s, s.job, sp); }
@@ -1804,15 +1983,10 @@ async function reply(s, intent, text){
       talk.pendingOrder = false;
       makeOrder(s, text);
       const b = el("div");
-      if(s.order === "issue"){
-        const a = el("a", "btn accent small", "Issue を書く（GitHub が開きます）"); a.href = issueURL(text); a.target = "_blank"; a.rel = "noopener";
-        b.append(a);
-        return staffSay(s, v.issue, b);
-      }
-      const go = el("button", "btn accent small", "発注書を見る"); go.type = "button";
-      go.addEventListener("click", () => { closeTalk(); $("order").scrollIntoView({ behavior:reduced ? "auto" : "smooth", block:"start" }); });
-      b.append(go);
-      return staffSay(s, v.ordered, b);
+      const a = el("a", "btn accent small", s.order === "issue" ? "Issue を書く（GitHub が開きます）" : "GitHub で依頼を送る"); a.href = issueURL(s, text); a.target = "_blank"; a.rel = "noopener";
+      b.append(a);
+      if(s.order === "issue") return staffSay(s, v.issue, b);
+      return staffSay(s, fill(tx(s, "ordered"), { next:mgrNext() }), b);
     }
     case "thanks": return staffSay(s, v.thanks);
     case "hi": return staffSay(s, `${s.hi} ${s.quirk}`);
@@ -1820,6 +1994,10 @@ async function reply(s, intent, text){
   }
 }
 const CHIPS_ONE = [["今週の分は？", "week"], ["今までの全部見せて", "all"], ["先週の分は？", "last"], ["次はいつ？", "next"], ["どんな仕事？", "job"], ["仕事を頼みたい", "order"]];
+function chipsFor(s){
+  if(s.id === "manager") return [["依頼の状況は？", "reqs"], ...CHIPS_ONE.filter(c => c[1] !== "last")];
+  return openReqs().some(r => r.to === s.id) ? [["わたし宛ての依頼は？", "reqs"], ...CHIPS_ONE] : CHIPS_ONE;
+}
 function setChips(list){
   const box = $("talk-chips"); box.textContent = "";
   list.forEach(([text, fn]) => { const b = el("button", null, text); b.type = "button"; b.addEventListener("click", fn); box.append(b); });
@@ -1836,7 +2014,7 @@ function openTalk(s){
   $("talk-log").textContent = "";
   $("talk").hidden = false;
   $("talk-input").placeholder = `${s.short}に話しかける（例：今週の分は？）`;
-  setChips(CHIPS_ONE.map(([text, intent]) => [text, () => { addMsg("me", null, text); reply(s, intent, text); }]));
+  setChips(chipsFor(s).map(([text, intent]) => [text, () => { addMsg("me", null, text); reply(s, intent, text); }]));
   const v = VOICE[s.voice];
   let hello = `${s.hi} 「今週の分は？」「今までの全部」みたいに聞いてね。`;
   if(s.voice === "polite") hello = `${s.hi} 「今週の分は？」「今までの全部」などと聞いてください。`;
@@ -1877,12 +2055,14 @@ async function openMeeting(back = 0){
   let total = 0, k = 0;
   STAFF.forEach(s => {
     const v = VOICE[s.voice];
-    const it = deliveries.filter(d => d.staff === s.id && d.when >= a && (!b || d.when < b));
-    total += it.length;
+    const it = mineOf(s).filter(d => d.when >= a && (!b || d.when < b));
+    if(s.id !== "manager") total += it.length;
     later(() => {
-      if(loadFailed) return staffSay(s, v.fail, null, 400, true);
-      if(it.length) staffSay(s, `${back ? v.last : v.week}（${it.length}件）`, listNode(it), 450, true);
-      else staffSay(s, back ? v.lastNone : (s.at ? fill(v.weekNone, { next:realNext(s) }) : ONCALL.weekNone), null, 450, true);
+      if(loadFailed && s.id !== "manager") return staffSay(s, v.fail, null, 400, true);
+      let extra = "";
+      if(s.id === "manager" && office){ const n = openReqs().length; extra = n ? `いま受け付けている依頼は ${n} 件です。` : "いま受け付けている依頼はありません。"; }
+      if(it.length) staffSay(s, `${back ? tx(s, "last") : tx(s, "week")}（${it.length}件）${extra}`, listNode(it), 450, true);
+      else staffSay(s, (back ? tx(s, "lastNone") : (s.at ? fill(tx(s, "weekNone"), { next:realNext(s) }) : ONCALL.weekNone)) + extra, null, 450, true);
     }, 700 + k++ * 1150);
   });
   later(() => addSys(loadFailed ? "記録が読めなかったので、合計は出せませんでした。" : `${back ? "先週" : "今週"}の納品は、合計 ${total} 件でした。おつかれさまでした！`), 900 + k * 1150);
@@ -1894,11 +2074,12 @@ async function openMeeting(back = 0){
 function pickStaff(text){
   const forced = $("order-who").value;
   if(forced) return BY_ID[forced];
-  return STAFF.find(s => s.match.test(text)) || BY_ID.shirabe;
+  return PICK_ORDER.map(id => BY_ID[id]).find(s => s.match.test(text)) || BY_ID.research;
 }
+/* 今すぐ自分で Claude Code に頼むときの「発注書」 */
 function orderText(s, want){
   return [
-    "【AI社員オフィスからの発注】",
+    "【AI社員オフィスからの依頼】",
     `担当：${s.name}（${s.role}）`,
     s.inRepo ? `リポジトリ：${REPO.owner}/${REPO.repo}` : (s.shelfRepo ? `リポジトリ：${REPO.owner}/${s.shelfRepo}（ゲーム棚）` : null),
     s.inRepo ? `使う手順書：.claude/skills/${s.skill}/SKILL.md` : `使うスキル：${s.skill}`,
@@ -1913,9 +2094,18 @@ function orderText(s, want){
     "・できあがったら、公開（main への push やゲーム棚への追加）の前に、いったん見せてください。",
   ].filter(v => v !== null).join("\n");
 }
-function issueURL(want){
-  const body = `${want}\n\n（AI社員オフィスから、星野 あさひ（ゲーム改良係）への発注です）`;
-  return `https://github.com/${REPO.owner}/${REPO.repo}/issues/new?title=${encodeURIComponent("[感想] ほしくずサバイバー（AI社員オフィスから）")}&body=${encodeURIComponent(body)}`;
+/* GitHub の Issue（受付トレイ）に送る。ゲーム改良エージェントへは、毎朝読む「感想」として送る */
+function issueURL(s, want){
+  const base = `https://github.com/${REPO.owner}/${REPO.repo}/issues/new`;
+  if(s.order === "issue"){
+    const body = `${want}\n\n（AI社員オフィスから、${s.name}への感想・要望です）`;
+    return `${base}?title=${encodeURIComponent("[感想] ほしくずサバイバー（AI社員オフィスから）")}&body=${encodeURIComponent(body)}`;
+  }
+  const head = want.replace(/\s+/g, " ").trim();
+  const title = `[依頼] ${head.length > 40 ? head.slice(0, 40) + "…" : head}`;
+  const body = [`担当：${s.name}（${s.id}）`, "", want, "", "---",
+    `AI社員オフィスから送った依頼です。オフィス管理エージェントが 12:13 と 20:13 に受付トレイを見に来て、担当に振り分けます。`].join("\n");
+  return `${base}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 function placeOrder(){
   const want = $("order-text").value.trim();
@@ -1927,34 +2117,41 @@ function placeOrder(){
 function makeOrder(s, want){
   const c = charOf(s);
   c.visit = { where:"reception", until:performance.now() + 14000, say:"承りました！" };
-  ticker(`${s.name}が発注を受けました（${s.role}）`, s);
+  ticker(`${s.name}が依頼を受けました`, s);
   $("order-text").value = want; $("order-who").value = s.id;
   const slip = $("slip");
   slip.className = "slip"; slip.textContent = "";
   const h = el("h3"); const ava = el("span", "ava", s.initial); ava.style.background = s.color;
   h.append(ava, document.createTextNode(`${s.name}が受けました`));
   slip.append(h);
+  const quote = el("blockquote", null, want);
+  const row = el("div", "orow");
+  const a = el("a", "btn accent small", s.order === "issue" ? "Issue を書く（GitHub が開きます）" : "GitHub で依頼を送る"); a.href = issueURL(s, want); a.target = "_blank"; a.rel = "noopener";
+  row.append(a);
   if(s.order === "issue"){
-    slip.append(el("p", null, "星野への発注は GitHub の Issue で届きます。毎朝 6:47 の改良で、あなたの感想・要望をいちばん優先して拾ってくれます。下のボタンで開く画面の「Create」を押すと届きます。"));
-    const pre = el("textarea"); pre.readOnly = true; pre.value = want; pre.style.minHeight = "90px"; pre.setAttribute("aria-label", "送る内容");
-    const row = el("div", "orow");
-    const a = el("a", "btn accent small", "Issue を書く（GitHub が開きます）"); a.href = issueURL(want); a.target = "_blank"; a.rel = "noopener";
-    row.append(a); slip.append(pre, row);
-  }else{
-    slip.append(el("p", null, s.inRepo
-      ? `この発注書を Claude Code（${REPO.owner}/${REPO.repo} を開いたセッション）に貼ると、${s.short}の手順書で動きます。`
-      : `この発注書を Claude Code に貼ると、スキル「${s.skill}」で動きます。`));
-    const pre = el("textarea"); pre.readOnly = true; pre.value = orderText(s, want); pre.setAttribute("aria-label", "発注書");
-    const row = el("div", "orow");
-    const copy = el("button", "btn accent small", "発注書をコピー"); copy.type = "button";
-    const ok = el("span", "copied", "");
-    copy.addEventListener("click", async () => {
-      try{ await navigator.clipboard.writeText(pre.value); }catch(_){ pre.select(); document.execCommand("copy"); }
-      ok.textContent = "コピーしました"; setTimeout(() => ok.textContent = "", 2500);
-    });
-    const open = el("a", "btn ghost small", "Claude Code を開く"); open.href = "https://claude.ai/code"; open.target = "_blank"; open.rel = "noopener";
-    row.append(copy, open, ok); slip.append(pre, row);
+    slip.append(el("p", null, `${s.name}への感想・要望は GitHub の Issue で届きます。毎朝 6:47 の改良で、いちばん優先して拾ってくれます。下のボタンで開く画面の「Create」を押すと届きます。`), quote, row);
+    return;
   }
+  const who = s.id === "manager" ? "オフィス管理エージェントが自分で片づけます" : s.at ? `${s.name}の次の出勤（${realNext(s)}）で反映してもらいます` : `${s.name}を呼んで、その場で片づけます`;
+  slip.append(el("p", null, `下のボタンで GitHub が開くので、「Create」を押すと受付トレイに届きます。次の見回り（${mgrNext()}）でオフィス管理エージェントが受け取り、${who}。`), quote, row);
+  /* 待てないときは、今すぐ自分の Claude Code で */
+  const det = el("details");
+  det.append(el("summary", null, "待てないときは：今すぐ Claude Code に頼む（発注書）"));
+  det.append(el("p", null, s.inRepo
+    ? `この発注書を Claude Code（${REPO.owner}/${REPO.repo} を開いたセッション）に貼ると、${s.name}の手順書で今すぐ動きます。`
+    : `この発注書を Claude Code に貼ると、スキル「${s.skill}」で今すぐ動きます。`));
+  const pre = el("textarea"); pre.readOnly = true; pre.value = orderText(s, want); pre.setAttribute("aria-label", "発注書");
+  const row2 = el("div", "orow");
+  const copy = el("button", "btn ghost small", "発注書をコピー"); copy.type = "button";
+  const ok = el("span", "copied", "");
+  copy.addEventListener("click", async () => {
+    try{ await navigator.clipboard.writeText(pre.value); }catch(_){ pre.select(); document.execCommand("copy"); }
+    ok.textContent = "コピーしました"; setTimeout(() => ok.textContent = "", 2500);
+  });
+  const open = el("a", "btn ghost small", "Claude Code を開く"); open.href = "https://claude.ai/code"; open.target = "_blank"; open.rel = "noopener";
+  row2.append(copy, open, ok);
+  det.append(pre, row2);
+  slip.append(det);
 }
 
 /* =========================================================
@@ -2014,7 +2211,10 @@ function openPop(id, mx, my){
   if(id === "meeting") ul.append(el("li", null, "「朝会」ボタンで、全員がここに集まって今週の報告をします。"));
   if(id === "outbox") ul.append(el("li", null, `今週届いたもの：${loaded ? weekCount : "–"} 件`));
   if(id === "window") ul.append(el("li", null, "外をながめてひと息つく場所。夜は街の明かりが見えます。"));
-  if(id === "reception") ul.append(el("li", null, "下の「仕事を発注する」で頼むと、担当がここに来ます。"));
+  if(id === "reception"){
+    ul.append(el("li", null, "下の「仕事を依頼する」で頼むと、担当がここに来ます。"));
+    ul.append(el("li", null, office ? `受付トレイ：受け付けている依頼 ${openReqs().length} 件（オフィス管理エージェントが 12:13・20:13 に確認）` : "受付トレイ：オフィス管理エージェントが 12:13・20:13 に確認します"));
+  }
   users.forEach(s => {
     const li = el("li"); const i = el("span", "ava", s.initial); i.style.cssText = `background:${s.color};width:18px;height:18px;font-size:9.5px`;
     const r = s.route.find(r => r.at === id);
@@ -2124,7 +2324,7 @@ $("talk-form").addEventListener("submit", e => {
   if(talk.mode === "meeting"){
     if(/先週/.test(t)) return openMeeting(1);
     if(/今週/.test(t)) return openMeeting(0);
-    return addSys("ひとりずつの話は、社員をクリックして聞いてね");
+    return addSys("ひとりずつの話は、エージェントをクリックして聞いてね");
   }
   if(talk.s) reply(talk.s, intentOf(t), t);
 });
