@@ -27,8 +27,17 @@ office.json（リポジトリ直下）＝ AI社員オフィスの「連絡帳」
   python3 .claude/skills/office-manager/office.py pick set ID --status used|skipped [--note 文]
   python3 .claude/skills/office-manager/office.py picks [--to ID]  会議のおすすめ（待ち）を一覧
   python3 .claude/skills/office-manager/office.py meeting-pack     編集会議の資料を /tmp/meeting/pack.md に作る
+
+Claude の使用量と「もし従量課金だったら」の料金（オフィスの「使用量メーター」に出る）:
+  python3 .claude/skills/office-manager/office.py usage set --week N [--session N] [--week-reset 時刻] [--session-reset 時刻] [--at ISO] [--src owner|chat]
+        使用量（%）を記録する。時刻は ISO か UNIX 秒。今週が 70% 以上なら節約モードにする
+  python3 .claude/skills/office-manager/office.py usage take N    受付トレイの「[使用量]」Issue #N を読んで記録し、返事をして閉じる
+  python3 .claude/skills/office-manager/office.py usage show
+  python3 .claude/skills/office-manager/office.py cost known ID [ID …]   その会話の料金を記録ずみか（new / open / final）
+  python3 .claude/skills/office-manager/office.py cost add --who chat|ID --key ID --at ISO --usd 金額 [--final]
+  python3 .claude/skills/office-manager/office.py cost show | cost yen N（1ドル何円で換算するか）
 """
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
 
 OWNER, REPO_NAME = "tbtb-k", "diary"
@@ -47,6 +56,11 @@ KEEP_TALKS, KEEP_PICKS = 20, 20
 DEFAULT_CAP = 14
 NEED = {"review": 2, "research": 2, "meeting": 3}   # 1回の仕事で使ってよい最大回数
 PICK_TO = ["column", "jirei"]
+# Claude の使用量（設定 → 使用量 の「今週」）がこの % 以上になったら、節約モードにする
+USAGE_SAVE_AT = 70
+COST_WHO = ["chat"] + AGENTS          # chat ＝ 持ち主とアプリで話した会話
+COST_KEEP_DAYS, COST_KEEP = 70, 400
+DEFAULT_YEN = 150
 
 
 def now():
@@ -98,6 +112,8 @@ def issues():
 
 
 def kind(title):
+    if title.startswith("[使用量]"):
+        return "使用量"
     if title.startswith("[依頼]"):
         return "依頼"
     if title.startswith("[感想]"):
@@ -131,10 +147,14 @@ def cmd_inbox(_):
     d = load()
     arr = issues()
     known = {r["no"]: r for r in d["requests"]}
-    new, closed, reopened = [], [], []
+    new, closed, reopened, usage = [], [], [], []
     for i in sorted(arr, key=lambda x: x["number"]):
         k = kind(i["title"])
         if not k:
+            continue
+        if k == "使用量":                # 依頼ではなく、使用量の報告（連絡帳の依頼にはしない）
+            if i["state"] == "open":
+                usage.append(i)
             continue
         r = known.get(i["number"])
         if r is None:
@@ -166,6 +186,11 @@ def cmd_inbox(_):
     print(f"■ 相談中に持ち主から返事があった：{len(replied)} 件")
     for r, c in replied:
         print(f"  #{r['no']} {r['title']}　返事：{c['body'][:200]}")
+    print(f"■ 使用量の報告：{len(usage)} 件（usage take N で記録して閉じる）")
+    for i in usage:
+        w, se = parse_usage(i["title"] + "\n" + (i.get("body") or ""))
+        got = f"今週 {w}%・現在のセッション {se if se is not None else '―'}%" if w is not None else "数字が読み取れません"
+        print(f"  #{i['number']} {got}　送られた日時 {to_jst(i['created_at'])[:16]}")
     waiting = [r for r in d["requests"] if r["status"] in ("todo", "doing", "wait")]
     print(f"■ 対応待ち（連絡帳）：{len(waiting)} 件")
     for r in waiting:
@@ -591,6 +616,170 @@ def cmd_meeting_pack(args):
     print(f"{out} を作りました（AI Weekly は {latest}・{age} 日前。{len(open(out, encoding='utf-8').read())} 文字）")
 
 
+# ---------------------------------------------------------------
+# Claude の使用量（usage）と「もし従量課金だったら」の料金（cost）
+# ---------------------------------------------------------------
+def when_iso(x):
+    """ISO の日時か UNIX 秒を、日本時間の ISO にする"""
+    x = str(x).strip()
+    if re.fullmatch(r"\d{9,11}(\.\d+)?", x):
+        return datetime.fromtimestamp(float(x), JST).replace(microsecond=0).isoformat()
+    return to_jst(x)
+
+
+def pct(x):
+    v = float(x)
+    if not 0 <= v <= 100:
+        raise ValueError
+    return round(v)
+
+
+def parse_usage(text):
+    """「今週 2%」「現在のセッション 12%」を読み取る。(今週, セッション)。読めなければ None"""
+    t = (text or "").replace("％", "%")
+    w = re.search(r"今週[^0-9\n]{0,8}(\d{1,3}(?:\.\d+)?)\s*%", t)
+    s = re.search(r"セッション[^0-9\n]{0,8}(\d{1,3}(?:\.\d+)?)\s*%", t)
+    try:
+        return (pct(w.group(1)) if w else None), (pct(s.group(1)) if s else None)
+    except ValueError:
+        return None, None
+
+
+def roll_week_reset(prev, at):
+    """前に分かっていた「今週」のリセット時刻を、at より後になるまで1週間ずつ進める"""
+    if not prev:
+        return None
+    r = datetime.fromisoformat(prev)
+    base = datetime.fromisoformat(at)
+    while r <= base:
+        r += timedelta(days=7)
+    return r.isoformat()
+
+
+def md_hm(iso):
+    t = datetime.fromisoformat(iso).astimezone(JST)
+    return f"{t.month}/{t.day} {t.hour}:{t.minute:02d}"
+
+
+def record_usage(d, week, session, at, src, week_reset=None, session_reset=None):
+    old = d.get("usage") or {}
+    u = {"at": at, "src": src, "week": week, "session": session,
+         "weekReset": week_reset or roll_week_reset(old.get("weekReset"), at),
+         "sessionReset": session_reset}
+    d["usage"] = {k: v for k, v in u.items() if v is not None}
+    msg = f"使用量を記録しました：今週 {week}%・現在のセッション {session if session is not None else '―'}%（{md_hm(at)} 時点）"
+    if week >= USAGE_SAVE_AT:
+        b = d.setdefault("budget", {"cap": DEFAULT_CAP, "saving": False})
+        wr = d["usage"].get("weekReset")
+        until = wr if wr and wr > now() else (datetime.now(JST) + timedelta(days=3)).replace(microsecond=0).isoformat()
+        if not (b.get("saving") and b.get("until", "") >= until):
+            b.update({"saving": True, "until": until, "why": f"Claude の使用量が今週 {week}% になったため"})
+            msg += f"\n今週の使用量が {USAGE_SAVE_AT}% 以上なので、節約モードにしました（{md_hm(until)} まで）"
+    return msg
+
+
+def cmd_usage(args):
+    sub = args[0] if args else "show"
+    d = load()
+    if sub == "set":
+        try:
+            week = pct(opt(args, "--week"))
+            se = opt(args, "--session")
+            session = pct(se) if se is not None else None
+            at = when_iso(opt(args, "--at") or now())
+            wr, sr = opt(args, "--week-reset"), opt(args, "--session-reset")
+            wr, sr = (when_iso(wr) if wr else None), (when_iso(sr) if sr else None)
+        except (TypeError, ValueError):
+            sys.exit("usage set --week N（0〜100） [--session N] [--week-reset 時刻] [--session-reset 時刻] [--at ISO] [--src owner|chat]")
+        src = opt(args, "--src", "chat")
+        if src not in ("owner", "chat"):
+            sys.exit("--src は owner か chat")
+        msg = record_usage(d, week, session, at, src, wr, sr)
+        save(d)
+        print(msg)
+    elif sub == "take" and len(args) > 1 and args[1].isdigit():
+        no = int(args[1])
+        i = gh([f"repos/{REPO}/issues/{no}"]) or {}
+        if (i.get("user") or {}).get("login") != OWNER or kind(i.get("title", "")) != "使用量":
+            sys.exit(f"#{no} は持ち主の「[使用量]」Issue ではありません")
+        week, session = parse_usage(i["title"] + "\n" + (i.get("body") or ""))
+        if week is None:
+            sys.exit(f"NG #{no}：「今週 〇%」が読み取れませんでした（コメントで聞かずに、数字を入れて送りなおしてもらうよう返事をして閉じる）")
+        at = to_jst(i["created_at"])
+        if (d.get("usage") or {}).get("at", "") > at:
+            text = "ありがとうございます。この数字より新しい使用量がすでに記録されているので、そちらを使います。"
+            print(f"#{no}：もっと新しい記録があるので、記録はしません")
+        else:
+            msg = record_usage(d, week, session, at, "owner")
+            save(d)
+            print(msg)
+            text = msg.replace("使用量を記録しました", "使用量を記録しました（オフィスの「使用量メーター」に出ます）")
+        cmd_comment([str(no), text])
+        cmd_close([str(no)])
+    elif sub == "show":
+        u = d.get("usage")
+        print(json.dumps(u, ensure_ascii=False, indent=2) if u else "まだ記録がありません")
+    else:
+        sys.exit("usage set … | usage take N | usage show")
+
+
+def cost_key(sid):
+    return hashlib.sha1(str(sid).strip().encode()).hexdigest()[:12]
+
+
+def cmd_cost(args):
+    sub = args[0] if args else "show"
+    d = load()
+    c = d.setdefault("cost", {"yen": DEFAULT_YEN, "runs": []})
+    runs = c.setdefault("runs", [])
+    if sub == "known":
+        for sid in args[1:]:
+            r = next((x for x in runs if x["k"] == cost_key(sid)), None)
+            print(f"{sid}\t{'new' if not r else ('final' if r.get('final') else 'open')}" + (f"\t${r['usd']:.2f}" if r else ""))
+        return
+    if sub == "add":
+        who, key, at, usd = opt(args, "--who"), opt(args, "--key"), opt(args, "--at"), opt(args, "--usd")
+        try:
+            usd = round(float(usd), 4)
+            at = when_iso(at)
+            assert who in COST_WHO and key and 0 <= usd < 10000
+        except (TypeError, ValueError, AssertionError):
+            sys.exit(f"cost add --who {'|'.join(COST_WHO)} --key 会話のID --at 始まった日時 --usd 金額 [--final]")
+        k = cost_key(key)
+        r = next((x for x in runs if x["k"] == k), None)
+        if r is None:
+            r = {"k": k}
+            runs.append(r)
+        r.update({"who": who, "at": at, "usd": usd, "final": "--final" in args})
+        cut_at = (datetime.now(JST) - timedelta(days=COST_KEEP_DAYS)).isoformat()
+        c["runs"] = sorted([x for x in runs if x["at"] >= cut_at], key=lambda x: x["at"])[-COST_KEEP:]
+        c["updated"] = now()
+        save(d)
+        print(f"記録しました：{who} {at[:16]} ${usd:.2f}{'（確定）' if r['final'] else ''}")
+        return
+    if sub == "yen" and len(args) > 1:
+        try:
+            v = float(args[1])
+            assert 50 <= v <= 400
+        except (ValueError, AssertionError):
+            sys.exit("cost yen N（1ドル何円か。50〜400）")
+        c["yen"] = v
+        save(d)
+        print(f"1ドル＝{v:g}円で換算します")
+        return
+    if sub != "show":
+        sys.exit("cost known ID … | cost add … | cost show | cost yen N")
+    month = now()[:7]
+    tot = {}
+    for x in runs:
+        if x["at"][:7] == month:
+            tot[x["who"]] = tot.get(x["who"], 0) + x["usd"]
+    yen = c.get("yen", DEFAULT_YEN)
+    print(f"今月（{month}）に記録した分：合計 ${sum(tot.values()):.2f}（約 {sum(tot.values()) * yen:,.0f} 円・1ドル＝{yen:g}円）")
+    for w, v in sorted(tot.items(), key=lambda x: -x[1]):
+        print(f"  {w}: ${v:.2f}")
+
+
 def validate(d):
     p = []
     if not isinstance(d.get("requests"), list):
@@ -635,6 +824,27 @@ def validate(d):
     b = d.get("budget")
     if b is not None and not (isinstance(b, dict) and isinstance(b.get("cap", DEFAULT_CAP), int) and isinstance(b.get("saving", False), bool)):
         p.append("budget の形がおかしい（cap は数字、saving は true/false）")
+    u = d.get("usage")
+    if u is not None:
+        try:
+            assert isinstance(u, dict) and u.get("src") in ("owner", "chat")
+            assert isinstance(u.get("week"), int) and 0 <= u["week"] <= 100
+            assert u.get("session") is None or (isinstance(u["session"], int) and 0 <= u["session"] <= 100)
+            for k in ("at", "weekReset", "sessionReset"):
+                if k in u or k == "at":
+                    datetime.fromisoformat(u[k])
+        except (AssertionError, KeyError, TypeError, ValueError):
+            p.append("usage の形がおかしい（week は 0〜100 の数字、src は owner か chat、at などは日時）")
+    c = d.get("cost")
+    if c is not None:
+        try:
+            assert isinstance(c, dict) and 50 <= float(c.get("yen", DEFAULT_YEN)) <= 400 and isinstance(c.get("runs", []), list)
+            for x in c.get("runs", []):
+                assert isinstance(x.get("k"), str) and x.get("who") in COST_WHO and isinstance(x.get("final", False), bool)
+                assert isinstance(x.get("usd"), (int, float)) and 0 <= x["usd"] < 10000
+                datetime.fromisoformat(x["at"])
+        except (AssertionError, KeyError, TypeError, ValueError):
+            p.append("cost の形がおかしい（runs の k・who・at・usd・final を確かめる）")
     rp = d.get("report")
     if rp is not None and not (isinstance(rp.get("lines"), list) and all(isinstance(x, str) for x in rp["lines"])):
         p.append("report.lines が文字のリストではありません")
@@ -652,7 +862,7 @@ def cmd_check(_):
 CMDS = {"inbox": cmd_inbox, "show": cmd_show, "add": cmd_add, "set": cmd_set, "agent": cmd_agent, "report": cmd_report,
         "comment": cmd_comment, "close": cmd_close, "retitle": cmd_retitle, "check": cmd_check,
         "budget": cmd_budget, "talk-save": cmd_talk_save, "collect": cmd_collect, "saving": cmd_saving,
-        "pick": cmd_pick, "picks": cmd_picks, "meeting-pack": cmd_meeting_pack}
+        "pick": cmd_pick, "picks": cmd_picks, "meeting-pack": cmd_meeting_pack, "usage": cmd_usage, "cost": cmd_cost}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS:
