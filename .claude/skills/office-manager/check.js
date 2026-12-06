@@ -1,0 +1,66 @@
+// AI社員オフィス（pages/office_ai-shain.html）の通しチェック。
+// リポジトリの直下で：node .claude/skills/office-manager/check.js [画像の保存先フォルダ]
+// ページをブラウザで開いて、エラーが出ないこと・依頼ボード・名簿・会話・朝会が動くことを確かめ、
+// パソコン幅とスマホ幅のスクリーンショットを撮る（画像は自分の目で見て確かめる）。
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '../../..');
+const OUT = path.resolve(process.argv[2] || '/tmp/office-check');
+fs.mkdirSync(OUT, { recursive:true });
+const TYPES = { '.html':'text/html; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.js':'text/javascript' };
+
+async function run(b, name, viewport){
+  const p = await b.newPage({ viewport, deviceScaleFactor:1 });
+  const errs = [];
+  p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  p.on('console', m => { if(m.type() === 'error' && !/api\.github\.com|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
+  await p.route('http://site.test/**', route => {
+    const u = new URL(route.request().url());
+    const f = path.join(ROOT, decodeURIComponent(u.pathname));
+    if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status:404, body:'not found' });
+    route.fulfill({ status:200, body:fs.readFileSync(f), headers:{ 'content-type':TYPES[path.extname(f)] || 'application/octet-stream' } });
+  });
+  await p.goto('http://site.test/pages/office_ai-shain.html', { waitUntil:'load' });
+  await p.waitForTimeout(4000);
+  const info = await p.evaluate(() => ({
+    roster:document.querySelectorAll('#roster li').length,
+    staff:STAFF.length,
+    reqs:document.querySelectorAll('#reqs li').length,
+    reqsText:document.getElementById('reqs').innerText.slice(0, 300),
+    office:!!office, officeFailed,
+    summary:typeof window.officeSummary === 'function' && !!window.officeSummary().staff.length,
+  }));
+  await p.screenshot({ path:path.join(OUT, name + '_full.png'), fullPage:true });
+  await p.locator('.map-card').screenshot({ path:path.join(OUT, name + '_map.png') });
+  await p.click('#roster button[data-id="manager"]');
+  await p.waitForTimeout(900);
+  await p.click('#talk-chips button:has-text("依頼の状況は？")');
+  await p.waitForTimeout(1400);
+  const talk = await p.evaluate(() => document.getElementById('talk-log').innerText.slice(-300));
+  await p.locator('#talk').screenshot({ path:path.join(OUT, name + '_talk.png') });
+  await p.keyboard.press('Escape');
+  await p.click('#meet-btn');
+  await p.waitForTimeout(800);
+  const meetingOpen = await p.evaluate(() => !document.getElementById('talk').hidden);
+  await p.click('#talk-chips button:has-text("解散")');
+  await p.locator('#order').screenshot({ path:path.join(OUT, name + '_order.png') });
+  await p.close();
+  const ng = [];
+  if(errs.length) ng.push(...errs);
+  if(info.roster !== info.staff) ng.push(`名簿の人数 ${info.roster} が STAFF の ${info.staff} 人と合いません`);
+  if(!info.office) ng.push('office.json を読めませんでした（形が壊れていないか、python3 .claude/skills/office-manager/office.py check で確かめる）');
+  if(!info.reqs) ng.push('依頼ボードが空です');
+  if(!info.summary) ng.push('officeSummary（トップページの窓が読む値）が動きません');
+  if(!/依頼/.test(talk)) ng.push('オフィス管理エージェントが「依頼の状況は？」に答えませんでした');
+  if(!meetingOpen) ng.push('朝会が開きませんでした');
+  return { name, ng, info, talk };
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const res = [await run(b, 'desktop', { width:1360, height:900 }), await run(b, 'phone', { width:390, height:844 })];
+  await b.close();
+  res.forEach(r => console.log(`${r.ng.length ? 'NG' : 'OK'} ${r.name}：名簿 ${r.info.roster} 人・依頼ボード ${r.info.reqs} 行` + (r.ng.length ? '\n  - ' + r.ng.join('\n  - ') : '')));
+  console.log(`スクリーンショット：${OUT}`);
+  process.exit(res.some(r => r.ng.length) ? 1 : 0);
+})();
