@@ -142,6 +142,7 @@ git commit -m "改善提案：<提案の題名を短く>"
 git push origin HEAD:main
 ```
 
+- push が `not in this session's authorized repository set`（403）で断られたら、このセッションに diary への書き込みの許可がまだありません。claude-code-remote の `add_repo` ツール（一覧に見えなければ ToolSearch で `add_repo` を探して読み込む）を owner: tbtb-k、repo: diary、access: push で呼び、もう一度 push します（コミットはそのままでよい）。
 - push が「non-fast-forward」で断られたら、`office.json` はオフィス管理エージェントも書くので、重ねずにやり直します：
   ```bash
   git fetch origin main
