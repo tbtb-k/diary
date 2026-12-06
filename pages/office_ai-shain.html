@@ -388,6 +388,7 @@
   .dlist a:hover{border-color:var(--accent)}
   .dlist small{display:block; color:var(--faint); font-size:11px; font-weight:400}
   .msg .b .btn{margin-top:8px}
+  .msg .b .sub{display:block; margin-top:8px; font-size:11px; font-weight:700; color:var(--sub)}
   .talk-chips{display:flex; gap:6px; overflow-x:auto; padding:10px 12px 2px; scrollbar-width:none}
   .talk-chips::-webkit-scrollbar{display:none}
   .talk-chips button{flex:none; border:1px solid var(--line-strong); background:var(--card); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700}
@@ -2210,7 +2211,7 @@ const VOICE = {
            month:"今月の分はこれ！", lastMonth:"先月の分はこれだよ。", none:"その期間は記録がないみたい。",
            all:"今までのはこれ！全部で {n} 件あるよ。", allNone:"まだ記録がないんだ。", next:"次は {next} からだよ。",
            busy:"いまは{say}！ちょっとなら話せるよ。", back:"もう退勤してたけど、呼ばれたから戻ってきたよ！",
-           unknown:"うーん、それはまだ答えられないや。「今週の分は？」「今までの全部」「次はいつ？」なら答えられるよ！",
+           unknown:"うーん、それはまだ答えられないや。「何をしてる人？」「今週の分は？」「次はいつ？」なら答えられるよ！",
            order:"いいよ！何をしてほしいか書いてくれたら、依頼の送り方を出すね。",
            ordered:"了解！下のボタンで GitHub に依頼を送ってね。オフィス管理エージェントが {next} の見回りで受け取って、わたしに回してくれるよ。",
            reqs:"わたし宛ての依頼はこれだよ。", reqsNone:"いま、わたし宛ての依頼はないよ。何かあれば「仕事を頼みたい」って言ってね！",
@@ -2220,7 +2221,7 @@ const VOICE = {
            month:"今月の分はこちらです。", lastMonth:"先月の分はこちらです。", none:"その期間は記録がありません。",
            all:"今までのはこれです。全部で {n} 件あります。", allNone:"まだ記録がありません。", next:"次は {next} からです。",
            busy:"いまは{say}ですが、少しならどうぞ。", back:"もう退勤していましたが、呼ばれたので戻ってきました。",
-           unknown:"すみません、それにはまだ答えられません。「今週の分は？」「今までの全部」「次はいつ？」ならお答えできます。",
+           unknown:"すみません、それにはまだ答えられません。「何をしてる人？」「今週の分は？」「次はいつ？」ならお答えできます。",
            order:"承知しました。お願いしたいことを書いていただければ、依頼の送り方をお出しします。",
            ordered:"承りました。下のボタンで GitHub に依頼を送ってください。オフィス管理エージェントが {next} の見回りで受け取って、わたしに回してくれます。",
            reqs:"わたし宛ての依頼はこちらです。", reqsNone:"いま、わたし宛ての依頼はありません。",
@@ -2297,6 +2298,8 @@ function reqListNode(list){
   });
   return ul;
 }
+/* 「何をしてる人？」「あなたは誰？」「自己紹介して」など、その人のことを聞かれたとき */
+const WHO_RE = /(何|なに)(を|の)?(仕事|して|やって|作って|調べて|書いて|する|担当|係)|何者|なにもの|(誰|だれ)(なの|です|\?|？|$)|自己紹介|どういう(人|ひと|エージェント|仕事|役)|どんな(人|ひと|エージェント|役)|何の人|何屋|^(あなた|きみ|君)(は|って)(誰|だれ|何|なに)?[？?]*$/;
 function intentOf(t){
   if(talk.pendingOrder) return "orderText";
   if(/依頼の状況|進み具合|進捗|宛ての依頼|受付中|依頼は[？?]|依頼どう/.test(t)) return "reqs";
@@ -2305,12 +2308,29 @@ function intentOf(t){
   if(/今月/.test(t)) return "month";
   if(/今週|こんしゅう|今回|最新|最近/.test(t)) return "week";
   if(/全部|今まで|これまで|一覧|過去|ぜんぶ|いままで|すべて/.test(t)) return "all";
+  if(WHO_RE.test(t)) return "job";
   if(/ありがと|サンキュ|助かる/.test(t)) return "thanks";
   if(/頼|お願い|発注|依頼|してほしい|して欲しい|やって|作って|調べて/.test(t)) return t.length > 12 ? "orderNow" : "order";
   if(/次|いつ|シフト|何時|何曜/.test(t)) return "next";
   if(/仕事|何して|なにして|担当|役割|どんな|手順/.test(t)) return "job";
   if(/こんにちは|おはよ|こんばんは|やあ|ハロー|お疲れ|おつかれ|はじめまして/.test(t)) return "hi";
   return "unknown";
+}
+/* 自己紹介（「何をしてる人？」への答え） */
+function introText(s){
+  const casual = s.voice === "casual", cl = CLIENTS.find(c => c.staff === s.id);
+  let t = casual ? `わたしは${s.name}。` : `わたしは${s.name}です。`;
+  t += s.job;
+  if(s.at) t += casual ? `出勤は${s.shiftLabel}だよ。` : `出勤は${s.shiftLabel}です。`;
+  if(cl) t += casual ? `届け先は「${cl.name}」だよ。` : `届け先は「${cl.name}」です。`;
+  return t;
+}
+function introExtra(s){
+  const box = el("span");
+  box.append(document.createTextNode(" 手順書は "), skillNode(s), document.createTextNode(s.voice === "casual" ? " だよ。" : " です。"));
+  const mine = loaded && !loadFailed ? mineOf(s) : [];
+  if(mine.length){ box.append(el("span", "sub", "最近の仕事")); box.append(listNode(mine.slice(0, 1))); }
+  return box;
 }
 async function reply(s, intent, text){
   if(intent !== "order" && intent !== "orderText") talk.pendingOrder = false;
@@ -2336,7 +2356,7 @@ async function reply(s, intent, text){
       return staffSay(s, it.length ? tx(s, "reqs") : tx(s, "reqsNone"), it.length ? reqListNode(it) : null);
     }
     case "next": return staffSay(s, s.at ? fill(v.next, { next:realNext(s) }) + `（${s.shiftLabel}）` : oncallTx(s, "next"));
-    case "job": { const sp = el("span"); sp.append(document.createTextNode(" 手順書は "), skillNode(s), document.createTextNode(" です。")); return staffSay(s, s.job, sp); }
+    case "job": return staffSay(s, introText(s), introExtra(s));
     case "order":
       talk.pendingOrder = true;
       return staffSay(s, s.order === "issue" ? "いいよ！直してほしいことや感想を書いて送ってね。" : v.order);
@@ -2354,7 +2374,7 @@ async function reply(s, intent, text){
     default: return staffSay(s, v.unknown);
   }
 }
-const CHIPS_ONE = [["今週の分は？", "week"], ["今までの全部見せて", "all"], ["先週の分は？", "last"], ["次はいつ？", "next"], ["どんな仕事？", "job"], ["仕事を頼みたい", "order"]];
+const CHIPS_ONE = [["何をしてる人？", "job"], ["今週の分は？", "week"], ["今までの全部見せて", "all"], ["先週の分は？", "last"], ["次はいつ？", "next"], ["仕事を頼みたい", "order"]];
 function chipsFor(s){
   if(s.id === "manager") return [["依頼の状況は？", "reqs"], ...CHIPS_ONE.filter(c => c[1] !== "last")];
   return openReqs().some(r => r.to === s.id) ? [["わたし宛ての依頼は？", "reqs"], ...CHIPS_ONE] : CHIPS_ONE;
@@ -2377,8 +2397,8 @@ function openTalk(s){
   $("talk-input").placeholder = `${s.short}に話しかける（例：今週の分は？）`;
   setChips(chipsFor(s).map(([text, intent]) => [text, () => { addMsg("me", null, text); reply(s, intent, text); }]));
   const v = VOICE[s.voice];
-  let hello = `${s.hi} 「今週の分は？」「今までの全部」みたいに聞いてね。`;
-  if(s.voice === "polite") hello = `${s.hi} 「今週の分は？」「今までの全部」などと聞いてください。`;
+  let hello = `${s.hi} 「何をしてる人？」「今週の分は？」みたいに聞いてね。`;
+  if(s.voice === "polite") hello = `${s.hi} 「何をしてる人？」「今週の分は？」などと聞いてください。`;
   if(c.hidden || c.goalKey === "home"){ hello = `${v.back} ${hello}`; c.visit = { where:"reception", until:performance.now() + 45000 }; }
   else if(c.st && c.st.k === "work"){ const r = s.route[Math.min(s.route.length - 1, Math.floor(c.st.p * s.route.length))]; hello = `${s.hi} ${fill(v.busy, { say:r.say })}`; }
   staffSay(s, hello, null, 350);
@@ -2435,7 +2455,7 @@ async function openMeeting(back = 0){
   $("talk-log").textContent = "";
   $("talk").hidden = false;
   $("talk-input").placeholder = "みんなに話しかける（例：先週の分は？）";
-  setChips([[back ? "今週の報告を聞く" : "先週の報告も聞く", () => openMeeting(back ? 0 : 1)], ...(talks.length ? [["会議室の最新の記録を再生", () => playTalk(talks[0])]] : []), ["解散", closeTalk]]);
+  setChips([[back ? "今週の報告を聞く" : "先週の報告も聞く", () => openMeeting(back ? 0 : 1)], ["みんな何をしてる人？", () => { addMsg("me", null, "みんな何をしてる人？"); introAll(); }], ...(talks.length ? [["会議室の最新の記録を再生", () => playTalk(talks[0])]] : []), ["解散", closeTalk]]);
   chars.forEach(c => c.visit = { where:"meeting", until:performance.now() + 60000 });
   addSys(back ? "先週（月〜日）の報告です" : "今週（月曜から今日まで）の報告です");
   if(!loaded) await dataReady;
@@ -2455,6 +2475,16 @@ async function openMeeting(back = 0){
     }, 700 + k++ * 1150);
   });
   later(() => addSys(loadFailed ? "記録が読めなかったので、合計は出せませんでした。" : `${back ? "先週" : "今週"}の納品は、合計 ${total} 件でした。おつかれさまでした！`), 900 + k * 1150);
+}
+
+/* 朝会で「みんな何をしてる人？」：ひとりずつ、担当とシフトを短く */
+function introAll(){
+  clearTalkTimers();
+  STAFF.forEach((s, k) => later(() => {
+    const role = s.voice === "casual" ? `担当は「${s.role}」だよ！` : `担当は「${s.role}」です。`;
+    staffSay(s, `${role}（${s.at ? s.shiftLabel : "呼ばれたら動く"}）`, null, 400, true);
+  }, 300 + k * 900));
+  later(() => addSys("ひとりずつ詳しく聞くときは、エージェントをクリックして「何をしてる人？」と聞いてね"), 500 + STAFF.length * 900);
 }
 
 /* =========================================================
@@ -2717,6 +2747,7 @@ $("talk-form").addEventListener("submit", e => {
   if(talk.mode === "meeting"){
     if(/先週/.test(t)) return openMeeting(1);
     if(/今週/.test(t)) return openMeeting(0);
+    if(WHO_RE.test(t) || /みんな.*(何|なに|誰|だれ)|自己紹介/.test(t)) return introAll();
     return addSys("ひとりずつの話は、エージェントをクリックして聞いてね");
   }
   if(talk.s) reply(talk.s, intentOf(t), t);
