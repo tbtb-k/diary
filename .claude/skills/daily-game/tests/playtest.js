@@ -349,6 +349,50 @@ let browser;
     check('スーパーノヴァの2つ目の金色の輪が、1つ目の輪の外の敵に当たる', ne1.echoes >= 1 && ne1.hit, `2つ目の輪 ${ne1.echoes}回`);
     // 武器は持っていた形に正確に戻す（give(w, 0) だと持ち物に0の武器が残り、実績「ぜんぶのせ」が取れてしまう）
     await page.evaluate(() => { const g = window.__game.world(); window.__novaE.dead = true; g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('power', window.__keepPow); g.novaEcho = null; });
+    // 進化：スパークLv6＋引力フィールドで「ギガボルト」（Day 36）。跳ぶ距離 125→165、3本目の金色の雷はザコ専用（ボスに落ちず、ボスへも跳ねない）
+    const se0 = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      window.__keepW = Object.assign({}, g.weapons); window.__keepMag = g.passives.magnet || 0;
+      // 雷のテストの間はレベルアップ画面を出さない（止まると雷が落ちない）
+      window.__keepXp = [g.xp, g.xpNeed, g.pendingLevels]; g.xpNeed = 1e9;
+      d.give('magnet', 0); d.give('chain', 6); const s0 = window.__game.state();
+      d.give('magnet', Math.max(1, window.__keepMag)); const s1 = window.__game.state();
+      return { e0: s0.sparkEvolved, e1: s1.sparkEvolved, scene: window.__game.scene };
+    });
+    check('スパークLv6＋引力フィールドで進化する（引力なしでは進化しない）', se0.e0 === false && se0.e1 === true, `場面=${se0.scene}`);
+    // ほかの武器を止め、動かない硬い敵を4体（雷の届く 290px の中、左右に 150px 間隔）置いて、3本の雷が全部に届き、金色の3本目も落ちるかを数える
+    const sh = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      ['pulse', 'orbit', 'nova'].forEach(w => { delete g.weapons[w]; });
+      g.enemies.forEach(e => { e.dead = true; });
+      const es = [];
+      for (let i = 0; i < 4; i++) { d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + (i % 2 ? -1 : 1) * (60 + (i >> 1) * 150); e.y = g.player.y - 40; e.spd = 0; e.speed = 0; e.kb = 0; e.kx = e.ky = 0; es.push(e); }
+      window.__sparkE = es; window.__giga0 = g.gigaBolts || 0; g.wt.chain = 0.05;
+      return true;
+    });
+    let gb = { all: false, giga: 0 };
+    for (let i = 0; i < 10 && !(gb.all && gb.giga > 0); i++) {
+      await wait(120);
+      gb = await page.evaluate(() => { const g = window.__game.world(); window.__sparkE.forEach((e, i) => { e.x = g.player.x + (i % 2 ? -1 : 1) * (60 + (i >> 1) * 150); e.y = g.player.y - 40; }); return { all: window.__sparkE.every(e => e.hp < e.maxHp), giga: (g.gigaBolts || 0) - window.__giga0 }; });
+      if (i === 0) await shot(page, '04j_gigabolt_390');
+    }
+    check('ギガボルトは雷が3本になり、金色の3本目の雷も落ちる（まわりの4体ぜんぶに当たる）', gb.all && gb.giga >= 1, `金色の雷 ${gb.giga}本`);
+    // 3本目の金色の雷はボスに落ちない：近くにボス（の形の動かない敵）しかいないとき、雷は落ちても金色の雷は0本
+    await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      window.__sparkE.forEach(e => { e.dead = true; }); g.enemies.forEach(e => { e.dead = true; });
+      d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1];
+      Object.assign(e, { type: 'boss', hp: 1e6, maxHp: 1e6, x: g.player.x + 80, y: g.player.y - 40, spd: 0, speed: 0, kb: 0, kx: 0, ky: 0, mode: 'chase', ringCd: 99, chargeCd: 99, born: g.t, weak: false, rot: 0, spin: 0 });
+      window.__fakeBoss = e; window.__giga0 = g.gigaBolts || 0; g.wt.chain = 0.05;
+    });
+    let sb = { hit: false, giga: 0 };
+    for (let i = 0; i < 8; i++) {
+      await wait(150);
+      sb = await page.evaluate(() => { const g = window.__game.world(), b = window.__fakeBoss; g.enemies.forEach(o => { if (o !== b) o.dead = true; }); b.x = g.player.x + 80; b.y = g.player.y - 40; return { hit: b.hp < b.maxHp, giga: (g.gigaBolts || 0) - window.__giga0 }; });
+    }
+    check('ギガボルトの金色の3本目の雷は、ボスには落ちない（ふつうの雷は落ちる）', sb.hit && sb.giga === 0, `金色の雷 ${sb.giga}本`);
+    await page.evaluate(() => { window.__fakeBoss.dead = true; });
+    await page.evaluate(() => { const g = window.__game.world(); g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('magnet', window.__keepMag); [g.xp, g.xpNeed, g.pendingLevels] = window.__keepXp; });
     // ほしくずをひろう範囲（Day 11：72→80）
     // 前の場面で引力フィールドを選んでいることがあるので、いったん0にしてから確かめる（Day 18）
     const mr = await page.evaluate(() => { const g = window.__game.world(), m = g.passives.magnet || 0; window.__game.debug.give('magnet', 0); const r = g.st.magnetR; window.__game.debug.give('magnet', m); return r; });
