@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="「Claude Opus 5.6」は公式に発表されているのかを、Anthropic の公式ページで確かめたメモ（2026年12月6日調べ）。いま公式に使える最新の Opus は Opus 5.5 です。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>Claude Opus 5.6 はもう出ている？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#F5F4F0; --surface:#FFFFFF; --sunk:#ECEAE4; --ink:#1B1E24; --muted:#5A606B; --line:#DAD7CF;
+  --accent:#2F5DA8; --ok:#2A6F45; --ok-soft:#E0F0E5; --warn:#8A5A00; --warn-soft:#F8EDD5;
+  --ng:#A42A20; --ng-soft:#F7E0DD; --hl:#FFF4CC;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111317; --surface:#191C22; --sunk:#20242B; --ink:#E8EAEE; --muted:#A0A7B2; --line:#2E333C;
+    --accent:#8DB0F2; --ok:#7DCB9A; --ok-soft:#163222; --warn:#E8B45A; --warn-soft:#382A12;
+    --ng:#F2938A; --ng-soft:#3C1A17; --hl:#2E2A14; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111317; --surface:#191C22; --sunk:#20242B; --ink:#E8EAEE; --muted:#A0A7B2; --line:#2E333C;
+  --accent:#8DB0F2; --ok:#7DCB9A; --ok-soft:#163222; --warn:#E8B45A; --warn-soft:#382A12;
+  --ng:#F2938A; --ng-soft:#3C1A17; --hl:#2E2A14; color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.8;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.page{max-width:780px;margin:0 auto;padding:36px 16px 64px;display:grid;gap:40px}
+.page > *{min-width:0}
+section{display:grid;gap:14px}
+h1,h2{font-weight:700;line-height:1.4;margin:0}
+h1{font-size:clamp(1.5rem,4.6vw,2.1rem)}
+h2{font-size:1.3rem}
+p{margin:0}
+.eyebrow{font-size:.82rem;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.meta{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.mono{font-family:var(--f-mono)}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:14px;padding:18px 20px;display:grid;gap:10px}
+.verdict .big{font-size:clamp(1.1rem,3.4vw,1.35rem);font-weight:700;line-height:1.6}
+.c a{font-family:var(--f-mono);font-size:.72rem;text-decoration:none;color:var(--muted);vertical-align:.2em}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-ng{background:var(--ng-soft);color:var(--ng)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:.92rem}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--sunk);font-size:.82rem;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--hl)}
+ul{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.src{list-style:none;padding:0;display:grid;gap:12px}
+.src li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;gap:4px}
+.src .h{font-weight:700}
+.src .d{font-size:.84rem;color:var(--muted)}
+.src .u{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.note{font-size:.9rem;color:var(--muted)}
+footer{font-size:.84rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:grid;gap:4px}
+</style>
+</head>
+<body>
+<main class="page">
+  <header style="display:grid;gap:12px">
+    <p class="eyebrow">調べもの ／ AI モデル</p>
+    <h1>Claude Opus 5.6 はもう出ている？</h1>
+    <p class="meta">調査日：2026年12月6日 ／ 調査対象：Anthropic の「Claude Opus 5.6」の発表・提供状況</p>
+  </header>
+
+  <section aria-labelledby="h-verdict">
+    <h2 id="h-verdict" class="sr" style="position:absolute;left:-9999px">結論</h2>
+    <div class="verdict">
+      <p class="big">2026年12月6日の時点で、「Claude Opus 5.6」は Anthropic の公式ページに<strong>載っていません（未発表）</strong>。</p>
+      <p>公式のお知らせ一覧にも、開発者向けのモデル一覧にも Opus 5.6 はなく、いま公式に使える最新の Opus は <strong>Claude Opus 5.5</strong>（2026年9月22日発表）です<span class="c"><a href="#s1">[1]</a><a href="#s2">[2]</a><a href="#s3">[3]</a></span>。ネット上には「Opus 5.6 がテスト中」という噂の記事がありますが、公式の裏付けは見つかりませんでした。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-matrix">
+    <h2 id="h-matrix">確かめたこと</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>問い</th><th>答え</th><th>根拠</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><strong>Opus 5.6 は公式に発表された？</strong></td><td><span class="pill p-ng">✕ 記載なし</span> 公式のお知らせ一覧（12/5 まで）に発表なし</td><td class="c"><a href="#s1">[1]</a></td></tr>
+          <tr class="hl"><td><strong>API で使える？</strong></td><td><span class="pill p-ng">✕ 記載なし</span> 開発者向けモデル一覧に名前・モデルID（呼び出し名）がない</td><td class="c"><a href="#s2">[2]</a></td></tr>
+          <tr><td>いまの最新の Opus は？</td><td><span class="pill p-ok">○ 確認</span> Claude Opus 5.5（<span class="mono">claude-opus-5-5</span>）</td><td class="c"><a href="#s2">[2]</a><a href="#s3">[3]</a></td></tr>
+          <tr><td>Opus より上のモデルは？</td><td><span class="pill p-ok">○ 確認</span> Claude Fable 5.2（11/9 発表）。難しい推論や長い自律作業向け</td><td class="c"><a href="#s1">[1]</a><a href="#s2">[2]</a></td></tr>
+          <tr><td>発売日・性能・値段の噂</td><td><span class="pill p-warn">△ 未確認</span> 第三者の記事のみ。公式の裏付けなし</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-now">
+    <h2 id="h-now">いま公式に使える Opus 5.5 のおさらい</h2>
+    <ul>
+      <li>2026年9月22日に発表。「Claude 5.5 ファミリー」の最初のモデルです<span class="c"><a href="#s3">[3]</a></span>。</li>
+      <li>ふだんの仕事では Fable 5.1 並みの力で、Opus 5 より<strong>動かす費用が約40%安い</strong>とされています<span class="c"><a href="#s3">[3]</a></span>。</li>
+      <li>料金は 100万トークン（トークン＝文字を細かく区切った単位）あたり入力 $4・出力 $20<span class="c"><a href="#s2">[2]</a><a href="#s3">[3]</a></span>。</li>
+      <li>一度に読める量（コンテキスト）は 100万トークン、出力は最大 12万8千トークン<span class="c"><a href="#s2">[2]</a></span>。</li>
+      <li>AWS・Google Cloud・Microsoft Azure（Foundry）を含むすべての提供先で使えます<span class="c"><a href="#s2">[2]</a><a href="#s3">[3]</a></span>。</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-alt">
+    <h2 id="h-alt">Opus 5.6 を待つあいだの現実解</h2>
+    <ul>
+      <li><strong>ふだん使いは Opus 5.5</strong>：公式も「迷ったら Opus 5.5 から」と案内しています<span class="c"><a href="#s2">[2]</a></span>。追加の手間なし。</li>
+      <li><strong>より難しい仕事は Fable 5.2</strong>：Opus 5.5 で力が足りないときの上位モデル。料金は Opus 5.5 の約2倍（入力 $8・出力 $40）<span class="c"><a href="#s2">[2]</a></span>。</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-care">
+    <h2 id="h-care">注意点</h2>
+    <ul>
+      <li>「Opus 5.6」の発売日・性能・値段の数字は、<strong>公式が出すまでは噂</strong>として扱ってください。今回、噂の記事の本文は読めなかったため、このページには中身を載せていません。</li>
+      <li>新しいモデルは予告なく発表されることがあります。最新の状況は根拠[1][2]のページを見直してください。</li>
+      <li>使えるモデルは、契約や管理者の設定によって違うことがあります。</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-src">
+    <h2 id="h-src">根拠</h2>
+    <ol class="src">
+      <li id="s1"><span class="h">[1] <a href="https://www.anthropic.com/news">Anthropic Newsroom（お知らせ一覧）</a></span><span class="pill p-ok" style="justify-self:start">公式</span><span class="d">日付：最新の掲載 2026年12月5日（12月6日に閲覧）</span><span>2026年12月5日までのお知らせに Opus 5.6 の発表はない。最新の Opus は Opus 5.5（9/22）、Fable 5.2 と Mythos 5.2 は 11/9 に発表。</span><span class="u">https://www.anthropic.com/news</span></li>
+      <li id="s2"><span class="h">[2] <a href="https://platform.claude.com/docs/en/about-claude/models/overview">Models overview（Claude 開発者向けドキュメント）</a></span><span class="pill p-ok" style="justify-self:start">公式</span><span class="d">日付：ページに更新日の表示なし（2026年12月6日に閲覧）</span><span>現行モデルは Fable 5.2・Opus 5.5・Sonnet 5.5・Haiku 5.5。全モデルの一覧にも Opus 5.6 はない。Opus 5.5 は入力 $4・出力 $20、100万トークン。</span><span class="u">https://platform.claude.com/docs/en/about-claude/models/overview</span></li>
+      <li id="s3"><span class="h">[3] <a href="https://www.anthropic.com/news/claude-opus-5-5">Introducing Claude Opus 5.5</a></span><span class="pill p-ok" style="justify-self:start">公式</span><span class="d">公開日：2026年9月22日</span><span>Opus 5.5 の発表。Fable 5.1 並みの性能で Opus 5 より約40%安く動く。すべての提供先で利用可能。</span><span class="u">https://www.anthropic.com/news/claude-opus-5-5</span></li>
+    </ol>
+    <p class="note">「Opus 5.6 がテスト中」とする第三者の記事は検索で複数見つかりましたが、この環境から本文を開けなかったため根拠には使っていません。</p>
+  </section>
+
+  <footer>
+    <p>調査日：2026年12月6日（AI社員オフィスの調べものエージェント）</p>
+    <p>出典の日付：[1] 2026-12-05 掲載分まで ／ [2] 日付表示なし（2026-12-06 閲覧） ／ [3] 2026-09-22</p>
+  </footer>
+</main>
+</body>
+</html>
