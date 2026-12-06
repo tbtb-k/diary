@@ -1995,7 +1995,8 @@ function renderUsage(){
   box.append(usageRow("今週", u.week, u.weekGone, u.weekReset));
   if(u.session != null) box.append(usageRow("現在のセッション", u.session, u.sessGone, u.sessionReset));
   const age = Date.now() - u.at;
-  const asof = el("p", "asof" + (age > 36 * 3600e3 ? " old" : ""), `${fmtDT(u.at)} 時点 · ${u.src === "owner" ? "あなたが送ってくれた数字" : "会話から読み取った数字"}${age > 36 * 3600e3 ? "（少し前の数字です）" : ""}`);
+  const stale = age > 8 * 86400e3;   /* 毎週日曜の夜に自動で更新するので、8日より前なら「少し前」 */
+  const asof = el("p", "asof" + (stale ? " old" : ""), `${fmtDT(u.at)} 時点 · ${u.src === "owner" ? "あなたが送ってくれた数字" : "会話から読み取った数字"}${stale ? "（少し前の数字です）" : ""} · 毎週日曜の夜に自動で更新`);
   box.append(asof);
   const b = budgetNow();
   if(b.saving && !u.weekGone && u.week >= USAGE_SAVE_AT) box.append(el("p", "asof old", `今週が ${USAGE_SAVE_AT}% を超えたので、オフィスは節約モード中です（校閲・編集会議はお休み）。`));
