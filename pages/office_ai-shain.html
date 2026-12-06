@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0b0a" media="(prefers-color-scheme: dark)">
 <title>AI社員オフィス</title>
-<meta name="description" content="Claude Code の定期タスクとスキルを「AI社員」として、街で働く様子を見られるページ。納品の一覧はサイトとゲーム棚の実データ。">
+<meta name="description" content="Claude Code の定期タスクとスキルを「AI社員」として、オフィスで働く様子を見られるページ。話しかけると、今週の分や今までの納品を見せてくれます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
@@ -50,6 +50,7 @@
   }
 
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html{-webkit-text-size-adjust:100%}
   body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-sans); font-size:15px; line-height:1.7}
   a{color:inherit}
@@ -77,65 +78,70 @@
   .eyebrow{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-family:var(--font-mono); font-size:11.5px;
            letter-spacing:.08em; color:var(--sub); text-transform:uppercase}
   .eyebrow .live{display:inline-flex; align-items:center; gap:7px; color:var(--accent); font-weight:600}
-  .eyebrow .live i{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 0 var(--accent);
-                   animation:ping 2s ease-out infinite}
+  .eyebrow .live i{width:7px; height:7px; border-radius:50%; background:var(--accent); animation:ping 2s ease-out infinite}
   @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 60%,transparent)} 100%{box-shadow:0 0 0 9px transparent}}
   .hero h1{font-family:var(--font-serif); font-weight:700; font-size:clamp(32px,5.2vw,58px); line-height:1.15;
            letter-spacing:.01em; margin:14px 0 12px}
   .hero h1 em{font-style:normal; color:var(--accent); background:linear-gradient(transparent 72%,var(--accent-soft) 72%)}
-  .lead{max-width:760px; color:var(--sub); margin:0; font-size:15px}
+  .lead{max-width:780px; color:var(--sub); margin:0; font-size:15px}
   .lead b{color:var(--ink); font-weight:700}
 
   /* ── 数字のタイル ── */
   .stats{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:18px 0 16px}
-  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow); text-align:left}
   .stat .k{font-size:12px; color:var(--sub); font-weight:600}
   .stat .v{font-family:var(--font-mono); font-size:28px; font-weight:600; line-height:1.2; margin-top:2px; font-variant-numeric:tabular-nums}
   .stat .v.hot{color:var(--accent)}
   .stat .s{font-size:11.5px; color:var(--faint); line-height:1.4; margin-top:2px; min-height:1.4em}
+  button.stat{font:inherit; cursor:pointer; position:relative}
+  button.stat:hover{border-color:var(--accent)}
+  button.stat .go{position:absolute; right:12px; top:11px; font-size:11px; font-weight:700; color:var(--accent)}
 
-  /* ── 地図とサイドの2段組み ── */
+  /* ── 地図とサイド ── */
   .board{display:grid; grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"map side" "order side"; gap:14px; align-items:start}
   .map-card{grid-area:map} .side{grid-area:side} .board .order{grid-area:order}
   .card{background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
   .map-card{overflow:hidden}
   .map-bar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px;
            border-bottom:1px solid var(--line)}
+  .bar-l{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
   .seg{display:inline-flex; padding:3px; border-radius:11px; background:var(--bg-soft); gap:2px}
   .seg button{border:0; background:transparent; padding:6px 12px; border-radius:8px; font-size:13px; font-weight:600; color:var(--sub)}
   .seg button[aria-pressed="true"]{background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .meet-btn{border:1px solid var(--line-strong); background:var(--card); border-radius:10px; padding:6px 12px; font-size:13px; font-weight:700}
+  .meet-btn:hover{border-color:var(--accent); color:var(--accent)}
   .zoom{display:inline-flex; align-items:center; gap:4px}
   .zoom button{width:32px; height:32px; border-radius:9px; border:1px solid var(--line); background:var(--card); font-weight:700; color:var(--sub)}
   .zoom button:hover{color:var(--ink)}
   .zoom .pct{font-family:var(--font-mono); font-size:12px; color:var(--sub); width:46px; text-align:center}
-  .map-wrap{position:relative; height:clamp(430px,64vh,690px); background:var(--bg-soft)}
-  #town{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab}
-  #town.dragging{cursor:grabbing}
+  .map-wrap{position:relative; height:clamp(440px,66vh,700px); background:var(--bg-soft)}
+  #office{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab}
+  #office.dragging{cursor:grabbing}
   .clock{position:absolute; left:12px; top:12px; pointer-events:none; background:color-mix(in oklab,var(--card) 88%,transparent);
          border:1px solid var(--line); border-radius:12px; padding:6px 11px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
   .clock .t{font-family:var(--font-mono); font-size:20px; font-weight:600; line-height:1.15}
   .clock .m{font-size:11px; color:var(--sub); font-weight:600}
+  .hint-tap{position:absolute; right:12px; top:12px; pointer-events:none; font-size:12px; font-weight:700; color:var(--sub);
+            background:color-mix(in oklab,var(--card) 88%,transparent); border:1px solid var(--line); border-radius:999px; padding:5px 11px}
   .ticker{position:absolute; left:12px; bottom:12px; right:12px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; pointer-events:none}
-  .tick{background:var(--ink); color:var(--bg); font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:10px;
+  .tick{background:var(--ink); color:#fff; font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:10px;
         max-width:100%; box-shadow:0 6px 18px -6px rgba(0,0,0,.4); animation:tickIn .35s cubic-bezier(.16,1,.3,1)}
   .tick.out{opacity:0; transform:translateY(6px); transition:all .4s ease}
   @keyframes tickIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
-  .night{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:min(340px,calc(100% - 32px));
+  .night{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:min(360px,calc(100% - 32px));
          background:color-mix(in oklab,var(--card) 92%,transparent); border:1px solid var(--line); border-radius:16px;
          padding:16px 18px; text-align:center; box-shadow:var(--shadow); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
   .night p{margin:0 0 10px; font-size:13.5px; color:var(--sub); padding:0 14px}
-  .night .x{position:absolute; right:8px; top:6px; border:0; background:none; font-size:18px; color:var(--faint); line-height:1}
-  .night b{color:var(--ink)}
+  .x{position:absolute; right:8px; top:6px; border:0; background:none; font-size:20px; color:var(--faint); line-height:1; padding:2px 6px}
+  .x:hover{color:var(--ink)}
   .pop{position:absolute; z-index:3; width:250px; background:var(--card); border:1px solid var(--line-strong); border-radius:14px;
        padding:12px 14px; box-shadow:0 14px 34px -10px rgba(0,0,0,.35); font-size:13px}
   .pop h3{margin:0 0 2px; font-size:14.5px}
   .pop .sub{color:var(--sub); font-size:12px; margin:0 0 8px}
   .pop ul{margin:0; padding:0; list-style:none}
   .pop li{display:flex; align-items:center; gap:7px; padding:2px 0}
-  .pop .x{position:absolute; right:8px; top:6px; border:0; background:none; font-size:18px; color:var(--faint); line-height:1}
 
   .week{display:grid; grid-template-columns:auto 1fr auto; gap:10px 12px; align-items:center; padding:10px 12px; border-top:1px solid var(--line)}
-  .week[hidden]{display:none}
   .play{width:38px; height:38px; border-radius:50%; border:0; background:var(--ink); color:var(--bg); display:grid; place-items:center}
   .play svg{width:16px; height:16px}
   .days{display:flex; gap:4px; flex-wrap:wrap}
@@ -151,7 +157,6 @@
   .track .daylines span{position:absolute; top:0; bottom:0; border-left:1px dashed var(--line-strong)}
   .track input{position:absolute; left:0; right:0; bottom:0; width:100%; margin:0; accent-color:var(--accent)}
 
-  /* ── サイド ── */
   .side{display:grid; gap:14px}
   .panel{padding:14px 14px 12px}
   .panel h2{display:flex; align-items:baseline; justify-content:space-between; margin:0 0 8px; font-size:14px; letter-spacing:.02em}
@@ -161,7 +166,7 @@
                  border:0; background:transparent; padding:7px 6px; border-radius:10px}
   .roster button:hover{background:var(--bg-soft)}
   .roster button[aria-pressed="true"]{background:var(--bg-soft); box-shadow:inset 0 0 0 1px var(--line-strong)}
-  .ava{width:30px; height:30px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:13px;
+  .ava{width:30px; height:30px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:13px; flex:none;
        font-family:var(--font-serif); box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
   .who b{display:block; font-size:13.5px; line-height:1.3}
   .who span{display:block; font-size:11.5px; color:var(--sub); line-height:1.35}
@@ -169,7 +174,7 @@
   .pill.work{background:var(--accent); color:#fff}
   .pill.done{background:var(--ok-soft); color:var(--ok)}
   .pill.before{background:var(--accent-soft); color:var(--accent)}
-  .pill.sleep{background:color-mix(in oklab,#5b62b8 16%,transparent); color:#6b72c9}
+  .pill.home{background:color-mix(in oklab,#5b62b8 16%,transparent); color:#6b72c9}
   .detail .hint{margin:0; color:var(--faint); font-size:13px}
   .dhead{display:flex; gap:12px; align-items:center; margin-bottom:8px}
   .dhead .ava{width:44px; height:44px; font-size:19px}
@@ -179,18 +184,14 @@
   .dl{display:grid; grid-template-columns:62px 1fr; gap:4px 10px; margin:0; font-size:13px}
   .dl dt{color:var(--faint); font-size:12px; padding-top:1px}
   .dl dd{margin:0}
-  .dl code{font-family:var(--font-mono); font-size:11.5px; background:var(--bg-soft); padding:1px 5px; border-radius:5px; word-break:break-all}
-  .recent{list-style:none; margin:4px 0 0; padding:0; font-size:12.5px}
-  .recent li{padding:3px 0; border-top:1px dashed var(--line)}
-  .recent li:first-child{border-top:0}
-  .recent time{font-family:var(--font-mono); color:var(--faint); font-size:11px; margin-right:6px}
+  .dl code, .msg code{font-family:var(--font-mono); font-size:11.5px; background:var(--bg-soft); padding:1px 5px; border-radius:5px; word-break:break-all}
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:9px 16px;
        font-weight:700; font-size:13.5px; background:var(--ink); color:var(--bg); text-decoration:none}
   .btn:hover{opacity:.88}
   .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line-strong)}
   .btn.accent{background:var(--accent); color:#fff}
   .btn.small{padding:7px 12px; font-size:12.5px}
-  .detail .btn{margin-top:10px; width:100%}
+  .dbtns{display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:12px}
   .clients{list-style:none; margin:0; padding:0}
   .clients li{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:7px 4px; border-top:1px solid var(--line)}
   .clients li:first-child{border-top:0}
@@ -216,10 +217,9 @@
   .slip p{margin:0 0 8px; font-size:13px; color:var(--sub)}
   .slip textarea{width:100%; min-height:170px; font-family:var(--font-mono); font-size:12px; line-height:1.6; border:1px solid var(--line);
                  border-radius:10px; padding:10px; background:var(--card); resize:vertical}
-  .slip .orow{margin-top:6px}
   .copied{font-size:12px; color:var(--ok); font-weight:700}
 
-  /* ── 業務日報 ── */
+  /* ── 業務日報・しくみ ── */
   .lower{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px; margin-top:14px}
   .feed, .how{padding:16px}
   .feed .note, .how .note{margin:0 0 10px; color:var(--sub); font-size:13px}
@@ -243,6 +243,49 @@
   .foot{color:var(--faint); font-size:12px; padding:26px 0 40px; text-align:center}
   .foot a{color:var(--sub)}
 
+  /* ── 話しかける（チャット） ── */
+  .talk{position:fixed; right:18px; bottom:18px; z-index:60; width:min(430px,calc(100vw - 24px)); height:min(640px,calc(100vh - 86px));
+        display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line-strong); border-radius:20px;
+        box-shadow:0 24px 60px -18px rgba(0,0,0,.45); animation:talkIn .32s cubic-bezier(.16,1,.3,1)}
+  @keyframes talkIn{from{opacity:0; transform:translateY(16px) scale(.98)} to{opacity:1; transform:none}}
+  .talk-head{display:flex; align-items:center; gap:10px; padding:12px 44px 12px 14px; border-bottom:1px solid var(--line); position:relative}
+  .talk-head .ava{width:38px; height:38px; font-size:17px}
+  .talk-head b{display:block; font-size:15px; line-height:1.3}
+  .talk-head span{font-size:12px; color:var(--sub)}
+  .talk-head .stack{display:flex; flex:none}
+  .talk-head .stack .ava{width:24px; height:24px; font-size:10.5px; margin-left:-7px; border:2px solid var(--card)}
+  .talk-head .stack .ava:first-child{margin-left:0}
+  .talk-head .x{top:10px; right:10px}
+  .talk-log{flex:1; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:10px; background:var(--bg); overscroll-behavior:contain}
+  .msg{display:flex; gap:8px; align-items:flex-end; max-width:100%}
+  .msg .ava{width:28px; height:28px; font-size:12px}
+  .msg .b{background:var(--card); border:1px solid var(--line); border-radius:16px 16px 16px 4px; padding:8px 12px; font-size:13.5px; line-height:1.6;
+          max-width:calc(100% - 36px); box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .msg .b .nm{display:block; font-size:11px; font-weight:700; color:var(--sub); margin-bottom:1px}
+  .msg.me{justify-content:flex-end}
+  .msg.me .b{background:var(--ink); color:var(--bg); border-color:var(--ink); border-radius:16px 16px 4px 16px}
+  .msg.sys{justify-content:center}
+  .msg.sys .b{background:transparent; border:0; box-shadow:none; color:var(--faint); font-size:12px; text-align:center; padding:2px 8px}
+  .typing{display:inline-flex; gap:4px; padding:4px 0}
+  .typing i{width:6px; height:6px; border-radius:50%; background:var(--faint); animation:dot 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,60%,100%{opacity:.3; transform:none} 30%{opacity:1; transform:translateY(-3px)}}
+  .dlist{list-style:none; margin:8px 0 2px; padding:0; border-top:1px dashed var(--line-strong)}
+  .dlist li{display:grid; grid-template-columns:40px 1fr; gap:6px; padding:6px 0; border-bottom:1px dashed var(--line); font-size:13px; line-height:1.45}
+  .dlist li.mh{display:block; font-size:11.5px; font-weight:700; color:var(--sub); padding:8px 0 3px; border-bottom:0}
+  .dlist time{font-family:var(--font-mono); font-size:11px; color:var(--faint); padding-top:1px}
+  .dlist a{font-weight:700; text-decoration:none; border-bottom:1px solid var(--line-strong)}
+  .dlist a:hover{border-color:var(--accent)}
+  .dlist small{display:block; color:var(--faint); font-size:11px; font-weight:400}
+  .msg .b .btn{margin-top:8px}
+  .talk-chips{display:flex; gap:6px; overflow-x:auto; padding:10px 12px 2px; scrollbar-width:none}
+  .talk-chips::-webkit-scrollbar{display:none}
+  .talk-chips button{flex:none; border:1px solid var(--line-strong); background:var(--card); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700}
+  .talk-chips button:hover{border-color:var(--accent); color:var(--accent)}
+  .talk-form{display:flex; gap:8px; padding:10px 12px 12px}
+  .talk-form input{flex:1; min-width:0; border:1px solid var(--line-strong); border-radius:12px; padding:9px 12px; background:var(--bg); font-size:14px}
+  .talk-form input:focus{outline:2px solid var(--accent); outline-offset:0; border-color:transparent}
+
   @media (max-width:1080px){
     .board{grid-template-columns:1fr; grid-template-areas:"map" "side" "order"}
     .side{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -251,13 +294,14 @@
   @media (max-width:760px){
     .wrap{padding:0 14px}
     .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .stats .stat:nth-child(n+4){grid-column:span 1}
     .stat .v{font-size:23px}
     .side{grid-template-columns:1fr}
     .order, .lower{grid-template-columns:1fr}
     .map-wrap{height:clamp(380px,58vh,560px)}
     .week{grid-template-columns:auto 1fr}
     .speed{grid-column:2; justify-self:start}
+    .talk{left:0; right:0; bottom:0; width:100%; height:80vh; height:80dvh; border-radius:20px 20px 0 0; border-bottom:0}
+    .hint-tap{display:none}
   }
   @media (max-width:420px){
     .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -285,12 +329,12 @@
 <main class="wrap">
   <section class="hero">
     <div class="eyebrow">
-      <span class="live"><i></i>TBTB WORKS · 本社オフィス</span>
+      <span class="live"><i></i>TBTB WORKS · AI社員オフィス</span>
       <span id="today">—</span>
       <span>社員 7 名</span>
     </div>
     <h1>AI社員、<em>働いてます</em>。</h1>
-    <p class="lead">ここで働く7人は、あなたの Claude Code に<b>ほんとうにいる</b>メンバーです。6人は<b>定期タスク</b>として決まった曜日と時間に出勤し、調べて、書いて、サイトやゲーム棚に納品しています。もう1人は、頼んだときだけ動く調べもの係です。社員をクリックすると、仕事の中身と最近の納品が見られます。</p>
+    <p class="lead">このオフィスで働く7人は、あなたの Claude Code に<b>ほんとうにいる</b>メンバーです。6人は<b>定期タスク</b>として決まった曜日と時間に出勤し、資料を調べて、自分の席で書いて、納品ボックスに届けています。もう1人は、頼んだときだけ動く調べもの係。社員をクリックすると<b>話しかけられて</b>、「今週の分は？」「今までの全部見せて」と聞くと、実際に納品したものを見せてくれます。</p>
   </section>
 
   <section class="stats" aria-label="いまの状況">
@@ -298,15 +342,18 @@
     <div class="stat"><div class="k">稼働中</div><div class="v hot" id="st-work">0</div><div class="s" id="st-work-s">予定では作業中</div></div>
     <div class="stat"><div class="k">今日このあと</div><div class="v" id="st-before">0</div><div class="s" id="st-before-s">出勤予定</div></div>
     <div class="stat"><div class="k">今日の完了</div><div class="v" id="st-done">0</div><div class="s" id="st-done-s">シフト終了</div></div>
-    <div class="stat"><div class="k">今週の納品</div><div class="v" id="st-week">–</div><div class="s" id="st-week-s">サイトとゲーム棚の実績</div></div>
+    <button class="stat" type="button" id="st-week-btn"><span class="go">報告を聞く →</span><div class="k">今週の納品</div><div class="v" id="st-week">–</div><div class="s" id="st-week-s">サイトとゲーム棚の実績</div></button>
   </section>
 
   <section class="board">
     <div class="card map-card">
       <div class="map-bar">
-        <div class="seg" role="group" aria-label="表示する時間">
-          <button type="button" data-mode="live" aria-pressed="true">いま</button>
-          <button type="button" data-mode="week" aria-pressed="false">1週間を早送り</button>
+        <div class="bar-l">
+          <div class="seg" role="group" aria-label="表示する時間">
+            <button type="button" data-mode="live" aria-pressed="true">いま</button>
+            <button type="button" data-mode="week" aria-pressed="false">1週間を早送り</button>
+          </div>
+          <button class="meet-btn" type="button" id="meet-btn">朝会：今週の報告を聞く</button>
         </div>
         <div class="zoom" role="group" aria-label="拡大・縮小">
           <button type="button" id="zoom-out" aria-label="縮小">−</button>
@@ -316,8 +363,9 @@
         </div>
       </div>
       <div class="map-wrap" id="map-wrap">
-        <canvas id="town" role="img" aria-label="AI社員が街で働く様子。建物と社員が見下ろしの地図で描かれています"></canvas>
+        <canvas id="office" role="img" aria-label="AI社員がオフィスで働く様子。席・資料棚・カフェなどと社員が見下ろしで描かれています"></canvas>
         <div class="clock"><div class="t" id="clk-t">--:--</div><div class="m" id="clk-m">いま</div></div>
+        <div class="hint-tap">社員をクリックで話しかける</div>
         <div class="ticker" id="ticker" aria-live="polite"></div>
         <div class="night" id="night" hidden>
           <button class="x" type="button" id="night-x" aria-label="閉じる">×</button>
@@ -342,11 +390,11 @@
 
     <aside class="side">
       <div class="card panel">
-        <h2>社員名簿 <small id="roster-n">7名</small></h2>
+        <h2>社員名簿 <small>クリックで話しかける</small></h2>
         <ul class="roster" id="roster"></ul>
       </div>
       <div class="card panel detail" id="detail">
-        <p class="hint">社員をクリックすると、仕事の中身・シフト・最近の納品が出ます。地図の建物もクリックできます。</p>
+        <p class="hint">社員をクリックすると、話しかけられます。オフィスの棚や席もクリックできます。</p>
       </div>
       <div class="card panel">
         <h2>届け先 <small>累計の納品</small></h2>
@@ -354,10 +402,10 @@
       </div>
     </aside>
 
-  <section class="card order" id="order">
+    <section class="card order" id="order">
       <div>
         <h2>仕事を発注する</h2>
-        <p class="note">やってほしいことを書くと、いちばん合う社員が受けて「発注書」を作ります。発注書を Claude Code に貼ると、その社員の手順書（スキル）で本当に動きます。このページ自体は AI を動かしません。</p>
+        <p class="note">やってほしいことを書くと、いちばん合う社員が受付に来て「発注書」を作ります。発注書を Claude Code に貼ると、その社員の手順書（スキル）で本当に動きます。このページ自体は AI を動かしません。</p>
         <label class="sr" for="order-text">やってほしいこと</label>
         <textarea id="order-text" placeholder="例：Copilot Studio の新しい機能を、来週の勉強会向けに3つ調べて"></textarea>
         <div class="orow">
@@ -370,7 +418,6 @@
     </section>
   </section>
 
-
   <div class="lower">
     <section class="card feed">
       <h2>業務日報</h2>
@@ -379,18 +426,33 @@
     </section>
     <section class="card how">
       <h2>このオフィスのしくみ</h2>
-      <p class="note">見た目は街ですが、中身はふだん使っている Claude Code の機能です。</p>
+      <p class="note">見た目はオフィスですが、中身はふだん使っている Claude Code の機能です。</p>
       <div class="steps">
         <div class="step"><i>1</i><div><b>社員 ＝ 定期タスク ＋ スキル</b><span>「いつ動くか」が定期タスク（スケジュール）、「どう仕事するか」がスキル（<code>.claude/skills/</code> の手順書）。この2つがそろうと、1人の社員として毎週出勤します。</span></div></div>
-        <div class="step"><i>2</i><div><b>状態はスケジュールからの「予定」</b><span>稼働中・完了は、定期タスクの時刻から計算しています。本当にうまくいったかは、毎回スマホに届く報告で確かめてください。街を歩く様子は雰囲気の演出です。</span></div></div>
-        <div class="step"><i>3</i><div><b>納品の一覧は本物</b><span>業務日報と「今週の納品」は、サイトに実際に置かれたページとゲームの記録から数えています。</span></div></div>
-        <div class="step"><i>4</i><div><b>社員を増やすには</b><span>Claude Code に「この仕事を毎週◯曜◯時にやって」と頼むと、新しい定期タスク（＝新入社員）ができます。このページの <code>STAFF</code> に1人ぶん足すと、街にも出勤します。</span></div></div>
+        <div class="step"><i>2</i><div><b>状態はスケジュールからの「予定」</b><span>稼働中・完了は、定期タスクの時刻から計算しています。本当にうまくいったかは、毎回スマホに届く報告で確かめてください。オフィスを歩く様子は雰囲気の演出です。</span></div></div>
+        <div class="step"><i>3</i><div><b>話しかけて見せてくれるものは本物</b><span>「今週の分」「今までの全部」で出てくる一覧や業務日報は、サイトに実際に置かれたページとゲームの記録から集めています。返事の言い回しは決まった文で、AI が考えて答えているわけではありません。</span></div></div>
+        <div class="step"><i>4</i><div><b>社員を増やすには</b><span>Claude Code に「この仕事を毎週◯曜◯時にやって」と頼むと、新しい定期タスク（＝新入社員）ができます。このページの <code>STAFF</code> に1人ぶん足して席を決めると、オフィスにも出勤します。</span></div></div>
       </div>
     </section>
   </div>
 
   <p class="foot">AI社員オフィス · <a href="../">Learning Shelf</a> に戻る</p>
 </main>
+
+<div class="talk" id="talk" hidden role="dialog" aria-labelledby="talk-name">
+  <div class="talk-head" id="talk-head">
+    <span class="ava" id="talk-ava"></span>
+    <div><b id="talk-name"></b><span id="talk-role"></span></div>
+    <button class="x" type="button" id="talk-x" aria-label="閉じる">×</button>
+  </div>
+  <div class="talk-log" id="talk-log" aria-live="polite"></div>
+  <div class="talk-chips" id="talk-chips"></div>
+  <form class="talk-form" id="talk-form" autocomplete="off">
+    <label class="sr" for="talk-input">話しかける</label>
+    <input id="talk-input" placeholder="話しかける（例：今週の分は？）" enterkeyhint="send">
+    <button class="btn small" type="submit">送る</button>
+  </form>
+</div>
 
 <script>
 "use strict";
@@ -411,7 +473,9 @@ const hm = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
 const fmtHM = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${pad(Math.floor(m % 60))}`; };
 const WEEK = 10080;                                   /* 1週間の分数 */
 const WD = ["月", "火", "水", "木", "金", "土", "日"];   /* 月曜はじまり */
+const DOW_JS = ["日", "月", "火", "水", "木", "金", "土"];
 const monIdx = jsDow => (jsDow + 6) % 7;              /* JS の曜日（日=0）→ 月曜はじまりの番号 */
+const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /* サイトの持ち主とリポジトリ（URL から判定。ローカルで開いたときは下の値） */
 const REPO = (() => {
@@ -421,59 +485,68 @@ const REPO = (() => {
 })();
 
 /* =========================================================
-   1. 社員（ここに1人ぶん足すと、街にも出勤します）
+   1. 社員（ここに1人ぶん足して seat を決めると、オフィスにも出勤します）
    days：出勤する曜日（JS の数え方：日=0, 月=1 … 土=6）
    at：定期タスクの時刻（日本時間） / win：作業中として表示する長さ（分）
-   route：仕事中に回る場所と、そこでのひとこと
+   seat：自分の席のマス / route：仕事中に回る場所（desk は自分の席）と、そこでのひとこと
+   deliver：できあがったものを届ける場所 / voice：話し方（casual＝くだけた / polite＝ていねい）
    ========================================================= */
 const STAFF = [
-  { id:"hoshino", name:"星野 あさひ", short:"あさひ", initial:"星", role:"ゲーム改良係", color:"#7b61ff", hair:"#3a2c5c",
-    job:"ゲーム「ほしくずサバイバー」を毎朝1つだけ良くして、テストに通った版を公開します。",
+  { id:"hoshino", name:"星野 あさひ", short:"あさひ", initial:"星", role:"ゲーム改良係", color:"#7b61ff", hair:"#3a2c5c", seat:[4,4],
+    job:"ゲーム「ほしくずサバイバー」を毎朝1つだけ良くして、テストに通った版を公開してるよ。",
     days:[0,1,2,3,4,5,6], at:"06:47", win:10, skill:"daily-game", inRepo:true, client:"me",
-    route:[ {at:"hq", say:"感想とネタ帳を確認中"}, {at:"lab", say:"改良してテスト中"}, {at:"hq", say:"公開して報告"} ],
+    route:[ {at:"desk", say:"感想とネタ帳を確認中"}, {at:"lab", say:"遊んでテスト中"}, {at:"desk", say:"改良して仕上げ中"} ], deliver:"outbox",
+    voice:"casual", hi:"おはよ！ゲーム改良係のあさひだよ。", quirk:"遊んだ感想をくれたら、次の朝いちばんに直すね！",
     match:/ゲーム|ほしくず|サバイバー|改良|バグ|難しすぎ|簡単すぎ|ボス/, order:"issue" },
-  { id:"moriya", name:"守谷 けい", short:"けい", initial:"守", role:"管理ダイジェスト係", color:"#2f8f6b", hair:"#1f3a2f",
-    job:"メッセージセンターの Copilot 関連のお知らせを、管理者が「放置するとどうなるか」で仕分けます。",
+  { id:"moriya", name:"守谷 けい", short:"けい", initial:"守", role:"管理ダイジェスト係", color:"#2f8f6b", hair:"#1f3a2f", seat:[6,4],
+    job:"メッセージセンターの Copilot 関連のお知らせを、管理者さんが「放置するとどうなるか」で仕分けています。",
     days:[1], at:"07:07", win:8, skill:"copilot-digest", inRepo:true, client:"admin",
-    route:[ {at:"docs", say:"お知らせを集めて仕分け中"}, {at:"hq", say:"前の号と見比べて公開"} ],
+    route:[ {at:"docs", say:"お知らせを集めて仕分け中"}, {at:"desk", say:"前の号と見比べて執筆中"} ], deliver:"outbox",
+    voice:"polite", hi:"お疲れさまです。管理ダイジェスト担当の守谷です。", quirk:"勝手にオンになるものには、いつも印をつけています。",
     match:/管理者|管理センター|メッセージセンター|お知らせ|テナント|ポリシー|ライセンス|既定/ },
-  { id:"jitsukawa", name:"実川 れい", short:"れい", initial:"実", role:"事例リサーチ係", color:"#e0457b", hair:"#4a1f2e",
-    job:"Agent Builder・Copilot Studio・Copilot Cowork の活用事例を探して、1本ずつ記事にします。",
+  { id:"jitsukawa", name:"実川 れい", short:"れい", initial:"実", role:"事例リサーチ係", color:"#e0457b", hair:"#4a1f2e", seat:[8,4],
+    job:"Agent Builder・Copilot Studio・Copilot Cowork の活用事例を探して、1本ずつ記事にしています。",
     days:[1], at:"08:50", win:12, skill:"weekly-jirei", inRepo:true, client:"beginner",
-    route:[ {at:"library", say:"公開事例を読みこみ中"}, {at:"hq", say:"記事にまとめて公開"} ],
+    route:[ {at:"library", say:"公開事例を読みこみ中"}, {at:"desk", say:"記事にまとめ中"} ], deliver:"outbox",
+    voice:"polite", hi:"こんにちは〜、事例リサーチ係の実川です。", quirk:"数字がちゃんと出ている事例を選ぶようにしていますよ〜。",
     match:/事例|活用例|導入例|使い方の例|Agent Builder|Cowork/i },
-  { id:"mizuno", name:"水野 しゅう", short:"しゅう", initial:"水", role:"ニュース編集係", color:"#1f7ae0", hair:"#1c2a44",
-    job:"1週間の Copilot・AI ニュースを集めて、10分で読める1枚「AI Weekly」にします。",
+  { id:"mizuno", name:"水野 しゅう", short:"しゅう", initial:"水", role:"ニュース編集係", color:"#1f7ae0", hair:"#1c2a44", seat:[10,4],
+    job:"1週間の Copilot・AI ニュースを集めて、10分で読める1枚「AI Weekly」にしています。",
     days:[3], at:"09:00", win:15, skill:"ai-weekly", inRepo:true, client:"se",
-    route:[ {at:"news", say:"今週のニュースを集め中"}, {at:"docs", say:"公式発表で裏取り中"}, {at:"hq", say:"10分で読める号に編集"} ],
-    match:/ニュース|今週|最新|動向|発表|話題/ },
-  { id:"kinoshita", name:"木下 ちょこ", short:"ちょこ", initial:"木", role:"コラム素材係", color:"#c9821b", hair:"#4a3018",
-    job:"正式リリースされた Copilot の便利機能を1つ選んで、社内コラムの素材キットにします。",
+    route:[ {at:"news", say:"今週のニュースを集め中"}, {at:"docs", say:"公式発表で裏取り中"}, {at:"desk", say:"10分で読める号に編集中"} ], deliver:"outbox",
+    voice:"polite", hi:"どうも、ニュース編集係の水野です！", quirk:"AI のニュースは、今週も動きが多かったですよ。",
+    match:/ニュース|今週の話題|最新|動向|発表|話題/ },
+  { id:"kinoshita", name:"木下 ちょこ", short:"ちょこ", initial:"木", role:"コラム素材係", color:"#c9821b", hair:"#4a3018", seat:[5,7],
+    job:"正式リリースされた Copilot の便利機能を1つ選んで、社内コラムの素材キットにしてるよ。",
     days:[4], at:"07:53", win:8, skill:"copilot-column", inRepo:true, client:"office",
-    route:[ {at:"docs", say:"今週の機能を1つ選定中"}, {at:"hq", say:"素材キットを公開"} ],
+    route:[ {at:"docs", say:"今週の機能を1つ選定中"}, {at:"desk", say:"素材キットを作成中"} ], deliver:"outbox",
+    voice:"casual", hi:"やっほー、コラム素材係のちょこだよ。チョコ食べる？", quirk:"カフェコーナーのチョコケーキ、おすすめだよ〜。",
     match:/コラム|ちょいワザ|便利|小ワザ|事務局|社内向け/ },
-  { id:"yusa", name:"遊佐 まつり", short:"まつり", initial:"遊", role:"パーティーゲーム職人", color:"#e6622a", hair:"#5a2410",
-    job:"友だちと集まって遊べるスマホゲームを1本作って、ゲーム棚に並べます。",
+  { id:"yusa", name:"遊佐 まつり", short:"まつり", initial:"遊", role:"パーティーゲーム職人", color:"#e6622a", hair:"#5a2410", seat:[7,7],
+    job:"友だちと集まって遊べるスマホゲームを1本作って、ゲーム棚に並べてるよ。",
     days:[3,6], at:"08:50", win:30, skill:"party-game-html", inRepo:false, client:"friends", shelfRepo:"tmp",
-    route:[ {at:"news", say:"遊びのネタ探し中"}, {at:"lab", say:"作って通しプレイ中"}, {at:"shelf", say:"ゲーム棚に並べた！"} ],
+    route:[ {at:"news", say:"遊びのネタ探し中"}, {at:"desk", say:"ゲームを作ってるところ"}, {at:"lab", say:"通しプレイ中"} ], deliver:"shelf",
+    voice:"casual", hi:"はいはーい、パーティーゲーム職人のまつりだよ！", quirk:"今度の飲み会で、みんなで遊んでみてね！",
     match:/パーティ|飲み会|みんなで|友だち|友達|対戦|宴会/ },
-  { id:"shirabe", name:"白部 しらべ", short:"しらべ", initial:"白", role:"調べもの係", color:"#5b6b7a", hair:"#2b333b",
+  { id:"shirabe", name:"白部 しらべ", short:"しらべ", initial:"白", role:"調べもの係", color:"#5b6b7a", hair:"#2b333b", seat:[9,7],
     job:"決まったシフトはありません。頼まれたときだけ、調べた結果を根拠リンクつきの1枚にまとめます。",
     days:[], at:null, win:0, skill:"research-onepager", inRepo:false, client:"anyone",
-    route:[ {at:"library", say:"資料を当たり中"}, {at:"hq", say:"1枚にまとめ中"} ],
+    route:[ {at:"library", say:"資料を当たり中"}, {at:"desk", say:"1枚にまとめ中"} ], deliver:"outbox",
+    voice:"polite", hi:"…あ、調べもの係の白部です。", quirk:"…調べものなら、いつでもどうぞ。",
     match:/調べ|リサーチ|比較|違い|できる|対応|仕様|とは/ },
 ];
 const BY_ID = Object.fromEntries(STAFF.map(s => [s.id, s]));
+STAFF.forEach((s, k) => s.idx = k);
 
 /* 届け先（取引先） */
 const CLIENTS = [
-  { id:"se",       name:"支援する SE（あなた）", what:"AI Weekly",           staff:"mizuno" },
+  { id:"se",       name:"支援する SE（あなた）", what:"AI Weekly",              staff:"mizuno" },
   { id:"admin",    name:"客先の管理者",          what:"Copilot 管理ダイジェスト", staff:"moriya" },
-  { id:"office",   name:"客先の推進事務局",      what:"ちょいワザ通信",       staff:"kinoshita" },
-  { id:"beginner", name:"AI を使い始めた人",     what:"活用事例の記事",       staff:"jitsukawa" },
-  { id:"friends",  name:"飲み会の友だち",        what:"パーティーゲーム",     staff:"yusa" },
-  { id:"me",       name:"通勤中のあなた",        what:"ほしくずサバイバー",   staff:"hoshino" },
-  { id:"anyone",   name:"調べてほしい人",        what:"調べものの1枚",        staff:"shirabe" },
+  { id:"office",   name:"客先の推進事務局",      what:"ちょいワザ通信",           staff:"kinoshita" },
+  { id:"beginner", name:"AI を使い始めた人",     what:"活用事例の記事",           staff:"jitsukawa" },
+  { id:"friends",  name:"飲み会の友だち",        what:"パーティーゲーム",         staff:"yusa" },
+  { id:"me",       name:"通勤中のあなた",        what:"ほしくずサバイバー",       staff:"hoshino" },
+  { id:"anyone",   name:"調べてほしい人",        what:"調べものの1枚",            staff:"shirabe" },
 ];
 
 /* シフト（月曜0:00からの分）を前もって計算 */
@@ -484,7 +557,6 @@ STAFF.forEach(s => {
     : `毎週 ${s.days.map(d => WD[monIdx(d)]).join("・")}曜 ${fmtHM(hm(s.at))}`;
 });
 
-/* 時刻 t（月曜0:00からの分）での状態 */
 function statusAt(s, t){
   if(!s.shifts.length) return { k:"oncall" };
   const day = Math.floor(t / 1440);
@@ -505,118 +577,128 @@ function nextShift(s, t){
   return best;
 }
 const wmLabel = wm => `${WD[Math.floor(((wm % WEEK) + WEEK) % WEEK / 1440)]} ${fmtHM(wm)}`;
-const isSleepTime = m => { m = ((m % 1440) + 1440) % 1440; return m >= 23 * 60 + 30 || m < 6 * 60 + 15; };
+const isHomeTime = m => { m = ((m % 1440) + 1440) % 1440; return m >= 23 * 60 + 30 || m < 6 * 60 + 15; };
 
-/* いまの日本時間（月曜0:00からの分） */
 function liveWM(){
   const d = new Date(Date.now() + 9 * 3600e3);
   return monIdx(d.getUTCDay()) * 1440 + d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
 }
 function jstParts(date){
   const d = new Date(date.getTime() + 9 * 3600e3);
-  return { y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), dow:d.getUTCDay() };
+  return { y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), dow:d.getUTCDay(), h:d.getUTCHours(), mi:d.getUTCMinutes() };
 }
+const md = d => { const p = jstParts(d); return `${p.m}/${pad(p.d)}`; };
 
 /* =========================================================
-   2. 街の地図（16×16マス。道は 4 と 11 の列・行）
+   2. オフィスの間取り（横14マス × 奥12マス。奥の2面が壁）
    ========================================================= */
-const N = 16, HW = 32, HH = 16;       /* 1マスの半分の幅・高さ（画面上の px） */
-const ROADS = [4, 11];
-const PLACES = {
-  hq:      { name:"本社",             sub:"書いて公開する場所",       sign:"LEARNING SHELF", i:6,  j:6,  w:4, d:3, h:104, roof:"#e6622a", door:[7,9],   face:"L" },
-  docs:    { name:"公式ドキュメント館", sub:"情報源：公式の発表・お知らせ", sign:"DOCS",          i:6,  j:0,  w:4, d:3, h:80,  roof:"#7fa8d6", door:[8,3],   face:"L" },
-  news:    { name:"ニュース社",        sub:"情報源：AI ニュース",      sign:"NEWS",          i:12, j:0,  w:3, d:3, h:132, roof:"#3d4a5c", door:[13,3],  face:"L" },
-  library: { name:"事例ライブラリ",    sub:"情報源：公開されている事例",  sign:"LIBRARY",       i:0,  j:6,  w:3, d:4, h:64,  roof:"#b48fd0", door:[3,8],   face:"R" },
-  lab:     { name:"ゲーム工房",        sub:"作ってテストする場所",       sign:"LAB",           i:12, j:7,  w:3, d:3, h:58,  roof:"#9d8bff", door:[13,10], face:"L" },
-  shelf:   { name:"ゲーム棚",          sub:"納品先：友だちと遊ぶ棚",     sign:"GAME SHELF",    i:12, j:12, w:3, d:2, h:62,  roof:"#f0b445", door:[13,14], face:"L" },
-  cafe:    { name:"カフェ",            sub:"ひと休みする場所",          sign:"CAFE",          i:0,  j:12, w:3, d:2, h:40,  roof:"#e79c95", door:[1,14],  face:"L" },
-  dorm:    { name:"社員寮",            sub:"夜はここでおやすみ",        sign:"DORM",          i:0,  j:0,  w:3, d:3, h:72,  roof:"#93a585", door:[1,3],   face:"L" },
+const NI = 14, NJ = 12, HW = 32, HH = 16, WALL = 104;
+const OUTSIDE = [14.5, 5.9], ENTRY = [13, 5];        /* 入口の外と、入口のマス */
+const ZONES = {
+  docs:     { name:"資料棚",          sub:"公式の発表・お知らせを調べる", spots:[[2,1],[1,1],[3,1]], back:true, label:[3.55, .3, 72] },
+  news:     { name:"ニュースモニター", sub:"AI ニュースをチェック",       spots:[[9,1],[10,1],[8,1]], back:true, label:[9.9, 0, 100] },
+  library:  { name:"事例ファイル",     sub:"公開されている事例を読む",     spots:[[1,2],[1,3],[2,2]], back:true, label:[.6, 2.1, 50] },
+  meeting:  { name:"会議スペース",     sub:"朝会とおしゃべり",            spots:null, label:[2.5, 5.5, 26] },
+  cafe:     { name:"カフェコーナー",   sub:"ひと休み（おやつあり）",       spots:[[1,8],[1,9],[1,10],[2,9],[3,10],[2,11],[3,8]], label:[.4, 9.6, 40] },
+  lab:      { name:"ゲームテスト席",   sub:"遊んで確かめる場所",           spots:[[11,1],[12,1],[13,1]], back:true, label:[12, 0, 74] },
+  window:   { name:"窓ぎわ",          sub:"外をながめてひと息",           spots:[[5,1],[6,1],[7,1]], back:true, label:null },
+  reception:{ name:"受付",            sub:"発注はここで受けます",         spots:[[12,4,12.5,4.76],[11,4,11.75,4.72],[13,4,13.25,4.72]], label:[12.5, 5.3, 34] },
+  outbox:   { name:"納品ボックス",     sub:"できた仕事をここに届ける",     spots:[[11,8,11.6,8.5]], face:1, label:[12.5, 8.5, 36] },
+  shelf:    { name:"ゲーム棚",         sub:"友だちと遊ぶゲームを並べる",   spots:[[11,10,11.6,10.2],[11,9,11.6,9.7]], face:1, label:[12.5, 10.2, 56] },
 };
-const GROUND = [], BLOCK = [];
-for(let i = 0; i < N; i++){
-  GROUND.push([]); BLOCK.push([]);
-  for(let j = 0; j < N; j++){
-    let g = (ROADS.includes(i) || ROADS.includes(j)) ? "r" : "g";
-    if(i >= 5 && i <= 10 && j >= 5 && j <= 10) g = "p";            /* 本社前の広場 */
-    if(i <= 3 && j >= 14) g = "p";                                 /* カフェのテラス */
-    if((i === 7 || i === 8) && (j === 13 || j === 14)) g = "w";    /* 公園の池 */
-    GROUND[i].push(g); BLOCK[i].push(g === "w");
-  }
+/* 会議テーブルのまわり（8人ぶん） */
+ZONES.meeting.spots = Array.from({ length:8 }, (_, k) => {
+  const a = k / 8 * Math.PI * 2 + .2, x = 2.5 + Math.cos(a) * 1.08, y = 5.5 + Math.sin(a) * 1.08;
+  return [Math.floor(x), Math.floor(y), x, y];
+});
+
+/* 床の種類 */
+function floorKind(i, j){
+  if(i === 13 && (j === 5 || j === 6)) return "mat";
+  if(i >= 11 && j <= 2) return "lab";
+  if(i <= 3 && j >= 8) return "cafe";
+  if(i >= 4 && i <= 10 && j >= 3 && j <= 9) return "carpet";
+  return "wood";
 }
-Object.values(PLACES).forEach(b => { for(let i = b.i; i < b.i + b.w; i++) for(let j = b.j; j < b.j + b.d; j++) BLOCK[i][j] = true; });
-const TREES = [
-  [3,0,0],[3,2,1],[5,1,0],[10,2,2],[15,0,1],[15,2,0],[0,5,0],[2,10,1],[5,5,2],[10,5,2],[5,10,2],[10,10,2],
-  [12,6,1],[15,5,0],[15,10,1],[3,12,0],[5,12,0],[10,12,1],[5,15,1],[10,15,0],[6,15,2],[15,12,0],[15,15,1],[12,15,0],[0,10,1]
-].map(([i, j, k]) => ({ kind:"tree", i, j, k }));
-TREES.forEach(t => BLOCK[t.i][t.j] = true);
-const DECOR = [
-  { kind:"bench", i:9, j:12 }, { kind:"bench", i:6, j:12 },
-  { kind:"table", i:1, j:15, c:"#e6622a" }, { kind:"table", i:3, j:15, c:"#7b61ff" },
-  { kind:"lamp", i:5, j:9 }, { kind:"lamp", i:10, j:9 }, { kind:"fountain", i:8, j:10.5 },
-];
-DECOR.filter(d => d.kind !== "fountain").forEach(d => BLOCK[d.i][d.j] = true);
-BLOCK[7][10] = BLOCK[8][10] = true;   /* 噴水 */
-const walkable = (i, j) => i >= 0 && j >= 0 && i < N && j < N && !BLOCK[i][j];
+/* 家具（ぶつかるマスは BLOCK、椅子のマスは通りにくくする） */
+const BLOCK = Array.from({ length:NI }, () => Array(NJ).fill(false));
+const COST = Array.from({ length:NI }, () => Array(NJ).fill(1));
+const FURN = [];
+const addF = (o, tiles) => { FURN.push(o); (tiles || []).forEach(([i, j]) => BLOCK[i][j] = true); };
+[1, 2, 3].forEach(k => addF({ t:"bookshelf", i:k + .05, j:.03, w:.9, d:.45, h:70, seed:k }, [[k, 0]]));
+addF({ t:"tvstand", i:11.1, j:.03, w:1.8, d:.42, h:16 }, [[11, 0], [12, 0]]);
+[1, 2].forEach(k => addF({ t:"cabinet", i:.03, j:k + .05, w:.5, d:.9, h:46, seed:k }, [[0, k]]));
+addF({ t:"counter", i:.03, j:8.05, w:.66, d:2.9, h:30 }, [[0, 8], [0, 9], [0, 10]]);
+addF({ t:"meeting", ci:2.5, cj:5.5, r:.72 }, [[2, 5]]);
+addF({ t:"cafetable", ci:2.5, cj:10.5 }, [[2, 10]]);
+addF({ t:"reception", i:12.06, j:5.08, w:.88, d:.55, h:26 }, [[12, 5]]);
+addF({ t:"outbox", i:12.1, j:8.12, w:.8, d:.78, h:20 }, [[12, 8]]);
+addF({ t:"gameshelf", i:12.1, j:9.08, w:.75, d:1.84, h:46 }, [[12, 9], [12, 10]]);
+[[0, 0, 0], [4, 0, 1], [13, 0, 2], [0, 11, 1], [13, 11, 0], [10, 11, 2], [4, 11, 0]].forEach(([i, j, k]) => addF({ t:"plant", ci:i + .5, cj:j + .5, k }, [[i, j]]));
+STAFF.forEach(s => {
+  const [i, j] = s.seat;
+  addF({ t:"desk", i:i + .06, j:j + 1.03, w:.88, d:.58, h:13, s }, [[i, j + 1]]);
+  addF({ t:"chair", ci:i + .5, cj:j + .5, s });
+  COST[i][j] = 6;
+});
+const walkable = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && !BLOCK[i][j];
 
-/* ひと休みの場所 */
-const IDLE = {
-  cafe:  { name:"カフェ", tiles:[[0,14],[2,14],[3,14],[0,15],[2,15],[3,13]], say:["ひと休み中", "コーヒーおいしい", "ケーキ半分こしよ", "次の仕事まで充電"] },
-  park:  { name:"公園",   tiles:[[6,13],[6,14],[9,13],[9,14],[7,12],[8,12],[8,15]], say:["いい天気", "池に魚がいる", "ちょっと散歩"] },
-  plaza: { name:"広場",   tiles:[[5,6],[5,8],[10,7],[10,8],[6,10],[9,10],[8,9]], say:["次のシフトは…", "ネタ帳を見直し中", "いい記事書けた"] },
-};
-
-/* 道を探す（道と広場は歩きやすく、芝生は少し遠回り扱い） */
-function stepCost(i, j){ const g = GROUND[i][j]; return g === "r" || g === "p" ? 1 : 2.2; }
 function findPath(from, to){
-  const S = from[0] * N + from[1], G = to[0] * N + to[1];
-  const dist = new Float32Array(N * N).fill(Infinity), prev = new Int16Array(N * N).fill(-1), done = new Uint8Array(N * N);
+  const N = NI * NJ, S = from[0] * NJ + from[1], G = to[0] * NJ + to[1];
+  const dist = new Float32Array(N).fill(Infinity), prev = new Int16Array(N).fill(-1), done = new Uint8Array(N);
   dist[S] = 0;
   for(;;){
     let u = -1, best = Infinity;
-    for(let k = 0; k < N * N; k++) if(!done[k] && dist[k] < best){ best = dist[k]; u = k; }
+    for(let k = 0; k < N; k++) if(!done[k] && dist[k] < best){ best = dist[k]; u = k; }
     if(u < 0 || u === G) break;
     done[u] = 1;
-    const ui = Math.floor(u / N), uj = u % N;
+    const ui = Math.floor(u / NJ), uj = u % NJ;
     for(const [di, dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
       const vi = ui + di, vj = uj + dj;
-      if(vi < 0 || vj < 0 || vi >= N || vj >= N) continue;
-      const v = vi * N + vj;
+      if(vi < 0 || vj < 0 || vi >= NI || vj >= NJ) continue;
+      const v = vi * NJ + vj;
       if(v !== G && !walkable(vi, vj)) continue;
-      const nd = dist[u] + stepCost(vi, vj);
+      const nd = dist[u] + COST[vi][vj];
       if(nd < dist[v]){ dist[v] = nd; prev[v] = u; }
     }
   }
   if(!isFinite(dist[G])) return [to];
   const out = [];
-  for(let k = G; k !== S && k >= 0; k = prev[k]) out.push([Math.floor(k / N), k % N]);
+  for(let k = G; k !== S && k >= 0; k = prev[k]) out.push([Math.floor(k / NJ), k % NJ]);
   return out.reverse();
 }
 
 /* =========================================================
    3. 描画の準備
    ========================================================= */
-const cv = $("town"), ctx = cv.getContext("2d");
+const cv = $("office"), ctx = cv.getContext("2d");
 const wrapEl = $("map-wrap");
 let dpr = 1, CW = 0, CH = 0;
 const cam = { s:1, x:0, y:0, fit:1 };
-const WORLD = { x0:-N * HW - 14, x1:N * HW + 14, y0:-120, y1:N * HH * 2 + 14 };
-
+const WORLD = { x0:-NJ * HW - 16, x1:NI * HW + 16, y0:-WALL - 34, y1:(NI + NJ) * HH + 16 };
 const P = (i, j, z = 0) => [(i - j) * HW, (i + j) * HH - z];
 const toScreen = (x, y) => [x * cam.s + cam.x, y * cam.s + cam.y];
 
 const SCENES = {
-  light:{ bg:"#ebe5da", grass:"#e1e7cf", grass2:"#dbe2c7", road:"#efe9df", roadEdge:"#d6cdbd", dash:"#ffffff", plaza:"#f4efe7", plazaLine:"#e2dacd",
-          water:"#9fcbe0", water2:"#cbe6f1", wallL:"#f8f3eb", wallR:"#e5ddcf", edge:"rgba(70,50,30,.16)", glass:"#c9dbe6", door:"#7a5a40",
-          shadow:"rgba(70,55,35,.14)", trunk:"#8d6b4b", leaf:["#9cc58c","#85b67d","#b1d29b"], tag:"#ffffff", tagInk:"#191714", tagLine:"rgba(25,23,20,.16)", skin:"#f2d3bb" },
-  dark: { bg:"#12110f", grass:"#243028", grass2:"#212b24", road:"#38342f", roadEdge:"#2a2724", dash:"#5f5a52", plaza:"#322e29", plazaLine:"#2a2723",
-          water:"#2b5668", water2:"#3f7286", wallL:"#5a544c", wallR:"#48433c", edge:"rgba(0,0,0,.35)", glass:"#5c707c", door:"#3c2d22",
-          shadow:"rgba(0,0,0,.32)", trunk:"#6b5038", leaf:["#4d7a4e","#446d46","#5d8a58"], tag:"#1d1b18", tagInk:"#f4f0ea", tagLine:"rgba(255,255,255,.16)", skin:"#e5c2a8" },
+  light:{ bg:"#e6dfd3", wood:"#ecdcc5", wood2:"#e5d3b8", seam:"#d8c3a3", carpet:"#dfe3e5", carpet2:"#d9dee1", cafe:"#f5eee3", cafe2:"#e6d8c4",
+          lab:"#4d4668", lab2:"#463f60", mat:"#a39a8e", rug:"#e3d6ec", rug2:"#d4c3e2",
+          wallL:"#f5efe6", wallR:"#ece4d8", base:"#cdbfa9", cap:"#d9cdbc", capSide:"#c6b8a3",
+          woodTop:"#dcb98d", woodL:"#c99f72", woodR:"#b88e63", paper:"#fbfaf6", metal:"#b8bcc3", metalD:"#8f949c",
+          shadow:"rgba(70,55,35,.15)", edge:"rgba(70,50,30,.2)", leaf:["#7fb07a","#93c28a","#6aa073"], pot:"#cdb9a1",
+          tag:"#ffffff", tagInk:"#191714", tagLine:"rgba(25,23,20,.16)", skin:"#f2d3bb" },
+  dark: { bg:"#12110f", wood:"#4a3e32", wood2:"#44392e", seam:"#3a3027", carpet:"#363b40", carpet2:"#32373c", cafe:"#433b32", cafe2:"#3a322a",
+          lab:"#2d2942", lab2:"#29253c", mat:"#2b2825", rug:"#463c56", rug2:"#3e354d",
+          wallL:"#3d3832", wallR:"#36312c", base:"#2a2622", cap:"#4c463f", capSide:"#3c3731",
+          woodTop:"#7c6249", woodL:"#68513c", woodR:"#5a4634", paper:"#cfcac1", metal:"#80848b", metalD:"#64686f",
+          shadow:"rgba(0,0,0,.32)", edge:"rgba(0,0,0,.38)", leaf:["#4d7a4e","#5b8a58","#456f49"], pot:"#6e6152",
+          tag:"#1d1b18", tagInk:"#f4f0ea", tagLine:"rgba(255,255,255,.16)", skin:"#e5c2a8" },
 };
 let SC = SCENES.light;
 const NIGHT_HEX = "#1b2042";
-let nightT = 0;
+let nightT = 0, skyH = 12;
 const _rgb = {}, _mix = new Map();
 function rgb(h){ return _rgb[h] || (_rgb[h] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]); }
+function mixHex(a, b, t){ const A = rgb(a), B = rgb(b); return "#" + A.map((c, k) => Math.round(c + (B[k] - c) * t).toString(16).padStart(2, "0")).join(""); }
 /* 夜になるほど、色を紺色に寄せる */
 function sh(h){
   if(nightT < .01 || h[0] !== "#") return h;
@@ -625,20 +707,26 @@ function sh(h){
   if(!v){
     const a = rgb(h), b = rgb(NIGHT_HEX);
     v = `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * nightT)).join(",")})`;
-    if(_mix.size > 5000) _mix.clear();
+    if(_mix.size > 6000) _mix.clear();
     _mix.set(key, v);
   }
   return v;
 }
-function nightOf(min){
+function shade(hex, k){
+  const c = rgb(hex).map(v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+function darkOf(min, anyone){
   const h = (((min % 1440) + 1440) % 1440) / 60;
-  const max = SC === SCENES.dark ? .3 : .52;
+  const max = SC === SCENES.dark ? .28 : .42;
   let t;
   if(h >= 7 && h < 16.5) t = 0;
   else if(h >= 16.5 && h < 19) t = (h - 16.5) / 2.5;
   else if(h >= 5.5 && h < 7) t = 1 - (h - 5.5) / 1.5;
   else t = 1;
-  return Math.round(t * max * 50) / 50;
+  t *= max;
+  if(t > 0 && !anyone) t += .14;      /* 誰もいない夜は、明かりが消えてもう少し暗い */
+  return Math.round(t * 50) / 50;
 }
 function pickScene(){
   const t = document.documentElement.dataset.theme;
@@ -656,10 +744,9 @@ function resize(){
   cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
   cam.fit = Math.min(CW / (WORLD.x1 - WORLD.x0), CH / (WORLD.y1 - WORLD.y0));
   if(cx === null){
-    /* はじめて：スマホでは少し寄って本社を真ん中に */
     const small = CW < 640;
-    cam.s = small ? Math.max(cam.fit, Math.min(.62, cam.fit * 1.75)) : cam.fit;
-    const [hx, hy] = small ? P(8, 8) : [(WORLD.x0 + WORLD.x1) / 2, (WORLD.y0 + WORLD.y1) / 2];
+    cam.s = small ? Math.max(cam.fit, Math.min(.85, cam.fit * 1.6)) : cam.fit;
+    const [hx, hy] = small ? P(7, 5) : [(WORLD.x0 + WORLD.x1) / 2, (WORLD.y0 + WORLD.y1) / 2];
     cam.x = CW / 2 - hx * cam.s; cam.y = CH / 2 - hy * cam.s;
   }else{
     cam.s = cam.fit * keep;
@@ -695,280 +782,443 @@ function rrect(x, y, w, h, r){
 }
 function ellipse(x, y, rx, ry, fill){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
 const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+/* 箱（上・手前左・手前右の3面） */
+function box(i0, j0, w, d, h, top, left, right, z0 = 0, shadow = true){
+  if(shadow && z0 === 0) poly([[i0, j0 + d, 0], [i0 + w, j0 + d, 0], [i0 + w + .05, j0 + d + .16, 0], [i0 + .05, j0 + d + .16, 0]], SC.shadow);
+  poly([[i0 + w, j0, z0], [i0 + w, j0 + d, z0], [i0 + w, j0 + d, z0 + h], [i0 + w, j0, z0 + h]], right);
+  poly([[i0, j0 + d, z0], [i0 + w, j0 + d, z0], [i0 + w, j0 + d, z0 + h], [i0, j0 + d, z0 + h]], left);
+  poly([[i0, j0, z0 + h], [i0 + w, j0, z0 + h], [i0 + w, j0 + d, z0 + h], [i0, j0 + d, z0 + h]], top);
+}
+/* 箱の手前左の面（L）・手前右の面（R）に、四角を貼る。u は面の端からのマス数 */
+function faceL(b, u0, u1, z0, z1, fill){ const j = b.j + b.d; poly([[b.i + u0, j, z0], [b.i + u1, j, z0], [b.i + u1, j, z1], [b.i + u0, j, z1]], fill); }
+function faceR(b, u0, u1, z0, z1, fill){ const i = b.i + b.w, j = b.j + b.d; poly([[i, j - u0, z0], [i, j - u1, z0], [i, j - u1, z1], [i, j - u0, z1]], fill); }
+/* 奥の壁に描く（L＝左の壁 i=0、R＝右の壁 j=0）。中では x が壁にそって右へ、y が下へ進む */
+function onWall(side, a, z, fn){
+  ctx.save();
+  const [x, y] = side === "L" ? P(0, a, z) : P(a, 0, z);
+  ctx.translate(x, y); ctx.transform(1, side === "L" ? -.5 : .5, 0, 1, 0, 0);
+  fn(); ctx.restore();
+}
 
-/* ── 地面 ── */
-function drawGround(time){
-  for(let i = 0; i < N; i++) for(let j = 0; j < N; j++){
-    const g = GROUND[i][j];
-    const pts = [[i, j, 0], [i + 1, j, 0], [i + 1, j + 1, 0], [i, j + 1, 0]];
-    if(g === "g") poly(pts, sh((i + j) % 2 ? SC.grass : SC.grass2));
-    else if(g === "p") poly(pts, sh(SC.plaza), sh(SC.plazaLine));
-    else if(g === "w"){
-      poly(pts, sh(SC.water));
-      const k = (Math.sin(time * 1.6 + i * 1.7 + j) + 1) / 2;
-      const [x, y] = P(i + .5, j + .5);
-      ctx.strokeStyle = sh(SC.water2); ctx.lineWidth = 1.4; ctx.globalAlpha = .4 + k * .5;
-      ctx.beginPath(); ctx.moveTo(x - 9 + k * 4, y - 1); ctx.lineTo(x + 3 + k * 4, y + 2); ctx.stroke();
-      ctx.globalAlpha = 1;
-    }else{
-      poly(pts, sh(SC.road));
-      const onI = ROADS.includes(i), onJ = ROADS.includes(j);
-      if(onI !== onJ){
-        /* 道の中央線（交差点には引かない） */
-        const [a, b] = onI ? [P(i + .5, j + .3), P(i + .5, j + .7)] : [P(i + .3, j + .5), P(i + .7, j + .5)];
-        ctx.strokeStyle = sh(SC.dash); ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+/* ── 床と壁 ── */
+function drawRoom(time){
+  const F = { wood:[SC.wood, SC.wood2], carpet:[SC.carpet, SC.carpet2], cafe:[SC.cafe, SC.cafe2], lab:[SC.lab, SC.lab2], mat:[SC.mat, SC.mat] };
+  for(let i = 0; i < NI; i++) for(let j = 0; j < NJ; j++){
+    const k = floorKind(i, j), c = F[k][(i + j) % 2];
+    poly([[i, j, 0], [i + 1, j, 0], [i + 1, j + 1, 0], [i, j + 1, 0]], sh(c));
+    if(k === "wood"){
+      const a = P(i, j + .5), b = P(i + 1, j + .5);
+      ctx.strokeStyle = sh(SC.seam); ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+  /* 入口の外のステップ */
+  poly([[NI, 5, 0], [NI + .7, 5, 0], [NI + .7, 7, 0], [NI, 7, 0]], sh(shade(SC.mat, .12)));
+  /* 床の厚み（手前のふち） */
+  poly([[0, NJ, 0], [NI, NJ, 0], [NI, NJ, -6], [0, NJ, -6]], sh(shade(SC.base, -.12)));
+  poly([[NI, 0, 0], [NI, NJ, 0], [NI, NJ, -6], [NI, 0, -6]], sh(shade(SC.base, -.22)));
+  /* 会議スペースのラグ */
+  const [rx, ry] = P(2.5, 5.5);
+  ellipse(rx, ry, 2 * HW * 1.25, 2 * HH * 1.25, sh(SC.rug));
+  ctx.strokeStyle = sh(SC.rug2); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(rx, ry, 2 * HW * 1.1, 2 * HH * 1.1, 0, 0, Math.PI * 2); ctx.stroke();
+  /* ゲームテスト席のクッション */
+  [[11.5, 1.6, "#ff8fb1"], [12.5, 1.6, "#7fd3ff"]].forEach(([i, j, c]) => { const [x, y] = P(i, j); ellipse(x, y, 15, 7, sh(c)); });
+
+  /* 壁 */
+  poly([[0, 0, 0], [0, NJ, 0], [0, NJ, WALL], [0, 0, WALL]], sh(SC.wallL));
+  poly([[0, 0, 0], [NI, 0, 0], [NI, 0, WALL], [0, 0, WALL]], sh(SC.wallR));
+  poly([[0, 0, 0], [0, NJ, 0], [0, NJ, 7], [0, 0, 7]], sh(SC.base));
+  poly([[0, 0, 0], [NI, 0, 0], [NI, 0, 7], [0, 0, 7]], sh(SC.base));
+  /* 壁の上のふち（厚み） */
+  poly([[0, 0, WALL], [NI, 0, WALL], [NI, -.25, WALL], [-.25, -.25, WALL], [-.25, NJ, WALL], [0, NJ, WALL]], sh(SC.cap));
+  poly([[0, NJ, 0], [-.25, NJ, 0], [-.25, NJ, WALL], [0, NJ, WALL]], sh(SC.capSide));
+  poly([[NI, 0, 0], [NI, -.25, 0], [NI, -.25, WALL], [NI, 0, WALL]], sh(SC.capSide));
+  /* 角の線 */
+  const c0 = P(0, 0, 0), c1 = P(0, 0, WALL);
+  ctx.strokeStyle = SC.edge; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke();
+
+  drawWindows();
+  drawWallItems(time);
+}
+/* 窓：時間で空の色が変わり、夜は街の明かりがつく */
+function skyColors(){
+  const h = skyH;
+  const day = ["#8cc8ef", "#d8eefa"], eve = ["#f2a27a", "#fbd9b4"], night = ["#151b3d", "#2d3566"];
+  if(h >= 7.5 && h < 16) return day;
+  if(h >= 16 && h < 17.5) return [mixHex(day[0], eve[0], (h - 16) / 1.5), mixHex(day[1], eve[1], (h - 16) / 1.5)];
+  if(h >= 17.5 && h < 19) return [mixHex(eve[0], night[0], (h - 17.5) / 1.5), mixHex(eve[1], night[1], (h - 17.5) / 1.5)];
+  if(h >= 5.5 && h < 7.5) return [mixHex(night[0], day[0], (h - 5.5) / 2), mixHex(night[1], day[1], (h - 5.5) / 2)];
+  return night;
+}
+function drawWindows(){
+  const [top, bot] = skyColors();
+  const dark = skyH < 6 || skyH >= 18.5;
+  const panes = [[4.3, 5.75], [5.85, 7.3], [7.4, 8.65]];
+  panes.forEach(([a, b], k) => {
+    const g = ctx.createLinearGradient(0, P(a, 0, 92)[1], 0, P(a, 0, 30)[1]);
+    g.addColorStop(0, top); g.addColorStop(1, bot);
+    poly([[a, 0, 30], [b, 0, 30], [b, 0, 92], [a, 0, 92]], g);
+    /* 遠くのビル */
+    for(let q = 0; q < 5; q++){
+      const u0 = a + (b - a) * (q / 5 + .02), u1 = u0 + (b - a) * (.12 + hash(k, q) * .08), hgt = 12 + hash(q, k + 3) * 26;
+      poly([[u0, 0, 30], [u1, 0, 30], [u1, 0, 30 + hgt], [u0, 0, 30 + hgt]], dark ? "#262c52" : "#b7c7d4");
+      if(dark) for(let r = 0; r < 3; r++) if(hash(q * 7 + r, k) > .45){
+        const z = 34 + r * 7; if(z + 2 < 30 + hgt) poly([[u0 + .03, 0, z], [u0 + .07, 0, z], [u0 + .07, 0, z + 2.5], [u0 + .03, 0, z + 2.5]], "#ffd98a");
       }
     }
-  }
-  /* 道のふち */
-  ctx.strokeStyle = sh(SC.roadEdge); ctx.lineWidth = 1;
-  for(const r of ROADS){
-    for(const [a, b] of [[P(r, 0), P(r, N)], [P(r + 1, 0), P(r + 1, N)], [P(0, r), P(N, r)], [P(0, r + 1), P(N, r + 1)]]){
-      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-    }
-  }
-  /* 建物の影 */
-  Object.values(PLACES).forEach(b => {
-    poly([[b.i, b.j + b.d], [b.i + b.w, b.j + b.d], [b.i + b.w + .1, b.j + b.d + .55], [b.i + .1, b.j + b.d + .55]].map(([i, j]) => [i, j, 0]), SC.shadow);
+    /* 枠 */
+    const f = sh("#ffffff");
+    poly([[a, 0, 28], [b, 0, 28], [b, 0, 31], [a, 0, 31]], sh("#d9cfc0"));
+    [[a, a + .04], [b - .04, b]].forEach(([p, q]) => poly([[p, 0, 30], [q, 0, 30], [q, 0, 92], [p, 0, 92]], f));
+    poly([[a, 0, 90], [b, 0, 90], [b, 0, 93], [a, 0, 93]], f);
+    poly([[(a + b) / 2 - .02, 0, 30], [(a + b) / 2 + .02, 0, 30], [(a + b) / 2 + .02, 0, 92], [(a + b) / 2 - .02, 0, 92]], f);
   });
 }
-
-/* ── 建物 ── */
-function faceQuad(b, side, u0, u1, z0, z1, fill){
-  /* side L：手前左の面（j = b.j + b.d）、R：手前右の面（i = b.i + b.w）。u は面の左端からのマス数 */
-  if(side === "L"){ const j = b.j + b.d; poly([[b.i + u0, j, z0], [b.i + u1, j, z0], [b.i + u1, j, z1], [b.i + u0, j, z1]], fill); }
-  else{ const i = b.i + b.w; poly([[i, b.j + b.d - u0, z0], [i, b.j + b.d - u1, z0], [i, b.j + b.d - u1, z1], [i, b.j + b.d - u0, z1]], fill); }
+function drawWallItems(time){
+  /* ロゴ */
+  onWall("R", .35, 100, () => {
+    ctx.font = `700 12px "JetBrains Mono", monospace`; ctx.textBaseline = "top"; ctx.fillStyle = sh("#e6622a");
+    ctx.fillText("TBTB WORKS", 0, 0);
+    ctx.font = `700 7.5px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#8a7f70"); ctx.fillText("AI社員オフィス", 0, 15);
+  });
+  /* ニュースモニター */
+  onWall("R", 8.85, 88, () => {
+    rrect(0, 0, 72, 44, 3); ctx.fillStyle = sh("#20242e"); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.rect(3, 3, 66, 38); ctx.clip();
+    ctx.fillStyle = "#16324f"; ctx.fillRect(3, 3, 66, 38);
+    ctx.fillStyle = "#e23b3b"; ctx.fillRect(5, 5, 16, 7);
+    ctx.font = `700 5.5px "JetBrains Mono", monospace`; ctx.fillStyle = "#fff"; ctx.textBaseline = "top"; ctx.fillText("LIVE", 7, 6);
+    ctx.font = `700 7px "JetBrains Mono", monospace`; ctx.fillText("AI NEWS", 25, 5);
+    for(let r = 0; r < 3; r++){ ctx.fillStyle = `rgba(255,255,255,${.25 + r * .12})`; ctx.fillRect(6, 16 + r * 6, 28 + hash(r, 3) * 30, 2.5); }
+    ctx.fillStyle = "#0d1b2c"; ctx.fillRect(3, 33, 66, 8);
+    ctx.font = `600 6px "Noto Sans JP", sans-serif`; ctx.fillStyle = "#ffd27a";
+    const msg = "今週の Copilot・AI ニュースをチェック中 ▶ ", tw = ctx.measureText(msg).width, off = (time * 14) % tw;
+    ctx.fillText(msg + msg, 5 - off, 34.5);
+    ctx.restore();
+  });
+  /* ゲームのテレビ */
+  onWall("R", 11.2, 66, () => {
+    rrect(0, 0, 52, 32, 3); ctx.fillStyle = sh("#1b1a22"); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.rect(2.5, 2.5, 47, 27); ctx.clip();
+    ctx.fillStyle = "#14123a"; ctx.fillRect(2.5, 2.5, 47, 27);
+    for(let q = 0; q < 14; q++){ const x = (hash(q, 1) * 47 - time * (6 + q % 3 * 4)) % 47; ctx.fillStyle = q % 3 ? "#9d8bff" : "#ffd27a"; ctx.fillRect(2.5 + (x + 47) % 47, 3 + hash(q, 2) * 25, 1.6, 1.6); }
+    const yy = 15 + Math.sin(time * 2) * 6;
+    ctx.fillStyle = "#7fd3ff"; ctx.beginPath(); ctx.moveTo(10, yy); ctx.lineTo(4, yy - 3); ctx.lineTo(4, yy + 3); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+  /* 事例ファイルの上の掲示 */
+  onWall("L", 2.95, 90, () => {
+    rrect(0, 0, 58, 22, 2); ctx.fillStyle = sh("#ffffff"); ctx.fill();
+    ctx.font = `700 7px "JetBrains Mono", monospace`; ctx.fillStyle = sh("#b04a72"); ctx.textBaseline = "top"; ctx.fillText("CASE FILES", 5, 4);
+    ctx.font = `600 6px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#7a6f62"); ctx.fillText("活用事例の棚", 5, 13);
+  });
+  /* ホワイトボード（今週の予定は STAFF から自動で書く） */
+  onWall("L", 6.45, 86, () => {
+    rrect(0, 0, 86, 56, 2); ctx.fillStyle = sh("#c9ccd2"); ctx.fill();
+    ctx.fillStyle = sh("#fbfbfa"); ctx.fillRect(2.5, 2.5, 81, 51);
+    ctx.font = `700 7px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#2b6ccf"); ctx.textBaseline = "top"; ctx.fillText("今週の予定", 6, 5);
+    ctx.font = `600 6px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#3b3530");
+    BOARD_LINES.forEach((ln, k) => ctx.fillText(ln, 6, 15 + k * 7.4));
+    STAFF.slice(0, 4).forEach((s, k) => { ctx.fillStyle = sh(shade(s.color, .55)); ctx.fillRect(73, 6 + k * 11, 8, 8); });
+    ctx.fillStyle = sh("#9aa0a8"); ctx.fillRect(10, 56, 40, 3);
+  });
+  /* 時計（いまの時刻をさす） */
+  onWall("L", 7.6, 92, () => {
+    ellipse(8, 8, 9, 9, sh("#5b534a")); ellipse(8, 8, 7.6, 7.6, sh("#ffffff"));
+    const h = (simT % 1440) / 60, a1 = (h % 12) / 12 * Math.PI * 2 - Math.PI / 2, a2 = (simT % 60) / 60 * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = sh("#2a2420"); ctx.lineCap = "round";
+    ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(8, 8); ctx.lineTo(8 + Math.cos(a1) * 4, 8 + Math.sin(a1) * 4); ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 8); ctx.lineTo(8 + Math.cos(a2) * 6, 8 + Math.sin(a2) * 6); ctx.stroke();
+    ctx.lineCap = "butt";
+  });
+  /* カフェのメニュー */
+  onWall("L", 11.3, 88, () => {
+    rrect(0, 0, 70, 30, 3); ctx.fillStyle = sh("#3a2f28"); ctx.fill();
+    ctx.font = `700 8px "JetBrains Mono", monospace`; ctx.fillStyle = sh("#ffd9a8"); ctx.textBaseline = "top"; ctx.fillText("CAFE", 6, 4);
+    ctx.font = `600 6px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#f4ede3");
+    ctx.fillText("本日のおやつ", 6, 14); ctx.fillText("チョコケーキ ☆", 6, 21);
+  });
 }
-function drawBuilding(b, time){
-  const { i, j, w, d, h } = b;
-  poly([[i + w, j, 0], [i + w, j + d, 0], [i + w, j + d, h], [i + w, j, h]], sh(SC.wallR));
-  poly([[i, j + d, 0], [i + w, j + d, 0], [i + w, j + d, h], [i, j + d, h]], sh(SC.wallL));
-  /* 窓：夜は一部に明かりがつく */
-  const lit = nightT > .15;
-  const cafe = b === PLACES.cafe;
-  const fs = cafe ? 9 : Math.min(10.5, (w * HW * 1.5) / (b.sign.length * .62 + 1));
-  const signLow = h - 4 - fs;
-  for(const side of ["L", "R"]){
-    const len = side === "L" ? w : d;
-    const cols = Math.max(2, Math.round(len * 2));
-    for(let z = cafe ? 6 : 14; z + 10 <= (cafe ? 16 : signLow - 4); z += 19){
-      for(let c = 0; c < cols; c++){
-        const u0 = (c + .28) * len / cols, u1 = (c + .72) * len / cols;
-        if(b.door && b.face === side && z < 30){
-          const du = side === "L" ? b.door[0] - i : (j + d) - b.door[1] - 1;
-          if(u1 > du && u0 < du + 1) continue;
+const BOARD_LINES = (() => {
+  const daily = STAFF.filter(s => s.days.length === 7).map(s => s.short);
+  const lines = daily.length ? [`毎朝  ${daily.join("・")}`] : [];
+  WD.forEach((d, k) => {
+    const who = STAFF.filter(s => s.days.length && s.days.length < 7 && s.days.some(x => monIdx(x) === k)).map(s => s.short);
+    if(who.length) lines.push(`${d}  ${who.join("・")}`);
+  });
+  return lines.slice(0, 5);
+})();
+
+/* ── 家具 ── */
+const BOOK = ["#c0504d", "#4f81bd", "#9bbb59", "#8064a2", "#f79646", "#2c4d75", "#e6b84d", "#3f8f86"];
+function drawFurn(o, time){
+  switch(o.t){
+    case "bookshelf": {
+      box(o.i, o.j, o.w, o.d, o.h, sh(SC.woodTop), sh(SC.woodL), sh(SC.woodR));
+      for(let r = 0; r < 4; r++){
+        const z0 = 5 + r * 16;
+        faceL(o, .04, o.w - .04, z0, z0 + 14, sh(shade(SC.woodR, -.25)));
+        let u = .06;
+        for(let q = 0; u < o.w - .1; q++){
+          const bw = .05 + hash(o.seed * 13 + r, q) * .04, bh = 9 + hash(q, r + o.seed) * 4;
+          if(hash(q + 5, r * 3 + o.seed) > .12) faceL(o, u, u + bw, z0, z0 + bh, sh(BOOK[(q + r * 3 + o.seed) % BOOK.length]));
+          u += bw + .012;
         }
-        const on = lit && hash(i * 31 + c + (side === "L" ? 0 : 99), z) > .38;
-        faceQuad(b, side, u0, u1, z, z + 10, on ? "#ffd27a" : sh(SC.glass));
       }
+      break;
+    }
+    case "cabinet": {
+      box(o.i, o.j, o.w, o.d, o.h, sh("#c3ccd6"), sh("#aeb8c4"), sh("#b7c1cc"));
+      for(let r = 0; r < 3; r++){ faceR(o, .06, o.d - .06, 4 + r * 14, 5 + r * 14, sh("#8e99a6")); faceR(o, o.d / 2 - .12, o.d / 2 + .12, 11 + r * 14, 13 + r * 14, sh("#6d7885")); }
+      /* 上にファイル */
+      ["#e0457b", "#7b61ff", "#2f8f6b"].forEach((c, k) => box(o.i + .08, o.j + .1 + k * .14, .3, .1, 12, sh(shade(c, .2)), sh(c), sh(shade(c, -.15)), o.h, false));
+      break;
+    }
+    case "tvstand": {
+      box(o.i, o.j, o.w, o.d, o.h, sh(SC.woodTop), sh(SC.woodL), sh(SC.woodR));
+      box(o.i + .7, o.j + .1, .4, .25, 4, sh("#f2f2f5"), sh("#d4d4da"), sh("#c4c4cc"), o.h, false);
+      break;
+    }
+    case "counter": {
+      box(o.i, o.j, o.w, o.d, o.h, sh("#f0ebe4"), sh(SC.woodL), sh(SC.woodR));
+      for(let k = 0; k < 3; k++) faceR(o, .1 + k * .95, .9 + k * .95, 6, 24, sh(shade(SC.woodR, -.08)));
+      /* コーヒーマシン・ケーキ・おかし */
+      box(o.i + .12, o.j + .2, .4, .45, 20, sh("#4a4048"), sh("#3a3238"), sh("#2f292e"), o.h, false);
+      const [kx, ky] = P(o.i + .33, o.j + 1.5, o.h);
+      ellipse(kx, ky, 9, 4.5, sh("#ffffff")); ctx.fillStyle = sh("#6b3f2a"); rrect(kx - 6, ky - 7, 12, 7, 2); ctx.fill();
+      ctx.fillStyle = sh("#f3e6d8"); ctx.fillRect(kx - 6, ky - 7, 12, 1.6); ellipse(kx, ky - 8, 1.6, 1.6, sh("#e23b3b"));
+      ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(kx, ky - 6, 10, 9, 0, Math.PI, 0); ctx.stroke();
+      const [jx, jy] = P(o.i + .33, o.j + 2.45, o.h);
+      ctx.fillStyle = "rgba(230,240,245,.75)"; rrect(jx - 5, jy - 12, 10, 12, 3); ctx.fill();
+      ["#e0457b", "#ffd27a", "#7b61ff", "#2f8f6b"].forEach((c, k) => ellipse(jx - 2.5 + (k % 2) * 5, jy - 3 - Math.floor(k / 2) * 4, 1.8, 1.8, c));
+      break;
+    }
+    case "meeting": {
+      const [x, y] = P(o.ci, o.cj);
+      ellipse(x + 3, y + 2, o.r * HW * 1.3, o.r * HH * 1.3, SC.shadow);
+      ctx.fillStyle = sh(SC.metalD); ctx.fillRect(x - 2, y - 13, 4, 13);
+      ellipse(x, y - 12, o.r * HW * 1.42, o.r * HH * 1.42, sh(SC.woodR));
+      ellipse(x, y - 14, o.r * HW * 1.42, o.r * HH * 1.42, sh(SC.woodTop));
+      ctx.fillStyle = sh(SC.paper); ctx.save(); ctx.translate(x - 10, y - 16); ctx.transform(1, .5, -1, .5, 0, 0); ctx.fillRect(0, 0, 9, 12); ctx.restore();
+      ellipse(x + 10, y - 16, 3, 1.6, sh("#ffffff"));
+      break;
+    }
+    case "cafetable": {
+      const [x, y] = P(o.ci, o.cj);
+      ellipse(x + 2, y + 1, 10, 5, SC.shadow);
+      ctx.fillStyle = sh(SC.metalD); ctx.fillRect(x - 1.5, y - 22, 3, 22);
+      ellipse(x, y - 22, 13, 6.5, sh("#f0ebe4"));
+      ellipse(x - 3, y - 24, 2.6, 1.5, sh("#ffffff")); ellipse(x + 4, y - 23, 2.6, 1.5, sh("#ffffff"));
+      break;
+    }
+    case "reception": {
+      box(o.i, o.j, o.w, o.d, o.h, sh("#f7f4ef"), sh("#ffffff"), sh("#ece7df"));
+      faceL(o, 0, o.w, 14, 17, sh("#e6622a"));
+      ctx.save(); const [x, y] = P(o.i + .18, o.j + o.d, 11); ctx.translate(x, y); ctx.transform(1, .5, 0, 1, 0, 0);
+      ctx.font = `700 7px "Noto Sans JP", sans-serif`; ctx.fillStyle = sh("#6b6157"); ctx.textBaseline = "top"; ctx.fillText("受付", 0, 0); ctx.restore();
+      const [bx, by] = P(o.i + .7, o.j + .3, o.h);
+      ellipse(bx, by, 3.5, 1.8, sh("#b48a2e")); ctx.beginPath(); ctx.arc(bx, by - 1, 3, Math.PI, 0); ctx.fillStyle = sh("#e0b44a"); ctx.fill();
+      break;
+    }
+    case "outbox": {
+      box(o.i, o.j, o.w, o.d, o.h, sh(SC.woodTop), sh(SC.woodL), sh(SC.woodR));
+      ctx.save(); const [x, y] = P(o.i + .1, o.j + o.d, 13); ctx.translate(x, y); ctx.transform(1, .5, 0, 1, 0, 0);
+      ctx.font = `700 6.5px "JetBrains Mono", monospace`; ctx.fillStyle = sh("#fff8ee"); ctx.textBaseline = "top"; ctx.fillText("OUT", 0, 0); ctx.restore();
+      /* 届いた荷物（今週ぶん。早送りでは、その時間までに終わったシフトの数） */
+      const n = Math.min(10, parcels);
+      for(let k = 0; k < n; k++){
+        const layer = Math.floor(k / 4), q = k % 4, pi = o.i + .1 + (q % 2) * .32, pj = o.j + .08 + Math.floor(q / 2) * .32, z = o.h + layer * 7;
+        box(pi, pj, .28, .28, 7, sh("#e3c08e"), sh("#c99d62"), sh("#b68b52"), z, false);
+        poly([[pi + .12, pj, z + 7], [pi + .16, pj, z + 7], [pi + .16, pj + .28, z + 7], [pi + .12, pj + .28, z + 7]], sh("#f6e5c8"));
+      }
+      break;
+    }
+    case "gameshelf": {
+      box(o.i, o.j, o.w, o.d, o.h, sh(SC.woodTop), sh(SC.woodL), sh(SC.woodR));
+      for(let r = 0; r < 3; r++){
+        const z0 = 4 + r * 14;
+        faceR(o, .05, o.d - .05, z0, z0 + 12, sh(shade(SC.woodR, -.28)));
+        for(let q = 0; q < 9; q++) if(hash(q, r + 9) > .2) faceR(o, .1 + q * .19, .25 + q * .19, z0, z0 + 10, sh(["#e6622a", "#7b61ff", "#2f8f6b", "#e0457b", "#1f7ae0", "#f0b445"][(q + r * 2) % 6]));
+      }
+      break;
+    }
+    case "plant": {
+      const [x, y] = P(o.ci, o.cj);
+      ellipse(x + 3, y + 1, 10, 4.5, SC.shadow);
+      ctx.fillStyle = sh(SC.pot); rrect(x - 6, y - 11, 12, 11, 2); ctx.fill();
+      ctx.fillStyle = sh(shade(SC.pot, -.15)); ctx.fillRect(x - 6, y - 11, 12, 2.5);
+      const L = SC.leaf[o.k];
+      if(o.k === 2){ ellipse(x, y - 26, 8, 16, sh(L)); ellipse(x - 2, y - 30, 3.5, 8, sh(shade(L, .2))); }
+      else{ ellipse(x - 5, y - 18, 7, 6, sh(L)); ellipse(x + 5, y - 19, 7, 6, sh(shade(L, -.08))); ellipse(x, y - 25, 8, 7, sh(shade(L, .12))); }
+      break;
+    }
+    case "desk": {
+      box(o.i, o.j, o.w, o.d, o.h, sh(SC.woodTop), sh(SC.woodL), sh(SC.woodR));
+      /* ノートPC：画面の裏（シール付き）がこちらを向く */
+      const z = o.h, bi = o.i + .24, bj = o.j + .05;
+      poly([[bi, bj, z], [bi + .42, bj, z], [bi + .42, bj + .26, z], [bi, bj + .26, z]], sh(SC.metal));
+      poly([[bi, bj + .26, z], [bi + .42, bj + .26, z], [bi + .42, bj + .26, z + 12], [bi, bj + .26, z + 12]], sh(shade(SC.metal, -.12)));
+      poly([[bi + .17, bj + .26, z + 4], [bi + .25, bj + .26, z + 4], [bi + .25, bj + .26, z + 8], [bi + .17, bj + .26, z + 8]], sh(o.s.color));
+      const ch = chars[o.s.idx];
+      if(ch && ch.seated && !ch.path.length && nightT > .1){
+        const [gx, gy] = P(bi + .21, bj + .1, z + 8);
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 22); g.addColorStop(0, "rgba(160,200,255,.4)"); g.addColorStop(1, "rgba(160,200,255,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 22, 0, Math.PI * 2); ctx.fill();
+      }
+      /* マグカップ（社員の色） */
+      const [mx, my] = P(o.i + .82, o.j + .36, z);
+      ctx.fillStyle = sh(o.s.color); rrect(mx - 2.6, my - 6, 5.2, 6, 1.5); ctx.fill(); ellipse(mx, my - 6, 2.6, 1.2, sh(shade(o.s.color, -.35)));
+      /* 書類 */
+      ctx.fillStyle = sh(SC.paper); ctx.save(); const [px, py] = P(o.i + .07, o.j + .1, z); ctx.translate(px, py); ctx.transform(1, .5, -1, .5, 0, 0); ctx.fillRect(0, 0, 6, 8); ctx.restore();
+      break;
+    }
+    case "chair": {
+      const [x, y] = P(o.ci, o.cj + .28);
+      ellipse(x, y, 6, 3, SC.shadow);
+      ctx.strokeStyle = sh(SC.metalD); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 8); ctx.stroke();
+      ellipse(x, y - 9, 7, 3.4, sh("#3c3f49"));
+      poly([[o.ci - .22, o.cj + .05, 10], [o.ci + .22, o.cj + .05, 10], [o.ci + .22, o.cj + .05, 27], [o.ci - .22, o.cj + .05, 27]], sh("#454956"));
+      poly([[o.ci - .18, o.cj + .06, 20], [o.ci + .18, o.cj + .06, 20], [o.ci + .18, o.cj + .06, 25], [o.ci - .18, o.cj + .06, 25]], sh(o.s.color));
+      break;
     }
   }
-  /* 入口 */
-  if(b.door){
-    const du = b.face === "L" ? b.door[0] - i : (j + d) - b.door[1] - 1;
-    faceQuad(b, b.face, du + .22, du + .78, 0, 19, sh(SC.door));
-    faceQuad(b, b.face, du + .14, du + .86, 19, 23, sh(b.roof));
-  }
-  /* カフェの日よけ */
-  if(b === PLACES.cafe){
-    for(let k = 0; k < 6; k++) faceQuad(b, "L", k * w / 6, (k + 1) * w / 6, 19, 25, k % 2 ? sh("#ffffff") : sh(b.roof));
-  }
-  /* 屋上 */
-  poly([[i, j, h], [i + w, j, h], [i + w, j + d, h], [i, j + d, h]], sh(b.roof));
-  poly([[i + .12, j + .12, h], [i + w - .12, j + .12, h], [i + w - .12, j + d - .12, h], [i + .12, j + d - .12, h]], sh(shade(b.roof, -.12)));
-  /* 縦のふち */
-  ctx.strokeStyle = SC.edge; ctx.lineWidth = 1;
-  for(const [a, c] of [[[i + w, j + d], [i + w, j + d]], [[i, j + d], [i, j + d]], [[i + w, j], [i + w, j]]]){
-    const p0 = P(a[0], a[1], 0), p1 = P(c[0], c[1], h);
-    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
-  }
-  /* 看板（手前左の面に、斜めに文字を書く） */
-  const [sx, sy] = P(i + .25, j + d, h - 4);
-  ctx.save(); ctx.translate(sx, sy); ctx.transform(1, .5, 0, 1, 0, 0);
-  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.fillStyle = sh(shade(b.roof, -.25)); ctx.textBaseline = "top";
-  ctx.fillText(b.sign, 0, 0);
-  ctx.restore();
-  /* 建物ごとの飾り */
-  if(b === PLACES.hq){
-    const [fx, fy] = P(i + w - .5, j + .5, h);
-    ctx.strokeStyle = sh("#5d544a"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 30); ctx.stroke();
-    const wv = Math.sin(time * 4) * 2;
-    ctx.fillStyle = sh("#e6622a"); ctx.beginPath(); ctx.moveTo(fx, fy - 30); ctx.quadraticCurveTo(fx + 9, fy - 28 + wv, fx + 17, fy - 26); ctx.lineTo(fx, fy - 20); ctx.closePath(); ctx.fill();
-  }
-  if(b === PLACES.news){
-    const [ax, ay] = P(i + 1.5, j + 1.5, h);
-    ctx.strokeStyle = sh("#5d6676"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, ay - 26); ctx.stroke();
-    ellipse(ax, ay - 27, 2.4, 2.4, Math.sin(time * 3) > 0 ? "#ff4d4d" : sh("#7a2a2a"));
-  }
-  if(b === PLACES.lab){
-    const [cx, cy] = P(i + 1.5, j + 1.5, h);
-    ctx.beginPath(); ctx.ellipse(cx, cy, 18, 9, 0, Math.PI, 0); ctx.fillStyle = sh("#ddd7ff"); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx, cy - 1, 18, 17, 0, Math.PI, 0); ctx.fillStyle = sh("#cfc6ff"); ctx.fill();
-    ctx.strokeStyle = sh("#8f80e8"); ctx.lineWidth = 1; ctx.stroke();
-  }
 }
-function shade(hex, k){
-  const c = rgb(hex).map(v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))));
-  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
-}
-
-/* ── 木と小物 ── */
-function drawTree(t){
-  const [x, y] = P(t.i + .5, t.j + .5);
-  ellipse(x + 4, y + 2, 13, 5.5, SC.shadow);
-  ctx.fillStyle = sh(SC.trunk); ctx.fillRect(x - 2, y - 14, 4, 14);
-  if(t.k === 2){
-    ctx.fillStyle = sh("#6f9e78");
-    ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + 11, y - 12); ctx.lineTo(x - 11, y - 12); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = sh("#86b48d");
-    ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x - 11, y - 12); ctx.lineTo(x - 3, y - 12); ctx.closePath(); ctx.fill();
-    /* 12月なので、ちょっとだけ雪 */
-    if(isDecember){ ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + 4, y - 33); ctx.lineTo(x - 4, y - 33); ctx.closePath(); ctx.fill(); }
-  }else{
-    ellipse(x, y - 22, 12, 11, sh(SC.leaf[t.k]));
-    ellipse(x - 4, y - 26, 6.5, 5.5, sh(shade(SC.leaf[t.k], .18)));
-  }
-}
-function drawDecor(o, time){
-  const [x, y] = P(o.i + .5, o.j + .5);
-  if(o.kind === "bench"){
-    poly([[o.i + .2, o.j + .35, 7], [o.i + .8, o.j + .35, 7], [o.i + .8, o.j + .65, 7], [o.i + .2, o.j + .65, 7]], sh("#b98a5e"));
-    poly([[o.i + .2, o.j + .65, 0], [o.i + .8, o.j + .65, 0], [o.i + .8, o.j + .65, 7], [o.i + .2, o.j + .65, 7]], sh("#946a45"));
-  }else if(o.kind === "table"){
-    ellipse(x + 3, y + 2, 10, 4, SC.shadow);
-    ctx.strokeStyle = sh("#6b5d50"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 24); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 15, y - 20); ctx.quadraticCurveTo(x, y - 33, x + 15, y - 20); ctx.closePath(); ctx.fillStyle = sh(o.c); ctx.fill();
-    ellipse(x, y - 8, 7, 3, sh("#ffffff"));
-  }else if(o.kind === "lamp"){
-    ctx.strokeStyle = sh("#4f4a44"); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 30); ctx.stroke();
-    if(nightT > .15){ const g = ctx.createRadialGradient(x, y - 31, 0, x, y - 31, 26); g.addColorStop(0, "rgba(255,214,130,.55)"); g.addColorStop(1, "rgba(255,214,130,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 31, 26, 0, Math.PI * 2); ctx.fill(); }
-    ellipse(x, y - 31, 3.2, 3.2, nightT > .15 ? "#ffe2a0" : sh("#f3efe6"));
-  }else if(o.kind === "fountain"){
-    const [fx, fy] = P(o.i, o.j);
-    ellipse(fx, fy, 20, 10, sh("#d8d0c3"));
-    ellipse(fx, fy - 1, 16, 7.5, sh(SC.water));
-    ctx.strokeStyle = sh("#ffffff"); ctx.globalAlpha = .7; ctx.lineWidth = 1.3;
-    for(let k = 0; k < 3; k++){ const a = time * 2 + k * 2.1, r = 4 + ((time * 6 + k * 3) % 9); ctx.beginPath(); ctx.ellipse(fx, fy - 1, r, r / 2, 0, 0, Math.PI * 2); ctx.stroke(); }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = sh("#c9c0b2"); ctx.fillRect(fx - 2, fy - 12, 4, 11);
-    ellipse(fx, fy - 13, 4, 2, sh("#e7e0d5"));
-  }
+function furnExtent(o){
+  if(o.t === "meeting") return [o.ci - o.r, o.ci + o.r, o.cj - o.r, o.cj + o.r];
+  if(o.t === "cafetable") return [o.ci - .3, o.ci + .3, o.cj - .3, o.cj + .3];
+  if(o.t === "plant") return [o.ci - .25, o.ci + .25, o.cj - .25, o.cj + .25];
+  if(o.t === "chair") return [o.ci - .24, o.ci + .24, o.cj - .02, o.cj + .1];
+  return [o.i, o.i + o.w, o.j, o.j + o.d];
 }
 
 /* =========================================================
-   4. 社員たち（歩く・働く・休む）
+   4. 社員たち（歩く・働く・休む・帰る）
    ========================================================= */
-let sleepers = 0;
-const isDecember = jstParts(new Date()).m === 12;
+let parcels = 0, present = 0;
 const chars = STAFF.map((s, k) => {
-  const ang = k / STAFF.length * Math.PI * 2;
-  return { s, x:0, y:0, path:[], goal:null, goalKey:"", stay:0, moving:false, walkT:Math.random() * 6, face:1,
-           hidden:false, bubble:null, prevK:null, deliver:false, order:null, sparks:[],
-           ox:Math.cos(ang) * .24, oy:Math.sin(ang) * .24 };
+  const a = k / STAFF.length * Math.PI * 2;
+  return { s, idx:k, x:OUTSIDE[0], y:OUTSIDE[1], path:[], goalKey:"", stay:0, moving:false, walkT:Math.random() * 6, face:1,
+           hidden:true, seated:false, back:false, front:false, bubble:null, prevK:null, deliver:false, visit:null, sparks:[], tgt:null,
+           ox:Math.cos(a) * .16, oy:Math.sin(a) * .16, area:"" };
 });
-function placeAt(c, tile){ c.x = tile[0] + .5 + c.ox; c.y = tile[1] + .5 + c.oy; c.path = []; c.moving = false; }
-const tileOf = c => [Math.max(0, Math.min(N - 1, Math.floor(c.x))), Math.max(0, Math.min(N - 1, Math.floor(c.y)))];
+const charOf = s => chars[s.idx];
 function say(c, text, sec = 3.5){ c.bubble = { text, until:performance.now() + sec * 1000 }; }
+const tileOf = c => [Math.max(0, Math.min(NI - 1, Math.floor(c.x))), Math.max(0, Math.min(NJ - 1, Math.floor(c.y)))];
 
-function goTo(c, tile, key){
-  c.goalKey = key; c.goal = tile; c.stay = 0;
+/* 行き先（場所の名前 → 立つマスと位置・向き） */
+function targetFor(c, where){
+  if(where === "desk"){ const [i, j] = c.s.seat; return { tile:[i, j], pos:[i + .5, j + .76], seat:true }; }
+  if(where === "home") return { tile:ENTRY, pos:OUTSIDE, home:true };
+  const z = ZONES[where];
+  const sp = where === "meeting" || where === "reception" ? z.spots[c.idx % z.spots.length] : pick(z.spots);
+  const pos = sp.length > 2 ? [sp[2], sp[3]] : [sp[0] + .5 + c.ox, sp[1] + .5 + c.oy];
+  return { tile:[sp[0], sp[1]], pos, back:!!z.back, faceTo:z.face, front:where === "meeting" || where === "cafe" || where === "reception" };
+}
+function goTo(c, where, key){
+  const t = targetFor(c, where);
+  c.goalKey = key; c.area = where; c.stay = 0; c.seated = false; c.back = false; c.front = false; c.tgt = t;
+  if(c.hidden){ c.hidden = false; c.x = OUTSIDE[0]; c.y = OUTSIDE[1]; }
   let from = tileOf(c);
-  if(c.hidden){ c.hidden = false; placeAt(c, PLACES.dorm.door); from = PLACES.dorm.door; }
   if(!walkable(from[0], from[1])) from = nearestWalkable(from);
-  const path = findPath(from, tile).map(([i, j]) => [i + .5, j + .5]);
-  if(path.length) path[path.length - 1] = [tile[0] + .5 + c.ox, tile[1] + .5 + c.oy];
-  else path.push([tile[0] + .5 + c.ox, tile[1] + .5 + c.oy]);
+  const path = findPath(from, t.tile).map(([i, j]) => [i + .5, j + .5]);
+  if(c.x > NI) path.unshift([ENTRY[0] + .5, ENTRY[1] + .5]);
+  if(t.home){ path.push([ENTRY[0] + .5, ENTRY[1] + .5]); path.push(OUTSIDE); }
+  else{ if(path.length) path[path.length - 1] = t.pos; else path.push(t.pos); }
   c.path = path;
 }
 function nearestWalkable([i, j]){
-  for(let r = 1; r < 4; r++) for(let di = -r; di <= r; di++) for(let dj = -r; dj <= r; dj++){ if(walkable(i + di, j + dj)) return [i + di, j + dj]; }
-  return [4, 4];
+  for(let r = 1; r < 4; r++) for(let di = -r; di <= r; di++) for(let dj = -r; dj <= r; dj++) if(walkable(i + di, j + dj)) return [i + di, j + dj];
+  return ENTRY;
 }
+function placeAt(c, where, key){
+  const t = targetFor(c, where);
+  c.goalKey = key; c.area = where; c.tgt = t; c.path = []; c.moving = false;
+  c.x = t.pos[0]; c.y = t.pos[1]; c.hidden = !!t.home;
+  c.seated = !!t.seat; c.back = !!t.back; c.front = !!t.front;
+  if(t.faceTo) c.face = t.faceTo;
+}
+const IDLE_SAY = {
+  desk:["ネタ帳を見直し中", "次のシフトは…", "メールを整理中", "資料を読んでるところ"],
+  cafe:["ひと休み中", "コーヒーおいしい", "チョコケーキ半分こしよ", "次の仕事まで充電"],
+  window:["いい天気", "外は寒そう", "ちょっと休けい"],
+  meeting:["雑談中", "来週どうする？", "いいアイデアある？"],
+};
 function pickIdle(c, st){
-  const r = Math.random();
-  const done = st.k === "done";
-  const area = done ? (r < .6 ? "cafe" : r < .85 ? "park" : "plaza") : (r < .38 ? "cafe" : r < .7 ? "park" : "plaza");
-  const spot = IDLE[area].tiles[Math.floor(Math.random() * IDLE[area].tiles.length)];
-  goTo(c, spot, "idle:" + area);
-  c.idleArea = area;
-  c.stay = 7 + Math.random() * 12;
+  const r = Math.random(), done = st.k === "done";
+  const where = done ? (r < .45 ? "cafe" : r < .7 ? "desk" : r < .85 ? "window" : "meeting")
+                     : (r < .45 ? "desk" : r < .7 ? "cafe" : r < .85 ? "window" : "meeting");
+  goTo(c, where, "idle:" + where);
+  c.stay = 8 + Math.random() * 14;
 }
-
-/* 1週間の早送りで大きく時間が飛んだときは、全員をその時間の居場所に置きなおす */
+/* 早送りで大きく時間が飛んだときは、全員をその時間の居場所に置きなおす */
 function resetPositions(t){
   chars.forEach(c => {
     const st = statusAt(c.s, t);
-    c.prevK = st.k; c.deliver = false; c.bubble = null; c.order = null; c.sparks = [];
+    c.prevK = st.k; c.deliver = false; c.bubble = null; c.visit = null; c.sparks = []; c.st = st;
     if(st.k === "work"){
       const idx = Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length));
-      placeAt(c, PLACES[c.s.route[idx].at].door); c.goalKey = "work" + idx; c.hidden = false;
-    }else if(isSleepTime(t)){
-      placeAt(c, PLACES.dorm.door); c.goalKey = "sleep"; c.hidden = true;
-    }else{
-      const area = ["cafe", "park", "plaza"][Math.floor(Math.random() * 3)];
-      const spot = IDLE[area].tiles[Math.floor(Math.random() * IDLE[area].tiles.length)];
-      placeAt(c, spot); c.goalKey = "idle:" + area; c.idleArea = area; c.stay = 3 + Math.random() * 10; c.hidden = false;
+      placeAt(c, c.s.route[idx].at, "work" + idx);
+    }else if(isHomeTime(t)) placeAt(c, "home", "home");
+    else{
+      const where = pick(["desk", "desk", "cafe", "window", "meeting"]);
+      placeAt(c, where, "idle:" + where); c.stay = 3 + Math.random() * 10;
     }
   });
 }
-
 function updateChars(dt, t, nowMs){
-  const night = isSleepTime(t);
-  sleepers = 0;
+  const home = isHomeTime(t);
+  present = 0;
   for(const c of chars){
     const st = statusAt(c.s, t);
     c.st = st;
-    /* 出勤・納品のお知らせ */
     if(c.prevK !== null && c.prevK !== st.k){
-      if(st.k === "work") ticker(`${wmLabel(t)}　${c.s.name}が出勤しました（${c.s.role}）`, c.s);
+      if(st.k === "work") ticker(`${wmLabel(t)}　${c.s.name}が仕事を始めました（${c.s.role}）`, c.s);
       if(c.prevK === "work" && st.k === "done") c.deliver = true;
     }
     c.prevK = st.k;
 
     let want = null;
-    if(c.order && c.order.until > nowMs) want = { key:"order", tile:PLACES.hq.door };
+    if(c.visit && c.visit.until > nowMs) want = { key:"visit:" + c.visit.where, where:c.visit.where };
     else if(st.k === "work"){
       const idx = Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length));
-      want = { key:"work" + idx, tile:PLACES[c.s.route[idx].at].door };
-    }else if(c.deliver) want = { key:"deliver", tile:PLACES[c.s.route[c.s.route.length - 1].at].door };
-    else if(night) want = { key:"sleep", tile:PLACES.dorm.door };
+      want = { key:"work" + idx, where:c.s.route[idx].at };
+    }else if(c.deliver) want = { key:"deliver", where:c.s.deliver };
+    else if(home) want = { key:"home", where:"home" };
 
-    if(want){ if(c.goalKey !== want.key) goTo(c, want.tile, want.key); }
-    else if(!c.goalKey.startsWith("idle:") || (!c.path.length && (c.stay -= dt) <= 0)) pickIdle(c, st);
+    if(want){ if(c.goalKey !== want.key) goTo(c, want.where, want.key); }
+    else if(!c.goalKey.startsWith("idle:") || (!c.path.length && (c.stay -= dt) <= 0 && talk.s !== c.s)) pickIdle(c, st);
 
-    /* 歩く */
-    const speed = 2.1 * (mode === "week" ? 1.7 : 1);
+    const speed = 2 * (mode === "week" ? 1.6 : 1);
     c.moving = false;
     if(c.path.length){
       const [tx, ty] = c.path[0];
       const dx = tx - c.x, dy = ty - c.y, dist = Math.hypot(dx, dy), step = speed * dt;
       if(dist <= step){ c.x = tx; c.y = ty; c.path.shift(); }
       else{ c.x += dx / dist * step; c.y += dy / dist * step; c.moving = true; }
-      const sx = (dx - dy);
-      if(Math.abs(sx) > .01) c.face = sx > 0 ? 1 : -1;
+      if(Math.abs(dx - dy) > .01) c.face = dx - dy > 0 ? 1 : -1;
       c.walkT += dt;
-      if(!c.path.length) arrived(c, st, nowMs);
+      if(!c.path.length) arrived(c, st);
     }
-    if(c.goalKey === "sleep" && !c.path.length){ c.hidden = true; }
-    if(c.hidden) sleepers++;
+    if(!c.hidden) present++;
     c.sparks = c.sparks.filter(p => (p.life -= dt) > 0);
     c.sparks.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt; });
   }
 }
-function arrived(c, st, nowMs){
+function arrived(c, st){
+  const t = c.tgt || {};
+  c.seated = !!t.seat; c.back = !!t.back; c.front = !!t.front;
+  if(t.faceTo) c.face = t.faceTo;
+  if(t.home){ c.hidden = true; return; }
   if(c.goalKey === "deliver"){
     c.deliver = false;
-    say(c, "納品しました！", 4);
-    burst(c);
-    c.goalKey = "idle:plaza"; c.idleArea = "plaza"; c.stay = 4;
+    say(c, "納品しました！", 4); burst(c);
+    if(mode === "week") parcels++;
     ticker(`${wmLabel(simT)}　${c.s.name}が納品しました → ${CLIENTS.find(x => x.id === c.s.client).name}`, c.s);
-  }else if(c.goalKey === "order"){
-    say(c, "承りました！", 4); burst(c);
-  }else if(c.goalKey.startsWith("idle:") && Math.random() < .45){
-    const list = IDLE[c.idleArea].say;
-    let text = list[Math.floor(Math.random() * list.length)];
-    if(text === "次のシフトは…"){ const n = st.next || nextShift(c.s, simT); text = n ? `次は ${wmLabel(n.start)}〜` : "いつでも呼んでね"; }
+    c.goalKey = "idle:" + c.area; c.stay = 4;
+  }else if(c.goalKey === "visit:reception" && c.visit && c.visit.say){
+    say(c, c.visit.say, 4); burst(c);
+  }else if(c.goalKey.startsWith("idle:") && talk.s !== c.s && Math.random() < .4){
+    let text = pick(IDLE_SAY[c.area] || ["…"]);
+    if(text === "次のシフトは…"){ const n = nextShift(c.s, simT); text = n ? `次は ${wmLabel(n.start)}〜` : "いつでも呼んでね"; }
     say(c, text, 3.5);
   }
 }
@@ -978,27 +1228,36 @@ function burst(c){
     c.sparks.push({ x:0, y:-26, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 40, life:.9 + Math.random() * .5, c:k % 2 ? c.s.color : "#ffd27a" });
   }
 }
-
 function drawChar(c){
   const [x, y] = P(c.x, c.y);
   const sw = c.moving ? Math.sin(c.walkT * 11) : 0;
-  const bob = c.moving ? -Math.abs(sw) * 1.6 : 0;
-  if(c === selected){
+  const typing = c.seated && c.st && c.st.k === "work";
+  const bob = c.moving ? -Math.abs(sw) * 1.6 : typing ? (Math.sin(performance.now() / 70) > 0 ? -.7 : 0) : 0;
+  const low = c.seated ? 5 : 0;
+  if(c === selected && !c.seated){
     const k = (Math.sin(performance.now() / 260) + 1) / 2;
     ctx.strokeStyle = c.s.color; ctx.lineWidth = 2; ctx.globalAlpha = .5 + k * .5;
     ctx.beginPath(); ctx.ellipse(x, y, 12 + k * 3, 6 + k * 1.5, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
   }
-  ellipse(x, y, 7, 3.2, SC.shadow);
-  ctx.strokeStyle = sh("#3b3530"); ctx.lineWidth = 2.4; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(x - 2.4, y - 7); ctx.lineTo(x - 2.4 + sw * 2, y - 1); ctx.moveTo(x + 2.4, y - 7); ctx.lineTo(x + 2.4 - sw * 2, y - 1); ctx.stroke();
-  rrect(x - 6.5, y - 20 + bob, 13, 14, 5); ctx.fillStyle = sh(c.s.color); ctx.fill();
-  rrect(x - 6.5, y - 20 + bob, 13, 4, 2); ctx.fillStyle = sh(shade(c.s.color, .25)); ctx.fill();
-  ellipse(x, y - 25.5 + bob, 5.6, 5.6, sh(SC.skin));
-  ctx.beginPath(); ctx.arc(x, y - 26.5 + bob, 5.9, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fillStyle = sh(c.s.hair); ctx.fill();
-  ctx.fillStyle = sh("#2a2420");
-  ctx.fillRect(x + c.face * 1.2 - .7, y - 25.5 + bob, 1.4, 1.6);
-  ctx.fillRect(x + c.face * 3.6 - .7, y - 25.5 + bob, 1.4, 1.6);
-  ctx.lineCap = "butt";
+  if(!c.seated){
+    ellipse(x, y, 7, 3.2, SC.shadow);
+    ctx.strokeStyle = sh("#3b3530"); ctx.lineWidth = 2.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x - 2.4, y - 7); ctx.lineTo(x - 2.4 + sw * 2, y - 1); ctx.moveTo(x + 2.4, y - 7); ctx.lineTo(x + 2.4 - sw * 2, y - 1); ctx.stroke();
+    ctx.lineCap = "butt";
+  }
+  const by = y - 20 + bob + low;
+  rrect(x - 6.5, by, 13, 14, 5); ctx.fillStyle = sh(c.s.color); ctx.fill();
+  rrect(x - 6.5, by, 13, 4, 2); ctx.fillStyle = sh(shade(c.s.color, .25)); ctx.fill();
+  const hy = y - 25.5 + bob + low;
+  ellipse(x, hy, 5.6, 5.6, sh(SC.skin));
+  if(c.back && !c.moving){ ellipse(x, hy - .4, 5.9, 5.8, sh(c.s.hair)); }
+  else{
+    ctx.beginPath(); ctx.arc(x, hy - 1, 5.9, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fillStyle = sh(c.s.hair); ctx.fill();
+    ctx.fillStyle = sh("#2a2420");
+    const front = c.seated || c.front || (!c.moving && !(c.tgt && c.tgt.faceTo));
+    const e1 = front ? -2.2 : c.face * 1.2, e2 = front ? 2.2 : c.face * 3.6;
+    ctx.fillRect(x + e1 - .7, hy, 1.4, 1.6); ctx.fillRect(x + e2 - .7, hy, 1.4, 1.6);
+  }
   for(const p of c.sparks){ ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.fillStyle = p.c; ctx.fillRect(x + p.x - 1.5, y + p.y - 1.5, 3, 3); }
   ctx.globalAlpha = 1;
 }
@@ -1006,11 +1265,8 @@ function drawChar(c){
 /* ── 重なり順（奥から手前へ） ── */
 function drawObjects(time){
   const objs = [];
-  Object.values(PLACES).forEach(b => objs.push({ i0:b.i, i1:b.i + b.w, j0:b.j, j1:b.j + b.d, draw:() => drawBuilding(b, time) }));
-  TREES.forEach(t => objs.push({ i0:t.i + .2, i1:t.i + .8, j0:t.j + .2, j1:t.j + .8, draw:() => drawTree(t) }));
-  DECOR.forEach(o => { const i = o.kind === "fountain" ? o.i - .5 : o.i, j = o.kind === "fountain" ? o.j - .5 : o.j;
-    objs.push({ i0:i + .2, i1:i + .8, j0:j + .2, j1:j + .8, draw:() => drawDecor(o, time) }); });
-  chars.forEach(c => { if(!c.hidden) objs.push({ i0:c.x - .15, i1:c.x + .15, j0:c.y - .15, j1:c.y + .15, draw:() => drawChar(c) }); });
+  FURN.forEach(o => { const [i0, i1, j0, j1] = furnExtent(o); objs.push({ i0, i1, j0, j1, draw:() => drawFurn(o, time) }); });
+  chars.forEach(c => { if(!c.hidden) objs.push({ i0:c.x - .15, i1:c.x + .15, j0:c.y - .12, j1:c.y + .15, draw:() => drawChar(c) }); });
   const n = objs.length, state = new Uint8Array(n), out = [];
   const sum = o => o.i0 + o.i1 + o.j0 + o.j1;
   const before = (a, b) => {
@@ -1029,24 +1285,31 @@ function drawObjects(time){
   out.forEach(o => o.draw());
 }
 
-/* ── 画面の上に重ねる文字（建物の名札・社員の名札・ふきだし） ── */
-function label(x, y, title, sub, dot, strong){
-  ctx.font = `700 ${strong ? 12 : 11}px "Noto Sans JP", sans-serif`;
+/* ── 画面の上に重ねる文字（場所の名札・社員の名札・ふきだし） ── */
+let labelRects = [];
+function labelBox(x, y, title, sub, dot, strong, small){
+  const fs = small ? 10 : strong ? 12 : 11;
+  ctx.font = `700 ${fs}px "Noto Sans JP", sans-serif`;
   const tw = ctx.measureText(title).width;
-  ctx.font = `500 10px "Noto Sans JP", sans-serif`;
+  ctx.font = `500 9.5px "Noto Sans JP", sans-serif`;
   const sw = sub ? ctx.measureText(sub).width : 0;
-  const w = Math.max(tw, sw) + (dot ? 22 : 14), h = sub ? 32 : 20;
-  const lx = x - w / 2, ly = y - h - 6;
+  const w = Math.max(tw, sw) + (dot ? 21 : 13), h = sub ? 30 : (small ? 18 : 20);
+  return { x:x - w / 2, y:y - h - 6, w, h, fs };
+}
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h + 5 && b.y < a.y + a.h + 5;
+function label(x, y, title, sub, dot, strong, small){
+  const { x:lx, y:ly, w, h, fs } = labelBox(x, y, title, sub, dot, strong, small);
   ctx.shadowColor = "rgba(0,0,0,.16)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
   rrect(lx, ly, w, h, 7); ctx.fillStyle = SC.tag; ctx.fill();
   ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   ctx.strokeStyle = SC.tagLine; ctx.lineWidth = 1; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x - 4, ly + h); ctx.lineTo(x, ly + h + 5); ctx.lineTo(x + 4, ly + h); ctx.fillStyle = SC.tag; ctx.fill();
-  if(dot){ ctx.fillStyle = dot; rrect(lx + 7, ly + 6, 8, 8, 2); ctx.fill(); }
+  if(dot){ ctx.fillStyle = dot; rrect(lx + 7, ly + (small ? 5 : 6), 8, 8, 2); ctx.fill(); }
   ctx.fillStyle = SC.tagInk; ctx.textBaseline = "top";
-  ctx.font = `700 ${strong ? 12 : 11}px "Noto Sans JP", sans-serif`;
-  ctx.fillText(title, lx + (dot ? 19 : 7), ly + 4);
-  if(sub){ ctx.font = `500 10px "Noto Sans JP", sans-serif`; ctx.globalAlpha = .62; ctx.fillText(sub, lx + (dot ? 19 : 7), ly + 18); ctx.globalAlpha = 1; }
+  ctx.font = `700 ${fs}px "Noto Sans JP", sans-serif`;
+  ctx.fillText(title, lx + (dot ? 19 : 7), ly + (small ? 3 : 4));
+  if(sub){ ctx.font = `500 9.5px "Noto Sans JP", sans-serif`; ctx.globalAlpha = .62; ctx.fillText(sub, lx + (dot ? 19 : 7), ly + 17); ctx.globalAlpha = 1; }
+  return { x:lx, y:ly, w, h };
 }
 function bubble(x, y, text, color){
   ctx.font = `700 11px "Noto Sans JP", sans-serif`;
@@ -1054,51 +1317,55 @@ function bubble(x, y, text, color){
   rrect(lx, ly, w, h, 10); ctx.fillStyle = color; ctx.fill();
   ctx.beginPath(); ctx.moveTo(x - 5, ly + h - 1); ctx.lineTo(x, ly + h + 6); ctx.lineTo(x + 4, ly + h - 1); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(text, lx + 8, ly + h / 2 + .5);
-  return ly;
 }
 function drawOverlay(nowMs){
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const showSub = cam.s >= .62;
-  Object.values(PLACES).forEach(b => {
-    const [wx, wy] = P(b.i + b.w / 2, b.j + b.d / 2, b.h + (b === PLACES.hq || b === PLACES.news ? 26 : 4));
-    const [x, y] = toScreen(wx, wy);
-    label(x, y, b.name, showSub ? b.sub : "", sh(b.roof));
-  });
-  if(sleepers){
-    const [wx, wy] = P(PLACES.dorm.i + 2.4, PLACES.dorm.j + .6, PLACES.dorm.h);
-    const [x, y] = toScreen(wx, wy);
-    const k = (nowMs / 900) % 1;
-    ctx.font = `700 13px "JetBrains Mono", monospace`; ctx.fillStyle = SC.tagInk;
-    ctx.globalAlpha = 1 - k; ctx.fillText("z", x + 6 + k * 8, y - 40 - k * 16);
-    ctx.globalAlpha = .9; ctx.fillText(`Zzz ×${sleepers}`, x + 14, y - 30); ctx.globalAlpha = 1;
-  }
-  /* 社員の名札：重なったら上にずらす */
-  const tags = chars.filter(c => !c.hidden).map(c => { const [wx, wy] = P(c.x, c.y, 34); const [x, y] = toScreen(wx, wy); return { c, x, y }; })
+  const showSub = cam.s >= 1.3;
+  /* 社員の名札の位置：重なったら上にずらす */
+  const tags = chars.filter(c => !c.hidden).map(c => { const [wx, wy] = P(c.x, c.y, c.seated ? 29 : 34); const [x, y] = toScreen(wx, wy); return { c, x, y }; })
     .sort((a, b) => b.y - a.y);
   const placed = [];
   for(const t of tags){
-    const sel = t.c === selected;
-    const title = sel ? t.c.s.name : t.c.s.short;
-    ctx.font = `700 ${sel ? 12 : 11}px "Noto Sans JP", sans-serif`;
-    const w = ctx.measureText(title).width + 22, h = 20;
-    let y = t.y;
+    t.sel = t.c === selected;
+    t.title = t.sel ? t.c.s.name : t.c.s.short;
+    ctx.font = `700 ${t.sel ? 12 : 11}px "Noto Sans JP", sans-serif`;
+    const w = ctx.measureText(t.title).width + 22, h = 20;
     for(let guard = 0; guard < 6; guard++){
-      const hit = placed.find(p => Math.abs(p.x - t.x) < (p.w + w) / 2 && Math.abs(p.y - y) < h + 2);
-      if(!hit) break; y = hit.y - h - 3;
+      const hit = placed.find(p => Math.abs(p.x - t.x) < (p.w + w) / 2 && Math.abs(p.y - t.y) < h + 2);
+      if(!hit) break; t.y = hit.y - h - 3;
     }
-    placed.push({ x:t.x, y, w });
-    label(t.x, y, title, "", t.c.s.color, sel);
-    t.tagTop = y - h - 6;
-    /* ふきだし */
+    placed.push({ x:t.x, y:t.y, w });
+    t.box = labelBox(t.x, t.y, t.title, "", t.c.s.color, t.sel);
+  }
+  /* 場所の名札（社員の名札とかぶるときは出さない） */
+  labelRects = [];
+  Object.entries(ZONES).forEach(([id, z]) => {
+    if(!z.label) return;
+    const [wx, wy] = P(...z.label);
+    const [x, y] = toScreen(wx, wy);
+    const sub = id === "outbox" ? `今週 ${mode === "week" ? Math.min(parcels, 99) : (loaded ? weekCount : "–")} 件` : (showSub ? z.sub : "");
+    const r = labelBox(x, y, z.name, sub, null, false, true);
+    if(tags.some(t => overlap(r, t.box))) return;
+    label(x, y, z.name, sub, null, false, true);
+    labelRects.push({ id, ...r });
+  });
+  const bubbles = [];
+  for(const t of tags){
+    const h = 20, y = t.y;
+    label(t.x, y, t.title, "", t.c.s.color, t.sel);
+    const top = y - h - 6;
     let text = null;
     if(t.c.bubble && t.c.bubble.until > nowMs) text = t.c.bubble.text;
     else if(t.c.st && t.c.st.k === "work" && t.c.goalKey.startsWith("work")){
       const r = t.c.s.route[+t.c.goalKey.slice(4)];
-      text = t.c.path.length ? `→ ${PLACES[r.at].name}へ` : r.say + ".".repeat(1 + Math.floor(nowMs / 400) % 3);
-    }else if(t.c.goalKey === "order" && t.c.path.length) text = "→ 本社で発注を受けに";
-    if(text) bubble(t.x, t.tagTop, text, t.c.s.color);
+      text = t.c.path.length ? `→ ${placeName(r.at)}へ` : r.say + ".".repeat(1 + Math.floor(nowMs / 400) % 3);
+    }else if(t.c.goalKey === "deliver" && t.c.path.length) text = `→ ${ZONES[t.c.s.deliver].name}へ`;
+    else if(t.c.goalKey.startsWith("visit:") && t.c.path.length) text = t.c.visit && t.c.visit.where === "meeting" ? "→ 会議スペースへ" : "→ 受付へ";
+    if(text) bubbles.push([t.x, top, text, t.c.s.color]);
   }
+  bubbles.forEach(b => bubble(...b));
 }
+const placeName = at => at === "desk" ? "自分の席" : ZONES[at].name;
 
 /* =========================================================
    5. 時間（いま／1週間の早送り）
@@ -1111,7 +1378,6 @@ function advance(dt){
     simT = t; return;
   }
   if(!playing) return;
-  /* ふだんは1秒で1時間。だれかの出勤が近いと、ゆっくりにして仕事の様子を見せる */
   let rate = 60;
   const working = chars.filter(c => c.st && c.st.k === "work");
   if(working.length) rate = Math.min(...working.map(c => c.s.win / 13));
@@ -1119,11 +1385,12 @@ function advance(dt){
     let toNext = Infinity;
     STAFF.forEach(s => { const n = nextShift(s, simT); if(n) toNext = Math.min(toNext, n.d); });
     if(toNext < 60) rate = Math.max(.7, toNext * 1.3);
-    else if(isSleepTime(simT)) rate = 180;
+    else if(isHomeTime(simT)) rate = 180;
   }
   simT += rate * speedMul * dt;
-  if(simT >= WEEK){ simT -= WEEK; resetPositions(simT); }
+  if(simT >= WEEK){ simT -= WEEK; resetPositions(simT); parcels = 0; }
 }
+const endedBefore = t => STAFF.reduce((n, s) => n + s.shifts.filter(x => x.end <= t).length, 0);
 
 /* =========================================================
    6. 画面の部品（数字・名簿・くわしく・届け先）
@@ -1131,21 +1398,16 @@ function advance(dt){
 let selected = null, uiTick = 0, nightDismissed = false;
 const prevText = new Map();
 function setText(node, text){ if(prevText.get(node) !== text){ prevText.set(node, text); node.textContent = text; } }
-
-const STATUS_TEXT = {
-  work:   (c) => "稼働中",
-  before: (c) => `今日 ${fmtHM(c.st.shift.start)}〜`,
-  done:   (c) => "今日の仕事 完了",
-  off:    (c) => `次は ${wmLabel(c.st.next.start)}`,
-  oncall: (c) => "呼ばれたら動く",
-};
 function statusPill(c){
-  if(c.hidden) return ["sleep", "おやすみ中"];
-  return [c.st.k, STATUS_TEXT[c.st.k](c)];
+  if(c.hidden) return ["home", "退勤"];
+  const st = c.st;
+  if(st.k === "work") return ["work", "稼働中"];
+  if(st.k === "before") return ["before", `今日 ${fmtHM(st.shift.start)}〜`];
+  if(st.k === "done") return ["done", "今日の仕事 完了"];
+  if(st.k === "oncall") return ["oncall", "呼ばれたら動く"];
+  return ["off", `次は ${wmLabel(st.next.start)}`];
 }
-
 function buildRoster(){
-  const ul = $("roster");
   STAFF.forEach(s => {
     const li = el("li"), b = el("button");
     b.type = "button"; b.dataset.id = s.id; b.setAttribute("aria-pressed", "false");
@@ -1153,43 +1415,39 @@ function buildRoster(){
     const who = el("span", "who"); who.append(el("b", null, s.name), el("span", null, s.role));
     const pill = el("span", "pill", "…");
     b.append(ava, who, pill);
-    b.addEventListener("click", () => select(chars.find(c => c.s === s), true));
-    li.append(b); ul.append(li);
+    b.addEventListener("click", () => openTalk(s));
+    li.append(b); $("roster").append(li);
     s.pillEl = pill; s.btnEl = b; s.subEl = who.lastChild;
   });
-  const sel = $("order-who");
-  STAFF.forEach(s => { const o = el("option", null, `${s.name}（${s.role}）`); o.value = s.id; sel.append(o); });
+  STAFF.forEach(s => { const o = el("option", null, `${s.name}（${s.role}）`); o.value = s.id; $("order-who").append(o); });
 }
 function select(c, pan){
   selected = c;
   STAFF.forEach(s => s.btnEl.setAttribute("aria-pressed", String(!!c && c.s === s)));
   closePop();
   renderDetail();
-  if(c && pan){
-    if(c.hidden){ placeAt(c, PLACES.dorm.door); }
+  if(c && pan && !c.hidden){
     const [wx, wy] = P(c.x, c.y, 20);
     const [sx, sy] = toScreen(wx, wy);
     if(sx < 40 || sx > CW - 40 || sy < 60 || sy > CH - 30){ cam.x += CW / 2 - sx; cam.y += CH / 2 - sy; clampCam(); }
   }
 }
 function nowLine(c){
-  if(c.hidden) return `寮でおやすみ中。${c.st.next ? `次の出勤は ${wmLabel(c.st.next.start)}。` : "呼ばれたら起きます。"}`;
+  if(c.hidden){ const n = nextShift(c.s, simT); return `退勤しています。${n ? `次の出勤は ${wmLabel(n.start)}。` : "呼ばれたら来ます。"}`; }
   const st = c.st;
-  if(st.k === "work"){ const r = c.s.route[Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length))]; return `稼働中（予定）：${PLACES[r.at].name}で${r.say}。`; }
-  if(c.goalKey === "order") return "あなたの発注を受けに、本社へ向かっています。";
-  const where = c.goalKey.startsWith("idle:") ? IDLE[c.idleArea].name : "街";
-  if(st.k === "before") return `${where}で待機中。今日は ${fmtHM(st.shift.start)} から出勤です。`;
+  if(c.goalKey.startsWith("visit:")) return c.visit && c.visit.where === "meeting" ? "朝会で会議スペースにいます。" : "受付であなたの話を聞いています。";
+  if(st.k === "work"){ const r = c.s.route[Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length))]; return `稼働中（予定）：${placeName(r.at)}で${r.say}。`; }
+  if(c.goalKey === "home") return "今日はもう帰るところです。";
+  const where = c.area === "desk" ? "自分の席" : ZONES[c.area] ? ZONES[c.area].name : "オフィス";
+  if(st.k === "before") return `${where}で待機中。今日は ${fmtHM(st.shift.start)} から仕事です。`;
   if(st.k === "done") return `今日の仕事はおわり。${where}でひと休み中。`;
   if(st.k === "oncall") return `${where}で待機中。発注があればすぐ動きます。`;
-  return `今日はお休み。${where}にいます。次の出勤は ${wmLabel(st.next.start)}。`;
+  return `今日は担当の日ではありません。${where}にいます。次は ${wmLabel(st.next.start)}。`;
 }
 function renderDetail(){
   const box = $("detail");
   box.textContent = "";
-  if(!selected){
-    box.append(el("p", "hint", "社員をクリックすると、仕事の中身・シフト・最近の納品が出ます。地図の建物もクリックできます。"));
-    return;
-  }
+  if(!selected){ box.append(el("p", "hint", "社員をクリックすると、話しかけられます。オフィスの棚や席もクリックできます。")); return; }
   const s = selected.s;
   const head = el("div", "dhead");
   const ava = el("span", "ava", s.initial); ava.style.background = s.color;
@@ -1201,31 +1459,33 @@ function renderDetail(){
   row("仕事", s.job);
   row("シフト", s.shiftLabel);
   row("届け先", CLIENTS.find(x => x.id === s.client).name);
+  row("手順書", skillNode(s));
+  row("納品", loaded ? `累計 ${deliveries.filter(d => d.staff === s.id).length} 件（今週 ${deliveries.filter(d => d.staff === s.id && d.when >= weekStart(0)).length} 件）` : "読み込み中…");
+  const btns = el("div", "dbtns");
+  const tb = el("button", "btn accent", "話しかける"); tb.type = "button"; tb.addEventListener("click", () => openTalk(s));
+  const ob = el("button", "btn ghost", s.order === "issue" ? "要望を送る" : "発注する"); ob.type = "button";
+  ob.addEventListener("click", () => goOrder(s));
+  btns.append(tb, ob);
+  box.append(head, now, dl, btns);
+  setText(now, nowLine(selected));
+}
+function skillNode(s){
   const sk = el("span");
   if(s.inRepo){
     const a = el("a"); a.href = `https://github.com/${REPO.owner}/${REPO.repo}/blob/main/.claude/skills/${s.skill}/SKILL.md`;
     a.target = "_blank"; a.rel = "noopener"; a.append(el("code", null, s.skill));
     sk.append(a, document.createTextNode("（このサイトのスキル）"));
   }else sk.append(el("code", null, s.skill), document.createTextNode("（Claude のスキル）"));
-  row("手順書", sk);
-  const rec = el("ul", "recent");
-  const mine = deliveries.filter(d => d.staff === s.id).slice(0, 3);
-  if(!loaded) rec.append(el("li", null, "読み込み中…"));
-  else if(!mine.length) rec.append(el("li", null, s.id === "shirabe" ? "まだ記録がありません" : "記録を読めませんでした"));
-  mine.forEach(d => { const li = el("li"); li.append(el("time", null, md(d.when))); const a = el("a", null, d.title); a.href = d.url; li.append(a); rec.append(li); });
-  row("最近の納品", rec);
-  const btn = el("button", "btn", s.order === "issue" ? "この社員に感想・要望を送る" : "この社員に発注する");
-  btn.type = "button";
-  btn.addEventListener("click", () => { $("order-who").value = s.id; $("order").scrollIntoView({ behavior:reduced ? "auto" : "smooth", block:"start" }); setTimeout(() => $("order-text").focus({ preventScroll:true }), 400); });
-  box.append(head, now, dl, btn);
-  setText(now, nowLine(selected));
+  return sk;
 }
-const md = d => { const p = jstParts(d); return `${p.m}/${pad(p.d)}`; };
-
+function goOrder(s){
+  closeTalk();
+  $("order-who").value = s.id;
+  $("order").scrollIntoView({ behavior:reduced ? "auto" : "smooth", block:"start" });
+  setTimeout(() => $("order-text").focus({ preventScroll:true }), 450);
+}
 function updateUI(){
-  const nowDate = new Date();
-  const jp = jstParts(nowDate);
-  const DOW_JS = ["日", "月", "火", "水", "木", "金", "土"];
+  const jp = jstParts(new Date());
   setText($("today"), `${jp.y}.${pad(jp.m)}.${pad(jp.d)}（${DOW_JS[jp.dow]}）`);
   setText($("st-time"), fmtHM(simT));
   setText($("st-time-s"), mode === "live" ? `${jp.m}月${jp.d}日（${DOW_JS[jp.dow]}）日本時間` : `早送り中：${WD[Math.floor(simT / 1440)]}曜日`);
@@ -1242,27 +1502,24 @@ function updateUI(){
   chars.forEach(c => {
     if(!c.st) return;
     const [k, txt] = statusPill(c);
-    const pe = c.s.pillEl;
-    if(pe.className !== "pill " + k) pe.className = "pill " + k;
-    setText(pe, txt);
+    if(c.s.pillEl.className !== "pill " + k) c.s.pillEl.className = "pill " + k;
+    setText(c.s.pillEl, txt);
   });
   if(selected && $("dnow")) setText($("dnow"), nowLine(selected));
-  /* 全員が寝ているときの案内 */
-  const allSleep = mode === "live" && !nightDismissed && chars.every(c => c.hidden || (c.goalKey === "sleep"));
-  $("night").hidden = !allSleep;
-  if(allSleep){
+  const allHome = mode === "live" && !nightDismissed && chars.every(c => c.hidden || c.goalKey === "home");
+  $("night").hidden = !allHome;
+  if(allHome){
     let soon = null;
     STAFF.forEach(s => { const n = nextShift(s, simT); if(n && (!soon || n.d < soon.n.d)) soon = { s, n }; });
-    setText($("night-msg"), soon ? `みんな寮でおやすみ中です。次の出勤は ${wmLabel(soon.n.start)}、${soon.s.name}（${soon.s.role}）です。` : "みんな寮でおやすみ中です。");
+    setText($("night-msg"), (soon ? `みんな退勤しました。次の出勤は ${wmLabel(soon.n.start)}、${soon.s.name}（${soon.s.role}）です。` : "みんな退勤しました。")
+      + "名簿から話しかけると、オフィスに戻ってきて話してくれます。");
   }
   if(mode === "week"){
     const r = $("range"); if(document.activeElement !== r) r.value = String(Math.floor(simT));
     const day = Math.floor(simT / 1440);
     [...$("days").children].forEach((b, k) => b.classList.toggle("on", k === day));
-  }
+  }else parcels = weekCount;
 }
-
-/* 地図の下のお知らせ */
 function ticker(text, s){
   const box = $("ticker");
   const t = el("div", "tick", text);
@@ -1275,15 +1532,17 @@ function ticker(text, s){
 /* =========================================================
    7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・ゲーム棚）
    ========================================================= */
-let deliveries = [], loaded = false;
+let deliveries = [], loaded = false, loadFailed = false, weekCount = 0;
+let dataReady = null;
 const JIREI = { "agent-builder":"Agent Builder", "copilot-studio":"Copilot Studio", "copilot-cowork":"Copilot Cowork" };
+const GAMEKIND = { game:"みんなで遊ぶ", "1vs1":"2人対戦", solo:"ひとり用" };
 const ymd = s => `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)}`;
 function classify(f){
   let m;
   if((m = f.match(/^report_(\d{8})\.html$/))) return { staff:"mizuno", title:`AI Weekly ${ymd(m[1])}号` };
   if((m = f.match(/^admin_(\d{8})-copilot\.html$/))) return { staff:"moriya", title:`Copilot 管理ダイジェスト ${ymd(m[1])}号` };
   if((m = f.match(/^column_(\d{8})\.html$/))) return { staff:"kinoshita", title:`Copilot ちょいワザ通信 ${ymd(m[1])}号` };
-  if((m = f.match(/^jirei_(\d{8})-(agent-builder|copilot-studio|copilot-cowork)(-\d+)?\.html$/))) return { staff:"jitsukawa", title:`${JIREI[m[2]]} の事例`, fetchTitle:true };
+  if((m = f.match(/^jirei_(\d{8})-(agent-builder|copilot-studio|copilot-cowork)(-\d+)?\.html$/))) return { staff:"jitsukawa", title:`${JIREI[m[2]]} の事例`, note:JIREI[m[2]], fetchTitle:true };
   if(f.startsWith("research_")) return { staff:"shirabe", title:"調べもの", fetchTitle:true };
   return null;
 }
@@ -1297,16 +1556,22 @@ async function cachedJSON(url, minutes){
   return v;
 }
 async function loadDeliveries(){
-  const items = [];
-  const jobs = [];
+  const items = [], jobs = [];
   jobs.push((async () => {
     const d = await cachedJSON("../dates.json", 5);
-    for(const [f, iso] of Object.entries(d)){ const c = classify(f); if(c) items.push({ ...c, file:f, url:f, when:new Date(iso) }); }
+    for(const [f, iso] of Object.entries(d)){
+      const c = classify(f); if(!c) continue;
+      /* ファイル名に日付があれば、その号の日付を使う（あとからまとめて置いた号も、本来の日付で並ぶ） */
+      let when = new Date(iso);
+      const m = f.match(/_(\d{4})(\d{2})(\d{2})/);
+      if(m){ const p = jstParts(when); if(p.y !== +m[1] || p.m !== +m[2] || p.d !== +m[3]) when = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00+09:00`); }
+      items.push({ ...c, url:f, when });
+    }
   })());
   /* トップページの小さなサムネイルの中では、GitHub API を使わない（1時間の回数制限を節約） */
   if(!inFrame){
     jobs.push((async () => {
-      const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=pages/game_hoshikuzu-survivor.html&per_page=40`, 20);
+      const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=pages/game_hoshikuzu-survivor.html&per_page=100`, 20);
       for(const c of arr){
         const m = (c.commit?.message || "").match(/^Daily game Day (\d+):\s*([^\n]+)/);
         if(m) items.push({ staff:"hoshino", title:`ほしくずサバイバー Day ${m[1]}`, note:m[2], url:"game_hoshikuzu-survivor.html", when:new Date(c.commit.committer.date) });
@@ -1316,15 +1581,16 @@ async function loadDeliveries(){
       const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/tmp/contents/`, 20);
       for(const f of arr){
         const m = f.name.match(/^(game|1vs1|solo)_(\d{4})(\d{2})(\d{2})_[\w-]+\.html$/i);
-        if(m) items.push({ staff:"yusa", title:`${{ game:"みんなで遊ぶ", "1vs1":"2人対戦", solo:"ひとり用" }[m[1].toLowerCase()]}ゲーム`, url:`https://${REPO.owner}.github.io/tmp/${f.name}`,
+        if(m) items.push({ staff:"yusa", title:`${GAMEKIND[m[1].toLowerCase()]}ゲーム`, note:GAMEKIND[m[1].toLowerCase()], url:`https://${REPO.owner}.github.io/tmp/${f.name}`,
                            when:new Date(`${m[2]}-${m[3]}-${m[4]}T09:00:00+09:00`), fetchTitle:true, ext:true });
       }
     })());
   }
   const res = await Promise.allSettled(jobs);
   deliveries = items.sort((a, b) => b.when - a.when);
-  loaded = true;
-  renderFeed(res[0].status === "rejected");
+  loaded = true; loadFailed = res[0].status === "rejected" && !deliveries.length;
+  weekCount = deliveries.filter(d => d.when >= weekStart(0)).length;
+  renderFeed();
   renderClients();
   renderWeekCount();
   if(selected) renderDetail();
@@ -1332,29 +1598,38 @@ async function loadDeliveries(){
     const last = deliveries.find(d => d.staff === s.id);
     s.subEl.textContent = last ? `${s.role} · 前回 ${md(last.when)}` : s.role;
   });
-  fillTitles();
+  hydrateTitles($("feed"));
 }
-async function fillTitles(){
-  const want = [...document.querySelectorAll("#feed a[data-title]")];
-  for(const a of want){
-    try{
-      const r = await fetch(a.href);
-      const m = (await r.text()).match(/<title>([^<]+)<\/title>/i);
-      if(m){
-        const t = m[1].trim().replace(/\s*[|｜]\s*.+$/, "");
-        const d = deliveries.find(x => x.url === a.getAttribute("href"));
-        if(d){ d.title = t; }
-        a.textContent = t;
-      }
-    }catch(_){}
+/* ページの本当の題名を読みにいく（同じサイト・ゲーム棚のページ） */
+const titleJobs = new Map();
+function titleOf(d){
+  if(!d.fetchTitle) return Promise.resolve(d.title);
+  if(!titleJobs.has(d.url)) titleJobs.set(d.url, fetch(d.url).then(r => r.ok ? r.text() : "").then(html => {
+    const m = html.match(/<title>([^<]+)<\/title>/i);
+    if(m){ d.title = m[1].trim().replace(/\s*[|｜]\s*.+$/, ""); d.fetchTitle = false; }
+    return d.title;
+  }).catch(() => d.title));
+  return titleJobs.get(d.url);
+}
+async function hydrateTitles(root){
+  const links = [...root.querySelectorAll("a[data-key]")].slice(0, 90);
+  for(const a of links){
+    const d = deliveries[+a.dataset.key];
+    if(!d || !d.fetchTitle) continue;
+    a.textContent = await titleOf(d);
   }
-  if(selected) renderDetail();
 }
-function renderFeed(failed){
+function linkFor(d){
+  const a = el("a", null, d.title); a.href = d.url;
+  if(d.ext){ a.target = "_blank"; a.rel = "noopener"; }
+  a.dataset.key = String(deliveries.indexOf(d));
+  return a;
+}
+function renderFeed(){
   const ol = $("feed");
   ol.textContent = "";
   if(!deliveries.length){
-    ol.append(el("li", "fmsg", failed ? "実績を読めませんでした。サイト（GitHub Pages）で開くと、ここに納品の一覧が出ます。" : "まだ納品がありません。"));
+    ol.append(el("li", "fmsg", loadFailed ? "実績を読めませんでした。サイト（GitHub Pages）で開くと、ここに納品の一覧が出ます。" : "まだ納品がありません。"));
     return;
   }
   deliveries.slice(0, 14).forEach(d => {
@@ -1363,11 +1638,9 @@ function renderFeed(failed){
     li.append(el("time", null, md(d.when)));
     const ava = el("span", "ava", s.initial); ava.style.background = s.color; ava.title = s.name;
     const txt = el("div", "txt");
-    const a = el("a", null, d.title); a.href = d.url;
-    if(d.ext){ a.target = "_blank"; a.rel = "noopener"; }
-    if(d.fetchTitle) a.dataset.title = "1";
-    txt.append(document.createTextNode(`${s.name}が `), a, document.createTextNode(" を納品"));
-    txt.append(el("small", null, d.note ? `${CLIENTS.find(x => x.id === s.client).name}へ · ${d.note}` : `${CLIENTS.find(x => x.id === s.client).name}へ`));
+    txt.append(document.createTextNode(`${s.name}が `), linkFor(d), document.createTextNode(" を納品"));
+    const to = CLIENTS.find(x => x.id === s.client).name;
+    txt.append(el("small", null, d.staff === "hoshino" && d.note ? `${to}へ · ${d.note}` : `${to}へ`));
     li.append(ava, txt);
     ol.append(li);
   });
@@ -1388,15 +1661,219 @@ function renderClients(){
   });
 }
 function renderWeekCount(){
-  const start = new Date(Date.now() - liveWM() * 60e3);
-  const n = deliveries.filter(d => d.when >= start).length;
-  setText($("st-week"), loaded ? String(n) : "–");
-  const who = [...new Set(deliveries.filter(d => d.when >= start).map(d => BY_ID[d.staff].short))];
+  setText($("st-week"), loaded ? String(weekCount) : "–");
+  const who = [...new Set(deliveries.filter(d => d.when >= weekStart(0)).map(d => BY_ID[d.staff].short))];
   setText($("st-week-s"), who.length ? who.join("・") : "サイトとゲーム棚の実績");
+}
+/* 期間（日本時間の月曜0:00はじまり・1日はじまり） */
+function weekStart(back){ return new Date(Date.now() - liveWM() * 60e3 - back * WEEK * 60e3); }
+function monthStart(back){ const p = jstParts(new Date()); let y = p.y, m = p.m - back; while(m < 1){ m += 12; y--; } return new Date(Date.UTC(y, m - 1, 1) - 9 * 3600e3); }
+
+/* =========================================================
+   8. 話しかける（社員とのチャット・朝会）
+   返事は決まった文です。一覧は本物の納品記録から作ります。
+   ========================================================= */
+const VOICE = {
+  casual:{ week:"今週分はこれだよ！", weekNone:"今週はまだなんだ。次は {next} にやるね！", last:"先週の分はこれだよ。", lastNone:"先週は記録がないみたい。",
+           month:"今月の分はこれ！", lastMonth:"先月の分はこれだよ。", none:"その期間は記録がないみたい。",
+           all:"今までのはこれ！全部で {n} 件あるよ。", allNone:"まだ記録がないんだ。", next:"次は {next} からだよ。",
+           busy:"いまは{say}！ちょっとなら話せるよ。", back:"もう退勤してたけど、呼ばれたから戻ってきたよ！",
+           unknown:"うーん、それはまだ答えられないや。「今週の分は？」「今までの全部」「次はいつ？」なら答えられるよ！",
+           order:"いいよ！何をしてほしいか書いてくれたら、発注書を作るね。",
+           ordered:"承りました！発注書を作ったよ。Claude Code に貼ると、わたしの手順書で動くよ。",
+           issue:"了解！感想・要望は Issue で受け取るね。下のボタンから送ってくれたら、次の朝いちばんに見るよ。",
+           fail:"ごめん、いま記録が読めないみたい。サイトで開くと見られるよ。", thanks:"どういたしまして！またいつでも話しかけてね。" },
+  polite:{ week:"今週分はこれです。", weekNone:"今週はまだです。次は {next} に作ります。", last:"先週の分はこちらです。", lastNone:"先週は記録がありませんでした。",
+           month:"今月の分はこちらです。", lastMonth:"先月の分はこちらです。", none:"その期間は記録がありません。",
+           all:"今までのはこれです。全部で {n} 件あります。", allNone:"まだ記録がありません。", next:"次は {next} からです。",
+           busy:"いまは{say}ですが、少しならどうぞ。", back:"もう退勤していましたが、呼ばれたので戻ってきました。",
+           unknown:"すみません、それにはまだ答えられません。「今週の分は？」「今までの全部」「次はいつ？」ならお答えできます。",
+           order:"承知しました。お願いしたいことを書いていただければ、発注書を作ります。",
+           ordered:"承りました。発注書を作りました。Claude Code に貼っていただくと、わたしの手順書で動きます。",
+           issue:"承知しました。ご要望は Issue で受け取ります。",
+           fail:"すみません、いま記録が読めません。サイトで開くと見られます。", thanks:"どういたしまして。またいつでもどうぞ。" },
+};
+const ONCALL = { weekNone:"今週はまだ依頼がありません。何か調べましょうか？", next:"決まったシフトはありません。呼ばれたらすぐ動きます。" };
+const talk = { mode:null, s:null, pendingOrder:false, timers:[] };
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? "");
+function realNext(s){
+  if(!s.at) return null;
+  const n = nextShift(s, liveWM());
+  const p = jstParts(new Date(Date.now() + n.d * 60e3));
+  return `${p.m}/${p.d}（${DOW_JS[p.dow]}）${fmtHM(p.h * 60 + p.mi)}`;
+}
+function later(fn, ms){ const id = setTimeout(fn, reduced ? 0 : ms); talk.timers.push(id); }
+function clearTalkTimers(){ talk.timers.forEach(clearTimeout); talk.timers = []; }
+
+function addMsg(kind, s, text){
+  const log = $("talk-log");
+  const m = el("div", "msg " + kind);
+  if(kind === "them"){ const a = el("span", "ava", s.initial); a.style.background = s.color; m.append(a); }
+  const b = el("div", "b");
+  if(text == null){ const ty = el("span", "typing"); ty.append(el("i"), el("i"), el("i")); b.append(ty); }
+  else b.textContent = text;
+  m.append(b); log.append(m);
+  log.scrollTop = log.scrollHeight;
+  return b;
+}
+const addSys = text => addMsg("sys", null, text);
+/* 社員が話す（少し「入力中…」を見せてから） */
+function staffSay(s, text, extra, delay = 520, withName = false){
+  const b = addMsg("them", s, null);
+  later(() => {
+    b.textContent = "";
+    if(withName) b.append(el("span", "nm", s.name));
+    b.append(document.createTextNode(text));
+    if(extra) b.append(extra);
+    const log = $("talk-log"); log.scrollTop = log.scrollHeight;
+    if(extra) hydrateTitles(extra);
+    const c = charOf(s);
+    if(!c.hidden) say(c, text.split(/[。！？!?（]/)[0].slice(0, 18) + (/^[^。]*[！!]/.test(text) ? "！" : ""), withName ? 2.4 : 4.5);
+  }, delay);
+}
+function listNode(items, group){
+  const ul = el("ul", "dlist");
+  const counts = {};
+  const keyOf = d => { const p = jstParts(d.when); return `${p.y}年${p.m}月`; };
+  items.forEach(d => { const k = keyOf(d); counts[k] = (counts[k] || 0) + 1; });
+  let lastMonth = "";
+  items.forEach(d => {
+    if(group){ const k = keyOf(d); if(k !== lastMonth){ ul.append(el("li", "mh", `${k} · ${counts[k]}件`)); lastMonth = k; } }
+    const li = el("li");
+    li.append(el("time", null, md(d.when)));
+    const div = el("div"); div.append(linkFor(d));
+    if(d.note && d.staff !== "yusa") div.append(el("small", null, d.note));
+    li.append(div); ul.append(li);
+  });
+  return ul;
+}
+function intentOf(t){
+  if(talk.pendingOrder) return "orderText";
+  if(/先週/.test(t)) return "last";
+  if(/先月/.test(t)) return "lastMonth";
+  if(/今月/.test(t)) return "month";
+  if(/今週|こんしゅう|今回|最新|最近/.test(t)) return "week";
+  if(/全部|今まで|これまで|一覧|過去|ぜんぶ|いままで|すべて/.test(t)) return "all";
+  if(/ありがと|サンキュ|助かる/.test(t)) return "thanks";
+  if(/頼|お願い|発注|依頼|してほしい|して欲しい|やって|作って|調べて/.test(t)) return t.length > 12 ? "orderNow" : "order";
+  if(/次|いつ|シフト|何時|何曜/.test(t)) return "next";
+  if(/仕事|何して|なにして|担当|役割|どんな|手順/.test(t)) return "job";
+  if(/こんにちは|おはよ|こんばんは|やあ|ハロー|お疲れ|おつかれ|はじめまして/.test(t)) return "hi";
+  return "unknown";
+}
+async function reply(s, intent, text){
+  if(intent !== "order" && intent !== "orderText") talk.pendingOrder = false;
+  const v = VOICE[s.voice];
+  const needsData = ["week", "last", "month", "lastMonth", "all"].includes(intent);
+  if(needsData && !loaded){ addSys("記録を読み込んでいます…"); await dataReady; }
+  if(needsData && loadFailed) return staffSay(s, v.fail);
+  const mine = deliveries.filter(d => d.staff === s.id);
+  const within = (a, b) => mine.filter(d => d.when >= a && (!b || d.when < b));
+  switch(intent){
+    case "week": { const it = within(weekStart(0)); return it.length ? staffSay(s, v.week, listNode(it)) : staffSay(s, s.at ? fill(v.weekNone, { next:realNext(s) }) : ONCALL.weekNone); }
+    case "last": { const it = within(weekStart(1), weekStart(0)); return staffSay(s, it.length ? v.last : v.lastNone, it.length ? listNode(it) : null); }
+    case "month": { const it = within(monthStart(0)); return staffSay(s, it.length ? v.month : v.none, it.length ? listNode(it) : null); }
+    case "lastMonth": { const it = within(monthStart(1), monthStart(0)); return staffSay(s, it.length ? v.lastMonth : v.none, it.length ? listNode(it) : null); }
+    case "all": {
+      if(!mine.length) return staffSay(s, v.allNone);
+      const note = s.id === "hoshino" ? "（ゲームの更新記録から、新しい順に読めた分だけ出してるよ）" : "";
+      return staffSay(s, fill(v.all, { n:mine.length }) + note, listNode(mine, true));
+    }
+    case "next": return staffSay(s, s.at ? fill(v.next, { next:realNext(s) }) + `（${s.shiftLabel}）` : ONCALL.next);
+    case "job": { const sp = el("span"); sp.append(document.createTextNode(" 手順書は "), skillNode(s), document.createTextNode(" です。")); return staffSay(s, s.job, sp); }
+    case "order":
+      talk.pendingOrder = true;
+      return staffSay(s, s.order === "issue" ? "いいよ！直してほしいことや感想を書いて送ってね。" : v.order);
+    case "orderNow": case "orderText": {
+      talk.pendingOrder = false;
+      makeOrder(s, text);
+      const b = el("div");
+      if(s.order === "issue"){
+        const a = el("a", "btn accent small", "Issue を書く（GitHub が開きます）"); a.href = issueURL(text); a.target = "_blank"; a.rel = "noopener";
+        b.append(a);
+        return staffSay(s, v.issue, b);
+      }
+      const go = el("button", "btn accent small", "発注書を見る"); go.type = "button";
+      go.addEventListener("click", () => { closeTalk(); $("order").scrollIntoView({ behavior:reduced ? "auto" : "smooth", block:"start" }); });
+      b.append(go);
+      return staffSay(s, v.ordered, b);
+    }
+    case "thanks": return staffSay(s, v.thanks);
+    case "hi": return staffSay(s, `${s.hi} ${s.quirk}`);
+    default: return staffSay(s, v.unknown);
+  }
+}
+const CHIPS_ONE = [["今週の分は？", "week"], ["今までの全部見せて", "all"], ["先週の分は？", "last"], ["次はいつ？", "next"], ["どんな仕事？", "job"], ["仕事を頼みたい", "order"]];
+function setChips(list){
+  const box = $("talk-chips"); box.textContent = "";
+  list.forEach(([text, fn]) => { const b = el("button", null, text); b.type = "button"; b.addEventListener("click", fn); box.append(b); });
+}
+function openTalk(s){
+  clearTalkTimers(); endMeeting();
+  talk.mode = "one"; talk.s = s; talk.pendingOrder = false;
+  const c = charOf(s);
+  select(c, true);
+  $("talk-head").querySelector(".stack")?.remove();
+  const ava = $("talk-ava"); ava.hidden = false; ava.textContent = s.initial; ava.style.background = s.color;
+  $("talk-name").textContent = s.name;
+  $("talk-role").textContent = `${s.role} · ${s.shiftLabel}`;
+  $("talk-log").textContent = "";
+  $("talk").hidden = false;
+  $("talk-input").placeholder = `${s.short}に話しかける（例：今週の分は？）`;
+  setChips(CHIPS_ONE.map(([text, intent]) => [text, () => { addMsg("me", null, text); reply(s, intent, text); }]));
+  const v = VOICE[s.voice];
+  let hello = `${s.hi} 「今週の分は？」「今までの全部」みたいに聞いてね。`;
+  if(s.voice === "polite") hello = `${s.hi} 「今週の分は？」「今までの全部」などと聞いてください。`;
+  if(c.hidden || c.goalKey === "home"){ hello = `${v.back} ${hello}`; c.visit = { where:"reception", until:performance.now() + 45000 }; }
+  else if(c.st && c.st.k === "work"){ const r = s.route[Math.min(s.route.length - 1, Math.floor(c.st.p * s.route.length))]; hello = `${s.hi} ${fill(v.busy, { say:r.say })}`; }
+  staffSay(s, hello, null, 350);
+  if(matchMedia("(hover: hover)").matches) setTimeout(() => $("talk-input").focus({ preventScroll:true }), 60);
+}
+function closeTalk(){
+  clearTalkTimers(); endMeeting();
+  $("talk").hidden = true;
+  if(talk.s){ const c = charOf(talk.s); if(c.visit && !c.visit.say) c.visit.until = 0; }
+  talk.mode = null; talk.s = null; talk.pendingOrder = false;
+}
+/* 朝会：全員が会議スペースに集まって、今週の分を順に報告する */
+function endMeeting(){ chars.forEach(c => { if(c.visit && c.visit.where === "meeting") c.visit.until = 0; }); }
+async function openMeeting(back = 0){
+  clearTalkTimers();
+  talk.mode = "meeting"; talk.s = null; talk.pendingOrder = false;
+  select(null);
+  const head = $("talk-head");
+  $("talk-ava").hidden = true;
+  head.querySelector(".stack")?.remove();
+  const stack = el("span", "stack");
+  STAFF.forEach(s => { const a = el("span", "ava", s.initial); a.style.background = s.color; stack.append(a); });
+  head.prepend(stack);
+  $("talk-name").textContent = back ? "朝会：先週の報告" : "朝会：今週の報告";
+  $("talk-role").textContent = "全員が会議スペースに集まりました";
+  $("talk-log").textContent = "";
+  $("talk").hidden = false;
+  $("talk-input").placeholder = "みんなに話しかける（例：先週の分は？）";
+  setChips([[back ? "今週の報告を聞く" : "先週の報告も聞く", () => openMeeting(back ? 0 : 1)], ["解散", closeTalk]]);
+  chars.forEach(c => c.visit = { where:"meeting", until:performance.now() + 60000 });
+  addSys(back ? "先週（月〜日）の報告です" : "今週（月曜から今日まで）の報告です");
+  if(!loaded) await dataReady;
+  if(talk.mode !== "meeting") return;
+  const a = weekStart(back), b = back ? weekStart(back - 1) : null;
+  let total = 0, k = 0;
+  STAFF.forEach(s => {
+    const v = VOICE[s.voice];
+    const it = deliveries.filter(d => d.staff === s.id && d.when >= a && (!b || d.when < b));
+    total += it.length;
+    later(() => {
+      if(loadFailed) return staffSay(s, v.fail, null, 400, true);
+      if(it.length) staffSay(s, `${back ? v.last : v.week}（${it.length}件）`, listNode(it), 450, true);
+      else staffSay(s, back ? v.lastNone : (s.at ? fill(v.weekNone, { next:realNext(s) }) : ONCALL.weekNone), null, 450, true);
+    }, 700 + k++ * 1150);
+  });
+  later(() => addSys(loadFailed ? "記録が読めなかったので、合計は出せませんでした。" : `${back ? "先週" : "今週"}の納品は、合計 ${total} 件でした。おつかれさまでした！`), 900 + k * 1150);
 }
 
 /* =========================================================
-   8. 発注
+   9. 発注
    ========================================================= */
 function pickStaff(text){
   const forced = $("order-who").value;
@@ -1404,7 +1881,7 @@ function pickStaff(text){
   return STAFF.find(s => s.match.test(text)) || BY_ID.shirabe;
 }
 function orderText(s, want){
-  const lines = [
+  return [
     "【AI社員オフィスからの発注】",
     `担当：${s.name}（${s.role}）`,
     s.inRepo ? `リポジトリ：${REPO.owner}/${REPO.repo}` : (s.shelfRepo ? `リポジトリ：${REPO.owner}/${s.shelfRepo}（ゲーム棚）` : null),
@@ -1418,8 +1895,7 @@ function orderText(s, want){
              : `・スキル「${s.skill}」の進め方に沿ってください。`,
     "・わからないことは推測で埋めず、確かめられた事実だけで書いてください。",
     "・できあがったら、公開（main への push やゲーム棚への追加）の前に、いったん見せてください。",
-  ].filter(v => v !== null);
-  return lines.join("\n");
+  ].filter(v => v !== null).join("\n");
 }
 function issueURL(want){
   const body = `${want}\n\n（AI社員オフィスから、星野 あさひ（ゲーム改良係）への発注です）`;
@@ -1429,12 +1905,14 @@ function placeOrder(){
   const want = $("order-text").value.trim();
   if(!want){ $("order-text").focus(); $("order-text").placeholder = "まずは、やってほしいことを書いてね"; return; }
   const s = pickStaff(want);
-  const c = chars.find(x => x.s === s);
-  c.order = { until:performance.now() + 14000 };
-  goTo(c, PLACES.hq.door, "order");
-  select(c, true);
+  makeOrder(s, want);
+  select(charOf(s), true);
+}
+function makeOrder(s, want){
+  const c = charOf(s);
+  c.visit = { where:"reception", until:performance.now() + 14000, say:"承りました！" };
   ticker(`${s.name}が発注を受けました（${s.role}）`, s);
-
+  $("order-text").value = want; $("order-who").value = s.id;
   const slip = $("slip");
   slip.className = "slip"; slip.textContent = "";
   const h = el("h3"); const ava = el("span", "ava", s.initial); ava.style.background = s.color;
@@ -1445,8 +1923,7 @@ function placeOrder(){
     const pre = el("textarea"); pre.readOnly = true; pre.value = want; pre.style.minHeight = "90px"; pre.setAttribute("aria-label", "送る内容");
     const row = el("div", "orow");
     const a = el("a", "btn accent small", "Issue を書く（GitHub が開きます）"); a.href = issueURL(want); a.target = "_blank"; a.rel = "noopener";
-    row.append(a);
-    slip.append(pre, row);
+    row.append(a); slip.append(pre, row);
   }else{
     slip.append(el("p", null, s.inRepo
       ? `この発注書を Claude Code（${REPO.owner}/${REPO.repo} を開いたセッション）に貼ると、${s.short}の手順書で動きます。`
@@ -1456,18 +1933,16 @@ function placeOrder(){
     const copy = el("button", "btn accent small", "発注書をコピー"); copy.type = "button";
     const ok = el("span", "copied", "");
     copy.addEventListener("click", async () => {
-      try{ await navigator.clipboard.writeText(pre.value); ok.textContent = "コピーしました"; }
-      catch(_){ pre.select(); document.execCommand("copy"); ok.textContent = "コピーしました"; }
-      setTimeout(() => ok.textContent = "", 2500);
+      try{ await navigator.clipboard.writeText(pre.value); }catch(_){ pre.select(); document.execCommand("copy"); }
+      ok.textContent = "コピーしました"; setTimeout(() => ok.textContent = "", 2500);
     });
     const open = el("a", "btn ghost small", "Claude Code を開く"); open.href = "https://claude.ai/code"; open.target = "_blank"; open.rel = "noopener";
-    row.append(copy, open, ok);
-    slip.append(pre, row);
+    row.append(copy, open, ok); slip.append(pre, row);
   }
 }
 
 /* =========================================================
-   9. 地図の操作（ドラッグで移動・クリックで選ぶ）
+   10. 地図の操作（ドラッグで移動・クリックで話しかける）
    ========================================================= */
 let drag = null;
 cv.addEventListener("pointerdown", e => { drag = { x:e.clientX, y:e.clientY, cx:cam.x, cy:cam.y, moved:false, id:e.pointerId, touch:e.pointerType === "touch" }; });
@@ -1480,50 +1955,58 @@ addEventListener("pointermove", e => {
 addEventListener("pointerup", e => {
   if(!drag || e.pointerId !== drag.id) return;
   const wasDrag = drag.moved; drag = null; cv.classList.remove("dragging");
-  if(!wasDrag) pick(e);
+  if(!wasDrag && e.target === cv) pickAt(e);
 });
 addEventListener("pointercancel", () => { drag = null; cv.classList.remove("dragging"); });
-function pick(e){
+function pickAt(e){
   const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   let best = null, bd = Infinity;
   chars.forEach(c => {
     if(c.hidden) return;
-    const [wx, wy] = P(c.x, c.y, 16); const [sx, sy] = toScreen(wx, wy);
+    const [wx, wy] = P(c.x, c.y, c.seated ? 12 : 16); const [sx, sy] = toScreen(wx, wy);
     const d = Math.hypot(sx - mx, sy - my);
     if(d < Math.max(18, 20 * cam.s) && d < bd){ bd = d; best = c; }
   });
-  if(best){ select(best, false); return; }
+  if(best){ openTalk(best.s); return; }
+  const lr = labelRects.find(q => mx >= q.x && mx <= q.x + q.w && my >= q.y && my <= q.y + q.h + 5);
+  if(lr){ openPop(lr.id, mx, my); return; }
   const wx = (mx - cam.x) / cam.s, wy = (my - cam.y) / cam.s;
-  const hit = Object.entries(PLACES).reverse().find(([, b]) => inside(wx, wy, [
-    P(b.i, b.j, b.h), P(b.i + b.w, b.j, b.h), P(b.i + b.w, b.j, 0), P(b.i + b.w, b.j + b.d, 0), P(b.i, b.j + b.d, 0), P(b.i, b.j + b.d, b.h)]));
-  if(hit) openPop(hit[0], mx, my); else { closePop(); select(null); }
+  const fi = (wx / HW + wy / HH) / 2, fj = (wy / HH - wx / HW) / 2;
+  const desk = STAFF.find(s => fi >= s.seat[0] && fi < s.seat[0] + 1 && fj >= s.seat[1] && fj < s.seat[1] + 2.2);
+  if(desk){ openTalk(desk); return; }
+  const zone = zoneAt(fi, fj, wx, wy);
+  if(zone) openPop(zone, mx, my); else { closePop(); select(null); }
 }
-function inside(x, y, pts){
-  let ok = false;
-  for(let a = 0, b = pts.length - 1; a < pts.length; b = a++){
-    const [xa, ya] = pts[a], [xb, yb] = pts[b];
-    if((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) ok = !ok;
-  }
-  return ok;
+function zoneAt(fi, fj, wx, wy){
+  const rect = { docs:[1,0,3,2], news:[8,0,3,2], library:[0,1,2,3], meeting:[0,3,4,4], cafe:[0,8,4,4], lab:[11,0,3,3], window:[4,0,4,2], reception:[11,4,3,3], outbox:[11,7,3,2], shelf:[11,9,3,3] };
+  const inR = (i, j) => Object.keys(rect).find(k => { const [a, b, w, d] = rect[k]; return i >= a && i < a + w && j >= b && j < b + d; });
+  if(fi >= 0 && fj >= 0 && fi < NI && fj < NJ) return inR(fi, fj);
+  /* 奥の壁をクリックしたとき */
+  if(fj < 0){ const i = wx / HW, z = i * HH - wy; if(z > 0 && z < WALL && i > 0 && i < NI) return inR(i, .5); }
+  if(fi < 0){ const j = -wx / HW, z = j * HH - wy; if(z > 0 && z < WALL && j > 0 && j < NJ) return inR(.5, j); }
+  return null;
 }
 function openPop(id, mx, my){
   closePop();
-  const b = PLACES[id];
+  const z = ZONES[id];
   const pop = el("div", "pop"); pop.id = "pop";
   const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "閉じる"); x.addEventListener("click", closePop);
-  pop.append(x, el("h3", null, b.name), el("p", "sub", b.sub));
-  const users = STAFF.filter(s => s.route.some(r => r.at === id));
-  const here = chars.filter(c => !c.hidden && Math.hypot(c.x - (b.door[0] + .5), c.y - (b.door[1] + .5)) < 1.2);
+  pop.append(x, el("h3", null, z.name), el("p", "sub", z.sub));
   const ul = el("ul");
-  if(id === "dorm") ul.append(el("li", null, sleepers ? `いま ${sleepers} 人がおやすみ中` : "いまは誰も寝ていません"));
-  else if(id === "cafe") ul.append(el("li", null, "仕事の合間にみんなが休みにくるところ"));
+  const users = STAFF.filter(s => s.route.some(r => r.at === id) || s.deliver === id);
+  if(id === "cafe") ul.append(el("li", null, "仕事の合間にみんなが休みにくるところ。本日のおやつはチョコケーキ。"));
+  if(id === "meeting") ul.append(el("li", null, "「朝会」ボタンで、全員がここに集まって今週の報告をします。"));
+  if(id === "outbox") ul.append(el("li", null, `今週届いたもの：${loaded ? weekCount : "–"} 件`));
+  if(id === "window") ul.append(el("li", null, "外をながめてひと息つく場所。夜は街の明かりが見えます。"));
+  if(id === "reception") ul.append(el("li", null, "下の「仕事を発注する」で頼むと、担当がここに来ます。"));
   users.forEach(s => {
     const li = el("li"); const i = el("span", "ava", s.initial); i.style.cssText = `background:${s.color};width:18px;height:18px;font-size:9.5px`;
     const r = s.route.find(r => r.at === id);
-    li.append(i, document.createTextNode(`${s.short}：${r.say}`)); ul.append(li);
+    li.append(i, document.createTextNode(`${s.short}：${r ? r.say : "できたものを届ける"}`)); ul.append(li);
   });
   pop.append(ul);
-  if(here.length) pop.append(el("p", "sub", `いま入口にいる：${here.map(c => c.s.short).join("・")}`));
+  const here = chars.filter(c => !c.hidden && c.area === id && !c.path.length);
+  if(here.length) pop.append(el("p", "sub", `いまここにいる：${here.map(c => c.s.short).join("・")}`));
   wrapEl.append(pop);
   const pw = 250, ph = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(CW - pw - 8, mx - pw / 2)) + "px";
@@ -1532,34 +2015,33 @@ function openPop(id, mx, my){
 function closePop(){ $("pop")?.remove(); }
 
 /* =========================================================
-   10. 早送りのつまみ・ボタン
+   11. 早送りのつまみ・ボタン
    ========================================================= */
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>';
 function setPlaying(v){ playing = v; $("play").innerHTML = v ? ICON_PAUSE : ICON_PLAY; $("play").setAttribute("aria-label", v ? "一時停止" : "再生"); }
+function jumpTo(t){ simT = t; resetPositions(simT); parcels = Math.min(10, endedBefore(simT)); updateUI(); }
 function setMode(m){
   mode = m;
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   $("weekbar").hidden = m !== "week";
   $("night").hidden = true;
-  if(m === "week"){ simT = 6 * 60 + 30; setPlaying(!reduced); }
-  else simT = liveWM();
-  resetPositions(simT);
-  updateUI();
+  if(m === "week"){ setPlaying(!reduced); jumpTo(6 * 60); }
+  else{ simT = liveWM(); resetPositions(simT); updateUI(); }
 }
 function buildWeekBar(){
   WD.forEach((d, k) => {
     const b = el("button", null, d); b.type = "button";
-    b.addEventListener("click", () => { simT = k * 1440 + 6 * 60 + 30; resetPositions(simT); updateUI(); });
+    b.addEventListener("click", () => jumpTo(k * 1440 + 6 * 60 + 30));
     $("days").append(b);
     if(k){ const ln = el("span"); ln.style.left = (k / 7 * 100) + "%"; $("daylines").append(ln); }
   });
-  STAFF.forEach(s => s.shifts.forEach((sh, k) => {
-    const i = el("i"); i.style.left = (sh.start / WEEK * 100) + "%"; i.style.background = s.color;
-    i.style.top = (2 + (STAFF.indexOf(s) % 2) * 5) + "px"; i.title = `${s.name} ${wmLabel(sh.start)}`;
+  STAFF.forEach(s => s.shifts.forEach(x => {
+    const i = el("i"); i.style.left = (x.start / WEEK * 100) + "%"; i.style.background = s.color;
+    i.style.top = (2 + (s.idx % 2) * 5) + "px"; i.title = `${s.name} ${wmLabel(x.start)}`;
     $("marks").append(i);
   }));
-  $("range").addEventListener("input", e => { simT = +e.target.value; resetPositions(simT); updateUI(); });
+  $("range").addEventListener("input", e => jumpTo(+e.target.value));
   $("play").addEventListener("click", () => setPlaying(!playing));
   document.querySelectorAll(".speed button").forEach(b => b.addEventListener("click", () => {
     speedMul = +b.dataset.speed;
@@ -1569,24 +2051,25 @@ function buildWeekBar(){
 }
 
 /* =========================================================
-   11. はじめる
+   12. はじめる
    ========================================================= */
+let lastMs = performance.now();
 function frame(nowMs){
   const dt = Math.min(.05, (nowMs - lastMs) / 1000); lastMs = nowMs;
   advance(dt);
   updateChars(dt, simT, nowMs);
-  nightT = nightOf(simT);
+  skyH = (simT % 1440) / 60;
+  nightT = darkOf(simT, present > 0);
   const time = nowMs / 1000;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = sh(SC.bg); ctx.fillRect(0, 0, CW, CH);
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * cam.x, dpr * cam.y);
-  drawGround(time);
+  drawRoom(time);
   drawObjects(time);
   drawOverlay(nowMs);
   if((uiTick++ % 12) === 0) updateUI();
   requestAnimationFrame(frame);
 }
-let lastMs = performance.now();
 
 pickScene();
 buildRoster();
@@ -1595,20 +2078,36 @@ renderClients();
 resize();
 simT = liveWM();
 resetPositions(simT);
-chars.forEach(c => { c.st = statusAt(c.s, simT); });
+dataReady = loadDeliveries();
 updateUI();
 requestAnimationFrame(frame);
-loadDeliveries();
 
 new ResizeObserver(() => resize()).observe(wrapEl);
 document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 $("night-week").addEventListener("click", () => setMode("week"));
 $("night-x").addEventListener("click", () => { nightDismissed = true; $("night").hidden = true; });
+$("meet-btn").addEventListener("click", () => openMeeting(0));
+$("st-week-btn").addEventListener("click", () => openMeeting(0));
 $("zoom-in").addEventListener("click", () => zoomBy(1.25));
 $("zoom-out").addEventListener("click", () => zoomBy(1 / 1.25));
 $("zoom-fit").addEventListener("click", () => { cam.s = cam.fit; clampCam(); paintZoom(); });
 $("order-go").addEventListener("click", placeOrder);
 $("order-text").addEventListener("keydown", e => { if(e.key === "Enter" && (e.metaKey || e.ctrlKey)) placeOrder(); });
+$("talk-x").addEventListener("click", closeTalk);
+addEventListener("keydown", e => { if(e.key === "Escape" && !$("talk").hidden) closeTalk(); });
+$("talk-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const t = $("talk-input").value.trim();
+  if(!t) return;
+  $("talk-input").value = "";
+  addMsg("me", null, t);
+  if(talk.mode === "meeting"){
+    if(/先週/.test(t)) return openMeeting(1);
+    if(/今週/.test(t)) return openMeeting(0);
+    return addSys("ひとりずつの話は、社員をクリックして聞いてね");
+  }
+  if(talk.s) reply(talk.s, intentOf(t), t);
+});
 $("theme-btn").addEventListener("click", () => {
   const root = document.documentElement;
   const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
