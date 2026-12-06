@@ -491,6 +491,108 @@
   .to-top.show{opacity:1; transform:none; pointer-events:auto}
   .to-top:hover{transform:translateY(-3px)}
 
+  /* ───────────── AI OFFICE（いち押しの枠） ───────────── */
+  .hero-new{
+    display:inline-flex; align-items:center; gap:10px; margin-top:22px; text-decoration:none;
+    font-size:13.5px; font-weight:600; color:var(--ink);
+    background:var(--glass); border:1px solid var(--glass-line); padding:6px 14px 6px 6px; border-radius:99px;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:var(--shadow);
+    opacity:0; animation:fadeUp .9s var(--ease-out) .95s forwards;
+    transition:transform .4s var(--ease-out), border-color .25s ease;
+  }
+  .hero-new:hover{transform:translateY(-2px); border-color:color-mix(in oklab, var(--accent) 45%, transparent)}
+  .hero-new .nb{font-size:10.5px; font-weight:800; letter-spacing:.12em; color:#fff; padding:3px 9px; border-radius:99px;
+                background:linear-gradient(120deg,#f07a3a,#e0457b 55%,#7b61ff)}
+  .hero-new .ar{color:var(--accent); transition:transform .4s var(--ease-out)}
+  .hero-new:hover .ar{transform:translateX(3px)}
+
+  .feature{
+    position:relative; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:28px; padding:12px;
+    border-radius:30px; border:1.5px solid transparent;
+    background:linear-gradient(var(--card),var(--card)) padding-box,
+               linear-gradient(135deg,#f07a3a,#e0457b 50%,#7b61ff) border-box;
+    box-shadow:var(--shadow-lg);
+  }
+  .feature::before{
+    content:""; position:absolute; inset:-40px -20px auto auto; width:320px; height:320px; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle, color-mix(in oklab, var(--accent-3) 30%, transparent), transparent 70%); filter:blur(30px);
+  }
+  .f-live{
+    position:relative; display:block; aspect-ratio:16 / 10.6; border-radius:21px; overflow:hidden; isolation:isolate;
+    background:var(--bg-soft); text-decoration:none; color:inherit;
+  }
+  .f-live::after{content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px var(--line); pointer-events:none; z-index:3}
+  .f-frame{position:absolute; inset:0; z-index:1}
+  .f-frame iframe{width:100%; height:100%; border:0; display:block; pointer-events:none; opacity:0; transition:opacity .8s ease}
+  .f-frame.loaded iframe{opacity:1}
+  .f-frame::before{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(100deg,transparent 20%,color-mix(in oklab,var(--ink) 7%,transparent) 50%,transparent 80%);
+    background-size:200% 100%; animation:shimmer 1.5s linear infinite; transition:opacity .5s ease;
+  }
+  .f-frame.loaded::before{opacity:0; animation:none}
+  .f-badge{
+    position:absolute; right:12px; top:12px; z-index:4; display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--font-mono); font-size:11px; font-weight:500; letter-spacing:.08em; color:#fff;
+    background:rgba(12,11,10,.62); padding:5px 11px; border-radius:99px;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  }
+  .f-badge i{width:7px; height:7px; border-radius:50%; background:#ff4d4d; animation:livedot 1.6s ease-in-out infinite}
+  @keyframes livedot{50%{opacity:.25}}
+  .f-enter{
+    position:absolute; right:12px; bottom:12px; z-index:4; display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:700; color:#fff; background:var(--accent); padding:8px 14px; border-radius:99px;
+    box-shadow:0 10px 24px -8px color-mix(in oklab, var(--accent) 70%, transparent);
+    opacity:0; transform:translateY(8px); transition:opacity .35s ease, transform .45s var(--ease-out);
+  }
+  .f-live:hover .f-enter, .f-live:focus-visible .f-enter{opacity:1; transform:none}
+  .f-body{display:flex; flex-direction:column; padding:14px 14px 14px 0}
+  .f-kicker{display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:700; letter-spacing:.16em; color:var(--accent); text-transform:uppercase}
+  .f-kicker::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px color-mix(in oklab, var(--accent) 20%, transparent)}
+  .f-title{margin:12px 0 10px; font-size:clamp(28px,3vw,38px); line-height:1.12; letter-spacing:-.03em; font-weight:800}
+  .f-title em{font-style:normal; background:linear-gradient(100deg,var(--accent),var(--accent-2) 55%,var(--accent-3));
+              -webkit-background-clip:text; background-clip:text; color:transparent}
+  .f-desc{margin:0; color:var(--sub); font-size:14px; line-height:1.8}
+  .f-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0 16px}
+  .f-stats > div{padding:11px 12px; border-radius:14px; background:var(--bg-soft); min-width:0}
+  .f-stats .k{display:block; font-size:10.5px; font-weight:700; letter-spacing:.06em; color:var(--sub)}
+  .f-stats b{display:block; margin-top:3px; font-size:15px; font-weight:800; letter-spacing:-.01em; line-height:1.35; overflow-wrap:anywhere}
+  .f-stats b.num{font-size:26px; letter-spacing:-.04em; line-height:1.1; font-variant-numeric:tabular-nums}
+  .f-stats b small{font-size:12px; font-weight:600; color:var(--sub); margin-left:3px; letter-spacing:0}
+  .f-team-h{font-size:11.5px; color:var(--sub); font-weight:600; margin-bottom:8px}
+  .f-team{display:flex; flex-wrap:wrap; gap:8px; min-height:40px}
+  .f-ava{
+    position:relative; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; flex:none;
+    color:#fff; font-weight:800; font-size:15px; text-decoration:none; background:var(--c, var(--bg-soft));
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.15); transition:transform .35s var(--ease-out);
+  }
+  .f-ava:hover{transform:translateY(-3px) scale(1.06)}
+  .f-ava.ph{background:var(--bg-soft); box-shadow:none}
+  .f-ava.home{filter:saturate(.35) brightness(.92); opacity:.7}
+  .f-ava .st{position:absolute; right:-1px; bottom:-1px; width:12px; height:12px; border-radius:50%; border:2px solid var(--card); background:var(--faint)}
+  .f-ava .st.work{background:#ff4d4d; animation:livedot 1.2s ease-in-out infinite}
+  .f-ava .st.done{background:#2f8f6b}
+  .f-ava .st.before{background:var(--accent)}
+  .f-cta{display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:20px}
+  .f-btn{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-size:14px; font-weight:700;
+    padding:11px 18px; border-radius:14px; border:1px solid var(--line-strong); color:var(--ink);
+    transition:transform .35s var(--ease-out), background .25s ease, border-color .25s ease;
+  }
+  .f-btn:hover{transform:translateY(-2px); border-color:var(--ink)}
+  .f-btn.primary{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .f-btn svg{width:15px; height:15px}
+  @media (max-width:900px){
+    .feature{grid-template-columns:1fr; gap:6px; padding:10px; border-radius:24px}
+    .f-live{aspect-ratio:4 / 3; border-radius:17px}
+    .f-body{padding:14px 8px 8px}
+    .f-enter{opacity:1; transform:none}
+  }
+  @media (max-width:420px){
+    .f-stats{grid-template-columns:1fr 1fr}
+    .f-stats > div:first-child{grid-column:1 / -1}
+  }
+
   /* ───────────── RESPONSIVE ───────────── */
   @media (max-width:860px){
     .stats{grid-template-columns:repeat(2,1fr)}
@@ -533,6 +635,7 @@
       <span>Learning Shelf</span>
     </a>
     <nav class="nav">
+      <a href="#office">AI Office</a>
       <a href="#breakdown" id="nav-breakdown">Breakdown</a>
       <a href="#archive">Archive</a>
       <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="ライト／ダークを切り替え">
@@ -557,6 +660,7 @@
       <span class="w2" aria-hidden="true">Shelf</span>
     </h1>
     <p class="tagline">つくったもの・学んだことの置き場</p>
+    <a class="hero-new" href="#office"><span class="nb">NEW</span>AI社員オフィスがオープンしました<span class="ar" aria-hidden="true">→</span></a>
 
     <div class="stats">
       <div class="stat" style="--i:0; --c:var(--accent)">
@@ -582,10 +686,43 @@
 <div class="marquee" id="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-track"><span class="mq">&nbsp;</span></div></div>
 
 <main>
+  <section class="block" id="office">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div><span class="sec-no">01</span><h2>AI <em>Office</em></h2></div>
+        <p>Claude Code の定期タスクが「AI社員」として働くオフィス</p>
+      </div>
+      <div class="feature rv">
+        <a class="f-live" href="pages/office_ai-shain.html" aria-label="AI社員オフィスに入る（いまのオフィスの様子）">
+          <div class="f-frame" id="f-frame"></div>
+          <span class="f-badge"><i></i>LIVE</span>
+          <span class="f-enter">オフィスに入る <span aria-hidden="true">↗</span></span>
+        </a>
+        <div class="f-body">
+          <span class="f-kicker">New · いまも動いてる</span>
+          <h3 class="f-title">AI社員、<em>働いてます。</em></h3>
+          <p class="f-desc">毎朝のゲーム改良、月曜の管理ダイジェスト、水曜の AI Weekly……。定期タスクの7人が決まった時間に出勤して、このサイトに納品しています。社員に話しかけると、今週の分や今までの納品を見せてくれます。</p>
+          <div class="f-stats" aria-live="polite">
+            <div><span class="k">今週の納品</span><b class="num" id="f-week">–</b></div>
+            <div><span class="k">いまの様子</span><b id="f-now">–</b></div>
+            <div><span class="k">次の出勤</span><b id="f-next">–</b></div>
+          </div>
+          <div class="f-team-h">社員をタップすると話しかけられます</div>
+          <div class="f-team" id="f-team"></div>
+          <div class="f-cta">
+            <a class="f-btn primary" href="pages/office_ai-shain.html">オフィスに入る
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="f-btn" href="pages/office_ai-shain.html#meeting">朝会で今週の報告を聞く</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="breakdown">
     <div class="wrap">
       <div class="sec-head rv">
-        <div><span class="sec-no">01</span><h2>Break<em>down</em></h2></div>
+        <div><span class="sec-no">02</span><h2>Break<em>down</em></h2></div>
         <p>カテゴリ別の内訳。クリックで絞り込み</p>
       </div>
       <div class="dist-bar" id="dist-bar"></div>
@@ -596,7 +733,7 @@
   <section class="block" id="archive">
     <div class="wrap">
       <div class="sec-head rv">
-        <div><span class="sec-no" id="archive-no">02</span><h2>Arch<em>ive</em></h2></div>
+        <div><span class="sec-no" id="archive-no">03</span><h2>Arch<em>ive</em></h2></div>
         <p>サムネイルをクリックすると開きます</p>
       </div>
 
@@ -761,6 +898,8 @@ if(finePointer && !reduced){
     const apply = () => {
       root.dataset.theme = next;
       try{ localStorage.setItem("ls-theme", next); }catch(_){}
+      /* AI社員オフィスの窓にも伝える */
+      try{ const w = document.querySelector("#f-frame iframe")?.contentWindow; if(w){ w.document.documentElement.dataset.theme = next; w.pickScene?.(); } }catch(_){}
     };
     if(!document.startViewTransition || reduced){ apply(); return; }
     const x = e.clientX || innerWidth - 40, y = e.clientY || 32;
@@ -933,7 +1072,7 @@ function renderMarquee(items){
 function hideBreakdown(){
   $("breakdown").hidden = true;
   $("nav-breakdown").hidden = true;
-  $("archive-no").textContent = "01";
+  $("archive-no").textContent = "02";
 }
 function renderBreakdown(entries, total, hue){
   const bar = $("dist-bar"), legend = $("legend");
@@ -1346,6 +1485,62 @@ async function main(){
   renderMarquee(items);
 }
 main();
+
+/* ── AI社員オフィスの窓 ─────────────────── */
+/* オフィスのページを「窓だけ」表示（?embed=1）で埋め込み、社員が動くいまの様子を見せる。
+   右側の数字や社員の顔は、窓の中のページが計算した「いまの様子」を数秒ごとに読んで出す */
+(() => {
+  const OFFICE = `${DIR}/office_ai-shain.html`;
+  const box = $("f-frame");
+  let frame = null, timer = 0;
+  for(let i = 0; i < 7; i++) $("f-team").append(el("span", "f-ava ph"));
+  const setNum = (node, n, unit) => { node.textContent = n; node.append(el("small", null, unit)); };
+  function paint(){
+    let d;
+    try{ d = frame.contentWindow.officeSummary?.(); }catch(_){ return; }
+    if(!d) return;
+    if(d.loaded) d.failed ? $("f-week").textContent = "—" : setNum($("f-week"), d.weekCount, "件");
+    $("f-now").textContent = d.working.length ? `${d.working.join("・")}が稼働中`
+                           : d.present ? `${d.present}人がオフィスに` : "全員退勤中（夜）";
+    $("f-next").textContent = d.next ? `${d.next.label} ${d.next.short}` : "—";
+    const team = $("f-team");
+    if(team.querySelector(".ph")) team.textContent = "";
+    d.staff.forEach((s, i) => {
+      let a = team.children[i];
+      if(!a){
+        a = el("a", "f-ava", s.initial);
+        a.href = `${OFFICE}#talk=${encodeURIComponent(s.id)}`;
+        a.style.setProperty("--c", s.color);
+        a.append(el("span", "st"));
+        team.append(a);
+      }
+      a.classList.toggle("home", s.k === "home");
+      a.lastChild.className = "st " + s.k;
+      a.title = `${s.name}（${s.role}）· ${s.status}`;
+      a.setAttribute("aria-label", `${s.name}（${s.role}）に話しかける。いま：${s.status}`);
+    });
+  }
+  function load(){
+    frame = document.createElement("iframe");
+    frame.title = "AI社員オフィスのいまの様子";
+    frame.tabIndex = -1;
+    frame.setAttribute("aria-hidden", "true");
+    frame.setAttribute("scrolling", "no");
+    frame.addEventListener("load", () => {
+      box.classList.add("loaded");
+      paint();
+      timer = setInterval(paint, 2500);
+    }, { once:true });
+    frame.src = `${OFFICE}?embed=1`;
+    box.append(frame);
+  }
+  /* オープニングの演出が終わってから、窓が画面に近づいたら読み込む */
+  const start = () => setTimeout(load, Math.max(0, 1300 - performance.now()));
+  if("IntersectionObserver" in window){
+    const o = new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)){ o.disconnect(); start(); } }, { rootMargin:"400px 0px" });
+    o.observe(box);
+  }else start();
+})();
 </script>
 </body>
 </html>

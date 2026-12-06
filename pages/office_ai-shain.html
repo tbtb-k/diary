@@ -14,6 +14,8 @@
 <script>
   /* トップページで選んだテーマ（ライト/ダーク）を、描画前に反映する */
   try{ const t = localStorage.getItem("ls-theme"); if(t === "light" || t === "dark") document.documentElement.dataset.theme = t; }catch(_){}
+  /* ?embed=1 で開くと、トップページに埋め込むための「窓だけ」表示になる */
+  if(new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");
 </script>
 <style>
   :root{
@@ -286,6 +288,19 @@
   .talk-form input{flex:1; min-width:0; border:1px solid var(--line-strong); border-radius:12px; padding:9px 12px; background:var(--bg); font-size:14px}
   .talk-form input:focus{outline:2px solid var(--accent); outline-offset:0; border-color:transparent}
 
+  .board{scroll-margin-top:66px}
+  /* ── 埋め込み（トップページの窓）用 ── */
+  .embed body{background:var(--bg-soft); overflow:hidden}
+  .embed .top, .embed .hero, .embed .stats, .embed .side, .embed .board .order, .embed .lower, .embed .foot,
+  .embed .map-bar, .embed .week, .embed .hint-tap, .embed .night, .embed .talk{display:none !important}
+  .embed main.wrap{max-width:none; padding:0}
+  .embed .board{display:block}
+  .embed .map-card{border:0; border-radius:0; box-shadow:none; background:transparent}
+  .embed .map-wrap{height:100vh; height:100dvh}
+  .embed #office{cursor:default}
+  .embed .clock{transform:scale(.86); transform-origin:0 0}
+  .embed .ticker{left:10px; right:10px; bottom:10px}
+
   @media (max-width:1080px){
     .board{grid-template-columns:1fr; grid-template-areas:"map" "side" "order"}
     .side{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -462,6 +477,7 @@
 const $ = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const inFrame = (() => { try{ return window.top !== window.self; }catch(_){ return true; } })();
+const EMBED = document.documentElement.classList.contains("embed");
 function el(tag, cls, text){
   const e = document.createElement(tag);
   if(cls) e.className = cls;
@@ -744,7 +760,7 @@ function resize(){
   cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
   cam.fit = Math.min(CW / (WORLD.x1 - WORLD.x0), CH / (WORLD.y1 - WORLD.y0));
   if(cx === null){
-    const small = CW < 640;
+    const small = CW < 640 && !EMBED;
     cam.s = small ? Math.max(cam.fit, Math.min(.85, cam.fit * 1.6)) : cam.fit;
     const [hx, hy] = small ? P(7, 5) : [(WORLD.x0 + WORLD.x1) / 2, (WORLD.y0 + WORLD.y1) / 2];
     cam.x = CW / 2 - hx * cam.s; cam.y = CH / 2 - hy * cam.s;
@@ -1320,7 +1336,7 @@ function bubble(x, y, text, color){
 }
 function drawOverlay(nowMs){
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const showSub = cam.s >= 1.3;
+  const showSub = cam.s >= 1.3, showZones = cam.s >= .55;
   /* 社員の名札の位置：重なったら上にずらす */
   const tags = chars.filter(c => !c.hidden).map(c => { const [wx, wy] = P(c.x, c.y, c.seated ? 29 : 34); const [x, y] = toScreen(wx, wy); return { c, x, y }; })
     .sort((a, b) => b.y - a.y);
@@ -1340,7 +1356,7 @@ function drawOverlay(nowMs){
   /* 場所の名札（社員の名札とかぶるときは出さない） */
   labelRects = [];
   Object.entries(ZONES).forEach(([id, z]) => {
-    if(!z.label) return;
+    if(!z.label || !showZones) return;
     const [wx, wy] = P(...z.label);
     const [x, y] = toScreen(wx, wy);
     const sub = id === "outbox" ? `今週 ${mode === "week" ? Math.min(parcels, 99) : (loaded ? weekCount : "–")} 件` : (showSub ? z.sub : "");
@@ -1569,7 +1585,7 @@ async function loadDeliveries(){
     }
   })());
   /* トップページの小さなサムネイルの中では、GitHub API を使わない（1時間の回数制限を節約） */
-  if(!inFrame){
+  if(!inFrame || EMBED){
     jobs.push((async () => {
       const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=pages/game_hoshikuzu-survivor.html&per_page=100`, 20);
       for(const c of arr){
@@ -1598,7 +1614,7 @@ async function loadDeliveries(){
     const last = deliveries.find(d => d.staff === s.id);
     s.subEl.textContent = last ? `${s.role} · 前回 ${md(last.when)}` : s.role;
   });
-  hydrateTitles($("feed"));
+  if(!inFrame) hydrateTitles($("feed"));
 }
 /* ページの本当の題名を読みにいく（同じサイト・ゲーム棚のページ） */
 const titleJobs = new Map();
@@ -2053,7 +2069,8 @@ function buildWeekBar(){
 /* =========================================================
    12. はじめる
    ========================================================= */
-let lastMs = performance.now();
+let lastMs = performance.now(), mapVisible = true;
+if("IntersectionObserver" in window) new IntersectionObserver(es => { mapVisible = es[es.length - 1].isIntersecting; }).observe(cv);
 function frame(nowMs){
   const dt = Math.min(.05, (nowMs - lastMs) / 1000); lastMs = nowMs;
   advance(dt);
@@ -2061,12 +2078,15 @@ function frame(nowMs){
   skyH = (simT % 1440) / 60;
   nightT = darkOf(simT, present > 0);
   const time = nowMs / 1000;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = sh(SC.bg); ctx.fillRect(0, 0, CW, CH);
-  ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * cam.x, dpr * cam.y);
-  drawRoom(time);
-  drawObjects(time);
-  drawOverlay(nowMs);
+  /* 地図が画面の外にあるときは、絵を描かない（動きの計算だけ続ける） */
+  if(mapVisible && !document.hidden){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = sh(SC.bg); ctx.fillRect(0, 0, CW, CH);
+    ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * cam.x, dpr * cam.y);
+    drawRoom(time);
+    drawObjects(time);
+    drawOverlay(nowMs);
+  }
   if((uiTick++ % 12) === 0) updateUI();
   requestAnimationFrame(frame);
 }
@@ -2116,6 +2136,34 @@ $("theme-btn").addEventListener("click", () => {
   pickScene();
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", pickScene);
+/* トップページなど、ほかの画面でテーマを切り替えたら合わせる */
+addEventListener("storage", e => {
+  if(e.key !== "ls-theme") return;
+  if(e.newValue === "light" || e.newValue === "dark") document.documentElement.dataset.theme = e.newValue;
+  pickScene();
+});
+
+/* トップページの窓が読む「いまの様子」 */
+window.officeSummary = () => {
+  let next = null;
+  STAFF.forEach(s => { const n = nextShift(s, liveWM()); if(n && (!next || n.d < next.d)) next = { d:n.d, short:s.short, role:s.role, label:wmLabel(n.start) }; });
+  return {
+    loaded, failed:loadFailed, weekCount, next,
+    present:chars.filter(c => !c.hidden).length,
+    working:chars.filter(c => c.st && c.st.k === "work").map(c => c.s.short),
+    staff:STAFF.map(s => { const c = charOf(s); const [k, status] = c.st ? statusPill(c) : ["", ""]; return { id:s.id, name:s.name, short:s.short, initial:s.initial, role:s.role, color:s.color, k, status }; }),
+  };
+};
+
+/* URL の最後が #meeting なら朝会、#talk=社員のid ならその人との会話を開く（トップページのボタンから） */
+function openFromHash(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  const m = h.match(/^talk=(\w+)$/);
+  if(h !== "meeting" && !(m && BY_ID[m[1]])) return;
+  document.querySelector(".board").scrollIntoView({ block:"start" });
+  setTimeout(() => h === "meeting" ? openMeeting(0) : openTalk(BY_ID[m[1]]), 500);
+}
+if(!EMBED){ openFromHash(); addEventListener("hashchange", openFromHash); }
 </script>
 </body>
 </html>
