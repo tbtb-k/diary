@@ -1,6 +1,6 @@
 // AI社員オフィス（pages/office_ai-shain.html）の通しチェック。
 // リポジトリの直下で：node .claude/skills/office-manager/check.js [画像の保存先フォルダ]
-// ページをブラウザで開いて、エラーが出ないこと・依頼ボード・名簿・会話・朝会が動くことを確かめ、
+// ページをブラウザで開いて、エラーが出ないこと・依頼ボード・名簿・会話・朝会・会議室が動くことを確かめ、
 // パソコン幅とスマホ幅のスクリーンショットを撮る（画像は自分の目で見て確かめる）。
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -29,6 +29,9 @@ async function run(b, name, viewport){
     reqsText:document.getElementById('reqs').innerText.slice(0, 300),
     office:!!office, officeFailed,
     summary:typeof window.officeSummary === 'function' && !!window.officeSummary().staff.length,
+    talksBox:!!document.getElementById('tlist') && document.getElementById('tlist').children.length > 0,
+    talks:talks.length,
+    budget:!document.getElementById('budget').hidden && /\d+\s*\/\s*\d+/.test(document.getElementById('budget').innerText),
   }));
   await p.screenshot({ path:path.join(OUT, name + '_full.png'), fullPage:true });
   await p.locator('.map-card').screenshot({ path:path.join(OUT, name + '_map.png') });
@@ -44,6 +47,14 @@ async function run(b, name, viewport){
   const meetingOpen = await p.evaluate(() => !document.getElementById('talk').hidden);
   await p.click('#talk-chips button:has-text("解散")');
   await p.locator('#order').screenshot({ path:path.join(OUT, name + '_order.png') });
+  await p.locator('#talks').screenshot({ path:path.join(OUT, name + '_talks.png') });
+  let replayOk = true;
+  if(info.talks){
+    await p.click('#tlist .tbtn >> nth=0');
+    await p.waitForTimeout(2600);
+    replayOk = await p.evaluate(() => !document.getElementById('talk').hidden && document.querySelectorAll('#talk-log .msg').length >= 2);
+    await p.keyboard.press('Escape');
+  }
   await p.close();
   const ng = [];
   if(errs.length) ng.push(...errs);
@@ -53,6 +64,9 @@ async function run(b, name, viewport){
   if(!info.summary) ng.push('officeSummary（トップページの窓が読む値）が動きません');
   if(!/依頼/.test(talk)) ng.push('オフィス管理エージェントが「依頼の状況は？」に答えませんでした');
   if(!meetingOpen) ng.push('朝会が開きませんでした');
+  if(!info.talksBox) ng.push('会議室（やりとりの記録）が表示されていません');
+  if(!info.budget) ng.push('会議室の「今週のサブエージェント」の回数が表示されていません（office.json の budget を確かめる）');
+  if(!replayOk) ng.push('会議室の「▶ 会議室で再生」で記録が再生されませんでした');
   return { name, ng, info, talk };
 }
 
@@ -60,7 +74,7 @@ async function run(b, name, viewport){
   const b = await chromium.launch();
   const res = [await run(b, 'desktop', { width:1360, height:900 }), await run(b, 'phone', { width:390, height:844 })];
   await b.close();
-  res.forEach(r => console.log(`${r.ng.length ? 'NG' : 'OK'} ${r.name}：名簿 ${r.info.roster} 人・依頼ボード ${r.info.reqs} 行` + (r.ng.length ? '\n  - ' + r.ng.join('\n  - ') : '')));
+  res.forEach(r => console.log(`${r.ng.length ? 'NG' : 'OK'} ${r.name}：名簿 ${r.info.roster} 人・依頼ボード ${r.info.reqs} 行・会議室の記録 ${r.info.talks} 件` + (r.ng.length ? '\n  - ' + r.ng.join('\n  - ') : '')));
   console.log(`スクリーンショット：${OUT}`);
   process.exit(res.some(r => r.ng.length) ? 1 : 0);
 })();

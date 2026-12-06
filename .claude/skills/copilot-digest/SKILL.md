@@ -25,6 +25,7 @@ description: 毎週月曜の朝に、Microsoft 365 メッセージセンター�
 | `pages/admin_YYYYMMDD-copilot.html` | 今週の号（YYYYMMDD は日本時間の実行日）。前号をコピーして中身を差し替える |
 | `.claude/skills/copilot-digest/items.json` | 記録帳（お知らせごとの判定と期限）。`digest.py commit` で更新する。手で書きかえない |
 | `.claude/skills/copilot-digest/log.md` | 発行済みの表と実行メモに1行ずつ足す |
+| `.claude/skills/office-manager/talks/YYYYMMDD-HHMM-digest-review.json` | 校閲エージェントとのやりとりの記録（新しいファイル。`office.py talk-save` が作る。オフィスの「会議室」に出る） |
 
 ## 手順
 
@@ -158,6 +159,14 @@ OK になるまで直します（`new`・`updated`・`carry`・`done` の MC 番
 - [ ] 要約にない日付や条件を書いていない。推測には「推測」と書いてある
 - [ ] 担当先の名前やテナント固有の情報が入っていない
 
+### 5-2. 校閲エージェントに見てもらう
+
+公開の前に、AI社員オフィスの「校閲エージェント」（サブエージェント）に、書いた人とは別の目で確かめてもらいます。やり方は `.claude/skills/reviewer/SKILL.md` の「使用量を節約するきまり」「書いた人の手順」「やりとりの記録」の3つの節に従います。呼ぶ前にかならず `python3 .claude/skills/office-manager/office.py budget review` を確かめ、`OK` のときだけ呼びます（`LITE` なら呼ばずに、機械チェックと自分の見直しだけにする）。
+
+- 種類も自分の ID も `digest` です。校閲パックは `python3 .claude/skills/reviewer/pack.py pages/admin_${D}-copilot.html --kind digest > /tmp/review/pack.md` で作ります。
+- 要修正を直したら、5. の `digest.py check`をもう一度通します。
+- 記録の題名は「管理ダイジェスト MM/DD号の校閲」にします。`office.py talk-save` が作ったファイル（`.claude/skills/office-manager/talks/` の新しい1ファイル）を、公開のコミットに入れます。
+
 ### 6. 記録を更新する
 
 ```bash
@@ -170,12 +179,12 @@ python3 .claude/skills/copilot-digest/digest.py commit --worksheet /tmp/ws.json 
 ### 7. 公開する（main に push）
 
 ```bash
-git add pages/admin_${D}-copilot.html .claude/skills/copilot-digest/items.json .claude/skills/copilot-digest/log.md
+git add pages/admin_${D}-copilot.html .claude/skills/copilot-digest/items.json .claude/skills/copilot-digest/log.md .claude/skills/office-manager/talks/
 git commit -m "Add Copilot admin digest ${D}"
 git push origin HEAD:main
 ```
 
-- この3ファイル以外は変更・削除しません。force push はしません。
+- この3ファイルと、校閲の記録（`talks/` に増えた1ファイル）以外は変更・削除しません。force push はしません。
 - push が non-fast-forward で断られたら、`git pull --rebase origin main` をしてからもう一度だけ push します。
 - 公開先：`https://tbtb-k.github.io/diary/pages/admin_${D}-copilot.html`（反映まで数分かかります）。
 
@@ -191,6 +200,7 @@ Copilot 管理ダイジェスト No.xx（YYYY/MM/DD号）を公開しました �
 2. …
 先週からの変化で特に見てほしい1件：<見出し>（何が変わったかをひとこと）
 https://tbtb-k.github.io/diary/pages/admin_YYYYMMDD-copilot.html
+校閲：<例：要修正1件を直して公開（校閲エージェント2回）／節約モードのため機械チェックだけ>
 ```
 
 公開をやめた場合（今週分がすでにあった、RSS が取れなかった、push できなかった、など）は、どの段階で止まったかとエラー文を1〜2行で書きます。

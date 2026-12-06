@@ -23,6 +23,7 @@ description: 毎週水曜のお昼に、直近1週間の Copilot（M365 Copilot�
 |---|---|
 | `pages/report_YYYYMMDD.html` | 今週の号（YYYYMMDD は日本時間の実行日） |
 | `.claude/skills/ai-weekly/log.md` | 発行済みの表・続けて追いかける話題・実行メモを更新 |
+| `.claude/skills/office-manager/talks/YYYYMMDD-HHMM-news-review.json` | 校閲エージェントとのやりとりの記録（新しいファイル。`office.py talk-save` が作る。オフィスの「会議室」に出る） |
 
 これ以外のファイル（index.html、過去の号、ほかのページ）は変更しません。
 
@@ -151,6 +152,14 @@ python3 .claude/skills/ai-weekly/check.py pages/report_${D}.html
   - [ ] 期間外のものは「期間直前の発表」に入っている
 - スマホ幅の見た目を確かめられるときは確かめます（Playwright で 390px 幅のスクリーンショットを撮って自分の目で見る。`require('playwright')` がそのまま使えます）。
 
+### 6-2. 校閲エージェントに見てもらう
+
+公開の前に、AI社員オフィスの「校閲エージェント」（サブエージェント）に、書いた人とは別の目で確かめてもらいます。やり方は `.claude/skills/reviewer/SKILL.md` の「使用量を節約するきまり」「書いた人の手順」「やりとりの記録」の3つの節に従います。呼ぶ前にかならず `python3 .claude/skills/office-manager/office.py budget review` を確かめ、`OK` のときだけ呼びます（`LITE` なら呼ばずに、機械チェックと自分の見直しだけにする）。
+
+- 種類も自分の ID も `news` です。校閲パックは `python3 .claude/skills/reviewer/pack.py pages/report_${D}.html --kind news > /tmp/review/pack.md` で作ります。
+- 要修正を直したら、6. の check.pyをもう一度通します。
+- 記録の題名は「AI Weekly MM/DD号の校閲」にします。`office.py talk-save` が作ったファイル（`.claude/skills/office-manager/talks/` の新しい1ファイル）を、公開のコミットに入れます。
+
 ### 7. 記録を更新する
 
 `log.md` を更新します。
@@ -162,7 +171,7 @@ python3 .claude/skills/ai-weekly/check.py pages/report_${D}.html
 ### 8. 公開する（main に push）
 
 ```bash
-git add pages/report_${D}.html .claude/skills/ai-weekly/log.md
+git add pages/report_${D}.html .claude/skills/ai-weekly/log.md .claude/skills/office-manager/talks/
 git commit -m "Add AI Weekly report ${D}"
 git push origin HEAD:main
 ```
@@ -188,6 +197,7 @@ AI Weekly No.xx（YYYY/MM/DD号）を公開しました 📰
 特に見てほしい1件：<見出し>（なぜ見てほしいかをひとこと）
 https://tbtb-k.github.io/diary/pages/report_YYYYMMDD.html
 読めなかったページ：<ホスト名やページ名。なければ「なし」>
+校閲：<例：要修正2件を直して公開（校閲エージェント2回）／節約モードのため機械チェックだけ>
 ```
 
 公開をやめた場合（今週分がすでにあった、push できなかった、など）は、その理由を1〜2行で書きます。
