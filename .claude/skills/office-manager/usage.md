@@ -54,6 +54,7 @@ git checkout -B office-usage origin/main
    | 「ちょいワザ」 | `column` |
    | 「パーティー」 | `party` |
    | 「オフィス管理」 | `manager` |
+   | 「改善提案」 | `kaizen` |
 
 2. 記録ずみかを確かめます：`python3 .claude/skills/office-manager/office.py cost known <ID1> <ID2> …`（`new`・`open`・`final` が出る）。
 3. `final` 以外のものだけ、`get_session`（その `session_id`）で `external_metadata.usage.cost_usd` と `created_at` を見て、記録します。終わっている回（`session_status` が `SESSION_STATUS_IDLE`）には `--final` を付けます。

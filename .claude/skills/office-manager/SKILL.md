@@ -31,6 +31,7 @@ AI社員オフィス（https://tbtb-k.github.io/diary/pages/office_ai-shain.html
 | `.claude/skills/office-manager/talks/` | エージェント同士のやりとりの記録（1回1ファイル）。校閲したエージェントや会議の司会が `office.py talk-save` で増やし、`office.py collect` で連絡帳に集める |
 | `.claude/skills/office-manager/meeting.md` | 編集会議の進め方と、会議に呼ぶサブエージェント（ニュース・コラム素材・事例リサーチ）の役 |
 | `.claude/skills/reviewer/SKILL.md` | 校閲エージェントの手順と、オフィス全体の「使用量を節約するきまり」 |
+| `.claude/skills/office-kaizen/` | 改善提案エージェントの手順書（`SKILL.md`）と記録帳（`log.md`）。提案は連絡帳の `ideas` に入り、オフィスの「改善提案ボード」に出る |
 | `.claude/skills/office-manager/usage.md` | 持ち主とアプリで話している会話から、使用量と「もし従量課金だったら」の料金をオフィスに載せる手順（定期実行では使わない） |
 | `pages/office_ai-shain.html` | オフィスのページ。エージェントの一覧は `STAFF`（名前・出勤の時刻・席など） |
 
@@ -49,6 +50,7 @@ AI社員オフィス（https://tbtb-k.github.io/diary/pages/office_ai-shain.html
 | `research` | 調べものエージェント | なし | **オフィス管理エージェントがその場で片づける**（下の「調べもの」） |
 | `manager` | オフィス管理エージェント（自分） | 毎日 12:13・20:13 | オフィスのページの手直しは、その場で片づける |
 | `review` | 校閲エージェント | なし（公開の前に呼ばれる） | 公開済みのページを「校閲して」と頼まれたら、**オフィス管理エージェントがその場で片づける**（下の「校閲」） |
+| `kaizen` | 改善提案エージェント | 金 21:37 | お題（「〇〇のアイデアがほしい」など）を連絡帳で読んで、次の回の提案で考える（`office-kaizen`）。提案の「やってほしい」から届く依頼は、担当が `manager` になって届く（下の「改善提案の依頼」） |
 
 担当の決め方：Issue の本文に `担当：〇〇エージェント（ID）` の行があれば、それに従います（オフィスから送ると入ります）。なければ中身で決めます。迷ったら、調べものなら `research`、それ以外は持ち主に聞きます（相談）。
 
@@ -129,7 +131,7 @@ python3 .claude/skills/office-manager/office.py usage take N
 |---|---|---|
 | `game`（題名が `[感想]`） | `add N --to game --status wait --note "毎朝 6:47 の改良で読みます"` | しない（ゲーム改良エージェントが返事をする） |
 | `game`（題名が `[依頼]`） | `retitle N "[感想] 元の題名"` で題名を付け替えてから、上と同じ | 「ゲーム改良エージェントに回しました。明日の朝 6:47 の改良で読みます。」 |
-| `digest`・`jirei`・`news`・`column`・`party` | `add N --to ID --status wait --note "M/D の号で反映します"` | 「〇〇エージェントに回しました。次の出勤（M/D（曜）HH:MM）で反映します。」 |
+| `digest`・`jirei`・`news`・`column`・`party`・`kaizen` | `add N --to ID --status wait --note "M/D の号で反映します"`（`kaizen` は `"M/D の提案で考えます"`） | 「〇〇エージェントに回しました。次の出勤（M/D（曜）HH:MM）で反映します。」 |
 | `research`・`manager`（その場で片づける） | `add N --to ID --status doing` | 片づけたあとで1回だけ（4.） |
 | 2件を超えた分 | `add N --to ID --status todo --note "次の見回りで対応します"` | 「受け付けました。次の見回り（HH:MM）で対応します。」 |
 | 相談（中身が足りない・この手順書の範囲外・判断が分かれる） | `add N --to ID --status consult --note "Issue で質問しています"` | 何を決めてほしいかを、選べる形で聞く。範囲外のときは「このリポジトリを開いた Claude Code に頼んでください」と書き、オフィスの「待てないときは：今すぐ Claude Code に頼む（発注書）」を案内する |
@@ -191,12 +193,22 @@ python3 .claude/skills/office-manager/office.py saving cap 10                   
 - エージェントの名前・席・シフトを変えるときは、`STAFF` の説明（ページの「1. エージェント」の先頭）に従います。`id` は変えません（連絡帳とトップページのリンクが使っているため）。
 - できたら：`set N --status done --note "やったこと"`、Issue にやったことをコメントして、閉じます。
 
+#### 改善提案の依頼（題名が `改善提案 i…：…`）
+
+持ち主が、オフィスの「改善提案ボード」で改善提案エージェントの提案の「やってほしい」を押すと届きます（担当は `manager`）。題名の `i` で始まる ID が提案の ID です。
+
+- `python3 .claude/skills/office-manager/office.py ideas --all` で、その提案の「気づいたこと」「こうしたら」と大きさ（小・中・大）を読みます。
+- **小・中**で、`pages/office_ai-shain.html` の中で完結するもの：上の「オフィスの手直し」として、提案の「こうしたら」のとおりに直します（「その場で片づける2件まで」に数える。直す前に、提案の根拠が今もそのとおりかをスクリーンショットで確かめ、もう直っていたら `done` にしてそう伝える）。
+- **大**、または ほかのファイル・定期タスク・持ち主のアカウントに関わるもの：直さずに `set N --status consult --note "Claude Code に頼む必要があります"` にして、Issue で「この提案は、オフィス管理エージェントが直せる範囲（オフィスのページ）をこえるので、このリポジトリを開いた Claude Code に頼んでください（オフィスの『今すぐ Claude Code に頼む（発注書）』が使えます）。見送るなら、この Issue を閉じてください」と伝えます。
+- 提案の状態（依頼になった・反映ずみ・見送り）は、1. の `collect` が依頼の状態から自動で写します。`idea set` は使わなくてかまいません。
+- 持ち主から「提案 i… はいらない」と頼まれたときは、`idea set ID --status skipped --note "持ち主が見送り"` にして、依頼を閉じます。
+
 ### 5. 連絡帳の依頼が片づいたか確かめる（`wait` のもの）
 
 | 担当 | 片づいたかの見方 |
 |---|---|
 | `game` | 2. で「Issue が閉じられた」に出てくる（ゲーム改良エージェントが閉じる）。`set N --status done --url "https://tbtb-k.github.io/diary/pages/game_hoshikuzu-survivor.html"` |
-| `digest`・`jirei`・`news`・`column` | そのスキルの `log.md` に `依頼 #N：反映（…）` か `依頼 #N：見送り（理由）` の行がある。反映なら、反映したページの URL で `set N --status done --url …` → コメントでページを知らせて閉じる。見送りなら `set N --status declined --note "理由"` → 理由をコメントして `close N --not-planned` |
+| `digest`・`jirei`・`news`・`column`・`kaizen` | そのスキルの `log.md` に `依頼 #N：反映（…）` か `依頼 #N：見送り（理由）` の行がある。反映なら、反映したページの URL で `set N --status done --url …` → コメントでページを知らせて閉じる（`kaizen` は `--url "https://tbtb-k.github.io/diary/pages/office_ai-shain.html#ideas"` で、答えた提案の題名をコメントに書く）。見送りなら `set N --status declined --note "理由"` → 理由をコメントして `close N --not-planned` |
 | `party` | ゲーム棚（`curl -s https://api.github.com/repos/tbtb-k/tmp/contents/`）の、依頼を受けた日より後のゲーム（`game_`・`1vs1_`・`solo_` で始まる .html）を `https://tbtb-k.github.io/tmp/ファイル名` で読み、`<meta name="game:request" content="N">` があれば反映済み。`set N --status done --url "https://tbtb-k.github.io/tmp/ファイル名"` → コメントして閉じる |
 
 - 担当の出勤日を2回すぎても反映も見送りもないときは、`set N --status consult --note "…"` にして、Issue で持ち主に「まだ反映されていない。このまま待つか、今すぐ Claude Code で頼むか」を聞きます。
@@ -215,6 +227,7 @@ python3 .claude/skills/office-manager/office.py saving cap 10                   
 | 「ちょいワザ通信」 | `column` |
 | 「パーティーゲーム便」 | `party` |
 | 「オフィス管理」 | `manager` |
+| 「改善提案」 | `kaizen` |
 
 ```bash
 python3 .claude/skills/office-manager/office.py agent ID --last <last_run.fired_at> --ok yes   # last_run.status が SUCCEEDED
