@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0b0a" media="(prefers-color-scheme: dark)">
+<title>AI社員オフィス</title>
+<meta name="description" content="Claude Code の定期タスクとスキルを「AI社員」として、街で働く様子を見られるページ。納品の一覧はサイトとゲーム棚の実データ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<script>
+  /* トップページで選んだテーマ（ライト/ダーク）を、描画前に反映する */
+  try{ const t = localStorage.getItem("ls-theme"); if(t === "light" || t === "dark") document.documentElement.dataset.theme = t; }catch(_){}
+</script>
+<style>
+  :root{
+    --font-sans:"Plus Jakarta Sans","Noto Sans JP",-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;
+    --font-serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+    --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#f6f3ee; --bg-soft:#ece7df; --card:#ffffff;
+    --ink:#191714; --sub:#655f56; --faint:#9c958a;
+    --line:rgba(25,23,20,.09); --line-strong:rgba(25,23,20,.18);
+    --accent:#e6622a; --accent-soft:rgba(230,98,42,.12);
+    --ok:#2f8f6b; --ok-soft:rgba(47,143,107,.12);
+    --shadow:0 1px 2px rgba(25,23,20,.04), 0 10px 30px -12px rgba(25,23,20,.14);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0c0b0a; --bg-soft:#1a1816; --card:#141210;
+      --ink:#f4f0ea; --sub:#a8a197; --faint:#6f695f;
+      --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+      --accent:#ff7a42; --accent-soft:rgba(255,122,66,.14);
+      --ok:#4fc394; --ok-soft:rgba(79,195,148,.14);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px -12px rgba(0,0,0,.6);
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c0b0a; --bg-soft:#1a1816; --card:#141210;
+    --ink:#f4f0ea; --sub:#a8a197; --faint:#6f695f;
+    --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+    --accent:#ff7a42; --accent-soft:rgba(255,122,66,.14);
+    --ok:#4fc394; --ok-soft:rgba(79,195,148,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-sans); font-size:15px; line-height:1.7}
+  a{color:inherit}
+  button, input, select, textarea{font:inherit; color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .wrap{max-width:1320px; margin:0 auto; padding:0 20px}
+  .mono{font-family:var(--font-mono)}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  /* ── ヘッダー ── */
+  .top{position:sticky; top:0; z-index:20; background:color-mix(in oklab,var(--bg) 86%,transparent);
+       backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+  .top-in{display:flex; align-items:center; justify-content:space-between; height:54px}
+  .back{display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:600; font-size:14px; color:var(--sub)}
+  .back:hover{color:var(--ink)}
+  .back svg{width:16px; height:16px}
+  .icon-btn{width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--card);
+            display:grid; place-items:center; color:var(--sub)}
+  .icon-btn:hover{color:var(--ink); border-color:var(--line-strong)}
+  .icon-btn svg{width:18px; height:18px}
+
+  /* ── ヒーロー ── */
+  .hero{padding:34px 0 18px}
+  .eyebrow{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-family:var(--font-mono); font-size:11.5px;
+           letter-spacing:.08em; color:var(--sub); text-transform:uppercase}
+  .eyebrow .live{display:inline-flex; align-items:center; gap:7px; color:var(--accent); font-weight:600}
+  .eyebrow .live i{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 0 var(--accent);
+                   animation:ping 2s ease-out infinite}
+  @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 60%,transparent)} 100%{box-shadow:0 0 0 9px transparent}}
+  .hero h1{font-family:var(--font-serif); font-weight:700; font-size:clamp(32px,5.2vw,58px); line-height:1.15;
+           letter-spacing:.01em; margin:14px 0 12px}
+  .hero h1 em{font-style:normal; color:var(--accent); background:linear-gradient(transparent 72%,var(--accent-soft) 72%)}
+  .lead{max-width:760px; color:var(--sub); margin:0; font-size:15px}
+  .lead b{color:var(--ink); font-weight:700}
+
+  /* ── 数字のタイル ── */
+  .stats{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:18px 0 16px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+  .stat .k{font-size:12px; color:var(--sub); font-weight:600}
+  .stat .v{font-family:var(--font-mono); font-size:28px; font-weight:600; line-height:1.2; margin-top:2px; font-variant-numeric:tabular-nums}
+  .stat .v.hot{color:var(--accent)}
+  .stat .s{font-size:11.5px; color:var(--faint); line-height:1.4; margin-top:2px; min-height:1.4em}
+
+  /* ── 地図とサイドの2段組み ── */
+  .board{display:grid; grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"map side" "order side"; gap:14px; align-items:start}
+  .map-card{grid-area:map} .side{grid-area:side} .board .order{grid-area:order}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+  .map-card{overflow:hidden}
+  .map-bar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px;
+           border-bottom:1px solid var(--line)}
+  .seg{display:inline-flex; padding:3px; border-radius:11px; background:var(--bg-soft); gap:2px}
+  .seg button{border:0; background:transparent; padding:6px 12px; border-radius:8px; font-size:13px; font-weight:600; color:var(--sub)}
+  .seg button[aria-pressed="true"]{background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .zoom{display:inline-flex; align-items:center; gap:4px}
+  .zoom button{width:32px; height:32px; border-radius:9px; border:1px solid var(--line); background:var(--card); font-weight:700; color:var(--sub)}
+  .zoom button:hover{color:var(--ink)}
+  .zoom .pct{font-family:var(--font-mono); font-size:12px; color:var(--sub); width:46px; text-align:center}
+  .map-wrap{position:relative; height:clamp(430px,64vh,690px); background:var(--bg-soft)}
+  #town{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab}
+  #town.dragging{cursor:grabbing}
+  .clock{position:absolute; left:12px; top:12px; pointer-events:none; background:color-mix(in oklab,var(--card) 88%,transparent);
+         border:1px solid var(--line); border-radius:12px; padding:6px 11px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+  .clock .t{font-family:var(--font-mono); font-size:20px; font-weight:600; line-height:1.15}
+  .clock .m{font-size:11px; color:var(--sub); font-weight:600}
+  .ticker{position:absolute; left:12px; bottom:12px; right:12px; display:flex; flex-direction:column; align-items:flex-start; gap:6px; pointer-events:none}
+  .tick{background:var(--ink); color:var(--bg); font-size:12.5px; font-weight:600; padding:6px 11px; border-radius:10px;
+        max-width:100%; box-shadow:0 6px 18px -6px rgba(0,0,0,.4); animation:tickIn .35s cubic-bezier(.16,1,.3,1)}
+  .tick.out{opacity:0; transform:translateY(6px); transition:all .4s ease}
+  @keyframes tickIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .night{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:min(340px,calc(100% - 32px));
+         background:color-mix(in oklab,var(--card) 92%,transparent); border:1px solid var(--line); border-radius:16px;
+         padding:16px 18px; text-align:center; box-shadow:var(--shadow); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  .night p{margin:0 0 10px; font-size:13.5px; color:var(--sub); padding:0 14px}
+  .night .x{position:absolute; right:8px; top:6px; border:0; background:none; font-size:18px; color:var(--faint); line-height:1}
+  .night b{color:var(--ink)}
+  .pop{position:absolute; z-index:3; width:250px; background:var(--card); border:1px solid var(--line-strong); border-radius:14px;
+       padding:12px 14px; box-shadow:0 14px 34px -10px rgba(0,0,0,.35); font-size:13px}
+  .pop h3{margin:0 0 2px; font-size:14.5px}
+  .pop .sub{color:var(--sub); font-size:12px; margin:0 0 8px}
+  .pop ul{margin:0; padding:0; list-style:none}
+  .pop li{display:flex; align-items:center; gap:7px; padding:2px 0}
+  .pop .x{position:absolute; right:8px; top:6px; border:0; background:none; font-size:18px; color:var(--faint); line-height:1}
+
+  .week{display:grid; grid-template-columns:auto 1fr auto; gap:10px 12px; align-items:center; padding:10px 12px; border-top:1px solid var(--line)}
+  .week[hidden]{display:none}
+  .play{width:38px; height:38px; border-radius:50%; border:0; background:var(--ink); color:var(--bg); display:grid; place-items:center}
+  .play svg{width:16px; height:16px}
+  .days{display:flex; gap:4px; flex-wrap:wrap}
+  .days button{border:1px solid var(--line); background:var(--card); border-radius:8px; padding:3px 9px; font-size:12.5px; font-weight:700; color:var(--sub)}
+  .days button.on{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .speed{display:inline-flex; gap:4px}
+  .speed button{border:1px solid var(--line); background:var(--card); border-radius:8px; padding:3px 8px; font-family:var(--font-mono); font-size:12px; color:var(--sub)}
+  .speed button[aria-pressed="true"]{color:var(--ink); border-color:var(--ink)}
+  .track{grid-column:1 / -1; position:relative; height:30px}
+  .track .marks{position:absolute; left:8px; right:8px; top:0; height:12px}
+  .track .marks i{position:absolute; top:2px; width:7px; height:7px; border-radius:50%; transform:translateX(-50%)}
+  .track .daylines{position:absolute; left:8px; right:8px; top:0; bottom:0; pointer-events:none}
+  .track .daylines span{position:absolute; top:0; bottom:0; border-left:1px dashed var(--line-strong)}
+  .track input{position:absolute; left:0; right:0; bottom:0; width:100%; margin:0; accent-color:var(--accent)}
+
+  /* ── サイド ── */
+  .side{display:grid; gap:14px}
+  .panel{padding:14px 14px 12px}
+  .panel h2{display:flex; align-items:baseline; justify-content:space-between; margin:0 0 8px; font-size:14px; letter-spacing:.02em}
+  .panel h2 small{font-family:var(--font-mono); font-size:11px; color:var(--faint); font-weight:400}
+  .roster{list-style:none; margin:0; padding:0}
+  .roster button{width:100%; display:grid; grid-template-columns:30px 1fr auto; gap:10px; align-items:center; text-align:left;
+                 border:0; background:transparent; padding:7px 6px; border-radius:10px}
+  .roster button:hover{background:var(--bg-soft)}
+  .roster button[aria-pressed="true"]{background:var(--bg-soft); box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .ava{width:30px; height:30px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:13px;
+       font-family:var(--font-serif); box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+  .who b{display:block; font-size:13.5px; line-height:1.3}
+  .who span{display:block; font-size:11.5px; color:var(--sub); line-height:1.35}
+  .pill{font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap; background:var(--bg-soft); color:var(--sub)}
+  .pill.work{background:var(--accent); color:#fff}
+  .pill.done{background:var(--ok-soft); color:var(--ok)}
+  .pill.before{background:var(--accent-soft); color:var(--accent)}
+  .pill.sleep{background:color-mix(in oklab,#5b62b8 16%,transparent); color:#6b72c9}
+  .detail .hint{margin:0; color:var(--faint); font-size:13px}
+  .dhead{display:flex; gap:12px; align-items:center; margin-bottom:8px}
+  .dhead .ava{width:44px; height:44px; font-size:19px}
+  .dhead b{font-size:16px; display:block; line-height:1.3}
+  .dhead span{font-size:12px; color:var(--sub)}
+  .dnow{font-size:13px; padding:8px 10px; border-radius:10px; background:var(--bg-soft); margin:0 0 10px}
+  .dl{display:grid; grid-template-columns:62px 1fr; gap:4px 10px; margin:0; font-size:13px}
+  .dl dt{color:var(--faint); font-size:12px; padding-top:1px}
+  .dl dd{margin:0}
+  .dl code{font-family:var(--font-mono); font-size:11.5px; background:var(--bg-soft); padding:1px 5px; border-radius:5px; word-break:break-all}
+  .recent{list-style:none; margin:4px 0 0; padding:0; font-size:12.5px}
+  .recent li{padding:3px 0; border-top:1px dashed var(--line)}
+  .recent li:first-child{border-top:0}
+  .recent time{font-family:var(--font-mono); color:var(--faint); font-size:11px; margin-right:6px}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border:0; border-radius:11px; padding:9px 16px;
+       font-weight:700; font-size:13.5px; background:var(--ink); color:var(--bg); text-decoration:none}
+  .btn:hover{opacity:.88}
+  .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line-strong)}
+  .btn.accent{background:var(--accent); color:#fff}
+  .btn.small{padding:7px 12px; font-size:12.5px}
+  .detail .btn{margin-top:10px; width:100%}
+  .clients{list-style:none; margin:0; padding:0}
+  .clients li{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; padding:7px 4px; border-top:1px solid var(--line)}
+  .clients li:first-child{border-top:0}
+  .clients b{font-size:13px}
+  .clients span{font-size:11.5px; color:var(--sub); display:flex; align-items:center; gap:6px}
+  .clients span i{width:8px; height:8px; border-radius:50%; flex:none}
+  .clients .n{grid-row:1 / span 2; grid-column:2; font-family:var(--font-mono); font-size:18px; font-weight:600; text-align:right; line-height:1.1}
+  .clients .n small{display:block; font-family:var(--font-sans); font-size:10px; color:var(--faint); font-weight:600}
+
+  /* ── 発注 ── */
+  .order{padding:16px; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px}
+  .order h2, .feed h2, .how h2{margin:0 0 4px; font-size:17px}
+  .order .note{margin:0 0 10px; color:var(--sub); font-size:13px}
+  .order textarea{width:100%; min-height:92px; resize:vertical; border:1px solid var(--line-strong); border-radius:12px; padding:10px 12px;
+                  background:var(--bg); line-height:1.6}
+  .order textarea:focus{outline:2px solid var(--accent); outline-offset:0; border-color:transparent}
+  .orow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px}
+  .orow select{border:1px solid var(--line-strong); border-radius:10px; padding:8px 10px; background:var(--card); font-size:13.5px}
+  .slip{border:1px dashed var(--line-strong); border-radius:14px; padding:14px; background:var(--bg); min-height:100%}
+  .slip.empty{display:grid; place-items:center; text-align:center; color:var(--faint); font-size:13px}
+  .slip h3{margin:0 0 4px; font-size:14.5px; display:flex; align-items:center; gap:8px}
+  .slip h3 .ava{width:26px; height:26px; font-size:12px}
+  .slip p{margin:0 0 8px; font-size:13px; color:var(--sub)}
+  .slip textarea{width:100%; min-height:170px; font-family:var(--font-mono); font-size:12px; line-height:1.6; border:1px solid var(--line);
+                 border-radius:10px; padding:10px; background:var(--card); resize:vertical}
+  .slip .orow{margin-top:6px}
+  .copied{font-size:12px; color:var(--ok); font-weight:700}
+
+  /* ── 業務日報 ── */
+  .lower{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px; margin-top:14px}
+  .feed, .how{padding:16px}
+  .feed .note, .how .note{margin:0 0 10px; color:var(--sub); font-size:13px}
+  .flist{list-style:none; margin:0; padding:0}
+  .flist li{display:grid; grid-template-columns:52px 22px 1fr; gap:10px; align-items:start; padding:8px 0; border-top:1px solid var(--line)}
+  .flist li:first-child{border-top:0}
+  .flist time{font-family:var(--font-mono); font-size:12px; color:var(--sub); padding-top:2px}
+  .flist .ava{width:22px; height:22px; font-size:10.5px; margin-top:1px}
+  .flist .txt{font-size:13.5px; line-height:1.5}
+  .flist .txt a{font-weight:700; text-decoration:none; border-bottom:1px solid var(--line-strong)}
+  .flist .txt a:hover{border-color:var(--accent)}
+  .flist .txt small{display:block; color:var(--faint); font-size:11.5px}
+  .fmsg{color:var(--faint); font-size:13px; padding:8px 0}
+  .steps{display:grid; gap:10px}
+  .step{display:grid; grid-template-columns:28px 1fr; gap:10px; font-size:13.5px}
+  .step i{width:28px; height:28px; border-radius:9px; background:var(--accent-soft); color:var(--accent); font-style:normal;
+          font-family:var(--font-mono); font-weight:600; display:grid; place-items:center; font-size:13px}
+  .step b{display:block}
+  .step span{color:var(--sub); font-size:13px}
+  .step code{font-family:var(--font-mono); font-size:12px; background:var(--bg-soft); padding:1px 5px; border-radius:5px}
+  .foot{color:var(--faint); font-size:12px; padding:26px 0 40px; text-align:center}
+  .foot a{color:var(--sub)}
+
+  @media (max-width:1080px){
+    .board{grid-template-columns:1fr; grid-template-areas:"map" "side" "order"}
+    .side{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .side .detail{grid-column:1 / -1}
+  }
+  @media (max-width:760px){
+    .wrap{padding:0 14px}
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stats .stat:nth-child(n+4){grid-column:span 1}
+    .stat .v{font-size:23px}
+    .side{grid-template-columns:1fr}
+    .order, .lower{grid-template-columns:1fr}
+    .map-wrap{height:clamp(380px,58vh,560px)}
+    .week{grid-template-columns:auto 1fr}
+    .speed{grid-column:2; justify-self:start}
+  }
+  @media (max-width:420px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stats .stat:first-child{grid-column:1 / -1}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="back" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      Learning Shelf
+    </a>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="ライト／ダークを切り替え">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">
+      <span class="live"><i></i>TBTB WORKS · 本社オフィス</span>
+      <span id="today">—</span>
+      <span>社員 7 名</span>
+    </div>
+    <h1>AI社員、<em>働いてます</em>。</h1>
+    <p class="lead">ここで働く7人は、あなたの Claude Code に<b>ほんとうにいる</b>メンバーです。6人は<b>定期タスク</b>として決まった曜日と時間に出勤し、調べて、書いて、サイトやゲーム棚に納品しています。もう1人は、頼んだときだけ動く調べもの係です。社員をクリックすると、仕事の中身と最近の納品が見られます。</p>
+  </section>
+
+  <section class="stats" aria-label="いまの状況">
+    <div class="stat"><div class="k">時刻</div><div class="v" id="st-time">--:--</div><div class="s" id="st-time-s">日本時間</div></div>
+    <div class="stat"><div class="k">稼働中</div><div class="v hot" id="st-work">0</div><div class="s" id="st-work-s">予定では作業中</div></div>
+    <div class="stat"><div class="k">今日このあと</div><div class="v" id="st-before">0</div><div class="s" id="st-before-s">出勤予定</div></div>
+    <div class="stat"><div class="k">今日の完了</div><div class="v" id="st-done">0</div><div class="s" id="st-done-s">シフト終了</div></div>
+    <div class="stat"><div class="k">今週の納品</div><div class="v" id="st-week">–</div><div class="s" id="st-week-s">サイトとゲーム棚の実績</div></div>
+  </section>
+
+  <section class="board">
+    <div class="card map-card">
+      <div class="map-bar">
+        <div class="seg" role="group" aria-label="表示する時間">
+          <button type="button" data-mode="live" aria-pressed="true">いま</button>
+          <button type="button" data-mode="week" aria-pressed="false">1週間を早送り</button>
+        </div>
+        <div class="zoom" role="group" aria-label="拡大・縮小">
+          <button type="button" id="zoom-out" aria-label="縮小">−</button>
+          <span class="pct" id="zoom-pct">100%</span>
+          <button type="button" id="zoom-in" aria-label="拡大">＋</button>
+          <button type="button" id="zoom-fit" aria-label="全体を表示" title="全体を表示">⤢</button>
+        </div>
+      </div>
+      <div class="map-wrap" id="map-wrap">
+        <canvas id="town" role="img" aria-label="AI社員が街で働く様子。建物と社員が見下ろしの地図で描かれています"></canvas>
+        <div class="clock"><div class="t" id="clk-t">--:--</div><div class="m" id="clk-m">いま</div></div>
+        <div class="ticker" id="ticker" aria-live="polite"></div>
+        <div class="night" id="night" hidden>
+          <button class="x" type="button" id="night-x" aria-label="閉じる">×</button>
+          <p id="night-msg"></p>
+          <button class="btn small" type="button" id="night-week">1週間を早送りで見る</button>
+        </div>
+      </div>
+      <div class="week" id="weekbar" hidden>
+        <button class="play" type="button" id="play" aria-label="一時停止"></button>
+        <div class="days" id="days"></div>
+        <div class="speed" role="group" aria-label="早送りの速さ">
+          <button type="button" data-speed="1" aria-pressed="true">×1</button>
+          <button type="button" data-speed="4" aria-pressed="false">×4</button>
+        </div>
+        <div class="track">
+          <div class="daylines" id="daylines"></div>
+          <div class="marks" id="marks"></div>
+          <input type="range" id="range" min="0" max="10079" step="1" value="0" aria-label="1週間のどこを見るか">
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card panel">
+        <h2>社員名簿 <small id="roster-n">7名</small></h2>
+        <ul class="roster" id="roster"></ul>
+      </div>
+      <div class="card panel detail" id="detail">
+        <p class="hint">社員をクリックすると、仕事の中身・シフト・最近の納品が出ます。地図の建物もクリックできます。</p>
+      </div>
+      <div class="card panel">
+        <h2>届け先 <small>累計の納品</small></h2>
+        <ul class="clients" id="clients"></ul>
+      </div>
+    </aside>
+
+  <section class="card order" id="order">
+      <div>
+        <h2>仕事を発注する</h2>
+        <p class="note">やってほしいことを書くと、いちばん合う社員が受けて「発注書」を作ります。発注書を Claude Code に貼ると、その社員の手順書（スキル）で本当に動きます。このページ自体は AI を動かしません。</p>
+        <label class="sr" for="order-text">やってほしいこと</label>
+        <textarea id="order-text" placeholder="例：Copilot Studio の新しい機能を、来週の勉強会向けに3つ調べて"></textarea>
+        <div class="orow">
+          <label class="sr" for="order-who">担当</label>
+          <select id="order-who"><option value="">担当：おまかせ</option></select>
+          <button class="btn accent" type="button" id="order-go">発注する</button>
+        </div>
+      </div>
+      <div class="slip empty" id="slip">発注すると、ここに発注書が出ます</div>
+    </section>
+  </section>
+
+
+  <div class="lower">
+    <section class="card feed">
+      <h2>業務日報</h2>
+      <p class="note">社員が実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームの更新履歴、ゲーム棚から集めています。</p>
+      <ol class="flist" id="feed"><li class="fmsg">読み込み中…</li></ol>
+    </section>
+    <section class="card how">
+      <h2>このオフィスのしくみ</h2>
+      <p class="note">見た目は街ですが、中身はふだん使っている Claude Code の機能です。</p>
+      <div class="steps">
+        <div class="step"><i>1</i><div><b>社員 ＝ 定期タスク ＋ スキル</b><span>「いつ動くか」が定期タスク（スケジュール）、「どう仕事するか」がスキル（<code>.claude/skills/</code> の手順書）。この2つがそろうと、1人の社員として毎週出勤します。</span></div></div>
+        <div class="step"><i>2</i><div><b>状態はスケジュールからの「予定」</b><span>稼働中・完了は、定期タスクの時刻から計算しています。本当にうまくいったかは、毎回スマホに届く報告で確かめてください。街を歩く様子は雰囲気の演出です。</span></div></div>
+        <div class="step"><i>3</i><div><b>納品の一覧は本物</b><span>業務日報と「今週の納品」は、サイトに実際に置かれたページとゲームの記録から数えています。</span></div></div>
+        <div class="step"><i>4</i><div><b>社員を増やすには</b><span>Claude Code に「この仕事を毎週◯曜◯時にやって」と頼むと、新しい定期タスク（＝新入社員）ができます。このページの <code>STAFF</code> に1人ぶん足すと、街にも出勤します。</span></div></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">AI社員オフィス · <a href="../">Learning Shelf</a> に戻る</p>
+</main>
+
+<script>
+"use strict";
+/* =========================================================
+   0. 共通
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const inFrame = (() => { try{ return window.top !== window.self; }catch(_){ return true; } })();
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+const pad = n => String(n).padStart(2, "0");
+const hm = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const fmtHM = m => { m = ((m % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${pad(Math.floor(m % 60))}`; };
+const WEEK = 10080;                                   /* 1週間の分数 */
+const WD = ["月", "火", "水", "木", "金", "土", "日"];   /* 月曜はじまり */
+const monIdx = jsDow => (jsDow + 6) % 7;              /* JS の曜日（日=0）→ 月曜はじまりの番号 */
+
+/* サイトの持ち主とリポジトリ（URL から判定。ローカルで開いたときは下の値） */
+const REPO = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  if(m){ const seg = location.pathname.split("/").filter(Boolean); return { owner:m[1], repo: seg.length > 1 ? seg[0] : "diary" }; }
+  return { owner:"tbtb-k", repo:"diary" };
+})();
+
+/* =========================================================
+   1. 社員（ここに1人ぶん足すと、街にも出勤します）
+   days：出勤する曜日（JS の数え方：日=0, 月=1 … 土=6）
+   at：定期タスクの時刻（日本時間） / win：作業中として表示する長さ（分）
+   route：仕事中に回る場所と、そこでのひとこと
+   ========================================================= */
+const STAFF = [
+  { id:"hoshino", name:"星野 あさひ", short:"あさひ", initial:"星", role:"ゲーム改良係", color:"#7b61ff", hair:"#3a2c5c",
+    job:"ゲーム「ほしくずサバイバー」を毎朝1つだけ良くして、テストに通った版を公開します。",
+    days:[0,1,2,3,4,5,6], at:"06:47", win:10, skill:"daily-game", inRepo:true, client:"me",
+    route:[ {at:"hq", say:"感想とネタ帳を確認中"}, {at:"lab", say:"改良してテスト中"}, {at:"hq", say:"公開して報告"} ],
+    match:/ゲーム|ほしくず|サバイバー|改良|バグ|難しすぎ|簡単すぎ|ボス/, order:"issue" },
+  { id:"moriya", name:"守谷 けい", short:"けい", initial:"守", role:"管理ダイジェスト係", color:"#2f8f6b", hair:"#1f3a2f",
+    job:"メッセージセンターの Copilot 関連のお知らせを、管理者が「放置するとどうなるか」で仕分けます。",
+    days:[1], at:"07:07", win:8, skill:"copilot-digest", inRepo:true, client:"admin",
+    route:[ {at:"docs", say:"お知らせを集めて仕分け中"}, {at:"hq", say:"前の号と見比べて公開"} ],
+    match:/管理者|管理センター|メッセージセンター|お知らせ|テナント|ポリシー|ライセンス|既定/ },
+  { id:"jitsukawa", name:"実川 れい", short:"れい", initial:"実", role:"事例リサーチ係", color:"#e0457b", hair:"#4a1f2e",
+    job:"Agent Builder・Copilot Studio・Copilot Cowork の活用事例を探して、1本ずつ記事にします。",
+    days:[1], at:"08:50", win:12, skill:"weekly-jirei", inRepo:true, client:"beginner",
+    route:[ {at:"library", say:"公開事例を読みこみ中"}, {at:"hq", say:"記事にまとめて公開"} ],
+    match:/事例|活用例|導入例|使い方の例|Agent Builder|Cowork/i },
+  { id:"mizuno", name:"水野 しゅう", short:"しゅう", initial:"水", role:"ニュース編集係", color:"#1f7ae0", hair:"#1c2a44",
+    job:"1週間の Copilot・AI ニュースを集めて、10分で読める1枚「AI Weekly」にします。",
+    days:[3], at:"09:00", win:15, skill:"ai-weekly", inRepo:true, client:"se",
+    route:[ {at:"news", say:"今週のニュースを集め中"}, {at:"docs", say:"公式発表で裏取り中"}, {at:"hq", say:"10分で読める号に編集"} ],
+    match:/ニュース|今週|最新|動向|発表|話題/ },
+  { id:"kinoshita", name:"木下 ちょこ", short:"ちょこ", initial:"木", role:"コラム素材係", color:"#c9821b", hair:"#4a3018",
+    job:"正式リリースされた Copilot の便利機能を1つ選んで、社内コラムの素材キットにします。",
+    days:[4], at:"07:53", win:8, skill:"copilot-column", inRepo:true, client:"office",
+    route:[ {at:"docs", say:"今週の機能を1つ選定中"}, {at:"hq", say:"素材キットを公開"} ],
+    match:/コラム|ちょいワザ|便利|小ワザ|事務局|社内向け/ },
+  { id:"yusa", name:"遊佐 まつり", short:"まつり", initial:"遊", role:"パーティーゲーム職人", color:"#e6622a", hair:"#5a2410",
+    job:"友だちと集まって遊べるスマホゲームを1本作って、ゲーム棚に並べます。",
+    days:[3,6], at:"08:50", win:30, skill:"party-game-html", inRepo:false, client:"friends", shelfRepo:"tmp",
+    route:[ {at:"news", say:"遊びのネタ探し中"}, {at:"lab", say:"作って通しプレイ中"}, {at:"shelf", say:"ゲーム棚に並べた！"} ],
+    match:/パーティ|飲み会|みんなで|友だち|友達|対戦|宴会/ },
+  { id:"shirabe", name:"白部 しらべ", short:"しらべ", initial:"白", role:"調べもの係", color:"#5b6b7a", hair:"#2b333b",
+    job:"決まったシフトはありません。頼まれたときだけ、調べた結果を根拠リンクつきの1枚にまとめます。",
+    days:[], at:null, win:0, skill:"research-onepager", inRepo:false, client:"anyone",
+    route:[ {at:"library", say:"資料を当たり中"}, {at:"hq", say:"1枚にまとめ中"} ],
+    match:/調べ|リサーチ|比較|違い|できる|対応|仕様|とは/ },
+];
+const BY_ID = Object.fromEntries(STAFF.map(s => [s.id, s]));
+
+/* 届け先（取引先） */
+const CLIENTS = [
+  { id:"se",       name:"支援する SE（あなた）", what:"AI Weekly",           staff:"mizuno" },
+  { id:"admin",    name:"客先の管理者",          what:"Copilot 管理ダイジェスト", staff:"moriya" },
+  { id:"office",   name:"客先の推進事務局",      what:"ちょいワザ通信",       staff:"kinoshita" },
+  { id:"beginner", name:"AI を使い始めた人",     what:"活用事例の記事",       staff:"jitsukawa" },
+  { id:"friends",  name:"飲み会の友だち",        what:"パーティーゲーム",     staff:"yusa" },
+  { id:"me",       name:"通勤中のあなた",        what:"ほしくずサバイバー",   staff:"hoshino" },
+  { id:"anyone",   name:"調べてほしい人",        what:"調べものの1枚",        staff:"shirabe" },
+];
+
+/* シフト（月曜0:00からの分）を前もって計算 */
+STAFF.forEach(s => {
+  s.shifts = s.at ? s.days.map(d => { const start = monIdx(d) * 1440 + hm(s.at); return { start, end:start + s.win }; }) : [];
+  s.shiftLabel = !s.at ? "決まったシフトなし（呼ばれたら動く）"
+    : s.days.length === 7 ? `毎朝 ${fmtHM(hm(s.at))}`
+    : `毎週 ${s.days.map(d => WD[monIdx(d)]).join("・")}曜 ${fmtHM(hm(s.at))}`;
+});
+
+/* 時刻 t（月曜0:00からの分）での状態 */
+function statusAt(s, t){
+  if(!s.shifts.length) return { k:"oncall" };
+  const day = Math.floor(t / 1440);
+  const today = s.shifts.find(x => Math.floor(x.start / 1440) === day);
+  if(today){
+    if(t >= today.start && t < today.end) return { k:"work", p:(t - today.start) / (today.end - today.start), shift:today };
+    if(t < today.start) return { k:"before", shift:today };
+    return { k:"done", shift:today, next:nextShift(s, t) };
+  }
+  return { k:"off", next:nextShift(s, t) };
+}
+function nextShift(s, t){
+  let best = null;
+  for(const sh of s.shifts){
+    let d = sh.start - t; if(d <= 0) d += WEEK;
+    if(!best || d < best.d) best = { d, start:sh.start };
+  }
+  return best;
+}
+const wmLabel = wm => `${WD[Math.floor(((wm % WEEK) + WEEK) % WEEK / 1440)]} ${fmtHM(wm)}`;
+const isSleepTime = m => { m = ((m % 1440) + 1440) % 1440; return m >= 23 * 60 + 30 || m < 6 * 60 + 15; };
+
+/* いまの日本時間（月曜0:00からの分） */
+function liveWM(){
+  const d = new Date(Date.now() + 9 * 3600e3);
+  return monIdx(d.getUTCDay()) * 1440 + d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+}
+function jstParts(date){
+  const d = new Date(date.getTime() + 9 * 3600e3);
+  return { y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), dow:d.getUTCDay() };
+}
+
+/* =========================================================
+   2. 街の地図（16×16マス。道は 4 と 11 の列・行）
+   ========================================================= */
+const N = 16, HW = 32, HH = 16;       /* 1マスの半分の幅・高さ（画面上の px） */
+const ROADS = [4, 11];
+const PLACES = {
+  hq:      { name:"本社",             sub:"書いて公開する場所",       sign:"LEARNING SHELF", i:6,  j:6,  w:4, d:3, h:104, roof:"#e6622a", door:[7,9],   face:"L" },
+  docs:    { name:"公式ドキュメント館", sub:"情報源：公式の発表・お知らせ", sign:"DOCS",          i:6,  j:0,  w:4, d:3, h:80,  roof:"#7fa8d6", door:[8,3],   face:"L" },
+  news:    { name:"ニュース社",        sub:"情報源：AI ニュース",      sign:"NEWS",          i:12, j:0,  w:3, d:3, h:132, roof:"#3d4a5c", door:[13,3],  face:"L" },
+  library: { name:"事例ライブラリ",    sub:"情報源：公開されている事例",  sign:"LIBRARY",       i:0,  j:6,  w:3, d:4, h:64,  roof:"#b48fd0", door:[3,8],   face:"R" },
+  lab:     { name:"ゲーム工房",        sub:"作ってテストする場所",       sign:"LAB",           i:12, j:7,  w:3, d:3, h:58,  roof:"#9d8bff", door:[13,10], face:"L" },
+  shelf:   { name:"ゲーム棚",          sub:"納品先：友だちと遊ぶ棚",     sign:"GAME SHELF",    i:12, j:12, w:3, d:2, h:62,  roof:"#f0b445", door:[13,14], face:"L" },
+  cafe:    { name:"カフェ",            sub:"ひと休みする場所",          sign:"CAFE",          i:0,  j:12, w:3, d:2, h:40,  roof:"#e79c95", door:[1,14],  face:"L" },
+  dorm:    { name:"社員寮",            sub:"夜はここでおやすみ",        sign:"DORM",          i:0,  j:0,  w:3, d:3, h:72,  roof:"#93a585", door:[1,3],   face:"L" },
+};
+const GROUND = [], BLOCK = [];
+for(let i = 0; i < N; i++){
+  GROUND.push([]); BLOCK.push([]);
+  for(let j = 0; j < N; j++){
+    let g = (ROADS.includes(i) || ROADS.includes(j)) ? "r" : "g";
+    if(i >= 5 && i <= 10 && j >= 5 && j <= 10) g = "p";            /* 本社前の広場 */
+    if(i <= 3 && j >= 14) g = "p";                                 /* カフェのテラス */
+    if((i === 7 || i === 8) && (j === 13 || j === 14)) g = "w";    /* 公園の池 */
+    GROUND[i].push(g); BLOCK[i].push(g === "w");
+  }
+}
+Object.values(PLACES).forEach(b => { for(let i = b.i; i < b.i + b.w; i++) for(let j = b.j; j < b.j + b.d; j++) BLOCK[i][j] = true; });
+const TREES = [
+  [3,0,0],[3,2,1],[5,1,0],[10,2,2],[15,0,1],[15,2,0],[0,5,0],[2,10,1],[5,5,2],[10,5,2],[5,10,2],[10,10,2],
+  [12,6,1],[15,5,0],[15,10,1],[3,12,0],[5,12,0],[10,12,1],[5,15,1],[10,15,0],[6,15,2],[15,12,0],[15,15,1],[12,15,0],[0,10,1]
+].map(([i, j, k]) => ({ kind:"tree", i, j, k }));
+TREES.forEach(t => BLOCK[t.i][t.j] = true);
+const DECOR = [
+  { kind:"bench", i:9, j:12 }, { kind:"bench", i:6, j:12 },
+  { kind:"table", i:1, j:15, c:"#e6622a" }, { kind:"table", i:3, j:15, c:"#7b61ff" },
+  { kind:"lamp", i:5, j:9 }, { kind:"lamp", i:10, j:9 }, { kind:"fountain", i:8, j:10.5 },
+];
+DECOR.filter(d => d.kind !== "fountain").forEach(d => BLOCK[d.i][d.j] = true);
+BLOCK[7][10] = BLOCK[8][10] = true;   /* 噴水 */
+const walkable = (i, j) => i >= 0 && j >= 0 && i < N && j < N && !BLOCK[i][j];
+
+/* ひと休みの場所 */
+const IDLE = {
+  cafe:  { name:"カフェ", tiles:[[0,14],[2,14],[3,14],[0,15],[2,15],[3,13]], say:["ひと休み中", "コーヒーおいしい", "ケーキ半分こしよ", "次の仕事まで充電"] },
+  park:  { name:"公園",   tiles:[[6,13],[6,14],[9,13],[9,14],[7,12],[8,12],[8,15]], say:["いい天気", "池に魚がいる", "ちょっと散歩"] },
+  plaza: { name:"広場",   tiles:[[5,6],[5,8],[10,7],[10,8],[6,10],[9,10],[8,9]], say:["次のシフトは…", "ネタ帳を見直し中", "いい記事書けた"] },
+};
+
+/* 道を探す（道と広場は歩きやすく、芝生は少し遠回り扱い） */
+function stepCost(i, j){ const g = GROUND[i][j]; return g === "r" || g === "p" ? 1 : 2.2; }
+function findPath(from, to){
+  const S = from[0] * N + from[1], G = to[0] * N + to[1];
+  const dist = new Float32Array(N * N).fill(Infinity), prev = new Int16Array(N * N).fill(-1), done = new Uint8Array(N * N);
+  dist[S] = 0;
+  for(;;){
+    let u = -1, best = Infinity;
+    for(let k = 0; k < N * N; k++) if(!done[k] && dist[k] < best){ best = dist[k]; u = k; }
+    if(u < 0 || u === G) break;
+    done[u] = 1;
+    const ui = Math.floor(u / N), uj = u % N;
+    for(const [di, dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const vi = ui + di, vj = uj + dj;
+      if(vi < 0 || vj < 0 || vi >= N || vj >= N) continue;
+      const v = vi * N + vj;
+      if(v !== G && !walkable(vi, vj)) continue;
+      const nd = dist[u] + stepCost(vi, vj);
+      if(nd < dist[v]){ dist[v] = nd; prev[v] = u; }
+    }
+  }
+  if(!isFinite(dist[G])) return [to];
+  const out = [];
+  for(let k = G; k !== S && k >= 0; k = prev[k]) out.push([Math.floor(k / N), k % N]);
+  return out.reverse();
+}
+
+/* =========================================================
+   3. 描画の準備
+   ========================================================= */
+const cv = $("town"), ctx = cv.getContext("2d");
+const wrapEl = $("map-wrap");
+let dpr = 1, CW = 0, CH = 0;
+const cam = { s:1, x:0, y:0, fit:1 };
+const WORLD = { x0:-N * HW - 14, x1:N * HW + 14, y0:-120, y1:N * HH * 2 + 14 };
+
+const P = (i, j, z = 0) => [(i - j) * HW, (i + j) * HH - z];
+const toScreen = (x, y) => [x * cam.s + cam.x, y * cam.s + cam.y];
+
+const SCENES = {
+  light:{ bg:"#ebe5da", grass:"#e1e7cf", grass2:"#dbe2c7", road:"#efe9df", roadEdge:"#d6cdbd", dash:"#ffffff", plaza:"#f4efe7", plazaLine:"#e2dacd",
+          water:"#9fcbe0", water2:"#cbe6f1", wallL:"#f8f3eb", wallR:"#e5ddcf", edge:"rgba(70,50,30,.16)", glass:"#c9dbe6", door:"#7a5a40",
+          shadow:"rgba(70,55,35,.14)", trunk:"#8d6b4b", leaf:["#9cc58c","#85b67d","#b1d29b"], tag:"#ffffff", tagInk:"#191714", tagLine:"rgba(25,23,20,.16)", skin:"#f2d3bb" },
+  dark: { bg:"#12110f", grass:"#243028", grass2:"#212b24", road:"#38342f", roadEdge:"#2a2724", dash:"#5f5a52", plaza:"#322e29", plazaLine:"#2a2723",
+          water:"#2b5668", water2:"#3f7286", wallL:"#5a544c", wallR:"#48433c", edge:"rgba(0,0,0,.35)", glass:"#5c707c", door:"#3c2d22",
+          shadow:"rgba(0,0,0,.32)", trunk:"#6b5038", leaf:["#4d7a4e","#446d46","#5d8a58"], tag:"#1d1b18", tagInk:"#f4f0ea", tagLine:"rgba(255,255,255,.16)", skin:"#e5c2a8" },
+};
+let SC = SCENES.light;
+const NIGHT_HEX = "#1b2042";
+let nightT = 0;
+const _rgb = {}, _mix = new Map();
+function rgb(h){ return _rgb[h] || (_rgb[h] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]); }
+/* 夜になるほど、色を紺色に寄せる */
+function sh(h){
+  if(nightT < .01 || h[0] !== "#") return h;
+  const key = h + nightT;
+  let v = _mix.get(key);
+  if(!v){
+    const a = rgb(h), b = rgb(NIGHT_HEX);
+    v = `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * nightT)).join(",")})`;
+    if(_mix.size > 5000) _mix.clear();
+    _mix.set(key, v);
+  }
+  return v;
+}
+function nightOf(min){
+  const h = (((min % 1440) + 1440) % 1440) / 60;
+  const max = SC === SCENES.dark ? .3 : .52;
+  let t;
+  if(h >= 7 && h < 16.5) t = 0;
+  else if(h >= 16.5 && h < 19) t = (h - 16.5) / 2.5;
+  else if(h >= 5.5 && h < 7) t = 1 - (h - 5.5) / 1.5;
+  else t = 1;
+  return Math.round(t * max * 50) / 50;
+}
+function pickScene(){
+  const t = document.documentElement.dataset.theme;
+  const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  SC = dark ? SCENES.dark : SCENES.light;
+  _mix.clear();
+}
+
+function resize(){
+  const r = wrapEl.getBoundingClientRect();
+  const keep = cam.fit ? cam.s / cam.fit : 1;
+  const cx = CW ? (CW / 2 - cam.x) / cam.s : null, cy = CH ? (CH / 2 - cam.y) / cam.s : null;
+  CW = r.width; CH = r.height;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+  cam.fit = Math.min(CW / (WORLD.x1 - WORLD.x0), CH / (WORLD.y1 - WORLD.y0));
+  if(cx === null){
+    /* はじめて：スマホでは少し寄って本社を真ん中に */
+    const small = CW < 640;
+    cam.s = small ? Math.max(cam.fit, Math.min(.62, cam.fit * 1.75)) : cam.fit;
+    const [hx, hy] = small ? P(8, 8) : [(WORLD.x0 + WORLD.x1) / 2, (WORLD.y0 + WORLD.y1) / 2];
+    cam.x = CW / 2 - hx * cam.s; cam.y = CH / 2 - hy * cam.s;
+  }else{
+    cam.s = cam.fit * keep;
+    cam.x = CW / 2 - cx * cam.s; cam.y = CH / 2 - cy * cam.s;
+  }
+  clampCam(); paintZoom();
+}
+function clampCam(){
+  const w0 = WORLD.x0 * cam.s, w1 = WORLD.x1 * cam.s, h0 = WORLD.y0 * cam.s, h1 = WORLD.y1 * cam.s;
+  if(w1 - w0 <= CW) cam.x = (CW - (w1 + w0)) / 2; else cam.x = Math.min(-w0, Math.max(CW - w1, cam.x));
+  if(h1 - h0 <= CH) cam.y = (CH - (h1 + h0)) / 2; else cam.y = Math.min(-h0, Math.max(CH - h1, cam.y));
+}
+function zoomBy(f){
+  const ns = Math.max(cam.fit, Math.min(cam.fit * 4, cam.s * f));
+  const cx = (CW / 2 - cam.x) / cam.s, cy = (CH / 2 - cam.y) / cam.s;
+  cam.s = ns; cam.x = CW / 2 - cx * ns; cam.y = CH / 2 - cy * ns;
+  clampCam(); paintZoom();
+}
+function paintZoom(){ $("zoom-pct").textContent = Math.round(cam.s / cam.fit * 100) + "%"; }
+
+/* ── 図形のヘルパー ── */
+function poly(pts, fill, stroke){
+  ctx.beginPath();
+  pts.forEach(([i, j, z], k) => { const [x, y] = P(i, j, z); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.closePath();
+  if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+}
+function rrect(x, y, w, h, r){
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else{ ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+}
+function ellipse(x, y, rx, ry, fill){ ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+
+/* ── 地面 ── */
+function drawGround(time){
+  for(let i = 0; i < N; i++) for(let j = 0; j < N; j++){
+    const g = GROUND[i][j];
+    const pts = [[i, j, 0], [i + 1, j, 0], [i + 1, j + 1, 0], [i, j + 1, 0]];
+    if(g === "g") poly(pts, sh((i + j) % 2 ? SC.grass : SC.grass2));
+    else if(g === "p") poly(pts, sh(SC.plaza), sh(SC.plazaLine));
+    else if(g === "w"){
+      poly(pts, sh(SC.water));
+      const k = (Math.sin(time * 1.6 + i * 1.7 + j) + 1) / 2;
+      const [x, y] = P(i + .5, j + .5);
+      ctx.strokeStyle = sh(SC.water2); ctx.lineWidth = 1.4; ctx.globalAlpha = .4 + k * .5;
+      ctx.beginPath(); ctx.moveTo(x - 9 + k * 4, y - 1); ctx.lineTo(x + 3 + k * 4, y + 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }else{
+      poly(pts, sh(SC.road));
+      const onI = ROADS.includes(i), onJ = ROADS.includes(j);
+      if(onI !== onJ){
+        /* 道の中央線（交差点には引かない） */
+        const [a, b] = onI ? [P(i + .5, j + .3), P(i + .5, j + .7)] : [P(i + .3, j + .5), P(i + .7, j + .5)];
+        ctx.strokeStyle = sh(SC.dash); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+    }
+  }
+  /* 道のふち */
+  ctx.strokeStyle = sh(SC.roadEdge); ctx.lineWidth = 1;
+  for(const r of ROADS){
+    for(const [a, b] of [[P(r, 0), P(r, N)], [P(r + 1, 0), P(r + 1, N)], [P(0, r), P(N, r)], [P(0, r + 1), P(N, r + 1)]]){
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+  }
+  /* 建物の影 */
+  Object.values(PLACES).forEach(b => {
+    poly([[b.i, b.j + b.d], [b.i + b.w, b.j + b.d], [b.i + b.w + .1, b.j + b.d + .55], [b.i + .1, b.j + b.d + .55]].map(([i, j]) => [i, j, 0]), SC.shadow);
+  });
+}
+
+/* ── 建物 ── */
+function faceQuad(b, side, u0, u1, z0, z1, fill){
+  /* side L：手前左の面（j = b.j + b.d）、R：手前右の面（i = b.i + b.w）。u は面の左端からのマス数 */
+  if(side === "L"){ const j = b.j + b.d; poly([[b.i + u0, j, z0], [b.i + u1, j, z0], [b.i + u1, j, z1], [b.i + u0, j, z1]], fill); }
+  else{ const i = b.i + b.w; poly([[i, b.j + b.d - u0, z0], [i, b.j + b.d - u1, z0], [i, b.j + b.d - u1, z1], [i, b.j + b.d - u0, z1]], fill); }
+}
+function drawBuilding(b, time){
+  const { i, j, w, d, h } = b;
+  poly([[i + w, j, 0], [i + w, j + d, 0], [i + w, j + d, h], [i + w, j, h]], sh(SC.wallR));
+  poly([[i, j + d, 0], [i + w, j + d, 0], [i + w, j + d, h], [i, j + d, h]], sh(SC.wallL));
+  /* 窓：夜は一部に明かりがつく */
+  const lit = nightT > .15;
+  const cafe = b === PLACES.cafe;
+  const fs = cafe ? 9 : Math.min(10.5, (w * HW * 1.5) / (b.sign.length * .62 + 1));
+  const signLow = h - 4 - fs;
+  for(const side of ["L", "R"]){
+    const len = side === "L" ? w : d;
+    const cols = Math.max(2, Math.round(len * 2));
+    for(let z = cafe ? 6 : 14; z + 10 <= (cafe ? 16 : signLow - 4); z += 19){
+      for(let c = 0; c < cols; c++){
+        const u0 = (c + .28) * len / cols, u1 = (c + .72) * len / cols;
+        if(b.door && b.face === side && z < 30){
+          const du = side === "L" ? b.door[0] - i : (j + d) - b.door[1] - 1;
+          if(u1 > du && u0 < du + 1) continue;
+        }
+        const on = lit && hash(i * 31 + c + (side === "L" ? 0 : 99), z) > .38;
+        faceQuad(b, side, u0, u1, z, z + 10, on ? "#ffd27a" : sh(SC.glass));
+      }
+    }
+  }
+  /* 入口 */
+  if(b.door){
+    const du = b.face === "L" ? b.door[0] - i : (j + d) - b.door[1] - 1;
+    faceQuad(b, b.face, du + .22, du + .78, 0, 19, sh(SC.door));
+    faceQuad(b, b.face, du + .14, du + .86, 19, 23, sh(b.roof));
+  }
+  /* カフェの日よけ */
+  if(b === PLACES.cafe){
+    for(let k = 0; k < 6; k++) faceQuad(b, "L", k * w / 6, (k + 1) * w / 6, 19, 25, k % 2 ? sh("#ffffff") : sh(b.roof));
+  }
+  /* 屋上 */
+  poly([[i, j, h], [i + w, j, h], [i + w, j + d, h], [i, j + d, h]], sh(b.roof));
+  poly([[i + .12, j + .12, h], [i + w - .12, j + .12, h], [i + w - .12, j + d - .12, h], [i + .12, j + d - .12, h]], sh(shade(b.roof, -.12)));
+  /* 縦のふち */
+  ctx.strokeStyle = SC.edge; ctx.lineWidth = 1;
+  for(const [a, c] of [[[i + w, j + d], [i + w, j + d]], [[i, j + d], [i, j + d]], [[i + w, j], [i + w, j]]]){
+    const p0 = P(a[0], a[1], 0), p1 = P(c[0], c[1], h);
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+  }
+  /* 看板（手前左の面に、斜めに文字を書く） */
+  const [sx, sy] = P(i + .25, j + d, h - 4);
+  ctx.save(); ctx.translate(sx, sy); ctx.transform(1, .5, 0, 1, 0, 0);
+  ctx.font = `700 ${fs}px "JetBrains Mono", monospace`; ctx.fillStyle = sh(shade(b.roof, -.25)); ctx.textBaseline = "top";
+  ctx.fillText(b.sign, 0, 0);
+  ctx.restore();
+  /* 建物ごとの飾り */
+  if(b === PLACES.hq){
+    const [fx, fy] = P(i + w - .5, j + .5, h);
+    ctx.strokeStyle = sh("#5d544a"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 30); ctx.stroke();
+    const wv = Math.sin(time * 4) * 2;
+    ctx.fillStyle = sh("#e6622a"); ctx.beginPath(); ctx.moveTo(fx, fy - 30); ctx.quadraticCurveTo(fx + 9, fy - 28 + wv, fx + 17, fy - 26); ctx.lineTo(fx, fy - 20); ctx.closePath(); ctx.fill();
+  }
+  if(b === PLACES.news){
+    const [ax, ay] = P(i + 1.5, j + 1.5, h);
+    ctx.strokeStyle = sh("#5d6676"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, ay - 26); ctx.stroke();
+    ellipse(ax, ay - 27, 2.4, 2.4, Math.sin(time * 3) > 0 ? "#ff4d4d" : sh("#7a2a2a"));
+  }
+  if(b === PLACES.lab){
+    const [cx, cy] = P(i + 1.5, j + 1.5, h);
+    ctx.beginPath(); ctx.ellipse(cx, cy, 18, 9, 0, Math.PI, 0); ctx.fillStyle = sh("#ddd7ff"); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, cy - 1, 18, 17, 0, Math.PI, 0); ctx.fillStyle = sh("#cfc6ff"); ctx.fill();
+    ctx.strokeStyle = sh("#8f80e8"); ctx.lineWidth = 1; ctx.stroke();
+  }
+}
+function shade(hex, k){
+  const c = rgb(hex).map(v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+/* ── 木と小物 ── */
+function drawTree(t){
+  const [x, y] = P(t.i + .5, t.j + .5);
+  ellipse(x + 4, y + 2, 13, 5.5, SC.shadow);
+  ctx.fillStyle = sh(SC.trunk); ctx.fillRect(x - 2, y - 14, 4, 14);
+  if(t.k === 2){
+    ctx.fillStyle = sh("#6f9e78");
+    ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + 11, y - 12); ctx.lineTo(x - 11, y - 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = sh("#86b48d");
+    ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x - 11, y - 12); ctx.lineTo(x - 3, y - 12); ctx.closePath(); ctx.fill();
+    /* 12月なので、ちょっとだけ雪 */
+    if(isDecember){ ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.moveTo(x, y - 44); ctx.lineTo(x + 4, y - 33); ctx.lineTo(x - 4, y - 33); ctx.closePath(); ctx.fill(); }
+  }else{
+    ellipse(x, y - 22, 12, 11, sh(SC.leaf[t.k]));
+    ellipse(x - 4, y - 26, 6.5, 5.5, sh(shade(SC.leaf[t.k], .18)));
+  }
+}
+function drawDecor(o, time){
+  const [x, y] = P(o.i + .5, o.j + .5);
+  if(o.kind === "bench"){
+    poly([[o.i + .2, o.j + .35, 7], [o.i + .8, o.j + .35, 7], [o.i + .8, o.j + .65, 7], [o.i + .2, o.j + .65, 7]], sh("#b98a5e"));
+    poly([[o.i + .2, o.j + .65, 0], [o.i + .8, o.j + .65, 0], [o.i + .8, o.j + .65, 7], [o.i + .2, o.j + .65, 7]], sh("#946a45"));
+  }else if(o.kind === "table"){
+    ellipse(x + 3, y + 2, 10, 4, SC.shadow);
+    ctx.strokeStyle = sh("#6b5d50"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 15, y - 20); ctx.quadraticCurveTo(x, y - 33, x + 15, y - 20); ctx.closePath(); ctx.fillStyle = sh(o.c); ctx.fill();
+    ellipse(x, y - 8, 7, 3, sh("#ffffff"));
+  }else if(o.kind === "lamp"){
+    ctx.strokeStyle = sh("#4f4a44"); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 30); ctx.stroke();
+    if(nightT > .15){ const g = ctx.createRadialGradient(x, y - 31, 0, x, y - 31, 26); g.addColorStop(0, "rgba(255,214,130,.55)"); g.addColorStop(1, "rgba(255,214,130,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 31, 26, 0, Math.PI * 2); ctx.fill(); }
+    ellipse(x, y - 31, 3.2, 3.2, nightT > .15 ? "#ffe2a0" : sh("#f3efe6"));
+  }else if(o.kind === "fountain"){
+    const [fx, fy] = P(o.i, o.j);
+    ellipse(fx, fy, 20, 10, sh("#d8d0c3"));
+    ellipse(fx, fy - 1, 16, 7.5, sh(SC.water));
+    ctx.strokeStyle = sh("#ffffff"); ctx.globalAlpha = .7; ctx.lineWidth = 1.3;
+    for(let k = 0; k < 3; k++){ const a = time * 2 + k * 2.1, r = 4 + ((time * 6 + k * 3) % 9); ctx.beginPath(); ctx.ellipse(fx, fy - 1, r, r / 2, 0, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = sh("#c9c0b2"); ctx.fillRect(fx - 2, fy - 12, 4, 11);
+    ellipse(fx, fy - 13, 4, 2, sh("#e7e0d5"));
+  }
+}
+
+/* =========================================================
+   4. 社員たち（歩く・働く・休む）
+   ========================================================= */
+let sleepers = 0;
+const isDecember = jstParts(new Date()).m === 12;
+const chars = STAFF.map((s, k) => {
+  const ang = k / STAFF.length * Math.PI * 2;
+  return { s, x:0, y:0, path:[], goal:null, goalKey:"", stay:0, moving:false, walkT:Math.random() * 6, face:1,
+           hidden:false, bubble:null, prevK:null, deliver:false, order:null, sparks:[],
+           ox:Math.cos(ang) * .24, oy:Math.sin(ang) * .24 };
+});
+function placeAt(c, tile){ c.x = tile[0] + .5 + c.ox; c.y = tile[1] + .5 + c.oy; c.path = []; c.moving = false; }
+const tileOf = c => [Math.max(0, Math.min(N - 1, Math.floor(c.x))), Math.max(0, Math.min(N - 1, Math.floor(c.y)))];
+function say(c, text, sec = 3.5){ c.bubble = { text, until:performance.now() + sec * 1000 }; }
+
+function goTo(c, tile, key){
+  c.goalKey = key; c.goal = tile; c.stay = 0;
+  let from = tileOf(c);
+  if(c.hidden){ c.hidden = false; placeAt(c, PLACES.dorm.door); from = PLACES.dorm.door; }
+  if(!walkable(from[0], from[1])) from = nearestWalkable(from);
+  const path = findPath(from, tile).map(([i, j]) => [i + .5, j + .5]);
+  if(path.length) path[path.length - 1] = [tile[0] + .5 + c.ox, tile[1] + .5 + c.oy];
+  else path.push([tile[0] + .5 + c.ox, tile[1] + .5 + c.oy]);
+  c.path = path;
+}
+function nearestWalkable([i, j]){
+  for(let r = 1; r < 4; r++) for(let di = -r; di <= r; di++) for(let dj = -r; dj <= r; dj++){ if(walkable(i + di, j + dj)) return [i + di, j + dj]; }
+  return [4, 4];
+}
+function pickIdle(c, st){
+  const r = Math.random();
+  const done = st.k === "done";
+  const area = done ? (r < .6 ? "cafe" : r < .85 ? "park" : "plaza") : (r < .38 ? "cafe" : r < .7 ? "park" : "plaza");
+  const spot = IDLE[area].tiles[Math.floor(Math.random() * IDLE[area].tiles.length)];
+  goTo(c, spot, "idle:" + area);
+  c.idleArea = area;
+  c.stay = 7 + Math.random() * 12;
+}
+
+/* 1週間の早送りで大きく時間が飛んだときは、全員をその時間の居場所に置きなおす */
+function resetPositions(t){
+  chars.forEach(c => {
+    const st = statusAt(c.s, t);
+    c.prevK = st.k; c.deliver = false; c.bubble = null; c.order = null; c.sparks = [];
+    if(st.k === "work"){
+      const idx = Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length));
+      placeAt(c, PLACES[c.s.route[idx].at].door); c.goalKey = "work" + idx; c.hidden = false;
+    }else if(isSleepTime(t)){
+      placeAt(c, PLACES.dorm.door); c.goalKey = "sleep"; c.hidden = true;
+    }else{
+      const area = ["cafe", "park", "plaza"][Math.floor(Math.random() * 3)];
+      const spot = IDLE[area].tiles[Math.floor(Math.random() * IDLE[area].tiles.length)];
+      placeAt(c, spot); c.goalKey = "idle:" + area; c.idleArea = area; c.stay = 3 + Math.random() * 10; c.hidden = false;
+    }
+  });
+}
+
+function updateChars(dt, t, nowMs){
+  const night = isSleepTime(t);
+  sleepers = 0;
+  for(const c of chars){
+    const st = statusAt(c.s, t);
+    c.st = st;
+    /* 出勤・納品のお知らせ */
+    if(c.prevK !== null && c.prevK !== st.k){
+      if(st.k === "work") ticker(`${wmLabel(t)}　${c.s.name}が出勤しました（${c.s.role}）`, c.s);
+      if(c.prevK === "work" && st.k === "done") c.deliver = true;
+    }
+    c.prevK = st.k;
+
+    let want = null;
+    if(c.order && c.order.until > nowMs) want = { key:"order", tile:PLACES.hq.door };
+    else if(st.k === "work"){
+      const idx = Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length));
+      want = { key:"work" + idx, tile:PLACES[c.s.route[idx].at].door };
+    }else if(c.deliver) want = { key:"deliver", tile:PLACES[c.s.route[c.s.route.length - 1].at].door };
+    else if(night) want = { key:"sleep", tile:PLACES.dorm.door };
+
+    if(want){ if(c.goalKey !== want.key) goTo(c, want.tile, want.key); }
+    else if(!c.goalKey.startsWith("idle:") || (!c.path.length && (c.stay -= dt) <= 0)) pickIdle(c, st);
+
+    /* 歩く */
+    const speed = 2.1 * (mode === "week" ? 1.7 : 1);
+    c.moving = false;
+    if(c.path.length){
+      const [tx, ty] = c.path[0];
+      const dx = tx - c.x, dy = ty - c.y, dist = Math.hypot(dx, dy), step = speed * dt;
+      if(dist <= step){ c.x = tx; c.y = ty; c.path.shift(); }
+      else{ c.x += dx / dist * step; c.y += dy / dist * step; c.moving = true; }
+      const sx = (dx - dy);
+      if(Math.abs(sx) > .01) c.face = sx > 0 ? 1 : -1;
+      c.walkT += dt;
+      if(!c.path.length) arrived(c, st, nowMs);
+    }
+    if(c.goalKey === "sleep" && !c.path.length){ c.hidden = true; }
+    if(c.hidden) sleepers++;
+    c.sparks = c.sparks.filter(p => (p.life -= dt) > 0);
+    c.sparks.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt; });
+  }
+}
+function arrived(c, st, nowMs){
+  if(c.goalKey === "deliver"){
+    c.deliver = false;
+    say(c, "納品しました！", 4);
+    burst(c);
+    c.goalKey = "idle:plaza"; c.idleArea = "plaza"; c.stay = 4;
+    ticker(`${wmLabel(simT)}　${c.s.name}が納品しました → ${CLIENTS.find(x => x.id === c.s.client).name}`, c.s);
+  }else if(c.goalKey === "order"){
+    say(c, "承りました！", 4); burst(c);
+  }else if(c.goalKey.startsWith("idle:") && Math.random() < .45){
+    const list = IDLE[c.idleArea].say;
+    let text = list[Math.floor(Math.random() * list.length)];
+    if(text === "次のシフトは…"){ const n = st.next || nextShift(c.s, simT); text = n ? `次は ${wmLabel(n.start)}〜` : "いつでも呼んでね"; }
+    say(c, text, 3.5);
+  }
+}
+function burst(c){
+  for(let k = 0; k < 14; k++){
+    const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 40;
+    c.sparks.push({ x:0, y:-26, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 40, life:.9 + Math.random() * .5, c:k % 2 ? c.s.color : "#ffd27a" });
+  }
+}
+
+function drawChar(c){
+  const [x, y] = P(c.x, c.y);
+  const sw = c.moving ? Math.sin(c.walkT * 11) : 0;
+  const bob = c.moving ? -Math.abs(sw) * 1.6 : 0;
+  if(c === selected){
+    const k = (Math.sin(performance.now() / 260) + 1) / 2;
+    ctx.strokeStyle = c.s.color; ctx.lineWidth = 2; ctx.globalAlpha = .5 + k * .5;
+    ctx.beginPath(); ctx.ellipse(x, y, 12 + k * 3, 6 + k * 1.5, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ellipse(x, y, 7, 3.2, SC.shadow);
+  ctx.strokeStyle = sh("#3b3530"); ctx.lineWidth = 2.4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x - 2.4, y - 7); ctx.lineTo(x - 2.4 + sw * 2, y - 1); ctx.moveTo(x + 2.4, y - 7); ctx.lineTo(x + 2.4 - sw * 2, y - 1); ctx.stroke();
+  rrect(x - 6.5, y - 20 + bob, 13, 14, 5); ctx.fillStyle = sh(c.s.color); ctx.fill();
+  rrect(x - 6.5, y - 20 + bob, 13, 4, 2); ctx.fillStyle = sh(shade(c.s.color, .25)); ctx.fill();
+  ellipse(x, y - 25.5 + bob, 5.6, 5.6, sh(SC.skin));
+  ctx.beginPath(); ctx.arc(x, y - 26.5 + bob, 5.9, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fillStyle = sh(c.s.hair); ctx.fill();
+  ctx.fillStyle = sh("#2a2420");
+  ctx.fillRect(x + c.face * 1.2 - .7, y - 25.5 + bob, 1.4, 1.6);
+  ctx.fillRect(x + c.face * 3.6 - .7, y - 25.5 + bob, 1.4, 1.6);
+  ctx.lineCap = "butt";
+  for(const p of c.sparks){ ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.fillStyle = p.c; ctx.fillRect(x + p.x - 1.5, y + p.y - 1.5, 3, 3); }
+  ctx.globalAlpha = 1;
+}
+
+/* ── 重なり順（奥から手前へ） ── */
+function drawObjects(time){
+  const objs = [];
+  Object.values(PLACES).forEach(b => objs.push({ i0:b.i, i1:b.i + b.w, j0:b.j, j1:b.j + b.d, draw:() => drawBuilding(b, time) }));
+  TREES.forEach(t => objs.push({ i0:t.i + .2, i1:t.i + .8, j0:t.j + .2, j1:t.j + .8, draw:() => drawTree(t) }));
+  DECOR.forEach(o => { const i = o.kind === "fountain" ? o.i - .5 : o.i, j = o.kind === "fountain" ? o.j - .5 : o.j;
+    objs.push({ i0:i + .2, i1:i + .8, j0:j + .2, j1:j + .8, draw:() => drawDecor(o, time) }); });
+  chars.forEach(c => { if(!c.hidden) objs.push({ i0:c.x - .15, i1:c.x + .15, j0:c.y - .15, j1:c.y + .15, draw:() => drawChar(c) }); });
+  const n = objs.length, state = new Uint8Array(n), out = [];
+  const sum = o => o.i0 + o.i1 + o.j0 + o.j1;
+  const before = (a, b) => {
+    const ab = a.i1 <= b.i0 || a.j1 <= b.j0, ba = b.i1 <= a.i0 || b.j1 <= a.j0;
+    if(ab && !ba) return true;
+    if(ab === ba) return sum(a) < sum(b);
+    return false;
+  };
+  const visit = k => {
+    if(state[k]) return;
+    state[k] = 1;
+    for(let m = 0; m < n; m++) if(m !== k && !state[m] && before(objs[m], objs[k])) visit(m);
+    state[k] = 2; out.push(objs[k]);
+  };
+  for(let k = 0; k < n; k++) visit(k);
+  out.forEach(o => o.draw());
+}
+
+/* ── 画面の上に重ねる文字（建物の名札・社員の名札・ふきだし） ── */
+function label(x, y, title, sub, dot, strong){
+  ctx.font = `700 ${strong ? 12 : 11}px "Noto Sans JP", sans-serif`;
+  const tw = ctx.measureText(title).width;
+  ctx.font = `500 10px "Noto Sans JP", sans-serif`;
+  const sw = sub ? ctx.measureText(sub).width : 0;
+  const w = Math.max(tw, sw) + (dot ? 22 : 14), h = sub ? 32 : 20;
+  const lx = x - w / 2, ly = y - h - 6;
+  ctx.shadowColor = "rgba(0,0,0,.16)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+  rrect(lx, ly, w, h, 7); ctx.fillStyle = SC.tag; ctx.fill();
+  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = SC.tagLine; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 4, ly + h); ctx.lineTo(x, ly + h + 5); ctx.lineTo(x + 4, ly + h); ctx.fillStyle = SC.tag; ctx.fill();
+  if(dot){ ctx.fillStyle = dot; rrect(lx + 7, ly + 6, 8, 8, 2); ctx.fill(); }
+  ctx.fillStyle = SC.tagInk; ctx.textBaseline = "top";
+  ctx.font = `700 ${strong ? 12 : 11}px "Noto Sans JP", sans-serif`;
+  ctx.fillText(title, lx + (dot ? 19 : 7), ly + 4);
+  if(sub){ ctx.font = `500 10px "Noto Sans JP", sans-serif`; ctx.globalAlpha = .62; ctx.fillText(sub, lx + (dot ? 19 : 7), ly + 18); ctx.globalAlpha = 1; }
+}
+function bubble(x, y, text, color){
+  ctx.font = `700 11px "Noto Sans JP", sans-serif`;
+  const w = ctx.measureText(text).width + 16, h = 21, lx = x - w / 2, ly = y - h - 7;
+  rrect(lx, ly, w, h, 10); ctx.fillStyle = color; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 5, ly + h - 1); ctx.lineTo(x, ly + h + 6); ctx.lineTo(x + 4, ly + h - 1); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(text, lx + 8, ly + h / 2 + .5);
+  return ly;
+}
+function drawOverlay(nowMs){
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const showSub = cam.s >= .62;
+  Object.values(PLACES).forEach(b => {
+    const [wx, wy] = P(b.i + b.w / 2, b.j + b.d / 2, b.h + (b === PLACES.hq || b === PLACES.news ? 26 : 4));
+    const [x, y] = toScreen(wx, wy);
+    label(x, y, b.name, showSub ? b.sub : "", sh(b.roof));
+  });
+  if(sleepers){
+    const [wx, wy] = P(PLACES.dorm.i + 2.4, PLACES.dorm.j + .6, PLACES.dorm.h);
+    const [x, y] = toScreen(wx, wy);
+    const k = (nowMs / 900) % 1;
+    ctx.font = `700 13px "JetBrains Mono", monospace`; ctx.fillStyle = SC.tagInk;
+    ctx.globalAlpha = 1 - k; ctx.fillText("z", x + 6 + k * 8, y - 40 - k * 16);
+    ctx.globalAlpha = .9; ctx.fillText(`Zzz ×${sleepers}`, x + 14, y - 30); ctx.globalAlpha = 1;
+  }
+  /* 社員の名札：重なったら上にずらす */
+  const tags = chars.filter(c => !c.hidden).map(c => { const [wx, wy] = P(c.x, c.y, 34); const [x, y] = toScreen(wx, wy); return { c, x, y }; })
+    .sort((a, b) => b.y - a.y);
+  const placed = [];
+  for(const t of tags){
+    const sel = t.c === selected;
+    const title = sel ? t.c.s.name : t.c.s.short;
+    ctx.font = `700 ${sel ? 12 : 11}px "Noto Sans JP", sans-serif`;
+    const w = ctx.measureText(title).width + 22, h = 20;
+    let y = t.y;
+    for(let guard = 0; guard < 6; guard++){
+      const hit = placed.find(p => Math.abs(p.x - t.x) < (p.w + w) / 2 && Math.abs(p.y - y) < h + 2);
+      if(!hit) break; y = hit.y - h - 3;
+    }
+    placed.push({ x:t.x, y, w });
+    label(t.x, y, title, "", t.c.s.color, sel);
+    t.tagTop = y - h - 6;
+    /* ふきだし */
+    let text = null;
+    if(t.c.bubble && t.c.bubble.until > nowMs) text = t.c.bubble.text;
+    else if(t.c.st && t.c.st.k === "work" && t.c.goalKey.startsWith("work")){
+      const r = t.c.s.route[+t.c.goalKey.slice(4)];
+      text = t.c.path.length ? `→ ${PLACES[r.at].name}へ` : r.say + ".".repeat(1 + Math.floor(nowMs / 400) % 3);
+    }else if(t.c.goalKey === "order" && t.c.path.length) text = "→ 本社で発注を受けに";
+    if(text) bubble(t.x, t.tagTop, text, t.c.s.color);
+  }
+}
+
+/* =========================================================
+   5. 時間（いま／1週間の早送り）
+   ========================================================= */
+let mode = "live", playing = true, speedMul = 1, simT = liveWM();
+function advance(dt){
+  if(mode === "live"){
+    const t = liveWM();
+    if(Math.abs(t - simT) > 30 && Math.abs(t - simT) < WEEK - 30) resetPositions(t);
+    simT = t; return;
+  }
+  if(!playing) return;
+  /* ふだんは1秒で1時間。だれかの出勤が近いと、ゆっくりにして仕事の様子を見せる */
+  let rate = 60;
+  const working = chars.filter(c => c.st && c.st.k === "work");
+  if(working.length) rate = Math.min(...working.map(c => c.s.win / 13));
+  else{
+    let toNext = Infinity;
+    STAFF.forEach(s => { const n = nextShift(s, simT); if(n) toNext = Math.min(toNext, n.d); });
+    if(toNext < 60) rate = Math.max(.7, toNext * 1.3);
+    else if(isSleepTime(simT)) rate = 180;
+  }
+  simT += rate * speedMul * dt;
+  if(simT >= WEEK){ simT -= WEEK; resetPositions(simT); }
+}
+
+/* =========================================================
+   6. 画面の部品（数字・名簿・くわしく・届け先）
+   ========================================================= */
+let selected = null, uiTick = 0, nightDismissed = false;
+const prevText = new Map();
+function setText(node, text){ if(prevText.get(node) !== text){ prevText.set(node, text); node.textContent = text; } }
+
+const STATUS_TEXT = {
+  work:   (c) => "稼働中",
+  before: (c) => `今日 ${fmtHM(c.st.shift.start)}〜`,
+  done:   (c) => "今日の仕事 完了",
+  off:    (c) => `次は ${wmLabel(c.st.next.start)}`,
+  oncall: (c) => "呼ばれたら動く",
+};
+function statusPill(c){
+  if(c.hidden) return ["sleep", "おやすみ中"];
+  return [c.st.k, STATUS_TEXT[c.st.k](c)];
+}
+
+function buildRoster(){
+  const ul = $("roster");
+  STAFF.forEach(s => {
+    const li = el("li"), b = el("button");
+    b.type = "button"; b.dataset.id = s.id; b.setAttribute("aria-pressed", "false");
+    const ava = el("span", "ava", s.initial); ava.style.background = s.color;
+    const who = el("span", "who"); who.append(el("b", null, s.name), el("span", null, s.role));
+    const pill = el("span", "pill", "…");
+    b.append(ava, who, pill);
+    b.addEventListener("click", () => select(chars.find(c => c.s === s), true));
+    li.append(b); ul.append(li);
+    s.pillEl = pill; s.btnEl = b; s.subEl = who.lastChild;
+  });
+  const sel = $("order-who");
+  STAFF.forEach(s => { const o = el("option", null, `${s.name}（${s.role}）`); o.value = s.id; sel.append(o); });
+}
+function select(c, pan){
+  selected = c;
+  STAFF.forEach(s => s.btnEl.setAttribute("aria-pressed", String(!!c && c.s === s)));
+  closePop();
+  renderDetail();
+  if(c && pan){
+    if(c.hidden){ placeAt(c, PLACES.dorm.door); }
+    const [wx, wy] = P(c.x, c.y, 20);
+    const [sx, sy] = toScreen(wx, wy);
+    if(sx < 40 || sx > CW - 40 || sy < 60 || sy > CH - 30){ cam.x += CW / 2 - sx; cam.y += CH / 2 - sy; clampCam(); }
+  }
+}
+function nowLine(c){
+  if(c.hidden) return `寮でおやすみ中。${c.st.next ? `次の出勤は ${wmLabel(c.st.next.start)}。` : "呼ばれたら起きます。"}`;
+  const st = c.st;
+  if(st.k === "work"){ const r = c.s.route[Math.min(c.s.route.length - 1, Math.floor(st.p * c.s.route.length))]; return `稼働中（予定）：${PLACES[r.at].name}で${r.say}。`; }
+  if(c.goalKey === "order") return "あなたの発注を受けに、本社へ向かっています。";
+  const where = c.goalKey.startsWith("idle:") ? IDLE[c.idleArea].name : "街";
+  if(st.k === "before") return `${where}で待機中。今日は ${fmtHM(st.shift.start)} から出勤です。`;
+  if(st.k === "done") return `今日の仕事はおわり。${where}でひと休み中。`;
+  if(st.k === "oncall") return `${where}で待機中。発注があればすぐ動きます。`;
+  return `今日はお休み。${where}にいます。次の出勤は ${wmLabel(st.next.start)}。`;
+}
+function renderDetail(){
+  const box = $("detail");
+  box.textContent = "";
+  if(!selected){
+    box.append(el("p", "hint", "社員をクリックすると、仕事の中身・シフト・最近の納品が出ます。地図の建物もクリックできます。"));
+    return;
+  }
+  const s = selected.s;
+  const head = el("div", "dhead");
+  const ava = el("span", "ava", s.initial); ava.style.background = s.color;
+  const t = el("div"); t.append(el("b", null, s.name), el("span", null, s.role));
+  head.append(ava, t);
+  const now = el("p", "dnow", ""); now.id = "dnow";
+  const dl = el("dl", "dl");
+  const row = (k, v) => { dl.append(el("dt", null, k)); const dd = el("dd"); typeof v === "string" ? dd.textContent = v : dd.append(v); dl.append(dd); };
+  row("仕事", s.job);
+  row("シフト", s.shiftLabel);
+  row("届け先", CLIENTS.find(x => x.id === s.client).name);
+  const sk = el("span");
+  if(s.inRepo){
+    const a = el("a"); a.href = `https://github.com/${REPO.owner}/${REPO.repo}/blob/main/.claude/skills/${s.skill}/SKILL.md`;
+    a.target = "_blank"; a.rel = "noopener"; a.append(el("code", null, s.skill));
+    sk.append(a, document.createTextNode("（このサイトのスキル）"));
+  }else sk.append(el("code", null, s.skill), document.createTextNode("（Claude のスキル）"));
+  row("手順書", sk);
+  const rec = el("ul", "recent");
+  const mine = deliveries.filter(d => d.staff === s.id).slice(0, 3);
+  if(!loaded) rec.append(el("li", null, "読み込み中…"));
+  else if(!mine.length) rec.append(el("li", null, s.id === "shirabe" ? "まだ記録がありません" : "記録を読めませんでした"));
+  mine.forEach(d => { const li = el("li"); li.append(el("time", null, md(d.when))); const a = el("a", null, d.title); a.href = d.url; li.append(a); rec.append(li); });
+  row("最近の納品", rec);
+  const btn = el("button", "btn", s.order === "issue" ? "この社員に感想・要望を送る" : "この社員に発注する");
+  btn.type = "button";
+  btn.addEventListener("click", () => { $("order-who").value = s.id; $("order").scrollIntoView({ behavior:reduced ? "auto" : "smooth", block:"start" }); setTimeout(() => $("order-text").focus({ preventScroll:true }), 400); });
+  box.append(head, now, dl, btn);
+  setText(now, nowLine(selected));
+}
+const md = d => { const p = jstParts(d); return `${p.m}/${pad(p.d)}`; };
+
+function updateUI(){
+  const nowDate = new Date();
+  const jp = jstParts(nowDate);
+  const DOW_JS = ["日", "月", "火", "水", "木", "金", "土"];
+  setText($("today"), `${jp.y}.${pad(jp.m)}.${pad(jp.d)}（${DOW_JS[jp.dow]}）`);
+  setText($("st-time"), fmtHM(simT));
+  setText($("st-time-s"), mode === "live" ? `${jp.m}月${jp.d}日（${DOW_JS[jp.dow]}）日本時間` : `早送り中：${WD[Math.floor(simT / 1440)]}曜日`);
+  setText($("clk-t"), `${WD[Math.floor(simT / 1440)]} ${fmtHM(simT)}`);
+  setText($("clk-m"), mode === "live" ? "いま（日本時間）" : playing ? `1週間を早送り ×${speedMul}` : "一時停止中");
+  const cnt = k => chars.filter(c => c.st && c.st.k === k).length;
+  setText($("st-work"), String(cnt("work")));
+  setText($("st-before"), String(cnt("before")));
+  setText($("st-done"), String(cnt("done")));
+  const working = chars.filter(c => c.st && c.st.k === "work").map(c => c.s.short);
+  setText($("st-work-s"), working.length ? working.join("・") : "予定では作業中");
+  const upcoming = chars.filter(c => c.st && c.st.k === "before").sort((a, b) => a.st.shift.start - b.st.shift.start)[0];
+  setText($("st-before-s"), upcoming ? `次：${upcoming.s.short} ${fmtHM(upcoming.st.shift.start)}` : "今日の出勤予定なし");
+  chars.forEach(c => {
+    if(!c.st) return;
+    const [k, txt] = statusPill(c);
+    const pe = c.s.pillEl;
+    if(pe.className !== "pill " + k) pe.className = "pill " + k;
+    setText(pe, txt);
+  });
+  if(selected && $("dnow")) setText($("dnow"), nowLine(selected));
+  /* 全員が寝ているときの案内 */
+  const allSleep = mode === "live" && !nightDismissed && chars.every(c => c.hidden || (c.goalKey === "sleep"));
+  $("night").hidden = !allSleep;
+  if(allSleep){
+    let soon = null;
+    STAFF.forEach(s => { const n = nextShift(s, simT); if(n && (!soon || n.d < soon.n.d)) soon = { s, n }; });
+    setText($("night-msg"), soon ? `みんな寮でおやすみ中です。次の出勤は ${wmLabel(soon.n.start)}、${soon.s.name}（${soon.s.role}）です。` : "みんな寮でおやすみ中です。");
+  }
+  if(mode === "week"){
+    const r = $("range"); if(document.activeElement !== r) r.value = String(Math.floor(simT));
+    const day = Math.floor(simT / 1440);
+    [...$("days").children].forEach((b, k) => b.classList.toggle("on", k === day));
+  }
+}
+
+/* 地図の下のお知らせ */
+function ticker(text, s){
+  const box = $("ticker");
+  const t = el("div", "tick", text);
+  if(s) t.style.background = s.color;
+  box.append(t);
+  while(box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 450); }, 5500);
+}
+
+/* =========================================================
+   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・ゲーム棚）
+   ========================================================= */
+let deliveries = [], loaded = false;
+const JIREI = { "agent-builder":"Agent Builder", "copilot-studio":"Copilot Studio", "copilot-cowork":"Copilot Cowork" };
+const ymd = s => `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)}`;
+function classify(f){
+  let m;
+  if((m = f.match(/^report_(\d{8})\.html$/))) return { staff:"mizuno", title:`AI Weekly ${ymd(m[1])}号` };
+  if((m = f.match(/^admin_(\d{8})-copilot\.html$/))) return { staff:"moriya", title:`Copilot 管理ダイジェスト ${ymd(m[1])}号` };
+  if((m = f.match(/^column_(\d{8})\.html$/))) return { staff:"kinoshita", title:`Copilot ちょいワザ通信 ${ymd(m[1])}号` };
+  if((m = f.match(/^jirei_(\d{8})-(agent-builder|copilot-studio|copilot-cowork)(-\d+)?\.html$/))) return { staff:"jitsukawa", title:`${JIREI[m[2]]} の事例`, fetchTitle:true };
+  if(f.startsWith("research_")) return { staff:"shirabe", title:"調べもの", fetchTitle:true };
+  return null;
+}
+async function cachedJSON(url, minutes){
+  const key = "ai-shain:" + url;
+  try{ const c = JSON.parse(sessionStorage.getItem(key) || "null"); if(c && Date.now() - c.t < minutes * 60e3) return c.v; }catch(_){}
+  const r = await fetch(url, { cache:"no-cache" });
+  if(!r.ok) throw new Error(r.status);
+  const v = await r.json();
+  try{ sessionStorage.setItem(key, JSON.stringify({ t:Date.now(), v })); }catch(_){}
+  return v;
+}
+async function loadDeliveries(){
+  const items = [];
+  const jobs = [];
+  jobs.push((async () => {
+    const d = await cachedJSON("../dates.json", 5);
+    for(const [f, iso] of Object.entries(d)){ const c = classify(f); if(c) items.push({ ...c, file:f, url:f, when:new Date(iso) }); }
+  })());
+  /* トップページの小さなサムネイルの中では、GitHub API を使わない（1時間の回数制限を節約） */
+  if(!inFrame){
+    jobs.push((async () => {
+      const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=pages/game_hoshikuzu-survivor.html&per_page=40`, 20);
+      for(const c of arr){
+        const m = (c.commit?.message || "").match(/^Daily game Day (\d+):\s*([^\n]+)/);
+        if(m) items.push({ staff:"hoshino", title:`ほしくずサバイバー Day ${m[1]}`, note:m[2], url:"game_hoshikuzu-survivor.html", when:new Date(c.commit.committer.date) });
+      }
+    })());
+    jobs.push((async () => {
+      const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/tmp/contents/`, 20);
+      for(const f of arr){
+        const m = f.name.match(/^(game|1vs1|solo)_(\d{4})(\d{2})(\d{2})_[\w-]+\.html$/i);
+        if(m) items.push({ staff:"yusa", title:`${{ game:"みんなで遊ぶ", "1vs1":"2人対戦", solo:"ひとり用" }[m[1].toLowerCase()]}ゲーム`, url:`https://${REPO.owner}.github.io/tmp/${f.name}`,
+                           when:new Date(`${m[2]}-${m[3]}-${m[4]}T09:00:00+09:00`), fetchTitle:true, ext:true });
+      }
+    })());
+  }
+  const res = await Promise.allSettled(jobs);
+  deliveries = items.sort((a, b) => b.when - a.when);
+  loaded = true;
+  renderFeed(res[0].status === "rejected");
+  renderClients();
+  renderWeekCount();
+  if(selected) renderDetail();
+  STAFF.forEach(s => {
+    const last = deliveries.find(d => d.staff === s.id);
+    s.subEl.textContent = last ? `${s.role} · 前回 ${md(last.when)}` : s.role;
+  });
+  fillTitles();
+}
+async function fillTitles(){
+  const want = [...document.querySelectorAll("#feed a[data-title]")];
+  for(const a of want){
+    try{
+      const r = await fetch(a.href);
+      const m = (await r.text()).match(/<title>([^<]+)<\/title>/i);
+      if(m){
+        const t = m[1].trim().replace(/\s*[|｜]\s*.+$/, "");
+        const d = deliveries.find(x => x.url === a.getAttribute("href"));
+        if(d){ d.title = t; }
+        a.textContent = t;
+      }
+    }catch(_){}
+  }
+  if(selected) renderDetail();
+}
+function renderFeed(failed){
+  const ol = $("feed");
+  ol.textContent = "";
+  if(!deliveries.length){
+    ol.append(el("li", "fmsg", failed ? "実績を読めませんでした。サイト（GitHub Pages）で開くと、ここに納品の一覧が出ます。" : "まだ納品がありません。"));
+    return;
+  }
+  deliveries.slice(0, 14).forEach(d => {
+    const s = BY_ID[d.staff];
+    const li = el("li");
+    li.append(el("time", null, md(d.when)));
+    const ava = el("span", "ava", s.initial); ava.style.background = s.color; ava.title = s.name;
+    const txt = el("div", "txt");
+    const a = el("a", null, d.title); a.href = d.url;
+    if(d.ext){ a.target = "_blank"; a.rel = "noopener"; }
+    if(d.fetchTitle) a.dataset.title = "1";
+    txt.append(document.createTextNode(`${s.name}が `), a, document.createTextNode(" を納品"));
+    txt.append(el("small", null, d.note ? `${CLIENTS.find(x => x.id === s.client).name}へ · ${d.note}` : `${CLIENTS.find(x => x.id === s.client).name}へ`));
+    li.append(ava, txt);
+    ol.append(li);
+  });
+}
+function renderClients(){
+  const ul = $("clients");
+  ul.textContent = "";
+  CLIENTS.forEach(cl => {
+    const s = BY_ID[cl.staff];
+    const n = deliveries.filter(d => d.staff === cl.staff).length;
+    const li = el("li");
+    li.append(el("b", null, cl.name));
+    const sp = el("span"); const i = el("i"); i.style.background = s.color;
+    sp.append(i, document.createTextNode(`${cl.what} ← ${s.short}`));
+    const num = el("div", "n", loaded ? String(n) : "–"); num.append(el("small", null, "件"));
+    li.append(num, sp);
+    ul.append(li);
+  });
+}
+function renderWeekCount(){
+  const start = new Date(Date.now() - liveWM() * 60e3);
+  const n = deliveries.filter(d => d.when >= start).length;
+  setText($("st-week"), loaded ? String(n) : "–");
+  const who = [...new Set(deliveries.filter(d => d.when >= start).map(d => BY_ID[d.staff].short))];
+  setText($("st-week-s"), who.length ? who.join("・") : "サイトとゲーム棚の実績");
+}
+
+/* =========================================================
+   8. 発注
+   ========================================================= */
+function pickStaff(text){
+  const forced = $("order-who").value;
+  if(forced) return BY_ID[forced];
+  return STAFF.find(s => s.match.test(text)) || BY_ID.shirabe;
+}
+function orderText(s, want){
+  const lines = [
+    "【AI社員オフィスからの発注】",
+    `担当：${s.name}（${s.role}）`,
+    s.inRepo ? `リポジトリ：${REPO.owner}/${REPO.repo}` : (s.shelfRepo ? `リポジトリ：${REPO.owner}/${s.shelfRepo}（ゲーム棚）` : null),
+    s.inRepo ? `使う手順書：.claude/skills/${s.skill}/SKILL.md` : `使うスキル：${s.skill}`,
+    "",
+    "お願いしたいこと：",
+    want,
+    "",
+    "進め方：",
+    s.inRepo ? "・上の手順書を読んで、調べ方・書き方・確かめ方はそのとおりにしてください。いつもの定期の号とは別の、臨時の仕事です。"
+             : `・スキル「${s.skill}」の進め方に沿ってください。`,
+    "・わからないことは推測で埋めず、確かめられた事実だけで書いてください。",
+    "・できあがったら、公開（main への push やゲーム棚への追加）の前に、いったん見せてください。",
+  ].filter(v => v !== null);
+  return lines.join("\n");
+}
+function issueURL(want){
+  const body = `${want}\n\n（AI社員オフィスから、星野 あさひ（ゲーム改良係）への発注です）`;
+  return `https://github.com/${REPO.owner}/${REPO.repo}/issues/new?title=${encodeURIComponent("[感想] ほしくずサバイバー（AI社員オフィスから）")}&body=${encodeURIComponent(body)}`;
+}
+function placeOrder(){
+  const want = $("order-text").value.trim();
+  if(!want){ $("order-text").focus(); $("order-text").placeholder = "まずは、やってほしいことを書いてね"; return; }
+  const s = pickStaff(want);
+  const c = chars.find(x => x.s === s);
+  c.order = { until:performance.now() + 14000 };
+  goTo(c, PLACES.hq.door, "order");
+  select(c, true);
+  ticker(`${s.name}が発注を受けました（${s.role}）`, s);
+
+  const slip = $("slip");
+  slip.className = "slip"; slip.textContent = "";
+  const h = el("h3"); const ava = el("span", "ava", s.initial); ava.style.background = s.color;
+  h.append(ava, document.createTextNode(`${s.name}が受けました`));
+  slip.append(h);
+  if(s.order === "issue"){
+    slip.append(el("p", null, "星野への発注は GitHub の Issue で届きます。毎朝 6:47 の改良で、あなたの感想・要望をいちばん優先して拾ってくれます。下のボタンで開く画面の「Create」を押すと届きます。"));
+    const pre = el("textarea"); pre.readOnly = true; pre.value = want; pre.style.minHeight = "90px"; pre.setAttribute("aria-label", "送る内容");
+    const row = el("div", "orow");
+    const a = el("a", "btn accent small", "Issue を書く（GitHub が開きます）"); a.href = issueURL(want); a.target = "_blank"; a.rel = "noopener";
+    row.append(a);
+    slip.append(pre, row);
+  }else{
+    slip.append(el("p", null, s.inRepo
+      ? `この発注書を Claude Code（${REPO.owner}/${REPO.repo} を開いたセッション）に貼ると、${s.short}の手順書で動きます。`
+      : `この発注書を Claude Code に貼ると、スキル「${s.skill}」で動きます。`));
+    const pre = el("textarea"); pre.readOnly = true; pre.value = orderText(s, want); pre.setAttribute("aria-label", "発注書");
+    const row = el("div", "orow");
+    const copy = el("button", "btn accent small", "発注書をコピー"); copy.type = "button";
+    const ok = el("span", "copied", "");
+    copy.addEventListener("click", async () => {
+      try{ await navigator.clipboard.writeText(pre.value); ok.textContent = "コピーしました"; }
+      catch(_){ pre.select(); document.execCommand("copy"); ok.textContent = "コピーしました"; }
+      setTimeout(() => ok.textContent = "", 2500);
+    });
+    const open = el("a", "btn ghost small", "Claude Code を開く"); open.href = "https://claude.ai/code"; open.target = "_blank"; open.rel = "noopener";
+    row.append(copy, open, ok);
+    slip.append(pre, row);
+  }
+}
+
+/* =========================================================
+   9. 地図の操作（ドラッグで移動・クリックで選ぶ）
+   ========================================================= */
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = { x:e.clientX, y:e.clientY, cx:cam.x, cy:cam.y, moved:false, id:e.pointerId, touch:e.pointerType === "touch" }; });
+addEventListener("pointermove", e => {
+  if(!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if(!drag.moved && Math.hypot(dx, dy) > 5){ drag.moved = true; cv.classList.add("dragging"); try{ cv.setPointerCapture(e.pointerId); }catch(_){} }
+  if(drag.moved){ cam.x = drag.cx + dx; if(!drag.touch) cam.y = drag.cy + dy; clampCam(); }
+});
+addEventListener("pointerup", e => {
+  if(!drag || e.pointerId !== drag.id) return;
+  const wasDrag = drag.moved; drag = null; cv.classList.remove("dragging");
+  if(!wasDrag) pick(e);
+});
+addEventListener("pointercancel", () => { drag = null; cv.classList.remove("dragging"); });
+function pick(e){
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = null, bd = Infinity;
+  chars.forEach(c => {
+    if(c.hidden) return;
+    const [wx, wy] = P(c.x, c.y, 16); const [sx, sy] = toScreen(wx, wy);
+    const d = Math.hypot(sx - mx, sy - my);
+    if(d < Math.max(18, 20 * cam.s) && d < bd){ bd = d; best = c; }
+  });
+  if(best){ select(best, false); return; }
+  const wx = (mx - cam.x) / cam.s, wy = (my - cam.y) / cam.s;
+  const hit = Object.entries(PLACES).reverse().find(([, b]) => inside(wx, wy, [
+    P(b.i, b.j, b.h), P(b.i + b.w, b.j, b.h), P(b.i + b.w, b.j, 0), P(b.i + b.w, b.j + b.d, 0), P(b.i, b.j + b.d, 0), P(b.i, b.j + b.d, b.h)]));
+  if(hit) openPop(hit[0], mx, my); else { closePop(); select(null); }
+}
+function inside(x, y, pts){
+  let ok = false;
+  for(let a = 0, b = pts.length - 1; a < pts.length; b = a++){
+    const [xa, ya] = pts[a], [xb, yb] = pts[b];
+    if((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) ok = !ok;
+  }
+  return ok;
+}
+function openPop(id, mx, my){
+  closePop();
+  const b = PLACES[id];
+  const pop = el("div", "pop"); pop.id = "pop";
+  const x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "閉じる"); x.addEventListener("click", closePop);
+  pop.append(x, el("h3", null, b.name), el("p", "sub", b.sub));
+  const users = STAFF.filter(s => s.route.some(r => r.at === id));
+  const here = chars.filter(c => !c.hidden && Math.hypot(c.x - (b.door[0] + .5), c.y - (b.door[1] + .5)) < 1.2);
+  const ul = el("ul");
+  if(id === "dorm") ul.append(el("li", null, sleepers ? `いま ${sleepers} 人がおやすみ中` : "いまは誰も寝ていません"));
+  else if(id === "cafe") ul.append(el("li", null, "仕事の合間にみんなが休みにくるところ"));
+  users.forEach(s => {
+    const li = el("li"); const i = el("span", "ava", s.initial); i.style.cssText = `background:${s.color};width:18px;height:18px;font-size:9.5px`;
+    const r = s.route.find(r => r.at === id);
+    li.append(i, document.createTextNode(`${s.short}：${r.say}`)); ul.append(li);
+  });
+  pop.append(ul);
+  if(here.length) pop.append(el("p", "sub", `いま入口にいる：${here.map(c => c.s.short).join("・")}`));
+  wrapEl.append(pop);
+  const pw = 250, ph = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(CW - pw - 8, mx - pw / 2)) + "px";
+  pop.style.top = Math.max(8, Math.min(CH - ph - 8, my + 14)) + "px";
+}
+function closePop(){ $("pop")?.remove(); }
+
+/* =========================================================
+   10. 早送りのつまみ・ボタン
+   ========================================================= */
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>';
+function setPlaying(v){ playing = v; $("play").innerHTML = v ? ICON_PAUSE : ICON_PLAY; $("play").setAttribute("aria-label", v ? "一時停止" : "再生"); }
+function setMode(m){
+  mode = m;
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  $("weekbar").hidden = m !== "week";
+  $("night").hidden = true;
+  if(m === "week"){ simT = 6 * 60 + 30; setPlaying(!reduced); }
+  else simT = liveWM();
+  resetPositions(simT);
+  updateUI();
+}
+function buildWeekBar(){
+  WD.forEach((d, k) => {
+    const b = el("button", null, d); b.type = "button";
+    b.addEventListener("click", () => { simT = k * 1440 + 6 * 60 + 30; resetPositions(simT); updateUI(); });
+    $("days").append(b);
+    if(k){ const ln = el("span"); ln.style.left = (k / 7 * 100) + "%"; $("daylines").append(ln); }
+  });
+  STAFF.forEach(s => s.shifts.forEach((sh, k) => {
+    const i = el("i"); i.style.left = (sh.start / WEEK * 100) + "%"; i.style.background = s.color;
+    i.style.top = (2 + (STAFF.indexOf(s) % 2) * 5) + "px"; i.title = `${s.name} ${wmLabel(sh.start)}`;
+    $("marks").append(i);
+  }));
+  $("range").addEventListener("input", e => { simT = +e.target.value; resetPositions(simT); updateUI(); });
+  $("play").addEventListener("click", () => setPlaying(!playing));
+  document.querySelectorAll(".speed button").forEach(b => b.addEventListener("click", () => {
+    speedMul = +b.dataset.speed;
+    document.querySelectorAll(".speed button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  setPlaying(true);
+}
+
+/* =========================================================
+   11. はじめる
+   ========================================================= */
+function frame(nowMs){
+  const dt = Math.min(.05, (nowMs - lastMs) / 1000); lastMs = nowMs;
+  advance(dt);
+  updateChars(dt, simT, nowMs);
+  nightT = nightOf(simT);
+  const time = nowMs / 1000;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = sh(SC.bg); ctx.fillRect(0, 0, CW, CH);
+  ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * cam.x, dpr * cam.y);
+  drawGround(time);
+  drawObjects(time);
+  drawOverlay(nowMs);
+  if((uiTick++ % 12) === 0) updateUI();
+  requestAnimationFrame(frame);
+}
+let lastMs = performance.now();
+
+pickScene();
+buildRoster();
+buildWeekBar();
+renderClients();
+resize();
+simT = liveWM();
+resetPositions(simT);
+chars.forEach(c => { c.st = statusAt(c.s, simT); });
+updateUI();
+requestAnimationFrame(frame);
+loadDeliveries();
+
+new ResizeObserver(() => resize()).observe(wrapEl);
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+$("night-week").addEventListener("click", () => setMode("week"));
+$("night-x").addEventListener("click", () => { nightDismissed = true; $("night").hidden = true; });
+$("zoom-in").addEventListener("click", () => zoomBy(1.25));
+$("zoom-out").addEventListener("click", () => zoomBy(1 / 1.25));
+$("zoom-fit").addEventListener("click", () => { cam.s = cam.fit; clampCam(); paintZoom(); });
+$("order-go").addEventListener("click", placeOrder);
+$("order-text").addEventListener("keydown", e => { if(e.key === "Enter" && (e.metaKey || e.ctrlKey)) placeOrder(); });
+$("theme-btn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  root.dataset.theme = cur === "dark" ? "light" : "dark";
+  try{ localStorage.setItem("ls-theme", root.dataset.theme); }catch(_){}
+  pickScene();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", pickScene);
+</script>
+</body>
+</html>
