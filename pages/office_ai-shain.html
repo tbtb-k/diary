@@ -1919,7 +1919,9 @@ function applyOffice(){
   }).sort((a, b) => b.when - a.when);
   talks = (office && Array.isArray(office.talks) ? office.talks : []).map(cleanTalk).filter(Boolean).sort((a, b) => b.when - a.when);
   reviews = talks.filter(t => t.kind === "review" && !t.lite && t.members.includes(BY_ID.review)).map(t => ({ staff:"review", title:t.title, note:t.outcome, url:t.page || "#talks", when:t.when, ext:!!t.page }));
-  ideas = (office && Array.isArray(office.ideas) ? office.ideas : []).map(cleanIdea).filter(Boolean).sort((a, b) => b.when - a.when);
+  /* 新しい日の提案から。同じ日の提案は、エージェントが出した順（番号の小さい順） */
+  ideas = (office && Array.isArray(office.ideas) ? office.ideas : []).map(cleanIdea).filter(Boolean)
+    .sort((a, b) => b.id.slice(1, 9).localeCompare(a.id.slice(1, 9)) || a.id.split("-")[1] - b.id.split("-")[1]);
   proposals = ideas.map(x => ({ staff:"kaizen", title:x.title, note:`${IDEA_KIND[x.kind]}・${IDEA_SIZE[x.size]}・${ideaState(x)}`, url:"#ideas", when:x.when }));
   const ag = office && office.agents || {};
   STAFF.forEach(s => {
