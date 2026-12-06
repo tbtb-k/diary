@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Studio の活用事例（Emmi）。2026年12月7日作成。公開情報（Microsoft Customer Stories）をもとにまとめています。">
+<title>管理職のちょっとした相談に、いつでも答える AI の相棒を置きました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Studio</span>2026年12月7日／食品（Emmi）・人事と管理職の支援</p>
+
+  <h1>管理職のちょっとした相談に、いつでも答える AI の相棒を置きました</h1>
+
+  <div class="lead">
+    <p>スイス最大の乳業会社 Emmi では、管理職が日々のマネジメントで迷ったとき、研修資料を探すか人事に予約を入れるしかなく、小さな疑問ほど聞かれないままになっていました。</p>
+    <p>そこで、Copilot Studio で「Excellent Leadership AI-Smart Buddy」というチャットの相棒を作り、社内ポータルのリーダーシップのページに置きました。</p>
+    <p>1つの質問に答えるたびに、管理職と人事の担当者のそれぞれが約30分ずつ時間を節約できると、Emmi は見積もっています。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>部下との面談の前に「こういうとき、どう声をかければいいんだろう」と迷う。研修で習った手法があった気がするけれど、資料がどこにあるか分からない。人事に聞くほどのことでもない気がして、結局そのままにしてしまう。</p>
+  <p>Emmi では、管理職が研修資料や SharePoint（社内の共有ファイル置き場）のページから道具や手法を探すか、人事ビジネスパートナー（各部門を支える人事の担当者）に時間を取ってもらう必要がありました。どの道具を使えばよいかを知っていないと、資料にたどり着くのも難しく、入社したばかりの人には特に大変でした。一方で人事の担当者は、本来の強みであるコーチングではなく、リンクを探して資料を送る作業に時間を取られていました。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>Copilot Studio（専用の AI アシスタント＝エージェントを、画面の操作で作れるマイクロソフトのツール）で、管理職向けの相棒を作りました。リーダーシップの質問は場面ごとに違い、決まった FAQ では対応しきれないため、対話で答える形を選んでいます。マイクロソフトのパートナー企業 Campana &amp; Schott と一緒に作りました。</p>
+  <p>はじめは1つのエージェントでしたが、答え方の形式がいくつもあると扱いきれず、資料探しの精度も下がることが試験で分かりました。そこで、質問を読んで振り分ける「取りまとめ役」と、5つの専門のエージェントに分けました。最初の質問には「背景を整理するエージェント」が、要約・答え・自分をふり返る問い・次の一歩（研修や道具）の形で答えます。続く質問には、マネジメントの道具、リーダーシップ研修、研修の資料、新任者向けの4つの専門エージェントが答えます。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="管理職の質問に答えるしくみ">
+      <li><div class="box">管理職が<br>ポータルで質問</div></li>
+      <li><div class="box">取りまとめ役が<br>振り分ける</div></li>
+      <li><div class="box">専門のエージェントが<br>資料をもとに答える</div></li>
+      <li><div class="box">答えられないときは<br>人事の担当者へ</div></li>
+    </ol>
+    <figcaption>AI-Smart Buddy が質問に答える流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>リーダーシップの資料やふり返りの問いの集まりを、専門エージェントごとに分けて SharePoint に置きます。</li>
+    <li>専門エージェントごとに、指示・答え方の形式・読む資料をしぼって設定します。</li>
+    <li>取りまとめ役のエージェントが、質問の中身を読んで、どの専門エージェントに回すかを決めます。</li>
+    <li>社内ポータルのリーダーシップのページに、チャットの入り口を置きます。答えられない質問は、人事の担当者に相談するよう案内します。</li>
+  </ol>
+  <p class="src-note">※ 手順1〜3は、出典の説明をもとに Copilot Studio の一般的な作り方で補っています。Emmi が実際に使った指示文や設定は公開されていません。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>資料を自分で探すか、人事に時間を取ってもらうしかありませんでした。小さな疑問は聞かれないままになり、人事の担当者は資料を探して送る作業に追われていました。</p></div>
+    <div class="after"><h3>いま</h3><p>管理職は、ポータルのページでいつでも質問でき、会社のリーダーシップの考え方にそった答えと次の一歩を受け取れます。人事の担当者は、その分の時間をコーチングに回せます。</p></div>
+  </div>
+  <p>1つの質問ごとに、管理職と人事の担当者のそれぞれが約30分を節約できるというのは、Emmi が出した見積もりです。実際に測った数字ではありません。約13,000人の社員に公開され、利用を広げる取り組みは始まったばかりで、利用件数は公表されていません。最高人事責任者（CHRO）も、難しい場面の相談相手や、話し合いの準備、ワークショップの計画づくりに使っています。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>「人に聞くほどではないけれど、よく迷うこと」を集めます。面談の進め方、評価の書き方、新任者の受け入れなどが候補です。</li>
+    <li>答えのもとになる資料（研修資料、手引き、チェックリスト）を1つのフォルダーにまとめ、まずは1つのエージェントで試します。答えの形（要約→答え→次の一歩）を指示に書いておくと、答えがそろいます。</li>
+    <li>扱う話題が増えて答えが不安定になったら、話題ごとにエージェントを分けることを検討します。</li>
+  </ol>
+  <p>必要なもの：Copilot Studio が使える環境と、読ませてよい資料です。Emmi では、Microsoft 365 Copilot のライセンスを持っていない社員も、ポータルのページからこの相棒と話せるようにしています。Copilot Studio の利用には、ライセンスや管理者の許可が必要で、会社によって使える範囲が変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>1つのエージェントに何でもさせると、答えが不安定になります</strong>
+    <p>Emmi では、1つの大きなエージェントでは、答え方の形式がいくつもあると扱いきれず、資料探しの精度も下がりました。役割と資料をしぼった専門のエージェントに分けると、それぞれを直したり試したりしやすくなったそうです。また、資料がいまは英語だけなので、各国の管理職が母国語で使えるよう翻訳することが次の課題です。関心を毎日の習慣に変えるには、管理職への研修や声かけも必要だとしています。</p>
+  </div>
+  <p>社内で真似するときは、人事や評価に関わる資料のうち、誰にでも見せてよいものだけを読ませるようにしましょう。AI はもっともらしい間違い（ハルシネーション）を答えることがあります。部下への対応など大事な判断では、答えを参考にとどめ、迷ったら人事の担当者に相談する道を残しておくことが大切です。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例は、「人に聞くほどではない小さな疑問」に、いつでも答えられる入り口を作ったことが要です。疑問をそのままにしない人が増え、専門の担当者は、人にしかできない相談に時間を使えるようになります。人事だけでなく、経理や情報システムなど、社内の窓口の多くで同じ考え方が使えます。</p>
+  <p>自分の職場に置き換えると、新しく管理職になった人や新しく配属された人が、手引きのどこを見ればよいか迷う場面に、資料をもとに答える相棒を置くことが考えられます。答えられないときは担当者につなぐ、という出口を決めておくと、安心して使ってもらえます。</p>
+
+  <footer>
+    <p>出典：Microsoft Customer Stories「Emmi brings practical, always-available leadership support to leaders with Microsoft Copilot Studio agents」（2026年11月17日公開）<br>
+    <a href="https://www.microsoft.com/en/customers/story/27529-emmi-schweiz-microsoft-copilot-studio">https://www.microsoft.com/en/customers/story/27529-emmi-schweiz-microsoft-copilot-studio</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月7日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>

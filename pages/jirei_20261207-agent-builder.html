@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Agent Builder の活用事例（S&amp;P Global Commodity Insights）。2026年12月7日作成。公開情報（Microsoft Customer Stories）をもとにまとめています。">
+<title>お客様が Teams で質問するだけで、市場データを取り出せるようになりました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Agent Builder</span>2026年12月7日／金融情報サービス（S&amp;P Global Commodity Insights）・お客様へのデータ提供</p>
+
+  <h1>お客様が Teams で質問するだけで、市場データを取り出せるようになりました</h1>
+
+  <div class="lead">
+    <p>S&amp;P Global Commodity Insights は、エネルギーや資源などの市場データを AI で使いやすい形に整えていましたが、技術に詳しくないお客様にはデータを使いこなしにくい状態でした。</p>
+    <p>そこで、Microsoft 365 Copilot の agent builder（エージェント ビルダー。言葉で説明して専用の AI アシスタントを作れる機能）と Microsoft Graph コネクタを使い、Teams から質問できるエージェントを作りました。</p>
+    <p>マイクロソフトの顧客事例によると、このエージェントを使うお客様は、平均でデータの取り出しが95%、比較分析が98%速くなりました。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>役に立つデータはあるのに、レポートをダウンロードして、表を開いて、必要な数字を探し出すまでが大変。使いこなせるのは一部の詳しい人だけ。そんな状態は、社内の資料でも社外向けのデータでもよくあります。</p>
+  <p>S&amp;P Global Commodity Insights は、コモディティ（原油や金属などの商品）市場のデータ・レポート・分析を、企業や政府に提供しています。データを AI 向けの形に整えたものの、デジタル製品管理の責任者は「多くのお客様には、使いこなすための技術的な知識がなかった」と振り返っています（意訳）。お客様がふだんの仕事の流れを離れずに、データを使えるようにすることが課題でした。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>Microsoft 365 Copilot の agent builder で、「S&amp;P Commodity Insights AI-Ready Data」という宣言型エージェント（指示と参照先を設定して作る、Copilot の中で動くエージェント）を作りました。データとのつなぎには Microsoft Graph コネクタ（社外のデータを Microsoft 365 の Copilot や検索から使えるようにするしくみ）を使っています。</p>
+  <p>お客様の多くがすでに Teams で仕事をしているため、Teams から使えることを重視しました。契約しているお客様は、プログラミングの知識がなくても、短い質問を入力するだけで分析結果を受け取れます。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="お客様が Teams でデータを取り出す流れ">
+      <li><div class="box">市場データを<br>AI 向けに整える</div></li>
+      <li><div class="box">Graph コネクタで<br>つなぐ</div></li>
+      <li><div class="box">agent builder で<br>エージェントを作る</div></li>
+      <li><div class="box">お客様が Teams で<br>質問する</div></li>
+    </ol>
+    <figcaption>市場データをエージェントで届けるまでの流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>市場データやレポートを、AI が読み取りやすい形に整えます。</li>
+    <li>Microsoft Graph コネクタでデータを Microsoft 365 につなぎ、お客様ごとに契約の範囲のデータだけが見えるようにします。</li>
+    <li>agent builder で、エージェントの役割と答え方を言葉で設定します。</li>
+    <li>お客様は Teams で、市場の動きの比較、レポートの要約、投資の場面ごとの見通しなどを質問します。</li>
+  </ol>
+  <p class="src-note">※ 手順3は、Agent Builder の一般的な作り方で補っています。S&amp;P Global が実際に使った指示文や設定は公開されていません。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>お客様は、レポートをダウンロードしたり、自分たちで専用の画面を作ったりして、データを取り出していました。技術に詳しくないと、使いこなすのが難しい状態でした。</p></div>
+    <div class="after"><h3>いま</h3><p>ふだん使っている Teams の中で質問するだけで、データの比較や要約が手に入ります。アプリを切りかえる必要もありません。</p></div>
+  </div>
+  <p>マイクロソフトの顧客事例によると、このエージェントを使うお客様は平均で、データの取り出しが95%、比較分析が98%、顧客インサイト（分析から得られる気づき）の把握が96%速くなりました。誰がどのように測った数字なのかは、記事には書かれていません。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>「よく聞かれるのに、探すのに手間がかかる資料」を1つ選びます。社内の統計表や、毎月のレポートなどが候補です。</li>
+    <li>その資料を SharePoint（社内の共有ファイル置き場）の1つのフォルダーにまとめ、Agent Builder で「この資料をもとに答える」エージェントを作ります。</li>
+    <li>実際に聞かれそうな質問を5つほど試し、答えと元の資料を見比べてから、身近な数人に使ってもらいます。</li>
+  </ol>
+  <p>必要なもの：Microsoft 365 Copilot の利用環境と、読ませてよい資料です。Agent Builder が使えるか、社外のデータをつなげるかどうかは、会社のライセンスや管理者の設定で変わります。Graph コネクタの設定は、ふつうは IT 部門の担当です。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>「誰がどのデータを見てよいか」を最初に決めておきます</strong>
+    <p>S&amp;P Global は、データを提供する会社として、契約の仕組みを守ることを大事にしました。Graph コネクタを使って、お客様ごとに契約しているデータだけにアクセスできるようにしています。出典では、この取り組みは「まだ始まったばかり」とも書かれています。</p>
+  </div>
+  <p>社内で真似するときも、エージェントに読ませる資料が、使う人に見せてよい範囲かを先に確かめましょう。AI はもっともらしい間違い（ハルシネーション）を答えることがあるので、数字を判断や報告に使う前には、元の資料で確認してください。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、データそのものを変えるのではなく、「使う人がいつもいる場所で、言葉で聞ける入り口」を用意したことです。データは同じでも、取り出す手間が減れば、使う人の数が増えます。これは社外のお客様向けだけでなく、社内の資料でも同じです。</p>
+  <p>自分の職場に置き換えると、「あの数字、どの資料に載っていたっけ」とよく聞かれる統計や規程を Agent Builder のエージェントにまとめ、Teams から聞けるようにすることが考えられます。詳しい人への問い合わせが減り、その人の時間も空きます。</p>
+
+  <footer>
+    <p>出典：Microsoft Customer Stories「S&amp;P Global Commodity Insights unlocks 95% faster data extraction with Microsoft Copilot」（2025年8月14日公開）<br>
+    <a href="https://www.microsoft.com/en/customers/story/25029-s-and-p-global-microsoft-365">https://www.microsoft.com/en/customers/story/25029-s-and-p-global-microsoft-365</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月7日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>

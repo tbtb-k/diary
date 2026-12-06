@@ -69,6 +69,8 @@
 | 2026-11-23 | Copilot Studio | Microsoft サポート（Business Applications） | pages/jirei_20261123-copilot-studio.html | https://www.microsoft.com/en/customers/story/27645-microsoft-microsoft-copilot-studio |
 | 2026-11-30 | Copilot Studio | デンソー 工機部 | pages/jirei_20261130-copilot-studio.html | https://www.microsoft.com/ja-jp/customers/story/26252-denso-corporation-dynamics-365 |
 | 2026-11-30 | Copilot Studio（Agent Builder 枠の代替） | SIAG（南チロル） | pages/jirei_20261130-copilot-studio-2.html | https://www.microsoft.com/en/customers/story/26118-siag-dynamics-365-customer-service |
+| 2026-12-07 | Agent Builder | S&P Global Commodity Insights | pages/jirei_20261207-agent-builder.html | https://www.microsoft.com/en/customers/story/25029-s-and-p-global-microsoft-365 |
+| 2026-12-07 | Copilot Studio | Emmi | pages/jirei_20261207-copilot-studio.html | https://www.microsoft.com/en/customers/story/27529-emmi-schweiz-microsoft-copilot-studio |
 
 ## ネタ帳（候補）
 
@@ -140,6 +142,13 @@
   https://microsoft.com/en-us/copilot/blog/2026/11/17/copilot-at-microsoft-ignite-expanding-whats-possible-with-intelligence-built-for-work
   毎月5,000人超が Cowork を利用、研究者が実験前の多段階の調査を Cowork に任せる、の1段落のみ。before・手順なしで8ブロックが埋まらず見送り。詳しい顧客事例が出たら再検討。
 
+- **Copilot Studio**｜Eczacıbaşı Holding（2026-07-09 表示、本文確認済み）
+  https://www.microsoft.com/en/customers/story/26849-eczacibasi-holding-microsoft-copilot-studio
+  トルコの企業グループの全社プログラム「Mission AI」（応募358件→58件を開発→試作27件・重点12件）。Copilot Studio と Foundry を併用し、どのエージェントがどちらで作られたかは書かれていない。年約5,000時間・約380万ユーロは見込みの数字。使うなら注記が必要。
+- **Copilot Cowork?**｜EY（Microsoft Copilot for service ページ、本文確認済み）
+  https://www.microsoft.com/en-us/copilot/solutions/service
+  月次のお客様の声のふり返り（アンケート・サービス通知・ヘルプデスクの記録）を Cowork が担当、約1週間分の人手が約20ドルに、という発言1つのみ。8ブロックが埋まらず見送り。詳しい事例が出たら再検討。
+
 ### 見送り（その枠では記事にならない。読み直さなくてよい。枠の記載がないものは Agent Builder 枠）
 
 - OBC（2026-04-06）：「エージェントビルダー」は回答文を整えるツールづくりに一言出てくるだけ。
@@ -188,3 +197,4 @@
 - 2026-11-23：Agent Builder 枠は、日本マイクロソフトのカスタマーゼロ（news.microsoft.com の Source Asia 日本語記事 2026-07-27。サポート業務を数十の工程に分け Agent Builder で3つのエージェント、お客様環境で半年約1億円削減に寄与）で久しぶりに成立。news.microsoft.com は WebFetch では読めた（curl は Cloudflare で不可）。Copilot Studio 枠は Microsoft サポートの新しい顧客事例（27645、2026-11-18）。同じ回に Microsoft 系が2本になった（日本法人の社内例と米国のサポート部門）。Cowork 枠は休み（Ignite 2026 の techcommunity 記事は社名のみ、Inside Track 2026-11-12 は定着施策のみ）。Vanderlande の VIGO は再確認したが数字なし。www.softbank.jp は今回も名前解決できず読めなかった。
 - 2026-11-23：配信を「2日に1回（奇数日の朝 8:50）」から「週に1回（毎週月曜の朝 8:50）」に変更。毎回の本数（Agent Builder・Copilot Studio で2本＋Cowork は見つかった回だけ）はそのまま。
 - 2026-11-30：Agent Builder 枠は、WebSearch（標準・拡張）でも顧客事例が出ず、Copilot Studio を2本（デンソー工機部＝ja-jp 顧客事例 2026-04-10、SIAG＝顧客事例 2026-02-20。adoption.microsoft.com の一覧から本文確認して採用）にした。2本とも Agent Builder の記載なし。デンソーはどのエージェントをどのツールで作ったかが書かれていないため、記事にその旨を注記。Agent Factory ホワイトペーパー（2026-02）の NTT DATA は Foundry 中心で Agent Builder は一般論のみ。Cowork 枠は休み（Ignite の Lilly は1段落のみ）。Eide Bailly（Studio は計画のみ）も見送り。www.softbank.jp は今回も名前解決できず読めなかった。ja-jp 顧客事例は curl では混雑ページが返り、WebFetch で読んだ。
+- 2026-12-07：Agent Builder 枠は S&P Global Commodity Insights（顧客事例 2025-08-14、本文に「Microsoft Copilot agent builder」と Graph コネクタの記載。公開から1年超のため2年以内に広げて採用。Microsoft 365 ブログ 2026-07-30 の事例一覧から見つけた）。お客様向けのエージェントで、作り方の細部は出典になく注記。Copilot Studio 枠は Emmi（顧客事例 2026-11-17）。Cowork 枠は休み（EY の発言1つのみ、ほかは製品ページ・解説記事）。会議のおすすめ・持ち主からの依頼はなし。www.softbank.jp と www.city.fukuoka.lg.jp はネットワーク設定で許可されておらず読めなかった。校閲エージェント1回（要修正なし、提案3件を反映）。
