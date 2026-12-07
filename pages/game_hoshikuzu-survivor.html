@@ -329,8 +329,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 36, date: '2026-12-07' };
+const GAME = { day: 37, date: '2026-12-08' };
 const PATCH_NOTES = [
+  { day: 37, date: '2026-12-08', title: 'ほしくずを一気に吸うと、和音が鳴るよ',
+    items: ['マグネットや群れのあとで、ほしくずをまとめて吸いこむと「ポロロン♪」と和音が鳴るよ', 'たくさん吸うほど和音が上がっていって、自機のまわりに小さな光の輪も出るよ'],
+    ask: '音をONにして、マグネット（シアンの丸）を拾って、画面中のほしくずが一気に集まる音を聞いてみてね！' },
   { day: 36, date: '2026-12-07', title: 'スパークが進化！「ギガボルト」',
     items: ['スパークをLv6にして、引力フィールドも持っていると「ギガボルト」に進化するよ', '雷が遠くまで跳ねるようになって、太い金色の3本目の雷が群れにも落ちるよ（金色の雷はザコ専用）'],
     ask: 'スパークと引力フィールドをねらって育てて、ギガボルトで群れをまとめてしびれさせてみてね！' },
@@ -418,9 +421,6 @@ const PATCH_NOTES = [
   { day: 8, date: '2026-11-08', title: 'ナノリペアが強くなったよ！',
     items: ['HPの回復が、毎秒+0.4から+0.6に増えたよ', 'ピンチのとき、頼れる回復になったかも'],
     ask: 'ナノリペアを育てて、HPが戻るのを感じられたか教えてね！' },
-  { day: 7, date: '2026-11-07', title: '結果画面に「ビルド名」が出るよ！',
-    items: ['その回の強化の組み合わせから、「雷鳴スパーク型」みたいな名前が付くよ', '武器をたくさん育てると「オールラウンド型」になるよ'],
-    ask: '自分のビルド名を見て、次はちがう名前を狙ってみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -533,7 +533,7 @@ function newGame(seed) {
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
     spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0,
     pendingLevels: 0, rerolls: 2, ending: 0, done: false, over: false, clear: false, slow: 0, freeze: 0,
-    hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
+    hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, gemWin: 0, gemWinAt: -1, gemChordAt: -1, gemChords: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
     achGot: [], achT: 0, killBase: store.get('hs-killsum', 0) || 0,
   };
   calcStats();
@@ -1049,7 +1049,14 @@ function collectXp(v) {
   const g = G;
   g.xp += v;
   g.gemCombo++; g.gemComboT = 0.6; g.gemComboAt = g.t;
-  Snd.play('gem', g.gemCombo);
+  // Day 37：0.12秒以内につづけて6個以上拾う（マグネットや群れのあとの一気吸い）と、1つずつの音のかわりに和音
+  g.gemWin = g.t - g.gemWinAt <= GEM_CHORD.gap ? g.gemWin + 1 : 1; g.gemWinAt = g.t;
+  if (g.gemWin >= GEM_CHORD.need) {
+    if (g.t - g.gemChordAt >= GEM_CHORD.every) {
+      g.gemChordAt = g.t; g.gemChords++; Snd.play('gemChord', g.gemCombo);
+      if (g.fxOn) FX.rings.push({ x: g.player.x, y: g.player.y, r: 10, max: 34, t: 0, dur: 0.22, color: '#3ef2ff' });
+    }
+  } else Snd.play('gem', g.gemCombo);
   // Day 30：そのプレイの最大コンボ。これまでの最高（10以上）を超えた瞬間に「BEST!」とキラッ
   if (g.gemCombo > g.comboBest) g.comboBest = g.gemCombo;
   if (g.comboBeatAt < 0 && g.comboPrev >= 10 && g.gemCombo > g.comboPrev) {
@@ -1064,6 +1071,7 @@ function collectXp(v) {
   }
   while (g.xp >= g.xpNeed) { g.xp -= g.xpNeed; g.level++; g.xpNeed = xpNeed(g.level); g.pendingLevels++; }
 }
+const GEM_CHORD = { gap: 0.12, need: 6, every: 0.22 };
 function dropItem(x, y, type) { G.items.push({ x, y, type, life: 30, dead: false }); }
 function stepItems(dt) {
   const g = G, p = g.player;
@@ -1240,6 +1248,7 @@ const Snd = {
         case 'hit': this.noise(0.04, 0.045, 2600); break;
         case 'kill': this.tone(440, 0.09, 'sine', 0.06, 110); break;
         case 'gem': this.tone(gemFreq(arg || 1), 0.08, 'sine', 0.045); break;
+        case 'gemChord': { const f = gemFreq(Math.min(arg || 1, 8)) / 2; [1, 1.25, 1.5, 2].forEach((m, i) => this.tone(f * m, 0.26, i === 3 ? 'sine' : 'triangle', i === 3 ? 0.03 : 0.04, 0, i * 0.018)); break; }
         case 'chain': this.tone(gemFreq(16), 0.16, 'triangle', 0.05); this.tone(gemFreq(18), 0.2, 'sine', 0.035, 0, 0.05); break;
         case 'level': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.09, 0, i * 0.07)); break;
         case 'hurt': this.tone(190, 0.28, 'sawtooth', 0.1, 55); this.noise(0.15, 0.1, 420); break;
@@ -2046,7 +2055,7 @@ window.__game = {
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, packs: G.packs, nextPack: G.nextPack,
       arrows: arrowCount, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
-      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
+      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数
   sim(seconds, ctrl, chooser) {

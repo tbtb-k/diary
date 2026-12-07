@@ -413,6 +413,25 @@ let browser;
     const trails = await page.evaluate(() => window.__game.debug.trails());
     await shot(page, '04d_gemtrail_390');
     check('ほしくずをつづけて拾うと音が上がり、10個ごとにキラッ、吸い寄せ中は光の尾が出る', gs.up && gs.cap && gs.oct2 && gs.chains === 2 && trails >= 10, `${gs.lo}Hz→${gs.hi}Hz 頭打ち=${gs.cap} キラッ=${gs.chains}回 尾=${trails}本`);
+    // ほしくずの一気吸いの和音（Day 37）：ゆっくり拾うと1つずつの音、0.12秒以内に6個以上つづけて拾うと和音（0.22秒に1回まで）。マグネットで吸っても鳴る
+    const gch = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), t0 = g.t, c0 = g.gemChords;
+      g.gemWin = 0; g.gemWinAt = -1; g.gemChordAt = -1;
+      for (let i = 0; i < 10; i++) { g.t += 0.2; d.addXp(0); }
+      const slow = g.gemChords - c0;
+      g.t += 1; const c1 = g.gemChords, w5 = [];
+      for (let i = 0; i < 5; i++) { g.t += 0.01; d.addXp(0); } w5.push(g.gemChords - c1);
+      d.addXp(0); const at6 = g.gemChords - c1;
+      for (let i = 0; i < 34; i++) { g.t += 0.01; d.addXp(0); }
+      const fast = g.gemChords - c1;
+      g.t = t0; g.gemCombo = 0; g.gemComboT = 0; g.gemWin = 0; g.gemWinAt = -1; g.gemChordAt = -1;
+      g.gems.length = 0; const c2 = g.gemChords;
+      for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = 70 + (i % 5) * 6; g.gems.push({ x: g.player.x + Math.cos(a) * r, y: g.player.y + Math.sin(a) * r, v: 0, mag: true, ms: 0, dead: false }); }
+      return { slow, before6: w5[0], at6, fast, c2 };
+    });
+    await wait(500);
+    const gchMag = await page.evaluate((c2) => window.__game.state().gemChords - c2, gch.c2);
+    check('ほしくずを一気に吸うと和音が鳴る（ゆっくり拾うと鳴らない・6個目から・0.22秒に1回まで・マグネットでも鳴る）', gch.slow === 0 && gch.before6 === 0 && gch.at6 === 1 && gch.fast === 2 && gchMag >= 1, `ゆっくり=${gch.slow} 5個=${gch.before6} 6個=${gch.at6} 0.39秒で${gch.fast}回 吸い寄せ=${gchMag}回`);
     // ほしくずのコンボ数（Day 23）：4個までは出ず、5個つづけると自機の近くに「×5」、拾わずにいると消える
     const comboAt = (n) => page.evaluate((n) => { const g = window.__game.world(); g.gems.length = 0; g.gemCombo = n - 1; g.gemComboT = 0.6; window.__game.debug.addXp(0); }, n);
     await comboAt(4); await wait(60); const cb4 = (await page.evaluate(() => window.__game.state())).comboShown;
