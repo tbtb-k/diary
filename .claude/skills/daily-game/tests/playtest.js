@@ -644,6 +644,19 @@ let browser;
     });
     check('ボスHPは Lv24 までそのまま、Lv25 から1レベルごとに +12%', bhp[20] === 5400 && bhp[24] === 5400 && bhp[25] === 6048 && bhp[36] === 13176,
       `Lv20=${bhp[20]} Lv24=${bhp[24]} Lv25=${bhp[25]} Lv36=${bhp[36]}`);
+    // ボス戦中もザコが1秒に3体ずつ出る（Day 38。強いビルドで画面がからっぽにならないように）
+    const bsp = await page.evaluate(() => {
+      const G = window.__game;
+      G.start(5, true); G.debug.god(true); G.debug.setTime(299.5);
+      G.sim(1.0, () => [0, 0]);
+      const boss = G.world().boss !== null, b0 = G.world().bossSpawns;
+      G.world().boss.hp = 1e9; // 10秒のあいだにボスが倒れないように
+      G.sim(10, () => [0, 0]);
+      const n = G.world().bossSpawns - b0, bomb = G.world().enemies.filter(e => e.type === 'bomber' && !e.pack).length;
+      G.debug.god(false);
+      return { boss, n, bomb };
+    });
+    check('ボス戦中もザコが1秒に3体ずつ出る（ドカンは出ない）', bsp.boss && bsp.n >= 29 && bsp.n <= 31 && bsp.bomb === 0, `10秒で ${bsp.n}体／ドカン ${bsp.bomb}`);
     // 演出のスクリーンショット（ふつうの時間の流れで）
     await page.evaluate(() => { window.__game.start(7, false); window.__game.debug.give('nova', 3); window.__game.debug.setTime(299.85); window.__game.world().player.hp = 35; });
     await wait(450);
