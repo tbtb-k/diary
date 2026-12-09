@@ -329,8 +329,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 38, date: '2026-12-09' };
+const GAME = { day: 39, date: '2026-12-10' };
 const PATCH_NOTES = [
+  { day: 39, date: '2026-12-10', title: '弱ったボスの矢印が、黄色く光るよ',
+    items: ['ボスが弱ったあと（ボス戦60秒から）、画面の外にいるボスの方向の矢印が、HPバーと同じ黄色で大きく2重になるよ', '突進で見えなくなっても「今がチャンス！」がわかるから、すぐ追いかけて削ろう'],
+    ask: 'ボスが弱ったあと、画面のふちの黄色い矢印に気づけたか、見やすかったか教えてね！' },
   { day: 38, date: '2026-12-09', title: 'ボス戦でも、ザコの群れがつづくよ',
     items: ['ボス戦のあいだに出てくるザコを、1秒に1体から3体に増やしたよ', '強く育ったときも画面がからっぽにならず、ボスと戦いながら群れをなぎ払えるよ（ほしくずも拾えるよ）'],
     ask: 'ボス戦で、ザコをなぎ払いながらボスを倒す流れが気持ちいいか、むずかしすぎないか、教えてね！' },
@@ -418,9 +421,6 @@ const PATCH_NOTES = [
   { day: 10, date: '2026-11-10', title: '「振動：ON/OFF」を付けたよ！',
     items: ['タイトルと一時停止の画面に「振動」ボタンを付けたよ', 'ブルッとするのが苦手なら、OFFにしてね'],
     ask: '振動をOFFにして、ちゃんと止まるか試してみてね！' },
-  { day: 9, date: '2026-11-09', title: 'パルスショットが「進化」するよ！',
-    items: ['パルスショットをLv6にして、冷却ユニットも持っていると「パルスストーム」に進化！', '金色の弾が5〜6発に増えて、敵を2体つらぬくよ'],
-    ask: '進化した瞬間と、金色の弾の気持ちよさを教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -1699,9 +1699,9 @@ function drawGemCombo() {
   comboShown = g.gemCombo;
 }
 // 強敵・ボスが画面の外にいるとき、来る方向を縁の矢印で知らせる
-let arrowCount = 0;
+let arrowCount = 0, arrowWeak = 0;
 function drawArrows() {
-  arrowCount = 0;
+  arrowCount = 0; arrowWeak = 0;
   if (G.over) return;
   const now = performance.now() / 1000;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1713,11 +1713,19 @@ function drawArrows() {
     const mx = W / 2 - 24, my = H / 2 - 24, top = H / 2 - 84;
     const k = Math.min(mx / Math.abs(dx || 1e-6), (dy < 0 ? top : my) / Math.abs(dy || 1e-6));
     const ax = W / 2 + dx * k, ay = H / 2 + dy * k, a = Math.atan2(dy, dx);
-    const boss = e.type === 'boss', col = boss ? '#ff3b5c' : '#ff7a3d', sz = boss ? 15 : 12;
+    // 弱ったボス（Day 17）の矢印は、HPバーと同じ黄色で大きく、2重にして速く脈打つ（Day 39）
+    const boss = e.type === 'boss', weak = boss && e.weak;
+    const col = weak ? '#ffd84a' : boss ? '#ff3b5c' : '#ff7a3d', sz = weak ? 19 : boss ? 15 : 12;
+    if (weak) arrowWeak++;
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
-    ctx.globalAlpha = 0.65 + Math.sin(now * 8) * 0.25;
-    ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+    ctx.globalAlpha = weak ? 0.8 + Math.sin(now * 14) * 0.2 : 0.65 + Math.sin(now * 8) * 0.25;
+    ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = weak ? 16 : 10;
     ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.lineTo(-sz * 0.3, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.closePath(); ctx.fill();
+    if (weak) {
+      const o = -sz * 0.95;
+      ctx.globalAlpha *= 0.55;
+      ctx.beginPath(); ctx.moveTo(o + sz * 0.6, 0); ctx.lineTo(o - sz * 0.35, sz * 0.6); ctx.lineTo(o - sz * 0.05, 0); ctx.lineTo(o - sz * 0.35, -sz * 0.6); ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
   }
   ctx.globalAlpha = 1; ctx.shadowBlur = 0;
@@ -2055,7 +2063,7 @@ window.__game = {
     if (!G) return { scene };
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns,
-      arrows: arrowCount, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
+      arrows: arrowCount, arrowWeak, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数

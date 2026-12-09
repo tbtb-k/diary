@@ -537,6 +537,17 @@ let browser;
     check('ボス戦が60秒続くとボスが弱り、受けるダメージが約1.6倍になる', bw2.weak && ratio > 1.4 && ratio < 1.8 && /弱った/.test(bw2.banner), `×${ratio.toFixed(2)} / ${bw2.banner}`);
     check('ボスが弱るとHPバーが黄色に変わり「弱ってる！」の印が出る（弱る前は出ない）', !bw.barWeak0 && bw2.barWeak && bw2.tagShown && bw2.yellow && bw2.fits, `前=${bw.barWeak0} 後=${bw2.barWeak} 印=「${bw2.tagText}」 黄色=${bw2.yellow} はみ出しなし=${bw2.fits}`);
     await shot(page, '06b_boss_weak_390');
+    // 弱ったボスが画面の外にいると、ふちの矢印が黄色く大きくなる（Day 39）。弱る前のボスの矢印は赤のまま
+    const bossAway = () => page.evaluate(() => { const G = window.__game.world(), B = G.boss; B.x = G.player.x + 520; B.y = G.player.y + 30; B.mode = 'chase'; B.chargeCd = 99; });
+    await page.evaluate(() => { const G = window.__game.world(); G.boss.weak = false; G.boss.born = G.t; });
+    await bossAway(); await wait(250);
+    const wa0 = await page.evaluate(() => { const s = window.__game.state(); return { arrows: s.arrows, weak: s.arrowWeak }; });
+    await page.evaluate(() => { const G = window.__game.world(); G.boss.weak = true; G.boss.born = G.t - 61; });
+    await bossAway(); await wait(250);
+    const wa1 = await page.evaluate(() => { const s = window.__game.state(); return { arrows: s.arrows, weak: s.arrowWeak }; });
+    check('弱ったボスが画面の外にいると、ふちの矢印が黄色になる（弱る前は赤のまま）', wa0.arrows >= 1 && wa0.weak === 0 && wa1.arrows >= 1 && wa1.weak === 1, `弱る前 矢印${wa0.arrows}・黄色${wa0.weak} ／ 弱ったあと 矢印${wa1.arrows}・黄色${wa1.weak}`);
+    await shot(page, '06c_boss_weak_arrow_390');
+    await page.evaluate(() => { const G = window.__game.world(), B = G.boss; B.x = G.player.x + 80; B.y = G.player.y - 40; });
     await page.evaluate(() => { const B = window.__game.world().boss; B.hp = B.maxHp = 5400; });
     // ゲームオーバー → 結果 → もう1回
     await page.evaluate(() => { window.__game.debug.god(false); window.__game.debug.hurt(9999); });
