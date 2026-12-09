@@ -17,6 +17,7 @@
 | 08 | 2026/11/18号 | 11/11–11/17 | `pages/report_20261118.html` | Ignite 初日（11/17）と M365 大規模障害（11/12–13）の週。本文 約8,700字 |
 | 09 | 2026/11/25号 | 11/18–11/24 | `pages/report_20261125.html` | Ignite 後半（Copilot Studio ブログ 11/18）、ワークフロー新部品、GPT-6.2 Sol。Anthropic 上場。本文 約9,600字 |
 | 10 | 2026/12/02号 | 11/25–12/01 | `pages/report_20261202.html` | Ignite 後の静かな週。Purview の Teams 用保持ポリシーが Copilot 対象外に（MC1481313）、Insights Agent GA、Agent Framework の不正パッケージ。本文 約8,500字 |
+| 11 | 2026/12/09号 | 12/02–12/08 | `pages/report_20261209.html` | Cowork の社外メール送信の管理設定（MC1583195）、Brand Kit、Copilot Studio の資格情報まわり2機能が Cancelled、年明けへの延期多数。Anthropic・OpenAI の暗号の共同声明。本文 約11,000字（出典含む） |
 
 <!-- 新しい号はこの上に1行ずつ足す（例：| 08 | 2026/11/18号 | 11/11–11/17 | `pages/report_20261118.html` | Ignite 週 | ） -->
 
@@ -24,22 +25,22 @@
 
 前号の「来週以降の注目予定」に入れたものから、続報が出たら本編で拾うものです。号を出すたびに、終わったものは消し、新しいものを足します。
 
-- 11/20 M365 大規模障害の最終版の事後レポート（MO1550821／EX1550543）→ 11/25号・12/02号とも信頼できる出典で本文を読めず未掲載。読めたら拾う
-- Copilot Code の GA（Ignite で「数週間以内」）と、Autopilot の米国以外への展開時期（MC1557730）
-- Copilot を M365 なしで単体購入できる件（12/1 開始と一部報道）→ 12/02号では公式・信頼できる出典を読めず未掲載。公式発表を確認できたら拾う
-- Anthropic の次期モデルの事前学習延期（11/30 報道）→ 12/02号では本文を読める出典がなく未掲載
-- Microsoft Agent Framework（Python）のリポジトリ再公開（11/25 時点で非公開のまま）
-- 12/03 Copilot Studio ワークフローの文書を渡す機能 GA（MC1561859）。Python 手順（MC1561862、12/1 GA 予定）が実際に GA したか確認
-- 12/02 Power Platform プロンプトのモデル移行・Claude／Grok 退役（MC1536101）
-- 12月上旬 利用上限後に Copilot Credits でモデルを使い続ける機能の GA（MC1557754）。従量課金モデルの GA は12月上旬〜中旬（MC1519122）。Teams 会議 AI ポリシー（MeetingAI 等）の先行リリース（MC1532253、GA は2027年1月）
-- 12/08 Power BI で M365 Copilot が既定で有効に（MC1546429）、Dataverse エージェントユーザー GA（MC1560996）
-- 12/09 新しい Claude プロジェクトが Team プランで既定で有効に
-- 12月中旬〜下旬 「出典付きでコピー」GA（MC1568700）、Copilot ダッシュボードの日単位の書き出し GA（MC1222978）、アプリ内ブラウザの新しいタブ（MC1574669）
-- 12月 Copilot Studio のエージェントアカウントのパブリックプレビュー、Teams チャネルの Copilot プレビュー（MC1562277）、Workspaces GA（MC1559638）
+- 11/20 M365 大規模障害の最終版の事後レポート（MO1550821／EX1550543）→ 3号続けて信頼できる出典で本文を読めず未掲載。読めたら拾う
+- Copilot Code の GA（Ignite で「数週間以内」）と、Autopilot の米国以外への展開時期（MC1557730）→ 12/09号でも確認できず
+- Copilot を M365 なしで単体購入できる件（12/1 開始と一部報道）→ 公式発表を確認できたら拾う
+- Microsoft Agent Framework（Python）のリポジトリ再公開
+- Copilot Studio ワークフローの文書を渡す機能（MC1561859、12/3 GA 予定）と Python 手順（MC1561862、12/1 GA 予定）が実際に GA したか → 12/09号では確認できず本文から外した
+- 利用上限後に Copilot Credits でモデルを使い続ける機能（MC1557754）と従量課金モデル（MC1519122）の GA 状況。Teams 会議 AI ポリシー（MC1532253、GA は2027年1月）
+- Copilot Studio の資格情報まわり2機能（RM566997／RM566873）が Cancelled → 代わりの機能が出るか
+- 12月中旬 Cowork の Brand Kit をメニューから選択（MC1579701）
+- 12月中旬〜下旬 Cowork の社外メール送信の管理設定 GA（MC1583195）、「出典付きでコピー」GA（MC1568700）、アプリ内ブラウザの新しいタブ（MC1574669）、SharePoint のエージェントのヒートマップ GA（MC1577171）
+- 12月 生成UI の GA（RM581864）、Copilot Studio のエージェントアカウントのパブリックプレビュー、Teams チャネルの Copilot プレビュー（MC1562277）、Workspaces GA（MC1559638）
 - 12/14 GitHub Copilot で一部の旧モデルが提供終了
 - 12/17 Copilot Studio ワークフローのサービスプリンシパル認証 GA（MC1557509）
 - 12/31 Power Platform 版のスケジュールされたプロンプトが終了（MC1550533）
-- 2027/1 Copilot デスクトップアプリのアプリ内ブラウズが既定でオン（MC1560922、対応期限 1/3）、OneNote の新しい Copilot GA（MC1559641）、1月中旬〜 Teams 用の古い保持ポリシーが Copilot 対象外に（MC1481313）
+- 2027/1 ようこそメールの選択肢削除（MC1575964）、Work IQ API のコネクター対応（MC1538999）、アプリ内ブラウズが既定でオン（MC1560922、対応期限 1/3）、OneNote の新しい Copilot GA（MC1559641）、1月中旬〜 Teams 用の古い保持ポリシーが Copilot 対象外に（MC1481313）、エージェント向け Purview DLP プレビュー（RM582697）、Chat から別モードへの案内の Deferred 展開（MC1536065）
+- 2027/1末 Copilot ダッシュボードの日単位の書き出し GA（MC1222978）
+- 2027/2 Teams ワークフローに Copilot（RM582104）、2027/3 Agent 365 の他社エージェントの見守り GA（MC1480873）
 
 ## 実行メモ
 
@@ -49,3 +50,4 @@
 - 2026-11-18：`mc.merill.net` のトップページには期間内の MC／RM の一覧が埋め込まれていて（最新 約3,800件）、日付で絞ると取りこぼしにくい。Microsoft Copilot Blog は記事ページは読めたが、一覧ページは 403 のことがある。`news.microsoft.com`・`blogs.microsoft.com`・`techcrunch.com` は相手サイト（Cloudflare）が 403。`community.openai.com`・`www.cnbc.com`・`www.upi.com`・`venturebeat.com`・`borncity.com` は許可リスト外（CONNECT 403）。`cloud.watch.impress.co.jp/docs/news/` の一覧は 403 だったが、`ai.watch.impress.co.jp`・`forest.watch.impress.co.jp`・`www.theregister.com` は読めた。Tech Community の記事は gzip で返ることがある（展開すれば本文が読める）。
 - 2026-11-25：mc.merill.net のトップに埋め込まれた JSON（`{"id":"MC…","title":…,"date":"YYYY-MM-DD"}`）を日付で絞ると、期間内の MC／RM を一覧できた（HTML の表は200件だけ）。各 MC ページは curl で本文が読める。`siliconangle.com`・`office-watch.com` は許可リスト外（DNS 解決できず）。Kesslernity の Copilot Weekly は W47・W48 とも 404（未公開）。Copilot Studio の Learn「What's new」は11月分が未更新（11/12時点）。M365 障害の最終版レポートは信頼できる報道で本文を確認できず、掲載を見送った。
 - 2026-12-02：`github.blog/changelog/` が `blog.github.com` へリダイレクトされるようになり、`blog.github.com` は許可リスト外（CONNECT 403）で GitHub Changelog を読めなかった → 許可リストに `blog.github.com` の追加が必要。`www.pbs.org`・`www.axios.com`・`neowin.net` も許可リスト外。Kesslernity W49 は 404。M365 Copilot の Learn リリースノートと Copilot Studio の Learn「What's new」は11月中旬から未更新。mc.merill.net のロードマップ項目は `/message/RMxxxxxx` で読める（`/roadmap/` は 404）。
+- 2026-12-09：`blog.github.com`（GitHub Changelog のリダイレクト先）は今週も許可リスト外（接続できず）で GitHub Copilot の話題は載せられなかった。`news.mynavi.jp` も許可リスト外（DNS 解決できず）。`www.microsoft.com` の Copilot ブログ（wp-json）は読めず。Kesslernity W50 は 404。Anthropic のニュースページ・AI Watch・Impress Watch は読めた。依頼（office.json の news 宛て）はなし。
