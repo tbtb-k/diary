@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Weekly 2026/12/09号</title>
+<style>
+body{margin:0}
+/* layout: 760px single column newsletter; category color labels; dark-orange accent */
+:root{
+  --bg:#FBFAF9;
+  --surface:#FFFFFF;
+  --ink:#1C1917;
+  --ink-2:#57534E;
+  --ink-3:#857C75;
+  --line:#E7E2DE;
+  --accent:#C2410C;
+  --accent-ink:#9A3412;
+  --accent-soft:#FFF1E8;
+  --cat-copilot:#C2410C;
+  --cat-ms:#2F5D8C;
+  --cat-ind:#2E7560;
+  --cat-jp:#8C3B6A;
+  --ok:#1F7A45; --ok-bg:#E6F4EB;
+  --roll:#2563A8; --roll-bg:#E6EFFA;
+  --pre:#8A5A00; --pre-bg:#FBF0D9;
+  --dev:#5B5550; --dev-bg:#EFECEA;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141211; --surface:#1C1917; --ink:#F2EEEA; --ink-2:#C4BCB5; --ink-3:#958B84; --line:#302B28;
+    --accent:#F07A3A; --accent-ink:#F59A63; --accent-soft:#2A1A10;
+    --cat-copilot:#F07A3A; --cat-ms:#7FA7D6; --cat-ind:#6CC1A5; --cat-jp:#D98BB8;
+    --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+    --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141211; --surface:#1C1917; --ink:#F2EEEA; --ink-2:#C4BCB5; --ink-3:#958B84; --line:#302B28;
+  --accent:#F07A3A; --accent-ink:#F59A63; --accent-soft:#2A1A10;
+  --cat-copilot:#F07A3A; --cat-ms:#7FA7D6; --cat-ind:#6CC1A5; --cat-jp:#D98BB8;
+  --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+  --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px; margin-inline:auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+.mast{padding-block:40px 20px; border-bottom:5px solid var(--accent); position:relative}
+.mast::after{content:""; position:absolute; left:0; right:0; bottom:-11px; border-bottom:1px solid var(--accent)}
+.mast-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; letter-spacing:.08em; color:var(--ink-3)}
+.wordmark{font-family:var(--f-mark); font-weight:800; font-size:clamp(2.8rem,11vw,4.6rem); line-height:1; letter-spacing:-.035em; margin:18px 0 6px}
+.wordmark b{color:var(--accent); font-weight:800}
+.issue-row{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px}
+.issue{font-family:var(--f-head); font-weight:700; font-size:1.25rem; margin:0}
+.period{font-size:13px; color:var(--ink-2); margin:0}
+.lede{margin:10px 0 0; color:var(--ink-2); font-size:15px}
+
+.summary{margin-top:40px}
+.label{font-family:var(--f-head); font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--accent-ink); margin:0 0 10px}
+.summary ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.summary li{display:grid; grid-template-columns:22px 1fr; gap:8px; font-size:1.02rem; line-height:1.75; text-wrap:pretty}
+.summary li::before{content:""; width:10px; height:10px; margin-top:.62em; background:var(--accent); border-radius:1px; transform:rotate(45deg)}
+
+.toc{margin-top:36px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding-block:14px}
+.toc ol{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 24px}
+.toc a{display:flex; align-items:center; gap:10px; padding:5px 0; color:var(--ink); text-decoration:none; font-size:15px}
+.toc a:hover{color:var(--accent)}
+.toc .dot{width:9px; height:9px; border-radius:50%; background:var(--c, var(--ink-3)); flex:none}
+.toc .n{margin-left:auto; font-size:12px; color:var(--ink-3)}
+@media (max-width:560px){.toc ol{grid-template-columns:1fr}}
+
+.sec{margin-top:56px; scroll-margin-top:16px}
+.sec-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding-bottom:10px; border-bottom:2px solid var(--cat)}
+.sec-tag{font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--surface); background:var(--cat); padding:2px 8px; border-radius:3px}
+.sec-head h2{font-family:var(--f-head); font-size:1.35rem; line-height:1.4; margin:0; text-wrap:balance}
+.sec-head .count{margin-left:auto; font-size:12px; color:var(--ink-3)}
+.sec-note{font-size:14px; color:var(--ink-2); margin:12px 0 0}
+
+.item{padding-block:26px; border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:12px}
+.date{font-family:var(--f-mono); color:var(--ink-2); font-variant-numeric:tabular-nums}
+.st{display:inline-flex; align-items:center; gap:6px; padding:1px 9px; border-radius:999px; font-weight:700; font-size:11.5px; letter-spacing:.03em}
+.st::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+.st-ok{color:var(--ok); background:var(--ok-bg)}
+.st-roll{color:var(--roll); background:var(--roll-bg)}
+.st-pre{color:var(--pre); background:var(--pre-bg)}
+.st-dev{color:var(--dev); background:var(--dev-bg)}
+.st-note{color:var(--ink-2); background:transparent; border:1px solid var(--line)}
+.id{font-family:var(--f-mono); font-size:11px; color:var(--ink-3); border:1px solid var(--line); padding:0 6px; border-radius:3px}
+.item h3{font-family:var(--f-head); font-size:1.13rem; line-height:1.55; margin:8px 0 12px; text-wrap:balance}
+.rows{margin:0; display:grid; gap:10px}
+.rows > div{display:grid; grid-template-columns:9.6em minmax(0,1fr); gap:2px 16px}
+.rows dt{font-family:var(--f-head); font-size:12.5px; font-weight:700; color:var(--ink-3); padding-top:.2em; letter-spacing:.02em}
+.rows dd{margin:0; text-wrap:pretty; min-width:0}
+.rows dd ul{margin:0; padding-left:1.2em}
+.rows dd li{margin-block:3px}
+.rows .field{background:var(--accent-soft); border-radius:6px; padding:10px 12px; margin-top:2px}
+.rows .field dt{color:var(--accent-ink)}
+.src{margin:12px 0 0; font-size:12.5px; color:var(--ink-3); line-height:1.7}
+.src a{word-break:break-word}
+@media (max-width:560px){.rows > div{grid-template-columns:1fr}}
+
+.aside{margin-top:56px; border:1px dashed var(--ink-3); border-radius:8px; padding:18px 18px 8px; scroll-margin-top:16px}
+.aside h2{font-family:var(--f-head); font-size:1.1rem; margin:0 0 4px}
+.aside p.sec-note{margin:0 0 6px}
+.aside ul{list-style:none; margin:0; padding:0}
+.aside li{display:grid; grid-template-columns:4.2em minmax(0,1fr); gap:12px; padding-block:12px; border-top:1px solid var(--line); font-size:15px}
+.aside li:first-child{border-top:0}
+.aside .date{padding-top:.15em}
+.aside .src{margin-top:4px}
+
+.term{margin-top:56px; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:4px; padding:22px 22px 18px; scroll-margin-top:16px}
+.term .word{font-family:var(--f-head); font-size:1.5rem; font-weight:700; margin:0; line-height:1.4}
+.term .yomi{font-size:13px; color:var(--ink-3); margin:0 0 14px}
+.term h3{font-family:var(--f-head); font-size:13px; letter-spacing:.06em; color:var(--accent-ink); margin:16px 0 4px}
+.term p{margin:0}
+.term ul{margin:0; padding-left:1.2em}
+.term li{margin-block:4px}
+.say{margin-top:14px; padding:12px 14px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 6px 6px 0}
+
+.sched{list-style:none; margin:14px 0 0; padding:0}
+.sched li{display:grid; grid-template-columns:9.5em minmax(0,1fr); gap:4px 16px; padding-block:12px; border-bottom:1px solid var(--line)}
+.sched .when{font-family:var(--f-mono); font-size:13.5px; color:var(--accent-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.sched .what b{font-family:var(--f-head)}
+.sched .what small{display:block; color:var(--ink-3); font-size:12.5px}
+@media (max-width:560px){.sched li{grid-template-columns:1fr}}
+
+.sources ol{margin:14px 0 0; padding-left:1.8em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px; padding-left:4px}
+.sources li::marker{font-family:var(--f-mono); color:var(--ink-3)}
+.sources .pub{color:var(--ink-3)}
+.sources a{word-break:break-word}
+
+.back{display:inline-block; margin-top:14px; font-size:12.5px; color:var(--ink-3); text-decoration:none}
+.back:hover{color:var(--accent)}
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top mono"><span>No.11</span><span>READ ≈ 10 MIN</span></div>
+  <h1 class="wordmark"><b>AI</b> Weekly</h1>
+  <div class="issue-row">
+    <p class="issue">2026/12/09号</p>
+    <p class="period mono">対象期間 2026/12/02（水）– 12/08（火）</p>
+  </div>
+  <p class="lede">Copilotを中心に、AIの1週間を10分で。今週は、仕事を任せるCopilot Coworkの「社外へのメール送信」を管理者が決められる設定が中心です。年明けに延びた予定もいくつかあるので、まとめて確かめておきましょう。</p>
+</header>
+
+<section class="summary" aria-labelledby="sum-h">
+  <p class="label" id="sum-h">今週の3行まとめ</p>
+  <ul>
+    <li>Copilot Coworkが社外にメールを送るときのルールを、管理者が「許可／毎回承認／制限」から選べるようになります（MC1583195）。Frontierで12月上旬、GAは12月中旬〜下旬の予定です。</li>
+    <li>CoworkでBrand Kit（会社の色・フォント・文体のセット）に沿った資料を作れるようになりました。一方で、Work IQ APIのコネクター対応やダッシュボードの日単位の書き出しなど、いくつかの予定が2027年1月に延びています。</li>
+    <li>業界では、AnthropicとOpenAIが「未公開モデルのテスト中に暗号の弱点を見つけた」と共同で公表し、自社システムの耐量子暗号への移行を前倒しします。OpenAI・Microsoft・NVIDIA・Notionは、AIエージェント間で指示や知識を共有する標準づくりを呼びかけました。</li>
+  </ul>
+</section>
+
+<nav class="toc" aria-label="目次">
+  <ol>
+    <li><a href="#copilot" style="--c:var(--cat-copilot)"><span class="dot"></span>Copilot<span class="n mono">5件</span></a></li>
+    <li><a href="#ms" style="--c:var(--cat-ms)"><span class="dot"></span>Microsoft・GitHub<span class="n mono">2件</span></a></li>
+    <li><a href="#industry" style="--c:var(--cat-ind)"><span class="dot"></span>AI業界<span class="n mono">3件</span></a></li>
+    <li><a href="#japan" style="--c:var(--cat-jp)"><span class="dot"></span>国内<span class="n mono">2件</span></a></li>
+    <li><a href="#term"><span class="dot"></span>今週のかみ砕き用語</a></li>
+    <li><a href="#next"><span class="dot"></span>来週以降の注目予定</a></li>
+    <li><a href="#sources"><span class="dot"></span>出典一覧</a></li>
+  </ol>
+</nav>
+
+<!-- ============ COPILOT ============ -->
+<section class="sec" id="copilot" style="--cat:var(--cat-copilot)">
+  <header class="sec-head"><span class="sec-tag">Copilot</span><h2>M365 Copilot／Copilot Studio</h2><span class="count mono">5件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-07">2026/12/07</time><span class="st st-pre">Frontier（12月上旬）→ GA予定（12月中旬〜下旬）</span><span class="id">MC1583195</span></div>
+    <h3>Copilot Coworkの「社外へのメール送信」を、管理者が許可・毎回承認・制限から選べるように</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Copilot Cowork（仕事をまとめて任せられるCopilotのモード）は、利用者の代わりにメールの送信・返信・転送ができます。送る前には利用者の承認を求めます。今回、M365管理センターの「Copilot ＞ 設定」に、社外へのメール送信を決める項目が加わります。選べるのは次の3つです。<ul>
+        <li><b>許可（既定）</b>：社外に送る前に利用者が確認します。くり返しの予約タスクは、最初に1回承認すれば毎回は止まりません。</li>
+        <li><b>毎回承認</b>：予約タスクでも、社外に送るたびに承認が必要です。</li>
+        <li><b>制限</b>：社外には送らず、Outlookの下書きに保存して理由を伝えます。送ってよい取引先のドメインだけを例外として登録できます。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>「社外」は、会社が登録しているドメイン以外のアドレスです（Exchangeと同じ考え方）。宛先が複数あるときはいちばん厳しいルールが使われ、1人でも止められる宛先があればメール全体が止まります。承認が時間切れになっても勝手に送ることはなく、下書きに残ります。<b>既定は「許可」で、予約タスクからも社外に送れる</b>ので、社内のルールに合わない場合は設定を見直す必要があります。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>Coworkを試す客先では、「AIが勝手に社外へメールを出さないか」が必ず話題になります。3つの選択肢と「下書きに残る」動きをセットで説明すると安心してもらえます（下の用語解説も参考に）。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1583195" target="_blank" rel="noopener">Message Center Archive「MC1583195」（2026/12/07）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-04">2026/12/04</time><span class="st st-roll">展開中（GA）</span><span class="id">MC1579701</span><span class="id">MC1536065</span></div>
+    <h3>CoworkでBrand Kitに沿った文書やスライドを作れるように。Chatから「Coworkのほうが合う」と案内する機能は2027年1月へ</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>Brand KitをCoworkで使える（GA）</b>：Brand Kitは、会社の色・役割ごとのフォント・文体（ブランドボイス）をまとめたセットです。プロンプトで「〇〇のBrand Kitで四半期の振り返り資料を作って」のように名前を書くと、Coworkがそれに沿って作ります。名前で指定する使い方は12月第1週までに展開を終える予定、入力欄のメニューから選ぶ使い方は12月中旬までの予定です（MC1579701、12/4）。</li>
+        <li><b>Chatから別のモードへの案内（延期）</b>：Copilot Chatに送ったプロンプトが、Coworkなど別のモードのほうが向いていると判断されたとき、切りかえを提案するカードが出る機能です。会話の内容は引きつがれます。展開が遅い組織向け（Deferred）の時期が、2027年1月に延びました（MC1536065、12/7更新）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>Brand Kitの作成や編集はCoworkではできず、これまでどおりCopilotアプリの「作成 ＞ Brand kits」で行います。ロゴや画像はまだ資料に入りません。使えるBrand Kitがない利用者には変化はありません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「Copilotで作った資料は会社のテンプレートと色が違う」という不満への答えになります。まず公式のBrand Kitを1つ用意しておくと、勉強会のデモでも見栄えが変わります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1579701" target="_blank" rel="noopener">MC1579701</a>／<a href="https://mc.merill.net/message/MC1536065" target="_blank" rel="noopener">MC1536065</a>（いずれもMessage Center Archive）</p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-07">2026/12/07</time><span class="st st-note">ロードマップ更新</span><span class="id">RM566997</span><span class="id">RM566873</span><span class="id">RM582697</span></div>
+    <h3>Copilot Studio：作成者の資格情報の使用・共有を防ぐ2つの機能が「取りやめ」に。エージェント向けのPurview DLPは2027年1月にプレビュー</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>取りやめ（Cancelled）になった2つ</b>：エージェントが作成者（メーカー）の資格情報で外部につなぐのを管理者が禁止できる機能（RM566997）と、作成者の資格情報に頼るエージェントやフローを公開・共有しようとしたときに見つけて止める機能（RM566873）です。どちらも7月にロードマップに載り、12/7に状態が「Cancelled」に変わりました。理由は書かれていません。</li>
+        <li><b>Copilot Studioのエージェント向けPurview DLP（開発中）</b>：DLP（情報漏えい対策）のポリシーで「エージェント」を対象に選び、利用者のプロンプト、エージェントの回答、ツールの呼び出しと結果に含まれる機密情報をブロックできるようになります。プレビューは2027年1月、GAは2027年6月の予定です（RM582697、12/4）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>取りやめは「その形では出さない」という意味で、代わりの機能が出るかは今のところわかりません。作成者の資格情報で動くエージェントを広く共有すると、作成者の権限で見えるデータが他の人にも届くおそれがあります。当面は作成者側の注意と、既存の管理機能での確認が頼りです。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>勉強会では「コネクターの認証を『作成者の資格情報』にしたまま全社に公開しない」をチェック項目に入れておくとよいでしょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/RM566997" target="_blank" rel="noopener">RM566997</a>／<a href="https://mc.merill.net/message/RM566873" target="_blank" rel="noopener">RM566873</a>／<a href="https://mc.merill.net/message/RM582697" target="_blank" rel="noopener">RM582697</a>（いずれもMessage Center Archive）</p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-03">2026/12/03–12/07</time><span class="st st-dev">予定変更（延期）</span><span class="id">MC1538999</span><span class="id">MC1222978</span><span class="id">MC1480873</span></div>
+    <h3>年内の予定がいくつか延期。Work IQ APIのコネクター対応とダッシュボードの日単位の書き出しは2027年1月に</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>Work IQ APIでCopilotコネクターのデータを使う（2027年1月）</b>：Copilotコネクターでつないだ社外システムのデータやツールを、Work IQ API経由でエージェントが使えるようにする機能です。GAの開始が11月下旬から2027年1月上旬に延びました。既存の権限や管理のルールはそのまま適用されます（MC1538999、12/3更新）。</li>
+        <li><b>Copilotダッシュボードの「人×日」の書き出し（2027年1月末）</b>：前号で「12月中旬〜下旬にGA」と紹介した機能が、2027年1月末のGAに延びました。GA版は新しい「A365ビジネス分析」アプリで提供されます（MC1222978、12/7更新）。</li>
+        <li><b>Agent 365で他社のエージェントも見守り（プレビュー12月上旬、GA 2027年3月）</b>：Amazon Bedrock、Google Vertex AI、Anthropic Claude Managed Agentsから同期したエージェントの実行やツール呼び出し、エラーを、Microsoftのエージェントと同じ画面で確認できます。GAは11月下旬から2027年3月に延びました（MC1480873、12/3更新）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>どれも管理者の作業は不要ですが、客先と「年内に使える」と話していた場合は、時期の修正を伝える必要があります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1538999" target="_blank" rel="noopener">MC1538999</a>／<a href="https://mc.merill.net/message/MC1222978" target="_blank" rel="noopener">MC1222978</a>／<a href="https://mc.merill.net/message/MC1480873" target="_blank" rel="noopener">MC1480873</a>（いずれもMessage Center Archive）</p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-02">2026/12/02–12/08</time><span class="st st-note">小さな変更まとめ</span></div>
+    <h3>ライセンス割り当て時の「ようこそメール」が廃止へ、音声会話の言語設定、Teamsワークフローに Copilot ほか</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>「ようこそメール」の選択肢を削除（2027年1月上旬）</b>：M365管理センターでCopilotのライセンスを割り当てるときに、Copilotを紹介するメールを送れる選択肢がなくなります。このメールは組織の宣伝メールの制御を通り抜けていたためです。ほかの割り当て方法は変わりません（MC1575964、12/2）。</li>
+        <li><b>音声会話の言語を選べる（12月上旬〜下旬にGA）</b>：Copilotの音声会話で、話す言語の希望を設定できます。会話の途中で言語が変わっても合わせてくれます（MC1575962、12/2）。</li>
+        <li><b>AIが書いた文章の来歴（提供中）</b>：Officeで、AIが作った・直した文章であることがわかるようにする強化が、11月中旬から順に届いています（MC1575972、12/2）。</li>
+        <li><b>ロードマップの新規項目</b>：回答を図や操作できる部品で見やすく返す「生成UI」（RM581864、12月GA予定）、TeamsのワークフローにCopilotの要約・作成の手順を入れられる機能（RM582104、2027年2月GA予定）。</li>
+      </ul></dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1575964" target="_blank" rel="noopener">MC1575964</a>／<a href="https://mc.merill.net/message/MC1575962" target="_blank" rel="noopener">MC1575962</a>／<a href="https://mc.merill.net/message/MC1575972" target="_blank" rel="noopener">MC1575972</a>／<a href="https://mc.merill.net/message/RM581864" target="_blank" rel="noopener">RM581864</a>／<a href="https://mc.merill.net/message/RM582104" target="_blank" rel="noopener">RM582104</a>（いずれもMessage Center Archive）</p>
+  </article>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ MICROSOFT / GITHUB ============ -->
+<section class="sec" id="ms" style="--cat:var(--cat-ms)">
+  <header class="sec-head"><span class="sec-tag">MS · GitHub</span><h2>その他のMicrosoft AI／GitHub Copilot</h2><span class="count mono">2件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-02">2026/12/02</time><span class="st st-pre">プレビュー → GA（12月上旬〜下旬）</span><span class="id">MC1577171</span><span class="id">RM565027</span></div>
+    <h3>SharePointとOneDriveで、エージェントがどのサイトをよく見ているかを示す「ヒートマップ」</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>SharePoint管理センターに、エージェントがSharePointサイトやOneDriveにアクセスした様子を色の濃さで見せる「Agent Access Heatmap」が加わります。よく使われている場所や、いつもと違うアクセスを見つけやすくなります。気になるサイトには、その場で「制限付きサイトアクセス」や「制限付きコンテンツ検出」をかけられます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>プレビューは11月中旬〜12月中旬、GAは12月上旬〜下旬の予定です。使うには Microsoft 365 E7 か A365 のライセンスが必要です。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>エージェントが増えてくると「どのデータを読んでいるのか」が気になります。見える化の道具があることを、情報システム部門に伝えておくとよいでしょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1577171" target="_blank" rel="noopener">Message Center Archive「MC1577171」（2026/12/02）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-04">2026/12/04</time><span class="st st-ok">提供開始</span></div>
+    <h3>Microsoft、音声の文字起こしモデル「MAI-Transcribe-2.5」を公開。65言語、1時間の音声を6秒未満で</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Microsoftが、自社開発の文字起こしモデルの新版を出しました。前の版より速く、文字起こしと話者の聞き分けの精度が上がったとしています。料金は音声1時間あたり0.10ドルで、Microsoft Foundryなどから使えます。65言語に対応し、言語の自動判定もあります。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>製品名や専門用語などのキーワードを最大10,000個まで渡せるので、業界の言葉を正しく書き起こしやすくなります。開発者向けのモデルで、Teamsの文字起こしが今すぐ変わるという発表ではありません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「会議の文字起こしで専門用語がまちがう」という悩みは多いので、モデル側でも用語を教えられる流れがある、と紹介できます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://ai.watch.impress.co.jp/docs/news/2162020.html" target="_blank" rel="noopener">AI Watch（2026/12/04）</a></p>
+  </article>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ INDUSTRY ============ -->
+<section class="sec" id="industry" style="--cat:var(--cat-ind)">
+  <header class="sec-head"><span class="sec-tag">Industry</span><h2>主要AI企業・モデルの動き</h2><span class="count mono">3件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-05">2026/12/05</time><span class="st st-note">共同声明</span></div>
+    <h3>AnthropicとOpenAI、未公開モデルのテスト中に暗号の弱点を見つけたと共同で公表。耐量子暗号への移行を前倒し</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>両社の研究者が、それぞれ未公開のモデルを試す中で、インターネットを守る暗号の一部に数学的な弱点を見つけました。弱点は昔からあったもので、すぐに一般の利用が危険になるものではないとしています。両社は米国政府に報告し、自社システムの耐量子暗号（下で説明）への移行を2027年前半に前倒しします。重要なシステムはそれより早く移します。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>見つけた方法や正確な時期は公表されていません。両社は、最上位モデルの周りの守りを固め、モデルが広く使われる暗号への新しい攻撃づくりを手伝わないよう対策を強めるとしています。12/2には、Microsoftを含む大手各社が、米国政府の「耐量子暗号の標準へ早く移ろう」という方針を支持する共同声明も出しています。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>AIの力が「守りの研究」にも使われている例です。客先から聞かれたら、「すぐ危ないわけではないが、暗号の入れかえは前倒しで進む流れ」と伝えられます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Anthropic（2026/12/05）</a>／<a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography" target="_blank" rel="noopener">Anthropic（2026/12/02）</a>／<a href="https://ai.watch.impress.co.jp/docs/news/2162436.html" target="_blank" rel="noopener">AI Watch（2026/12/07）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-08">2026/12/08</time><span class="st st-note">共同声明</span></div>
+    <h3>OpenAI・Microsoft・NVIDIA・Notion、AIエージェントの間で指示や知識を引きつげる標準づくりを呼びかけ</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>4社が、ちがうAIツールの間で「コンテキスト」（利用者の好み、仕事の進め方、信頼する情報源、指示やスキルなど）を共有できるようにする共同声明を出しました。MCP、AGENTS.md、Agent Skills、Agent Pluginsなど既存の規格の採用を広げ、新しい規格も作っていきます。ワーキンググループへの参加も募っています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>新しいエージェントを入れるたびに指示やスキルを作り直す手間が減ると期待されます。一方で、会話の履歴やメモリー、個人設定などは、それぞれのサービスの中にとどめる選択肢も示されています。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>Copilot Studioで作った指示や知識が、将来ほかのツールでも使えるかもしれない、という話につながります。今のうちから指示をきれいに書いて残しておく価値がある、と伝えられます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.watch.impress.co.jp/docs/news/2162757.html" target="_blank" rel="noopener">Impress Watch（2026/12/08）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-02">2026/12/02</time><span class="st st-ok">提供開始（開発者向けから順次）</span></div>
+    <h3>Google、音声AI「Gemini 4 Live」を発表。話し始めまで0.39秒、70以上の言語の同時通訳モデルも</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Googleが、リアルタイムの音声のやりとりに特化した「Gemini 4 Live」と「Gemini 4 Live Translate」を発表しました。Gemini 4 Liveは、声が出始めるまでの時間を前の世代の1秒超から0.39秒に縮めました。Live Translateは70以上の言語に対応し、訳し始めるまでの遅れを2秒未満にしています。Google AI StudioとGemini Live APIで順に提供が始まっています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>カメラや画面の映像を見て、場面が変わったときに自分から話しかける「プロアクティブビデオ」もプレビューで加わりました。企業向けのGeminiにも今後広げる予定です。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://ai.watch.impress.co.jp/docs/news/2161594.html" target="_blank" rel="noopener">AI Watch（2026/12/03）</a></p>
+  </article>
+
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ JAPAN ============ -->
+<section class="sec" id="japan" style="--cat:var(--cat-jp)">
+  <header class="sec-head"><span class="sec-tag">Japan</span><h2>国内の導入事例・制度・イベント</h2><span class="count mono">2件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-04">2026/12/04</time><span class="st st-ok">提供開始（12月〜）</span></div>
+    <h3>NEC、「Claude Code」を使ったシステム刷新の支援サービスを12月から。先行事例でコーディングとテストの工数を約70％削減</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>NECが、AnthropicのClaude Codeを使って古いシステムの分析やコードの生成・変換を進める支援サービスを始めます。日本総合研究所との取り組みで先に使った事例では、コーディングとテストの工数が従来より約70％減り、期間は3分の1になったとしています。NEC独自の設計書や共通部品と、Claude Code用の拡張機能を組み合わせます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>AIが従うルールや確認の手順をあらかじめ組み込む「ハーネス」で、作るコードや文書をNECや客先の基準に合わせます。生成した内容と根拠はログに残し、あとから人が確かめられるようにしています。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「AIに任せる部分」と「人が確かめる部分」をはっきり分けて記録する考え方は、Copilot Studioでエージェントを業務に入れるときにもそのまま使えます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://ai.watch.impress.co.jp/docs/news/2162077.html" target="_blank" rel="noopener">AI Watch（2026/12/04）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-07">2026/12/07</time><span class="st st-ok">提供開始</span></div>
+    <h3>LINE、トークルームでAIを呼び出す「お願い」機能。会話の流れをくんで調べものや予定決めを手伝う</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>LINEヤフーが、LINEのトークルームで「@Agent i」と呼びかけると、AIが直近の会話の流れをくみ取って答えや提案をする機能を始めました。答えはトークルームに投稿されるので、みんなで同じ情報を見ながら相談できます。未読メッセージの要約や、カレンダー登録・投票・ノート作成の手伝いもします。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>個人向けの機能ですが、「グループの会話の中にAIを呼ぶ」使い方が、身近なアプリで当たり前になりつつあります。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>Teamsのチャットやチャネルで Copilot を呼び出す使い方を説明するとき、「LINEの『お願い』と同じ感覚」とたとえると伝わりやすくなります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://ai.watch.impress.co.jp/docs/news/2162561.html" target="_blank" rel="noopener">AI Watch（2026/12/07）</a></p>
+  </article>
+
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<!-- ============ TERM ============ -->
+<section class="term" id="term" aria-labelledby="term-h">
+  <p class="label">今週のかみ砕き用語</p>
+  <p class="word" id="term-h">ヒューマン・イン・ザ・ループ（Human in the loop）</p>
+  <p class="yomi">人を輪の中に入れる、という意味。今週の「Coworkが社外にメールを送る前に承認を求める」話で出てきた考え方です</p>
+
+  <h3>ひとことで</h3>
+  <p>AIに仕事を任せるとき、大事な場面だけは人が確かめて「OK」を出してから先に進める仕組みです。</p>
+
+  <h3>たとえるなら</h3>
+  <p>新人に仕事を任せるときの「送る前に一度見せてね」です。下書きまでは任せて、社外に出す前だけ先輩が目を通します。</p>
+
+  <h3>押さえておきたいこと</h3>
+  <ul>
+    <li>どこで人の承認をはさむかは、失敗したときの影響の大きさで決めます。社外へのメール、支払い、データの削除などが代表的です。</li>
+    <li>Coworkの「毎回承認」設定や、Copilot Studioのワークフローに入れる承認の手順は、この考え方を形にしたものです。</li>
+    <li>承認が多すぎると、人が中身を見ずに「OK」を押すようになります。本当に大事な場面にしぼるのがコツです。</li>
+  </ul>
+
+  <div class="say"><b>勉強会での言い方：</b>「AIには下書きまで任せて、外に出す前だけ人が確かめる。これがヒューマン・イン・ザ・ループです。」</div>
+</section>
+
+<!-- ============ NEXT ============ -->
+<section class="sec" id="next" style="--cat:var(--accent)">
+  <header class="sec-head"><span class="sec-tag">Upcoming</span><h2>来週以降の注目予定</h2></header>
+  <ol class="sched">
+    <li><span class="when">12/09（水）</span><span class="what"><b>新しいClaudeプロジェクトがTeamプランで既定で有効に</b><small>前号で紹介。</small></span></li>
+    <li><span class="when">12/14（月）</span><span class="what"><b>GitHub Copilotで一部の旧モデルが提供終了</b><small>前々号で紹介。</small></span></li>
+    <li><span class="when">12月中旬</span><span class="what"><b>CoworkでBrand Kitを入力欄のメニューから選べるように</b><small>MC1579701。</small></span></li>
+    <li><span class="when">12月中旬〜下旬</span><span class="what"><b>Coworkの社外メール送信の管理設定がGA、「出典付きでコピー」のGA、アプリ内ブラウザの新しいタブ</b><small>MC1583195（今号）／MC1568700・MC1574669（前号で紹介）。SharePointのエージェントのヒートマップGA（MC1577171、今号）も。</small></span></li>
+    <li><span class="when">12/17（木）まで</span><span class="what"><b>Copilot Studioワークフローのサービスプリンシパル認証GA</b><small>MC1557509（前号以前で紹介）。</small></span></li>
+    <li><span class="when">12月</span><span class="what"><b>生成UIのGA、エージェントアカウントのパブリックプレビュー、WorkspacesのGA</b><small>RM581864（今号）／エージェントアカウントとMC1559638は前号以前で紹介。</small></span></li>
+    <li><span class="when">12/31（木）</span><span class="what"><b>Power Platform版のスケジュールされたプロンプトが終了</b><small>MC1550533（前号以前で紹介）。</small></span></li>
+    <li><span class="when">2027年1月</span><span class="what"><b>ようこそメールの選択肢を削除、Work IQ APIのコネクター対応、アプリ内ブラウズが既定でオン（対応期限1/3）、Teams用の古い保持ポリシーがCopilotの対象外に（1月中旬〜）</b><small>MC1575964・MC1538999（今号）／MC1560922・MC1481313（前号以前で紹介）。エージェント向けPurview DLPのプレビュー（RM582697、今号）も。</small></span></li>
+    <li><span class="when">2027年1月末</span><span class="what"><b>Copilotダッシュボードの日単位の書き出しがGA</b><small>MC1222978。</small></span></li>
+    <li><span class="when">2027年2〜3月</span><span class="what"><b>TeamsワークフローへのCopilot（2月）、Agent 365の他社エージェントの見守りGA（3月）</b><small>RM582104／MC1480873。</small></span></li>
+  </ol>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="sec sources" id="sources" style="--cat:var(--ink-3)">
+  <header class="sec-head"><span class="sec-tag">Sources</span><h2>出典一覧</h2></header>
+  <ol>
+    <li><a href="https://mc.merill.net/message/MC1583195" target="_blank" rel="noopener">MC1583195 Restrict External Email sharing for Copilot</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/07</span></li>
+    <li><a href="https://mc.merill.net/message/MC1579701" target="_blank" rel="noopener">MC1579701 Copilot Cowork: Create on-brand documents and decks with your Brand Kits</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/04</span></li>
+    <li><a href="https://mc.merill.net/message/MC1536065" target="_blank" rel="noopener">MC1536065 Microsoft 365 Copilot: Suggestions to continue in another Copilot experience</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/3（12/7更新）</span></li>
+    <li><a href="https://mc.merill.net/message/RM566997" target="_blank" rel="noopener">RM566997 Microsoft Copilot Studio: Block the use of maker-provided credentials for authentication</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/7/2（12/7更新）</span></li>
+    <li><a href="https://mc.merill.net/message/RM566873" target="_blank" rel="noopener">RM566873 Microsoft Copilot Studio: Enforce safe sharing by detecting credential oversharing</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/7/1（12/7更新）</span></li>
+    <li><a href="https://mc.merill.net/message/RM582697" target="_blank" rel="noopener">RM582697 Microsoft Purview: DLP for Copilot Studio agents</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/04</span></li>
+    <li><a href="https://mc.merill.net/message/MC1538999" target="_blank" rel="noopener">MC1538999 Microsoft 365 Copilot: Copilot connectors in Work IQ APIs</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/5（12/3更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1222978" target="_blank" rel="noopener">MC1222978 Microsoft 365 Copilot: User-day export for Copilot dashboard metrics in public preview</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/1/28（12/7更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1480873" target="_blank" rel="noopener">MC1480873 Connected Platforms - Agent 365 extends observability to third-party agents</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/9/28（12/3更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1575964" target="_blank" rel="noopener">MC1575964 Microsoft 365 admin center: Welcome email option will be removed from Copilot license assignment</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/02</span></li>
+    <li><a href="https://mc.merill.net/message/MC1575962" target="_blank" rel="noopener">MC1575962 Microsoft 365 Copilot: New language preference setting for Voice conversations</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/02</span></li>
+    <li><a href="https://mc.merill.net/message/MC1575972" target="_blank" rel="noopener">MC1575972 Content Provenance Enhancements for AI Generated Text</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/02</span></li>
+    <li><a href="https://mc.merill.net/message/RM581864" target="_blank" rel="noopener">RM581864 Microsoft Copilot (Microsoft 365): Richer, more visual responses with generative UI</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/04</span></li>
+    <li><a href="https://mc.merill.net/message/RM582104" target="_blank" rel="noopener">RM582104 Microsoft Copilot (Microsoft 365): Add Microsoft 365 Copilot to Teams workflows</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/04（12/8更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1577171" target="_blank" rel="noopener">MC1577171 SharePoint: Agent Access Heatmap for SharePoint and OneDrive sites</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/02</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2162020.html" target="_blank" rel="noopener">Microsoft、高速に正しく音声文字起こし可能なAIモデル「MAI-Transcribe-2.5」</a> <span class="pub">— AI Watch, 2026/12/04</span></li>
+    <li><a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Joint statement from Anthropic and OpenAI on recent advances in cryptography</a> <span class="pub">— Anthropic, 2026/12/05</span></li>
+    <li><a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography" target="_blank" rel="noopener">Joint statement on transition to post-quantum cryptography</a> <span class="pub">— Anthropic, 2026/12/02</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2162436.html" target="_blank" rel="noopener">AnthropicとOpenAI、暗号の弱点を発見したと共同声明</a> <span class="pub">— AI Watch, 2026/12/07</span></li>
+    <li><a href="https://www.watch.impress.co.jp/docs/news/2162757.html" target="_blank" rel="noopener">OpenAI・MS・NVIDIA・Notion、AIエージェント間の情報共有の標準化を目指す</a> <span class="pub">— Impress Watch, 2026/12/08</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2161594.html" target="_blank" rel="noopener">Google、音声AI「Gemini 4 Live」発表　応答遅延を0.39秒に短縮</a> <span class="pub">— AI Watch, 2026/12/03</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2162077.html" target="_blank" rel="noopener">NEC、「Claude Code」でシステム刷新を支援 12月から提供</a> <span class="pub">— AI Watch, 2026/12/04</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2162561.html" target="_blank" rel="noopener">LINE、トークルームにAI「お願い」機能をリリース。調べ物や予定調整をサポート</a> <span class="pub">— AI Watch, 2026/12/07</span></li>
+  </ol>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<footer class="foot">
+  AI Weekly No.11｜公開情報をもとに要約しています。機能の提供時期や内容は変わることがあるため、使う前に出典を確認してください。
+</footer>
+
+</div>
+</body>
+</html>
