@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot ちょいワザ通信 No.02｜Forms の Copilot チャット</title>
+<meta name="description" content="社内の Copilot に渡すと、同じ形式の「事務局コラム」が作れる素材キット。今号は、Microsoft Forms の中で Copilot とチャットしながら、アンケートの見直し・まとめての手直し・回答の分析まで頼める機能（2026/12/10号・No.02）">
+<style>
+body{margin:0}
+/* layout: 720px single-column column page; teal accent; light/dark tokens */
+:root{
+  --bg:#F6F7F3;
+  --surface:#FFFFFF;
+  --ink:#18201C;
+  --ink-2:#47524C;
+  --ink-3:#6F7A74;
+  --line:#DCE2DD;
+  --accent:#0E7466;
+  --accent-ink:#0A5A4F;
+  --accent-soft:#E2F2EE;
+  --sun:#A8540B;
+  --sun-soft:#FCF0E1;
+  --code-bg:#F1F4F1;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1412; --surface:#161D1A; --ink:#E9F0EC; --ink-2:#B5C1BA; --ink-3:#86928C; --line:#26302C;
+    --accent:#4CCDB4; --accent-ink:#7EDDCB; --accent-soft:#11302A;
+    --sun:#F0A858; --sun-soft:#2B2012; --code-bg:#1C2421;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1412; --surface:#161D1A; --ink:#E9F0EC; --ink-2:#B5C1BA; --ink-3:#86928C; --line:#26302C;
+  --accent:#4CCDB4; --accent-ink:#7EDDCB; --accent-soft:#11302A;
+  --sun:#F0A858; --sun-soft:#2B2012; --code-bg:#1C2421;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+  overflow-wrap:anywhere;
+}
+.wrap{max-width:720px; margin:0 auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+h2,h3{font-family:var(--f-head); line-height:1.45; margin:0}
+p{margin:0}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+/* 表紙 */
+.mast{padding:40px 0 28px; border-bottom:1px solid var(--line)}
+.mast-top{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:12.5px; color:var(--ink-3); letter-spacing:.04em}
+.mast-top .no{font-family:var(--f-mark); font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:2px 10px; border-radius:999px; letter-spacing:.06em}
+.mast-top .issue{margin:0}
+.brand{margin-top:14px; font-family:var(--f-head); font-weight:800; font-size:14px; color:var(--accent-ink); letter-spacing:.08em}
+.feature{margin-top:6px; font-size:clamp(26px, 6.2vw, 36px); font-weight:800; letter-spacing:.01em; word-break:keep-all; overflow-wrap:normal; line-break:strict}
+.feature small{display:block; margin-top:6px; font-size:.5em; font-weight:700; color:var(--ink-2); letter-spacing:.02em}
+.lead{margin-top:16px; font-size:17px; color:var(--ink-2)}
+.lead b{color:var(--ink)}
+
+/* 共通の節 */
+.sec{margin-top:44px}
+.sec-h{display:flex; align-items:baseline; gap:10px; margin-bottom:14px}
+.sec-h .num{font-family:var(--f-mark); font-weight:700; font-size:13px; color:var(--accent-ink); letter-spacing:.08em}
+.sec-h h2{font-size:21px; font-weight:800}
+.note{margin-top:10px; font-size:13px; color:var(--ink-3)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px}
+
+/* 基本情報 */
+.info{margin:0; display:grid; grid-template-columns:8.5em 1fr; gap:0; font-size:15px}
+.info dt,.info dd{padding:11px 0; border-top:1px solid var(--line); margin:0}
+.info dt:first-of-type,.info dd:first-of-type{border-top:0}
+.info dt{color:var(--ink-3); font-weight:700; font-size:13.5px; padding-right:12px}
+.st{display:inline-block; font-size:12.5px; font-weight:700; padding:1px 9px; border-radius:999px; margin-right:6px; vertical-align:1px}
+.st-ga{color:var(--accent-ink); background:var(--accent-soft)}
+.id{font-family:var(--f-mono); font-size:13px; color:var(--ink-2)}
+@media (max-width:520px){
+  .info{grid-template-columns:1fr}
+  .info dt{padding-bottom:0; border-top:1px solid var(--line)}
+  .info dd{padding-top:2px; border-top:0}
+}
+
+/* これまで／これから */
+.ba{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+.ba > div{border-radius:12px; padding:14px 16px; font-size:15px}
+.ba .before{background:var(--code-bg); color:var(--ink-2)}
+.ba .after{background:var(--accent-soft)}
+.ba b{display:block; font-family:var(--f-head); font-size:13px; letter-spacing:.06em; margin-bottom:4px}
+.ba .after b{color:var(--accent-ink)}
+@media (max-width:520px){.ba{grid-template-columns:1fr}}
+
+/* 動かせる見本 */
+.demo{margin-top:18px; border:1px dashed var(--accent); border-radius:14px; padding:16px 18px 18px; background:var(--surface)}
+.demo-cap{font-size:12.5px; color:var(--ink-3)}
+.bubble{margin:10px 0 14px auto; max-width:85%; width:fit-content; background:var(--accent-soft); border-radius:14px 14px 4px 14px; padding:9px 14px; font-size:14.5px}
+.blk{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--bg)}
+.blk-t{font-family:var(--f-head); font-weight:800; font-size:15px; margin-bottom:8px}
+.row{display:grid; grid-template-columns:6.5em 1fr 5.2em; align-items:center; gap:10px; font-size:14px; padding:4px 0}
+.row output{text-align:right}
+.row input{width:100%; accent-color:var(--accent)}
+.res{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:14px}
+.res strong{font-size:20px; color:var(--accent-ink)}
+
+/* 使い道 */
+.scenes{display:grid; gap:12px}
+.scene h3{font-size:16.5px; font-weight:800}
+.scene .who{display:inline-block; font-size:12px; font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:1px 9px; border-radius:999px; margin-bottom:6px}
+.scene p{margin-top:4px; font-size:15px; color:var(--ink-2)}
+
+/* 3ステップ */
+.steps{list-style:none; margin:0; padding:0; counter-reset:s; display:grid; gap:10px}
+.steps li{counter-increment:s; position:relative; padding:14px 16px 14px 58px; background:var(--surface); border:1px solid var(--line); border-radius:14px}
+.steps li::before{content:counter(s); position:absolute; left:16px; top:13px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--surface); font-family:var(--f-mark); font-weight:700; display:grid; place-items:center; font-size:15px}
+.steps b{display:block; font-family:var(--f-head)}
+.steps span{font-size:15px; color:var(--ink-2)}
+
+/* 頼み方の例・投稿文 */
+.prompt{margin-top:14px}
+.prompt-h{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px}
+.prompt-h h3{font-size:15.5px; font-weight:800}
+.ptext{margin:0; white-space:pre-wrap; font-family:var(--f-body); font-size:15px; line-height:1.8; background:var(--code-bg); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+button.copy{flex:none; font:inherit; font-size:13px; font-weight:700; color:var(--accent-ink); background:var(--surface); border:1px solid var(--accent); border-radius:999px; padding:5px 14px; cursor:pointer; min-height:34px}
+button.copy:hover{background:var(--accent-soft)}
+button.copy:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* コツ・見当たらないとき */
+.list{margin:0; padding-left:1.3em}
+.list li{margin-block:8px}
+.list li::marker{color:var(--accent)}
+.list b{font-family:var(--f-head)}
+
+/* 今週のチャレンジ */
+.challenge{background:var(--sun-soft); border-radius:16px; padding:20px 22px}
+.challenge .sec-h .num{color:var(--sun)}
+.challenge p{font-size:15.5px}
+
+/* 事務局コラムの作り方 */
+.howto .intro{font-size:15.5px}
+.ways{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
+@media (max-width:640px){.ways{grid-template-columns:1fr}}
+.way h3{font-size:16.5px; font-weight:800; margin-bottom:6px}
+.way ol{margin:0 0 12px; padding-left:1.4em; font-size:15px; color:var(--ink-2)}
+.way ol li{margin-block:4px}
+.way p{font-size:15px; color:var(--ink-2); margin-bottom:12px}
+.tag{display:inline-block; font-size:12px; font-weight:700; color:var(--surface); background:var(--accent); padding:1px 9px; border-radius:999px; margin-bottom:6px}
+.btn,button.copy.big{display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 18px; border-radius:999px; font:inherit; font-size:14.5px; font-weight:700; text-decoration:none; cursor:pointer;
+  color:var(--surface); background:var(--accent); border:1px solid var(--accent)}
+.btn:hover,button.copy.big:hover{background:var(--accent-ink); border-color:var(--accent-ink)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.way .prompt{margin-top:14px}
+.peek{margin-top:12px; font-size:14px}
+.peek summary{cursor:pointer; color:var(--accent-ink); font-weight:700}
+.peek pre{max-height:320px; overflow:auto; margin-top:8px; font-size:13px}
+
+/* Copilot への指示 */
+.kitbox{border-left:4px solid var(--accent); padding:4px 0 4px 18px}
+.kitbox > p{font-size:15.5px}
+.kh{margin-top:16px; font-family:var(--f-head); font-weight:800; font-size:14px; color:var(--accent-ink); letter-spacing:.04em}
+.rules{margin:6px 0 0; padding-left:1.6em; font-size:15px}
+.rules li{margin-block:6px}
+.rules li::marker{color:var(--accent); font-family:var(--f-mark); font-weight:700}
+pre.fmt{margin:8px 0 0}
+
+/* 素材の区切り */
+.divider{margin-top:56px; padding-top:18px; border-top:2px solid var(--ink)}
+.divider .big{font-family:var(--f-head); font-weight:800; font-size:24px}
+.divider p{margin-top:4px; font-size:14px; color:var(--ink-3)}
+
+/* 出典 */
+.sources ol{margin:0; padding-left:1.6em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px}
+.sources .pub{color:var(--ink-3)}
+
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top"><span class="no">No.02</span><p class="issue">2026/12/10号</p><span>事務局コラム素材キット</span></div>
+  <p class="brand">Copilot ちょいワザ通信</p>
+  <h1 class="feature">アンケートの見直しも<wbr>集計も、<wbr>チャットで頼める<small>Microsoft Forms の Copilot チャット</small></h1>
+  <p class="lead">Microsoft Forms に、Word や Excel と同じような Copilot のチャットが入りました。<b>開いているフォームをふまえて、見直しの提案・まとめての手直し・回答の分析まで、ふだんの言葉で頼めます。</b>アンケートを作って配って集計する手間が減ります。</p>
+</header>
+
+<section class="sec howto" id="howto">
+  <div class="sec-h"><span class="num">HOW TO</span><h2>事務局コラムの作り方</h2></div>
+  <p class="intro">このページは、社内の Microsoft 365 Copilot に渡して「事務局コラム」を作るための素材です。下の「Copilot への指示」に形式が決めてあるので、毎号同じ形のコラムができます。（この節は事務局の方向けの説明です。Copilot はこの節を使いません）</p>
+  <div class="ways">
+    <div class="card way">
+      <span class="tag">おすすめ</span>
+      <h3>A. HTML ファイルを添付する</h3>
+      <ol>
+        <li>下のボタンで、このページを HTML ファイルとして保存します。</li>
+        <li>会社の Copilot Chat で、保存したファイルを添付します。</li>
+        <li>次の1行を貼り付けて送ります。</li>
+      </ol>
+      <a class="btn" id="save" href="column_20261210.html" download="choiwaza_No02_20261210.html">このページを保存</a>
+      <div class="prompt">
+        <div class="prompt-h"><h3>添付と一緒に送る1行</h3><button class="copy" type="button" data-target="oneline">コピー</button></div>
+        <pre class="ptext" id="oneline">添付した HTML ファイルの「Copilot への指示」に従って、「素材」の内容から事務局コラムを作成してください。</pre>
+      </div>
+    </div>
+    <div class="card way">
+      <h3>B. 文章をまとめて貼り付ける</h3>
+      <p>ファイルを保存・添付できないときは、指示と素材をまとめてコピーして、Copilot Chat にそのまま貼り付けて送ります。</p>
+      <button class="copy big" type="button" data-target="kit-text">Copilot に渡す文をまとめてコピー</button>
+      <details class="peek"><summary>コピーされる文を見る（<span id="kit-len">—</span>字）</summary><pre class="ptext" id="kit-text">（このページをブラウザで開くと、ここに Copilot に渡す文ができあがります）</pre></details>
+    </div>
+  </div>
+  <p class="note">コラムができたら、［　］（号数・事務局名・問い合わせ先）を書き入れ、最後に付く「配信前に確かめてほしい点」を確認してから配信してください。</p>
+</section>
+
+<section class="sec kitbox" id="instructions" data-kit="【Copilot への指示】">
+  <div class="sec-h"><span class="num">FOR COPILOT</span><h2>Copilot への指示</h2></div>
+  <p>あなたは社内の Copilot 推進事務局の担当者です。下の【素材】だけを使って、Microsoft 365 Copilot のライセンスを持つ社員に向けた「事務局コラム」を、【形式】のとおりに書いてください。</p>
+  <p class="kh">守ること</p>
+  <ol class="rules">
+    <li>事実は【素材】に書かれていることだけを使います。素材にない機能・日付・数字・画面やボタンの名前は足しません。</li>
+    <li>素材で「記載はありません」などと書かれている点は、断定しません。</li>
+    <li>読み手は IT に詳しくない社員です。ですます調で、1文を短くします。専門用語には、ひとこと説明を添えます。</li>
+    <li>コラムの本文は全体で 800〜1,200 字にします。■の見出しは、名前も順番も変えません。</li>
+    <li>「試してみましょう」には、素材の「頼み方の例」から1つ選び、「」でくくってそのまま載せます。〈　〉は読む人が自分の仕事に合わせて書きかえる部分なので、そのまま残します。</li>
+    <li>号数・事務局名・問い合わせ先など、素材にない社内の情報は［　］のまま残します（事務局があとで書き入れます）。</li>
+    <li>URL と絵文字は入れません。</li>
+    <li>コラムのあとに線（―――）を引き、事務局向けに「配信前に確かめてほしい点」を2〜3個、箇条書きで書きます。</li>
+  </ol>
+  <p class="kh">【形式】</p>
+  <pre class="ptext fmt" id="format">件名：【Copilot 活用コラム Vol.［　］】（20字以内の見出し）
+
+（導入：2〜3文。何ができるようになったかを、ひとことで）
+
+■ 今週の機能
+（機能の名前）（使えるアプリ・場所）
+（何ができるかを2〜3文で）
+
+■ こんな場面で使えます
+・（場面1）
+・（場面2）
+・（場面3）
+
+■ 使い方
+1.（手順1）
+2.（手順2）
+3.（手順3）
+
+■ 試してみましょう
+「（頼み方の例を1つ）」
+
+■ 使うときの注意
+・（2〜3点）
+
+■ うまくいかないときは
+・（1〜2点。最後は「［問い合わせ先］までご連絡ください」で結ぶ）
+
+（結び：1〜2文。今週の5分チャレンジに誘う）
+
+［事務局名］</pre>
+</section>
+
+<div class="divider" id="material" data-kit="【素材】">
+  <p class="big">素材</p>
+  <p>ここから下が、コラムに使う事実です（2026/12/10 時点の公開情報・Copilot ちょいワザ通信 No.02）。</p>
+</div>
+
+<section class="sec" id="info" data-kit="◆ まずは基本情報">
+  <div class="sec-h"><span class="num">01</span><h2>まずは基本情報</h2></div>
+  <div class="card">
+    <dl class="info">
+      <dt>機能の名前</dt><dd>Microsoft Forms の Copilot チャット（Forms の中で、Copilot とチャットしながらアンケートを直したり、回答を分析したりできる機能。英語名：Copilot chat pane available in Microsoft Forms）</dd>
+      <dt>使える場所</dt><dd>Microsoft Forms（Web 版）。フォームやテストを作るとき、または開いたときに、画面の右下に出る Copilot のアイコンから使います</dd>
+      <dt>使える人</dt><dd>Microsoft 365 Copilot のライセンスを持っている、会社のアカウントの人（個人向けの Copilot の契約では、これまでの別の画面になります）</dd>
+      <dt>提供状況</dt><dd><span class="st st-ga">一般提供（GA）</span> ロードマップでは「提供済み」。一般提供の時期は2026年5月とされ、2026年7月の Microsoft の発表では全世界へ順に展開中とされていました。Microsoft 365 Copilot のリリースノートにも2026年9月の更新分として載っています<br><span class="id">RM553136</span></dd>
+      <dt>管理者の設定</dt><dd>発表には、管理者の作業についての記載はありません（ライセンスがあれば、Forms の Copilot のアイコンから使います）</dd>
+      <dt>日本語</dt><dd>発表には、日本語への対応についてのはっきりした記載はありません（Microsoft のよくある質問では「さまざまな言語で使える」とされ、対応言語は別のページで案内されています）</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="what" data-kit="◆ ひとことで言うと">
+  <div class="sec-h"><span class="num">02</span><h2>ひとことで言うと</h2></div>
+  <p>Microsoft Forms（アンケートや申込フォームを作るアプリ）の中で、<b>Copilot とチャットしながら、フォームの見直し・まとめての手直し・回答の分析まで頼める</b>ようになりました。Copilot は開いているフォームの中身をふまえて答えます。Word や Excel の Copilot と同じような、チャットの画面で使えます。</p>
+  <div class="ba">
+    <div class="before"><b>これまで</b>質問の抜けや設定の確認、たくさんの質問の手直し、回答のまとめは、自分で1つずつ行う必要がありました。</div>
+    <div class="after"><b>これから</b>「足りない質問はある？」「全部の質問を必須にして」「回答の要点をまとめて」と、チャットで頼めます。</div>
+  </div>
+</section>
+
+<section class="sec" id="scenes" data-kit="◆ こんなときに便利">
+  <div class="sec-h"><span class="num">03</span><h2>こんなときに便利</h2></div>
+  <div class="scenes">
+    <div class="card scene"><span class="who">総務</span><h3>社内イベントのアンケートを見直す</h3><p>作ったアンケートを Copilot に見てもらい、足りない質問や、目的に合わない設定がないかを確かめます。締め切り日やお礼のメッセージも、チャットで頼んで設定できます。</p></div>
+    <div class="card scene"><span class="who">人事・研修担当</span><h3>研修のふり返りを短時間でまとめる</h3><p>研修後のアンケートの回答を、Copilot に要点と気づきにまとめてもらいます。気になる点は、続けて質問して深掘りできます。</p></div>
+    <div class="card scene"><span class="who">営業・企画</span><h3>お客さま向けセミナーの申込フォームを整える</h3><p>前回のフォームを使い回すときに、イベント名の書きかえや、必須にする質問の変更をまとめて頼めます。招待の文の下書きも手伝ってもらえます。</p></div>
+  </div>
+  <p class="note">※ 使い方のアイデアです。決まったひな形が用意されているわけではありません。</p>
+</section>
+
+<section class="sec" id="steps" data-kit="◆ 使い方は3ステップ">
+  <div class="sec-h"><span class="num">04</span><h2>使い方は3ステップ</h2></div>
+  <ol class="steps">
+    <li><b>Web 版の Forms でフォームを開き、右下の Copilot のアイコンを選ぶ</b><span>新しく作るときでも、作ってあるフォームやテストを開いたときでも使えます。チャットの画面が開きます。</span></li>
+    <li><b>フォームについて、見てほしいことや直してほしいことを頼む</b><span>見直しの提案、まとめての手直し、締め切り日やお礼のメッセージの設定などを、ふだんの言葉で書いて送ります。</span></li>
+    <li><b>回答が集まったら、回答の画面で Copilot に分析を頼む</b><span>要点や気づきをまとめてもらい、知りたいことがあれば続けて質問します。</span></li>
+  </ol>
+</section>
+
+<section class="sec" id="prompts" data-kit="◆ そのまま使える頼み方の例">
+  <div class="sec-h"><span class="num">05</span><h2>そのまま使える頼み方の例</h2></div>
+  <p>Forms でフォームを開き、右下の Copilot のアイコンからチャットを開いて、コピーして貼り付けてください。〈　〉の中は自分の仕事に合わせて変えてください。</p>
+  <div class="prompt">
+    <div class="prompt-h"><h3>① 配る前の見直し</h3><button class="copy" type="button" data-target="p1">コピー</button></div>
+    <pre class="ptext" id="p1">このフォームは〈社内イベントの参加者アンケート〉です。配る前に、足りない質問、わかりにくい質問、目的に合っていない設定（匿名にするか、1人1回にするか など）がないか確かめて、直し方を提案してください。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-h"><h3>② まとめての手直し</h3><button class="copy" type="button" data-target="p2">コピー</button></div>
+    <pre class="ptext" id="p2">フォームの中の〈昨年のイベント名〉を、すべて〈今年のイベント名〉に書きかえてください。あわせて、〈名前と部署〉の質問を必須にし、締め切りを〈12月20日〉に設定して、最後のお礼のメッセージも短く作ってください。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-h"><h3>③ 回答の分析</h3><button class="copy" type="button" data-target="p3">コピー</button></div>
+    <pre class="ptext" id="p3">このアンケートの回答から、わかったことの要点を3つにまとめてください。そのうえで、〈満足度が低かった人〉が挙げている理由と、次回に向けて直せそうなことを教えてください。</pre>
+  </div>
+</section>
+
+<section class="sec" id="tips" data-kit="◆ うまく使うコツと注意点">
+  <div class="sec-h"><span class="num">06</span><h2>うまく使うコツと注意点</h2></div>
+  <ul class="list">
+    <li><b>フォームの目的をひとこと添える。</b>「だれに、何を聞くフォームか」を書いておくと、Copilot が目的に合った見直しをしやすくなります。</li>
+    <li><b>分岐（答えによって次の質問を変える設定）は自分で確かめる。</b>かんたんな分岐は頼めますが、こみいった分岐にはまだ対応していないものがあると案内されています。配る前に、自分で答えて動きを確かめましょう。</li>
+    <li><b>これまでの機能もそのまま使えます。</b>Copilot で下書きを作る機能や、質問を選んで書き直してもらう機能などは、これまでどおり使えます。</li>
+    <li><b>結果は人が確かめる。</b>Copilot が直したフォームや、回答のまとめが正しいとは限りません。配る前・報告する前に、自分の目で確かめましょう。</li>
+    <li><b>社外秘の情報は会社のルールに沿って。</b>アンケートの回答には個人の意見や個人情報が入ることがあります。扱い方は社内のルールに従ってください。</li>
+  </ul>
+</section>
+
+<section class="sec" id="notfound" data-kit="◆ うまく出てこないときは">
+  <div class="sec-h"><span class="num">07</span><h2>うまく出てこないときは</h2></div>
+  <ul class="list">
+    <li><b>Web 版の Forms で開く。</b>この機能は Web 版の Forms で使えます。会社のアカウントでサインインしているかも確かめてください。</li>
+    <li><b>チャットの画面ではなく、上に入力欄が出る。</b>個人向けの Copilot の契約で開いていると、これまでの別の画面になります。会社のアカウントで開き直してみてください。</li>
+    <li><b>Copilot のアイコンが見当たらない。</b>Copilot のライセンスが割り当てられていないか、組織の設定で制限されていることがあります。</li>
+    <li><b>それでも使えないとき。</b>社内の Copilot の問い合わせ窓口に「Forms で Copilot のチャットが開けない」と伝えてください。</li>
+  </ul>
+</section>
+
+<section class="sec challenge" id="challenge" data-kit="◆ 今週の5分チャレンジ">
+  <div class="sec-h"><span class="num">TRY</span><h2>今週の5分チャレンジ</h2></div>
+  <p>最近作った Forms のアンケートを1つ開き、右下の Copilot のアイコンから「このフォームを配る前に、足りない質問や直したほうがいい点を教えて」と頼んでみましょう。回答が集まっているフォームなら、「回答の要点を3つにまとめて」とも頼んで、自分で読んだ印象と比べてみてください。</p>
+</section>
+
+<section class="sec sources" id="sources" data-kit="◆ 出典（事務局の確認用。コラムには載せません）">
+  <div class="sec-h"><span class="num">SOURCES</span><h2>出典</h2></div>
+  <ol>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/microsoft-365/release-notes">Microsoft 365 Copilot release notes（Copilot chat pane available in Microsoft Forms）</a> <span class="pub">— Microsoft Learn、2026-09-23 更新分</span></li>
+    <li><a href="https://mc.merill.net/message/RM553136">RM553136 Microsoft Copilot (Microsoft 365): Surveys Agent and Copilot Chat in Microsoft Forms</a> <span class="pub">— Microsoft 365 ロードマップ（公開アーカイブ）、2026-07-13 更新</span></li>
+    <li><a href="https://techcommunity.microsoft.com/blog/microsoftformsblog/evolving-the-copilot-experience-in-microsoft-forms/4534667">Evolving the Copilot experience in Microsoft Forms</a> <span class="pub">— Microsoft Forms Blog、2026-07-07</span></li>
+    <li><a href="https://support.microsoft.com/en-us/forms/welcome-to-copilot-in-forms">Welcome to Copilot in Forms</a> <span class="pub">— Microsoft サポート、2026-12-10 確認</span></li>
+    <li><a href="https://support.microsoft.com/en-us/forms/frequently-asked-questions-about-copilot-in-forms">Frequently asked questions about Copilot in Forms</a> <span class="pub">— Microsoft サポート、2026-12-10 確認</span></li>
+  </ol>
+</section>
+
+<footer class="foot">
+  Copilot ちょいワザ通信 No.02｜公開情報をもとにまとめた、事務局コラムの素材です。画面や提供時期は組織によって違うことがあります。配信の前に出典もあわせて確認してください。
+</footer>
+
+</div>
+<script>
+(function(){
+  /* 動かせる見本（.demo）。見本がない号では何もしない */
+  var yen = function(v){ return Math.round(v).toLocaleString("ja-JP") + "円"; };
+  var n = document.getElementById("d-n"), m = document.getElementById("d-m"), w = document.getElementById("d-w");
+  function calc(){
+    var one = n.value * (m.value / 60) * w.value;
+    document.getElementById("o-n").textContent = n.value + "人";
+    document.getElementById("o-m").textContent = m.value + "分";
+    document.getElementById("o-w").textContent = yen(w.value);
+    document.getElementById("r-1").textContent = yen(one);
+    document.getElementById("r-y").textContent = yen(one * 52);
+  }
+  if(n && m && w){ [n, m, w].forEach(function(el){ el.addEventListener("input", calc); }); calc(); }
+
+  /* Copilot に渡す文：data-kit の付いた節を、上から順にテキストにする */
+  function clean(s){ return s.replace(/[ \t\r\n]+/g, " ").replace(/^ +| +$/g, ""); }  /* 全角スペース（［　］）は残す */
+  function inline(el){
+    if(!el) return "";
+    var c = el.cloneNode(true);
+    c.querySelectorAll("button,[data-kit-skip]").forEach(function(x){ x.remove(); });
+    c.querySelectorAll("br").forEach(function(x){ x.replaceWith(" "); });
+    c.querySelectorAll("a[href^='http']").forEach(function(a){ a.textContent = a.textContent + "（" + a.getAttribute("href") + "）"; });
+    return clean(c.textContent);
+  }
+  function block(el, out){
+    if(el.matches("button,.sec-h,.demo,[data-kit-skip]")) return;
+    var tag = el.tagName;
+    if(tag === "DL"){
+      el.querySelectorAll("dt").forEach(function(dt){ out.push("・" + inline(dt) + "：" + inline(dt.nextElementSibling)); });
+    }else if(tag === "UL" || tag === "OL"){
+      Array.prototype.forEach.call(el.children, function(li, i){
+        var b = li.querySelector(":scope > b"), sp = li.querySelector(":scope > span:not(.pub)");
+        var t = (b && sp) ? clean(b.textContent) + "：" + inline(sp) : inline(li);
+        out.push((tag === "OL" ? (i + 1) + ". " : "・") + t);
+      });
+    }else if(el.classList.contains("prompt")){
+      out.push("・" + inline(el.querySelector("h3")) + "\n「" + el.querySelector("pre").textContent.trim() + "」");
+    }else if(el.classList.contains("scene")){
+      out.push("・" + inline(el.querySelector(".who")) + "｜" + inline(el.querySelector("h3")) + "：" + inline(el.querySelector("p")));
+    }else if(el.classList.contains("ba")){
+      Array.prototype.forEach.call(el.children, function(d){
+        var c = d.cloneNode(true), b = c.querySelector("b"), head = b ? clean(b.textContent) : "";
+        if(b) b.remove();
+        out.push(head + "：" + clean(c.textContent));
+      });
+    }else if(tag === "PRE"){
+      out.push(el.textContent.replace(/\s+$/, ""));
+    }else if(tag === "DIV" && el.children.length && !el.classList.contains("prompt-h")){
+      Array.prototype.forEach.call(el.children, function(c){ block(c, out); });
+    }else{
+      var t = inline(el);
+      if(t) out.push(t);
+    }
+  }
+  function buildKit(){
+    var out = [];
+    document.querySelectorAll("[data-kit]").forEach(function(sec){
+      if(out.length) out.push("");
+      out.push(sec.getAttribute("data-kit"));
+      Array.prototype.forEach.call(sec.children, function(c){
+        if(c.classList.contains("big")) return;
+        block(c, out);
+      });
+    });
+    return out.join("\n").trim() + "\n";
+  }
+  var kit = document.getElementById("kit-text");
+  if(kit){
+    kit.textContent = buildKit();
+    var len = document.getElementById("kit-len");
+    if(len) len.textContent = kit.textContent.length.toLocaleString("ja-JP");
+  }
+
+  /* コピーボタン */
+  document.querySelectorAll("button.copy").forEach(function(b){
+    var label = b.textContent;
+    b.addEventListener("click", function(){
+      var src = document.getElementById(b.dataset.target);
+      if(!src) return;
+      var text = src.textContent;
+      var done = function(ok){
+        b.textContent = ok ? "コピーしました" : "選んでコピーしてください";
+        setTimeout(function(){ b.textContent = label; }, 1800);
+      };
+      var fallback = function(){
+        var ok = false;
+        try{
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          ok = document.execCommand("copy"); ta.remove();
+        }catch(_){}
+        done(ok);
+      };
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+      }else{ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
