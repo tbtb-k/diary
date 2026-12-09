@@ -10,6 +10,7 @@
 | 00 | 2026/12/02号 | チャットの中に「動く道具」を作れる／「App Blocks in M365 Copilot」 | MC1545695 RM577743 | `pages/column_20261202.html` | 試作号。会話の中で作り、完成形の見本にした。同日、事務局コラムの素材キットの形に作り替えた |
 | 01 | 2026/12/03号 | いつもの資料のデザインで新しい資料を作れる／「Reference an attached PowerPoint deck’s style when creating a new presentation in PowerPoint」 | RM555878 RM555879 RM555880 | `pages/column_20261203.html` | MC 番号は見つからず。ロードマップは「Launched・GA June CY2026」（Agent Mode in PowerPoint と記載）。日本語の添付ボタン名は未確認のため一般的な書き方にした。見本（.demo）なし |
 
+| 02 | 2026/12/10号 | アンケートの見直しも集計も、チャットで頼める／「Copilot chat pane available in Microsoft Forms」 | RM553136 | `pages/column_20261210.html` | MC 番号は見つからず。ロードマップは「Launched・GA May CY2026」（Surveys Agent and Copilot Chat in Microsoft Forms）。日本語対応ははっきりせず（FAQ は「さまざまな言語」）。見本（.demo）なし |
 <!-- 新しい号はこの上に1行ずつ足す（例：| 01 | 2026/12/03号 | 見出し／「English title」 | MC1234567 | `pages/column_20261203.html` | メモ | ） -->
 
 ## ネタ帳
@@ -27,6 +28,9 @@
 - 待ち：MC1562277 Teams のチャネル全体を対象に Copilot に質問・要約できる（2026年12月にパブリックプレビュー。GA の告知が出たら候補）
 - 待ち：MC1559641 OneNote の新しい Copilot（2027年1月 GA 予定）
 
+- 「Additional Outlook triage actions in Copilot」（release notes 2026-09-23 更新分・Outlook 全版）：削除・移動・分類・ルール作成をチャットで頼める。ただしサポート記事では「現在は英語のみ」→ 日本語対応の告知が出たら候補
+- 「Find meetings based on topics and keywords」（release notes 2026-09-23 更新分・RM559110）：会議の本文・チャット・文字起こしから会議を探せる（直近2か月）
+
 ## 実行メモ
 
 - 2026-12-02：持ち主の希望で、ページを「そのまま読ませるコラム」から「社内の Copilot に渡すと決まった形式の事務局コラムができる素材キット」に変えた。社内投稿用の文（#post）はなくし、事務局コラムの作り方（#howto）・Copilot への指示（#instructions。正本は instructions.html）・素材の区切り（#material）を足した。仕事用の Copilot Chat は .html／.htm の添付に対応（Microsoft サポート「File formats supported by Microsoft Copilot」で確認）。貼り付けの文字数の上限は公式の記載が見つからなかったので、Copilot に渡す文は 6,000 字以内にしている（試作号は約3,600字）。
@@ -34,3 +38,5 @@
 - 2026-12-02：情報源の確認。`learn.microsoft.com/en-us/copilot/microsoft-365/release-notes`（GA の機能だけが載り、各機能に「Try this」の手順がある）と `mc.merill.net/rss.xml` は読めた。mc.merill.net の記事ページは1件ずつなら読めた（続けて読むと 403 になることがあるので、必要な2〜3件だけ読む）。`supersimple365.com`・`mwpro.co.uk`・`m365admin.handsontek.net` は環境の許可リスト外（CONNECT 403／DNS 解決できず）。`microsoft.github.io/mwkorea/`（韓国マイクロソフトのモダンワークチームの週刊解説）は読めた。
 
 - 2026-12-03：No.01 は PowerPoint のスタイル参照。mc.merill.net の RM555878／RM555879 は読めた（2件だけ）。support.microsoft.com の「Create a new presentation with Copilot in PowerPoint」には既存資料の添付の手順・ボタン名の記載がなく、日本語の画面の言葉は確かめられなかった。
+
+- 2026-12-10：No.02 は Forms の Copilot チャット。Outlook のトリアージ（削除・移動など）は日本語未対応（サポート記事に「英語のみ」）のため見送り。mc.merill.net は RM553136 の1件だけ読めた。編集会議のおすすめ・持ち主の依頼はなし。校閲の要修正1件（招待の下書き）は release notes とサポート記事に記載があるため見送り。
