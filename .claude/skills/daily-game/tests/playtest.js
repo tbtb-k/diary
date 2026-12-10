@@ -240,6 +240,40 @@ let browser;
       return r;
     });
     check('ドカンの群れが遠くはなれすぎたら、かたまりの形のまま自機の近くへ置き直される', rl.n >= 3 && rl.alive && rl.keep <= 6 && rl.far < rl.lim, JSON.stringify(rl));
+    // ドカン花火（Day 40）：誘爆が5つめの爆発までつながると「ドカン花火！」（組で1回だけ）。4つまでは出ない
+    const fw = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); const packs0 = g.packs, l0 = g.linkBest, f0 = g.fireworks;
+      const run = size => {
+        g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
+        g.packs = size - 3; d.pack(); const grp = g.enemies.filter(e => !e.dead), c = grp[0], ox = p.x + 95 - c.x, oy = p.y - c.y;
+        grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; e.kb = 0; e.spd = 0; });
+        const n = grp.length, f1 = g.fireworks; grp[0].fuse = 0.001;
+        window.__game.sim(1.5, () => [0, 0]);
+        return { n, fw: g.fireworks - f1, gone: grp.every(e => e.dead) };
+      };
+      const r = { five: run(5), four: run(4), three: run(3) };
+      g.packs = packs0; g.linkBest = Math.max(l0, g.linkBest); d.god(false); p.hp = p.maxHp;
+      r.total = g.fireworks - f0;
+      return r;
+    });
+    check('ドカンの誘爆が5つつながると「ドカン花火！」が1回だけ出る（4つ・3つでは出ない）', fw.five.n === 5 && fw.five.gone && fw.five.fw === 1 && fw.four.n === 4 && fw.four.fw === 0 && fw.three.fw === 0, JSON.stringify(fw));
+    // 花火の見た目：本当の時間で動かして、5色の玉が昇って花ひらき、大きな文字が出る
+    await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0; d.fxArrays()[4].length = 0;
+      const packs0 = g.packs; g.packs = 2; const grp = g.enemies; d.pack(); g.packs = packs0;
+      const c = grp[0], ox = p.x + 20 - c.x, oy = p.y - 150 - c.y;
+      grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; e.kb = 0; e.spd = 0; });
+      grp[0].fuse = 0.001; window.__fw0 = g.fireworks;
+    });
+    await wait(380);
+    const fv = await page.evaluate(() => { const s = window.__game.state(), nums = window.__game.debug.fxArrays()[1]; return { fw: s.fireworks - window.__fw0, shells: s.shells, text: nums.some(n => n.text === 'ドカン花火！') }; });
+    await wait(150); await shot(page, '04k_hanabi_390');
+    await wait(1000);
+    const fv2 = await page.evaluate(() => ({ shells: window.__game.state().shells }));
+    check('ドカン花火は5色の玉が昇って花ひらき、大きな「ドカン花火！」が出る（玉はあとで消える）', fv.fw === 1 && fv.shells >= 1 && fv.shells <= 5 && fv.text && fv2.shells === 0, JSON.stringify({ ...fv, after: fv2.shells }));
+    await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { e.dead = true; }); window.__game.debug.god(false); const p = g.player; p.hp = p.maxHp; });
     // 群れが近づいてくる見た目をスクリーンショットで残す
     await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
