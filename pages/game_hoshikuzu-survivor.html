@@ -329,8 +329,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 39, date: '2026-12-10' };
+const GAME = { day: 40, date: '2026-12-11' };
 const PATCH_NOTES = [
+  { day: 40, date: '2026-12-11', title: 'ドカンを5つつなげたら「ドカン花火！」',
+    items: ['ドカンの誘爆が5つめの爆発までつながると、5色の花火がヒュ〜ッと打ち上がってパッと花ひらくよ', '大きな「ドカン花火！」の文字と、ポンポンはじける音も出るよ（4:15 の5体の群れがねらい目）'],
+    ask: '4:15 の「ドカンの群れ！」（5体）を、まるごと誘爆させて花火を見てみてね！' },
   { day: 39, date: '2026-12-10', title: '弱ったボスの矢印が、黄色く光るよ',
     items: ['ボスが弱ったあと（ボス戦60秒から）、画面の外にいるボスの方向の矢印が、HPバーと同じ黄色で大きく2重になるよ', '突進で見えなくなっても「今がチャンス！」がわかるから、すぐ追いかけて削ろう'],
     ask: 'ボスが弱ったあと、画面のふちの黄色い矢印に気づけたか、見やすかったか教えてね！' },
@@ -418,9 +421,6 @@ const PATCH_NOTES = [
   { day: 11, date: '2026-11-11', title: 'ほしくずを拾いやすくしたよ！',
     items: ['ほしくずを吸い寄せる範囲を、はじめから少し広くしたよ（約1割）', '敵をよけながらでも、レベルアップしやすくなったはず', 'そのぶん、ボスはちょっとだけ硬くなったよ'],
     ask: '敵から逃げながら、ほしくずがスッと集まるか感じてみてね！' },
-  { day: 10, date: '2026-11-10', title: '「振動：ON/OFF」を付けたよ！',
-    items: ['タイトルと一時停止の画面に「振動」ボタンを付けたよ', 'ブルッとするのが苦手なら、OFFにしてね'],
-    ask: '振動をOFFにして、ちゃんと止まるか試してみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -510,6 +510,7 @@ const ET = {
 // 自爆する敵「ドカン」：近づくとチカチカして、少したってから爆発する
 const BOMB = { near: 72, fuse: 0.9, r: 80, dmg: 18, hit: 45, chainFuse: 0.16 }; // chainFuse：誘爆までの間（Day 26）
 // ドカンの群れ（Day 33）：2:15 から1分ごとに、ドカンが3→4→5体かたまって同じ向きから来る。gap は真ん中からの間（爆発の輪 80 の中におさまる）
+const HANABI = { links: 5, colors: ['#3ef2ff', '#ff4fb0', '#ffd84a', '#b48cff', '#5dff9b'] }; // ドカン花火（Day 40）：つながった数と、打ち上がる花火の色
 const PACK = { at: 135, every: 60, first: 3, most: 5, gap: 30 };
 const hpScale = t => 1 + t / 180 + (t / 330) * (t / 330);
 const xpNeed = L => Math.floor((5 + L * 2.5 + L * L * 0.1) * (L <= 2 ? 0.8 : 1)); // 序盤(Lv1〜2)は早めに最初の強化がもらえる
@@ -527,7 +528,7 @@ let acc = 0, lastT = 0, lastResult = null, levelOpts = [], levelOpenAt = 0;
 function newGame(seed) {
   rng = mulberry32(seed);
   G = {
-    seed, t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, bonus: 0,
+    seed, t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, fireworks: 0, bonus: 0,
     player: { x: 0, y: 0, r: 12, hp: 100, maxHp: 100, inv: 0, speed: 150, face: -Math.PI / 2, mvx: 0, mvy: 0 },
     weapons: { pulse: 1 }, passives: {}, st: null,
     wt: { pulse: 0.3, nova: 2, chain: 1, orbitAng: 0 },
@@ -978,9 +979,22 @@ function explode(e) {
     if (g.fxOn) FX.nums.push({ x: e.x, y: e.y - 40, text: n + '体まきこみ！', color: n >= 5 ? '#ffd84a' : '#ffb39e', life: 1.1, max: 1.1, big: n >= 5 ? 19 : 15 });
   }
   if (e.grp && g.fxOn) FX.nums.push({ x: e.x, y: e.y + 22, text: '誘爆！', color: '#ffd84a', life: 0.7, max: 0.7, big: 12 });
+  // 誘爆が5つめの爆発までつながったら「ドカン花火！」：色とりどりの花火が打ち上がる（Day 40。組で1回だけ）
+  grp.ex = (grp.ex || 0) + 1;
+  if (grp.ex >= HANABI.links && !grp.fw) { grp.fw = true; g.fireworks++; hanabi(e.x, e.y); }
   // 自機に当たるのは、ひとつの組で1回だけ（連鎖で何回も当たって急に倒されないように）
   const px = p.x - e.x, py = p.y - e.y;
   if (!grp.hitP && px * px + py * py < (BOMB.r + p.r) * (BOMB.r + p.r)) { grp.hitP = true; p.inv = 0; hurt(BOMB.dmg); }
+}
+// ドカン花火の演出（見た目と音だけ）：5色の玉が上へ打ち上がって、少しずつずれて花ひらく
+function hanabi(x, y) {
+  Snd.play('hanabi');
+  if (!G.fxOn) return;
+  FX.nums.push({ x, y: y + 70, text: 'ドカン花火！', color: '#ffd84a', life: 1.6, max: 1.6, big: 24, m: 80 });
+  HANABI.colors.forEach((color, i) => {
+    const a = -Math.PI / 2 + (i - 2) * 0.5, d = 120 + (i % 2) * 40;
+    FX.shells.push({ x0: x, y0: y, tx: x + Math.cos(a) * d, ty: y + Math.sin(a) * d, t: -i * 0.12, dur: 0.38, color });
+  });
 }
 function bossDown(e) {
   const g = G;
@@ -1265,6 +1279,7 @@ const Snd = {
         case 'over': [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.08, 0, i * 0.16)); break;
         case 'click': this.tone(900, 0.05, 'sine', 0.05); break;
         case 'fuse': this.tone(1500, 0.07, 'square', 0.03); this.tone(1500, 0.07, 'square', 0.03, 0, 0.3); this.tone(1500, 0.07, 'square', 0.03, 0, 0.55); break;
+        case 'hanabi': [0, 1, 2, 3, 4].forEach(i => { const d = i * 0.12; this.tone(700 + i * 90, 0.36, 'sine', 0.025, 1500 + i * 120, d); this.tone(gemFreq(6 + i), 0.3, 'triangle', 0.05, 0, d + 0.38); }); break;
         case 'boom': this.noise(0.45, 0.16, 520); this.tone(120, 0.4, 'sine', 0.13, 40); break;
         case 'ach': [1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.06, 0, i * 0.08)); break;
         case 'start': [392, 523, 784].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.07, 0, i * 0.06)); break;
@@ -1289,7 +1304,7 @@ for (const ev of ['pointerup', 'touchend', 'keydown']) addEventListener(ev, () =
 /* ================================================================
    演出（見た目だけ。ゲームの進行には影響しない）
    ================================================================ */
-const FX = { parts: [], nums: [], rings: [], bolts: [], shake: 0, hurt: 0, flash: 0 };
+const FX = { parts: [], nums: [], rings: [], bolts: [], shells: [], shake: 0, hurt: 0, flash: 0 };
 const PART_STEPS = 8;           // 粒の明るさの段階（まとめ描きのため）
 const partBuckets = new Map();  // 色 → 段階ごとの粒の配列（使い回す）
 let partCalls = 0;              // 直前のフレームで粒を塗った回数（テスト用）
@@ -1347,6 +1362,15 @@ function stepFx(dt) {
   keep(FX.rings, r => r.t < r.dur);
   for (const b of FX.bolts) b.life -= dt;
   keep(FX.bolts, b => b.life > 0);
+  // ドカン花火の玉（Day 40）：上まで昇ったら花ひらく
+  for (const s of FX.shells) {
+    s.t += dt;
+    if (s.t >= s.dur && !s.pop) {
+      s.pop = true; burst(s.tx, s.ty, s.color, 26, 300, 3.4); burst(s.tx, s.ty, '#ffffff', 6, 140, 2.4);
+      FX.rings.push({ x: s.tx, y: s.ty, r: 6, max: 70, t: 0, dur: 0.5, color: s.color });
+    }
+  }
+  keep(FX.shells, s => !s.pop);
   FX.shake *= Math.exp(-dt * 10);
   FX.hurt = Math.max(0, FX.hurt - dt * 2.5);
   FX.flash = Math.max(0, FX.flash - dt * 1.5);
@@ -1522,6 +1546,15 @@ function drawWorld() {
     ctx.beginPath(); ctx.arc(r.x, r.y, rad, 0, TAU); ctx.stroke();
     ctx.globalAlpha = (1 - t) * 0.12; ctx.fillStyle = r.color; ctx.fill();
   }
+  // ドカン花火の昇っていく玉と光の尾（Day 40）
+  for (const s of FX.shells) {
+    if (s.t < 0) continue;
+    const k = s.t / s.dur, e = 1 - (1 - k) * (1 - k), kb = Math.max(0, e - 0.3);
+    const x = s.x0 + (s.tx - s.x0) * e, y = s.y0 + (s.ty - s.y0) * e;
+    ctx.globalAlpha = 0.6; ctx.strokeStyle = s.color; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(s.x0 + (s.tx - s.x0) * kb, s.y0 + (s.ty - s.y0) * kb); ctx.lineTo(x, y); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, TAU); ctx.fill();
+  }
   ctx.globalAlpha = 1;
   // ほしくず
   // 吸い寄せられているほしくずの光の尾（色ごとにまとめて描く）
@@ -1658,7 +1691,7 @@ function drawWorld() {
   for (const n of FX.nums) {
     if (!n.big) continue;
     const k = n.max - n.life, sc = k < 0.12 ? 0.7 + k / 0.12 * 0.45 : Math.max(1, 1.15 - (k - 0.12) * 1.5);
-    const x = screenX(n.x, 62); // 画面の端で文字が切れないように
+    const x = screenX(n.x, n.m || 62); // 画面の端で文字が切れないように（ドカン花火の大きな文字は 80）
     ctx.globalAlpha = clamp(n.life / n.max * 2.2, 0, 1);
     ctx.font = `900 ${Math.round(n.big * sc)}px "M PLUS Rounded 1c", sans-serif`;
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(20,4,10,.85)'; ctx.strokeText(n.text, x, n.y);
@@ -1770,7 +1803,7 @@ function hideHint() { $('hint').classList.add('off'); }
 function startGame(seed) {
   clearAchToast();
   newGame(seed == null ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : seed);
-  FX.parts.length = FX.nums.length = FX.rings.length = FX.bolts.length = 0; FX.shake = FX.hurt = FX.flash = 0;
+  FX.parts.length = FX.nums.length = FX.rings.length = FX.bolts.length = FX.shells.length = 0; FX.shake = FX.hurt = FX.flash = 0;
   cam.x = 0; cam.y = 0; acc = 0; hold = false;
   input.active = false; input.dx = input.dy = 0;
   scene = 'play'; show(null); el.hud.hidden = false; el.bossbar.hidden = true;
@@ -2062,7 +2095,7 @@ window.__game = {
   state() {
     if (!G) return { scene };
     const p = G.player;
-    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns,
+    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns,
       arrows: arrowCount, arrowWeak, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
@@ -2100,7 +2133,7 @@ window.__game = {
     god(on = true) { G.god = on; },
     burst(n = 100) { burst(G.player.x, G.player.y, '#3ef2ff', n, 200, 3); return FX.parts.length; },
     stepFx(sec = 1) { for (let i = 0; i < Math.round(sec * 60); i++) stepFx(1 / 60); return FX.parts.length; },
-    fxArrays() { return [FX.parts, FX.nums, FX.rings, FX.bolts]; },
+    fxArrays() { return [FX.parts, FX.nums, FX.rings, FX.bolts, FX.shells]; },
     setQuality(q) { quality = q; resize(); return quality; },
     gems(n = 100) { for (let i = 0; i < n; i++) dropGem(G.player.x + (Math.random() - 0.5) * 600, G.player.y + (Math.random() - 0.5) * 900, 1); },
   },
