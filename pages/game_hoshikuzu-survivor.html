@@ -190,6 +190,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .achs .all{margin:0;padding:12px;border-radius:14px;font-size:13.5px;font-weight:800;text-align:center;color:var(--yellow);background:rgba(255,216,74,.08);border:1px solid rgba(255,216,74,.45)}
 .achs li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--faint);font-size:13px;line-height:1.45;color:var(--dim)}
 .achs li b{display:block;font-size:14.5px;color:var(--ink)}
+.achs .pg{display:block;height:6px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.achs .pg i{display:block;height:100%;min-width:3px;border-radius:99px;background:var(--cyan);box-shadow:0 0 8px rgba(62,242,255,.6)}
+.achs .pg.near i{background:var(--yellow);box-shadow:0 0 8px rgba(255,216,74,.7)}
+.achs .pv{display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:800;color:var(--cyan)}
+.achs .pg.near+.pv{color:var(--yellow)}
 .achs li .md{font-size:22px;text-align:center;filter:grayscale(1) opacity(.35)}
 .achs li.got{border-color:rgba(255,216,74,.55);box-shadow:0 0 14px rgba(255,216,74,.18)}
 .achs li.got .md{filter:drop-shadow(0 0 6px rgba(255,216,74,.8))}
@@ -329,8 +334,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 40, date: '2026-12-11' };
+const GAME = { day: 41, date: '2026-12-12' };
 const PATCH_NOTES = [
+  { day: 41, date: '2026-12-12', title: '実績に「あとどれくらい」が出るよ',
+    items: ['タイトルの「🏅 実績」で、まだ取ってない実績に進み具合のバーが付いたよ（例：ほしくず千体「640 / 1000」）', '時間・撃破・レベル・ドカンの記録は、これまでの一番いい回で数えるよ。あと少しのものから狙ってみてね'],
+    ask: 'タイトルの「🏅 実績」を開いて、いちばんバーがのびてる実績をねらって遊んでみてね！' },
   { day: 40, date: '2026-12-11', title: 'ドカンを5つつなげたら「ドカン花火！」',
     items: ['ドカンの誘爆が5つめの爆発までつながると、5色の花火がヒュ〜ッと打ち上がってパッと花ひらくよ', '大きな「ドカン花火！」の文字と、ポンポンはじける音も出るよ（4:15 の5体の群れがねらい目）'],
     ask: '4:15 の「ドカンの群れ！」（5体）を、まるごと誘爆させて花火を見てみてね！' },
@@ -418,9 +426,6 @@ const PATCH_NOTES = [
   { day: 12, date: '2026-11-13', title: '新しい敵「ドカン」が登場！',
     items: ['トゲトゲの丸い敵は、近づくとチカチカ光って爆発するよ', '光った輪の外へ逃げれば大丈夫。爆発はまわりの敵も巻きこむよ', '爆発する前に倒しちゃえば、ドカンとはならないよ', 'すごく強くなった回は、ボスもちょっとだけ硬くなるよ'],
     ask: '爆発をよけて、敵をまとめて巻きこめたか教えてね！' },
-  { day: 11, date: '2026-11-11', title: 'ほしくずを拾いやすくしたよ！',
-    items: ['ほしくずを吸い寄せる範囲を、はじめから少し広くしたよ（約1割）', '敵をよけながらでも、レベルアップしやすくなったはず', 'そのぶん、ボスはちょっとだけ硬くなったよ'],
-    ask: '敵から逃げながら、ほしくずがスッと集まるか感じてみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -1891,6 +1896,7 @@ function finish() {
   store.set('hs-runs', (store.get('hs-runs', 0) || 0) + 1);
   if (g.clear) store.set('hs-clears', (store.get('hs-clears', 0) || 0) + 1);
   store.set('hs-killsum', (store.get('hs-killsum', 0) || 0) + g.kills);
+  saveProg(g);
   const comboNew = g.comboBest >= 10 && g.comboBest > g.comboPrev;
   if (g.comboBest > g.comboPrev) store.set('hs-combo', g.comboBest);
   const got = g.achGot.concat(unlockAch(g));
@@ -1922,21 +1928,37 @@ function finish() {
 }
 /* ---- 実績（遊んでいる最中と、1回のプレイが終わったときに調べる。記録は hs-ach に { id: 取った日の Day } で残す） ---- */
 const ACH = [
-  { id: 'min1', icon: '⏱️', name: 'はじめの1分', d: '1分生きのびる', ok: g => g.t >= 60 },
-  { id: 'min3', icon: '🛡️', name: 'ねばり強さ', d: '3分生きのびる', ok: g => g.t >= 180 },
-  { id: 'boss', icon: '👀', name: 'ブラックスターと対面', d: '5:00 まで生きのびてボスに会う', ok: g => g.t >= BOSS_AT },
+  { id: 'min1', icon: '⏱️', name: 'はじめの1分', d: '1分生きのびる', ok: g => g.t >= 60, p: r => [r.t, 60, fmtTime] },
+  { id: 'min3', icon: '🛡️', name: 'ねばり強さ', d: '3分生きのびる', ok: g => g.t >= 180, p: r => [r.t, 180, fmtTime] },
+  { id: 'boss', icon: '👀', name: 'ブラックスターと対面', d: '5:00 まで生きのびてボスに会う', ok: g => g.t >= BOSS_AT, p: r => [r.t, BOSS_AT, fmtTime] },
   { id: 'clear', icon: '🏆', name: 'ほしくずの勇者', d: 'ボスを倒してクリアする', ok: g => g.clear },
-  { id: 'nohit', icon: '✨', name: 'ノーダメージ1分', d: '1分間、1回もダメージを受けない', ok: g => Math.max(g.noHit, g.t - g.hitT) >= 60 },
-  { id: 'kill500', icon: '💥', name: 'なぎ払い', d: '1回で500体倒す', ok: g => g.kills >= 500 },
-  { id: 'kill1000', icon: '🌌', name: 'ほしくず千体', d: 'これまでに合計1000体倒す', ok: g => (g.killBase || 0) + g.kills >= 1000 },
-  { id: 'arsenal', icon: '🧰', name: 'ぜんぶのせ', d: '武器を4つとも持つ', ok: g => Object.keys(g.weapons).length >= 4 },
+  { id: 'nohit', icon: '✨', name: 'ノーダメージ1分', d: '1分間、1回もダメージを受けない', ok: g => Math.max(g.noHit, g.t - g.hitT) >= 60, p: r => [r.nohit, 60, v => Math.floor(v) + '秒'] },
+  { id: 'kill500', icon: '💥', name: 'なぎ払い', d: '1回で500体倒す', ok: g => g.kills >= 500, p: r => [r.kills, 500] },
+  { id: 'kill1000', icon: '🌌', name: 'ほしくず千体', d: 'これまでに合計1000体倒す', ok: g => (g.killBase || 0) + g.kills >= 1000, p: r => [r.killsum, 1000] },
+  { id: 'arsenal', icon: '🧰', name: 'ぜんぶのせ', d: '武器を4つとも持つ', ok: g => Object.keys(g.weapons).length >= 4, p: r => [r.wpn, 4, v => v + 'つ'] },
   { id: 'evolve', icon: '⚡', name: 'はじめての進化', d: '武器を進化させる（パルスストーム／ギャラクシー／スーパーノヴァ／ギガボルト）', ok: () => pulseEvolved() || orbitEvolved() || novaEvolved() || sparkEvolved() },
-  { id: 'lv30', icon: '🚀', name: 'Lv30 到達', d: '1回でレベル30になる', ok: g => g.level >= 30 },
+  { id: 'lv30', icon: '🚀', name: 'Lv30 到達', d: '1回でレベル30になる', ok: g => g.level >= 30, p: r => [r.lv, 30, v => 'Lv' + v] },
   // Day 27：ドカンの記録（Day 19 の chainBest・Day 26 の linkBest）と、引き直しなしのクリア
-  { id: 'chain5', icon: '💣', name: 'だいばくはつ', d: 'ドカンの爆発で5体まきこむ', ok: g => (g.chainBest || 0) >= 5 },
-  { id: 'link3', icon: '🔗', name: '誘爆リレー', d: 'ドカンを3つつなげて爆発させる', ok: g => (g.linkBest || 0) >= 3 },
+  { id: 'chain5', icon: '💣', name: 'だいばくはつ', d: 'ドカンの爆発で5体まきこむ', ok: g => (g.chainBest || 0) >= 5, p: r => [r.chain, 5, v => v + '体'] },
+  { id: 'link3', icon: '🔗', name: '誘爆リレー', d: 'ドカンを3つつなげて爆発させる', ok: g => (g.linkBest || 0) >= 3, p: r => [r.link, 3, v => v + 'つ'] },
   { id: 'noreroll', icon: '🎯', name: 'まよわず一直線', d: '3択を1回も引き直さずにクリアする', ok: g => g.clear && g.rerolls >= 2 },
 ];
+// Day 41：まだの実績に「あとどれくらい」を出すため、1回ごとの一番いい記録を hs-prog に残す（前の版の記録は hs-best から少しだけ補う）
+function loadProg() {
+  const r = store.get('hs-prog', null), b = store.get('hs-best', null), o = r && typeof r === 'object' ? r : {}, n = v => Math.max(0, +v || 0);
+  return { t: Math.max(n(o.t), b ? n(b.time) : 0), kills: Math.max(n(o.kills), b ? n(b.kills) : 0), lv: Math.max(n(o.lv), b ? n(b.level) : 0),
+    nohit: n(o.nohit), wpn: n(o.wpn), chain: n(o.chain), link: n(o.link), killsum: n(store.get('hs-killsum', 0)) };
+}
+function saveProg(g) {
+  const r = loadProg(), m = (k, v) => { r[k] = Math.max(r[k], Math.floor(v || 0)); };
+  m('t', g.t); m('kills', g.kills); m('lv', g.level); m('nohit', Math.max(g.noHit, g.t - g.hitT)); m('wpn', Object.keys(g.weapons).length); m('chain', g.chainBest); m('link', g.linkBest);
+  delete r.killsum; store.set('hs-prog', r);
+}
+function progHtml(a, r) {
+  if (!a.p) return '';
+  const [v, goal, f] = a.p(r), fm = f || fmtNum, pct = Math.min(100, Math.floor(v / goal * 100));
+  return `<span class="pg${pct >= 70 ? ' near' : ''}"><i style="width:${pct}%"></i></span><em class="pv">${fm(Math.min(v, goal))} / ${fm(goal)}${pct >= 70 ? ' あと少し！' : ''}</em>`;
+}
 function loadAch() { const a = store.get('hs-ach', {}); return a && typeof a === 'object' ? a : {}; }
 function unlockAch(g) {
   const have = loadAch(), got = [];
@@ -1965,9 +1987,9 @@ function renderAch() {
   const have = loadAch(), n = ACH.filter(a => have[a.id]).length;
   $('ach-sub').textContent = `${n} / ${ACH.length} こ ゲット！ 取れたらその場で知らせるよ`;
   // Day 34：まだの実績を上に「つぎのねらい」として大きく、取った実績は下に2列で小さくまとめる（取った日の Day つき）
-  const todo = ACH.filter(a => !have[a.id]), got = ACH.filter(a => have[a.id]);
+  const todo = ACH.filter(a => !have[a.id]), got = ACH.filter(a => have[a.id]), prog = loadProg();
   $('achs').innerHTML =
-    (todo.length ? `<h3>🎯 つぎのねらい（あと${todo.length}こ）</h3><ul class="todo">${todo.map(a => `<li><span class="md">${a.icon}</span><span><b>${a.name}</b>${a.d}</span></li>`).join('')}</ul>`
+    (todo.length ? `<h3>🎯 つぎのねらい（あと${todo.length}こ）</h3><ul class="todo">${todo.map(a => `<li><span class="md">${a.icon}</span><span><b>${a.name}</b>${a.d}${progHtml(a, prog)}</span></li>`).join('')}</ul>`
       : '<p class="all">🌟 ぜんぶ取ったよ！ すごい！</p>') +
     (got.length ? `<h3 class="gh">🏅 ゲット済み（${got.length}こ）</h3><ul class="gotl">${got.map(a => `<li class="got" title="${a.d}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${typeof have[a.id] === 'number' ? `Day ${have[a.id]} で取ったよ` : '取ったよ'}</span></li>`).join('')}</ul>` : '');
 }
@@ -2087,7 +2109,7 @@ function frame(ts) {
    テスト用の窓口（遊びには影響しない）
    ================================================================ */
 window.__game = {
-  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch,
+  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch, loadProg, saveProg,
   get scene() { return scene; },
   world: () => G,
   start(seed = 1, holdIt = true) { startGame(seed); hold = holdIt; return true; },

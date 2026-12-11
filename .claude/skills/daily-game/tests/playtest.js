@@ -634,6 +634,32 @@ let browser;
       return res;
     });
     check('実績の一覧は、まだのものが上・取ったものは下に2列（取った日の Day つき）、全部取ると「ぜんぶ取ったよ」', achLay.todoFirst && achLay.gotAll && achLay.cols === 2 && achLay.side && achLay.day && !achLay.overflow && achLay.allMsg, JSON.stringify(achLay));
+    // まだの実績に進み具合のバー（Day 41）：記録は hs-prog（1回ごとの一番いい値）。前の版の hs-best からも補う。7割からは黄色で「あと少し！」
+    const achProg = await page.evaluate(() => {
+      const keys = ['hs-ach', 'hs-prog', 'hs-best', 'hs-killsum'], keep = {}; keys.forEach(k => { keep[k] = localStorage.getItem(k); });
+      const G = window.__game, box = document.querySelector('#achs'), item = id => { const a = G.ACH.find(x => x.id === id); return [...box.querySelectorAll('ul.todo li')].find(li => li.textContent.includes(a.name)); };
+      const bar = li => li && li.querySelector('.pg i') ? { w: parseFloat(li.querySelector('.pg i').style.width), near: li.querySelector('.pg').classList.contains('near'), txt: li.querySelector('.pv').textContent } : null;
+      const out = {};
+      localStorage.setItem('hs-ach', '{}'); localStorage.removeItem('hs-prog'); localStorage.setItem('hs-killsum', '640');
+      localStorage.setItem('hs-best', JSON.stringify({ score: 100, time: 150, level: 12, kills: 200, clear: false, day: 40 }));
+      G.renderAch();
+      out.k1000 = bar(item('kill1000')); out.min3 = bar(item('min3')); out.lv = bar(item('lv30')); out.clear = bar(item('clear'));
+      out.bars = box.querySelectorAll('ul.todo .pg').length; out.overflow = box.scrollWidth > box.clientWidth + 1;
+      // 1回遊ぶと hs-prog に一番いい値が残る（前より悪い回では下がらない）
+      const run = (t, kills) => ({ t, kills, level: 3, noHit: 0, hitT: 0, weapons: { pulse: 1 }, chainBest: 4, linkBest: 2 });
+      G.saveProg(run(95, 320)); const p1 = G.loadProg();
+      G.saveProg(run(10, 5)); const p2 = G.loadProg();
+      out.p = { t: p1.t, kills: p1.kills, chain: p1.chain, link: p1.link, t2: p2.t, kills2: p2.kills, lv: p2.lv };
+      keys.forEach(k => { if (keep[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, keep[k]); });
+      G.renderAch();
+      return out;
+    });
+    check('まだの実績に進み具合のバーが出る（合計撃破 640/1000・前の版の記録からも補う・7割から黄色で「あと少し！」）。記録は一番いい回で残る',
+      achProg.k1000 && achProg.k1000.w === 64 && /640 \/ 1,000/.test(achProg.k1000.txt) && !achProg.k1000.near &&
+      achProg.min3 && achProg.min3.w === 83 && achProg.min3.near && /2:30 \/ 3:00 あと少し！/.test(achProg.min3.txt) &&
+      achProg.lv && /Lv12 \/ Lv30/.test(achProg.lv.txt) && achProg.clear === null && achProg.bars >= 8 && !achProg.overflow &&
+      achProg.p.t === 150 && achProg.p.kills === 320 && achProg.p.chain === 4 && achProg.p.link === 2 && achProg.p.t2 === 150 && achProg.p.kills2 === 320 && achProg.p.lv === 12,
+      JSON.stringify(achProg));
     await page.setViewportSize({ width: 360, height: 740 }); await wait(150);
     await shot(page, '08b_ach_360');
     await page.setViewportSize({ width: 390, height: 844 }); await wait(150);
