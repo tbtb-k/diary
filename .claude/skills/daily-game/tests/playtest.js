@@ -201,6 +201,31 @@ let browser;
     });
     await wait(450); await shot(page, '04c_link_390');
     await page.evaluate(() => { window.__game.debug.god(false); const p = window.__game.world().player; p.hp = p.maxHp; });
+    // 「○体まきこみ！」は組で1枚だけ（Day 42）：5体の群れを本当の時間で誘爆させ、札の枚数を数え続ける。数は上がっていき、最後の札が組の合計になる
+    await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0;
+      const packs0 = g.packs; g.packs = 2; const grp = g.enemies; d.pack(); g.packs = packs0;
+      const c = grp[0], ox = p.x + 20 - c.x, oy = p.y - 150 - c.y;
+      grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; e.kb = 0; e.spd = 0; });
+      // ザコは群れのまん中から 100px（最初の爆発には入らず、外がわのドカンの爆発で倒れる）に置き、数が上がっていくのを見る
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; d.spawn('drifter', 1); const v = g.enemies[g.enemies.length - 1]; v.x = grp[0].x + Math.cos(a) * 100; v.y = grp[0].y + Math.sin(a) * 100; v.spd = 0; v.hp = 1; v.kb = 0; }
+      grp[0].fuse = 0.001;
+      window.__lbl = { max: 0, seen: [], b0: g.booms };
+      const tick = () => {
+        const L = d.fxArrays()[1].filter(n => n.big && /体まきこみ！$/.test(n.text));
+        window.__lbl.max = Math.max(window.__lbl.max, L.length);
+        if (L.length) { const v = parseInt(L[L.length - 1].text, 10); if (window.__lbl.seen[window.__lbl.seen.length - 1] !== v) window.__lbl.seen.push(v); }
+        if (!window.__lblStop) requestAnimationFrame(tick);
+      };
+      window.__lblStop = false; requestAnimationFrame(tick);
+    });
+    await wait(500); await shot(page, '04d_chain_one_390');
+    await wait(500);
+    const lb = await page.evaluate(() => { window.__lblStop = true; const g = window.__game.world(); return { max: window.__lbl.max, seen: window.__lbl.seen, last: g.lastChain, booms: g.booms - window.__lbl.b0 }; });
+    await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { e.dead = true; }); window.__game.debug.god(false); const p = g.player; p.hp = p.maxHp; });
+    const up = lb.seen.length >= 1 && lb.seen.every((v, i) => i === 0 || v > lb.seen[i - 1]);
+    check('誘爆がつながっても「○体まきこみ！」の札は1枚だけで、数は組の合計まで上がっていく（Day 42）', lb.max === 1 && lb.booms >= 5 && up && lb.seen[lb.seen.length - 1] === lb.last && lb.last >= 5, JSON.stringify(lb));
     // ドカンの群れ（Day 33）：2:15 に3体、そのあと1分ごとに4→5体が、爆発の輪におさまるかたまりで来る。1つの爆発で群れぜんぶが誘爆し、自機に当たるのは1回だけ
     const pk = await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
