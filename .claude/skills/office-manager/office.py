@@ -255,8 +255,11 @@ def cmd_add(args):
     if status == "consult":
         r["asked"] = now()
     d["requests"].append(r)
+    changed_ideas = sync_ideas(d)
     save(d)
     print(f"#{no} を連絡帳に追加：{to} / {status}")
+    if changed_ideas:
+        print("改善提案：" + "、".join(changed_ideas))
 
 
 def cmd_set(args):
@@ -287,8 +290,11 @@ def cmd_set(args):
         if u and not u.startswith("https://"):
             sys.exit("--url は https:// から始まる完全な URL にしてください")
         r["url"] = u
+    changed_ideas = sync_ideas(d)
     save(d)
     print(f"#{no} を更新：{r['to']} / {r['status']}")
+    if changed_ideas:
+        print("改善提案：" + "、".join(changed_ideas))
 
 
 def cmd_agent(args):
@@ -674,7 +680,8 @@ def keep_ideas(d):
 
 
 def sync_ideas(d):
-    """「やってほしい」で届いた依頼（題名に提案の ID が入る）の状態を、提案に写す。4週間そのままの提案は下げる"""
+    """「やってほしい」で届いた依頼（題名に提案の ID が入る）の状態を、提案に写す。4週間そのままの提案は下げる。
+    collect のほか、add・set のたびにも呼ぶ（受け付けた・片づいた依頼が、その回のうちに改善提案ボードに出るように）"""
     out = []
     reqs = sorted(d.get("requests") or [], key=lambda r: r.get("no", 0))
     for x in d.get("ideas") or []:
