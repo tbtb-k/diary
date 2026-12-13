@@ -120,6 +120,30 @@ let browser;
     const hs = await page.evaluate(() => { const d = window.__game.debug; d.god(true); d.spawn('elite', 1); const ok = d.killOne('elite'); return { ok, fr: window.__game.world().freeze }; });
     check('強敵を倒すと一瞬だけ時間が止まる（ヒットストップ）', hs.ok && hs.fr > 0 && hs.fr <= 0.1, `freeze=${hs.fr}`);
     await page.evaluate(() => window.__game.debug.god(false));
+    // 宝箱（Day 43）：強敵を倒すと宝箱が出て、拾うと「宝箱！」の画面でボーナスの強化を1つもらえる（レベルは上がらない）
+    const cb0 = await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(), p = g.player; d.god(true); g.items.length = 0;
+      window.__chestKeep = { w: Object.assign({}, g.weapons), ps: Object.assign({}, g.passives), level: g.level, xp: g.xp, xpNeed: g.xpNeed }; // あとで元に戻す（もらった強化が後ろのチェックを動かさないように）
+      d.spawn('elite', 1); const e = g.enemies[g.enemies.length - 1]; e.x = p.x + 140; e.y = p.y - 60; d.killOne('elite');
+      g.gems.length = 0; g.items = g.items.filter(o => o.type === 'chest'); // 強敵の大きなほしくずで後ろのチェック中にレベルアップしないように
+      const s = window.__game.state(); return { items: s.chestItems, chests: s.chests, level: s.level, ups: Object.values(s.weapons).reduce((a, b) => a + b, 0) + Object.values(s.passives).reduce((a, b) => a + b, 0) }; });
+    await wait(400);
+    await shot(page, '04e_chest_drop_390');
+    await page.evaluate(() => { const g = window.__game.world(), it = g.items.find(o => o.type === 'chest'); if (it) { it.x = g.player.x; it.y = g.player.y; } });
+    await page.waitForFunction(() => window.__game.scene === 'levelup', null, { timeout: 3000 }).catch(() => {});
+    await wait(500);
+    const cb1 = await page.evaluate(() => ({ scene: window.__game.scene, title: document.getElementById('lv-title').textContent, sub: document.getElementById('lv-sub').textContent, gold: document.getElementById('levelup').classList.contains('chest'), cards: document.querySelectorAll('#choices .choice').length, pend: window.__game.state().chestPending }));
+    await shot(page, '04f_chest_open_390');
+    await page.click('#choices .choice'); await wait(300);
+    const cb2 = await page.evaluate(() => { const s = window.__game.state(); return { scene: s.scene, chests: s.chests, pend: s.chestPending, items: s.chestItems, level: s.level, ups: Object.values(s.weapons).reduce((a, b) => a + b, 0) + Object.values(s.passives).reduce((a, b) => a + b, 0) }; });
+    await page.evaluate(() => window.__game.debug.openLevel(['pulse', 'power', 'armor']));
+    await wait(450);
+    const cb3 = await page.evaluate(() => ({ title: document.getElementById('lv-title').textContent, sub: document.getElementById('lv-sub').textContent, gold: document.getElementById('levelup').classList.contains('chest'), lv: window.__game.world().level }));
+    await page.click('#choices .choice'); await wait(300);
+    await page.evaluate(() => { const g = window.__game.world(), k = window.__chestKeep; g.weapons = k.w; g.passives = k.ps; g.level = k.level; g.xp = k.xp; g.xpNeed = k.xpNeed; g.pendingLevels = 0; g.chestPending = 0; window.__game.debug.give('pulse', k.w.pulse || 1); window.__game.debug.god(false); });
+    check('強敵を倒すと宝箱が出て、拾うと「🎁 宝箱！」の画面でボーナスの強化を1つもらえる（レベルは上がらない。次のふつうのレベルアップは元の見た目）（Day 43）',
+      cb0.items === 1 && cb0.chests === 0 && cb1.scene === 'levelup' && cb1.title.includes('宝箱') && cb1.sub.includes('宝箱') && cb1.gold && cb1.cards === 3 && cb1.pend === 1
+      && cb2.scene === 'play' && cb2.chests === 1 && cb2.pend === 0 && cb2.items === 0 && cb2.level === cb0.level && cb2.ups === cb0.ups + 1
+      && cb3.title === 'LEVEL UP' && !cb3.gold && cb3.sub.includes(`Lv ${cb3.lv} になった`), JSON.stringify({ cb0, cb1, cb2, cb3 }));
     // 強敵・ボスが画面の外にいると、ふちに矢印が出る
     await page.evaluate(() => { const d = window.__game.debug; d.god(true); d.spawn('elite', 1); });
     await wait(250);
