@@ -21,6 +21,15 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 | `get-started` | 使い始める条件（ライセンス・管理者の設定・従量課金） | 2026-12-13（2026-09-14） |
 | `cowork-access` | 見られる範囲・権限 | 2026-12-13（2026-11-04） |
 
+## Copilot Chat 側の機能（「Chat ではできない」と書く前に確かめる）
+
+| ページ | 何を確かめるか | 最後に確かめた日 |
+|---|---|---|
+| https://learn.microsoft.com/en-us/microsoft-365/copilot/scheduled-prompts | Chat の「スケジュールされたタスク」（旧：スケジュールされたプロンプト）。1人あたり有効10件・合計50件。答えはチャットに届く | 2026-12-13（ms.date 2026-11-03） |
+| https://support.microsoft.com/en-us/microsoft-365-copilot/schedule-your-most-used-copilot-prompts | 同じく利用者向けの説明（作り方・結果の見方・Task Hub） | 2026-12-13 |
+| （要確認）Edge for Business の Copilot のブラウザー操作 | 2026年5月の Microsoft Edge Blog では限定プレビュー。GA になったら、力5（画面を操作する）の「Chat は画面を操作できません」を見直す | 2026-12-13 |
+| （要確認）Chat のきっかけで動く機能 | 2026-12-13 時点で見つかっていない。出てきたら、力4の書き方を見直す | 2026-12-13 |
+
 ## 必要なときに見るページ
 
 | ページ名 | 冊子のどこに関係するか | 最後に確かめた日 |
