@@ -784,6 +784,23 @@
 const FALLBACK = { owner:"tbtb-k", repo:"" };
 const DIR = "pages";
 
+/* 一覧に出さないページ（URL を知っている人だけが開ける。配布用の活用事例集など）。
+   並ぶのは pages/ の直下の HTML だけなので、pages/books/ などのフォルダに置いたものは、もともと出ない。
+   pages/ の直下のまま隠したいときは、ファイル名の SHA-256 の先頭16文字をここに足す
+   （名前そのものを書かないのは、このページのソースから一覧がわからないようにするため）。
+     計算：python3 -c "import hashlib,sys;print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:16])" ファイル名.html */
+const HIDDEN = new Set([
+  "f06f1b882a8fb70a", "ed2f27271d07d20b", "b2f4925138db4bc7",
+  "6698acf8438e6f7a", "3c245a08617ee62b", "46c844c77ea0fb99",
+]);
+async function dropHidden(files){
+  if(!(window.crypto && crypto.subtle)) return files;
+  const hex = async name => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(name)))]
+    .map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  const keep = await Promise.all(files.map(async f => !HIDDEN.has(await hex(f.name))));
+  return files.filter((_, i) => keep[i]);
+}
+
 /* カテゴリごとの色（色相）。件数の多い順に割り当てる */
 const HUES = [38, 350, 285, 205, 150, 80, 250, 15, 120, 320];
 const ALL = "__all__";
@@ -1424,6 +1441,8 @@ async function main(){
           GitHub API の回数制限（1時間60回）か、ネットワーク制限の可能性があります。`);
     return;
   }
+
+  files = await dropHidden(files);
 
   /* 最終更新 */
   fetch(`https://api.github.com/repos/${owner}/${repo}`)
