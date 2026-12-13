@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Copilot Studio の標準ハーネスで、SharePoint をナレッジにしたエージェントがうまく答えられるようにするコツを図解。検索のしくみ、2種類のつなぎ方、フォルダ構成、文書の書き方、ナレッジの説明文、トピックの作り方、設定、うまく答えないときの点検手順。2026年12月13日調査、Microsoft Learn（2026年12月4日更新分まで）が根拠。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>SharePointナレッジをうまく引かせるエージェントの作り方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* 1本の読み物カラム（最大860px）。結論 → 早見表 → しくみ → つなぎ方 → フォルダ → 文書 → 説明文 → トピック → 設定 → 指示文 → 点検 → 注意 → 出典 */
+  --bg:#F5F6F8;
+  --surface:#FFFFFF;
+  --sunk:#ECEFF3;
+  --ink:#171C24;
+  --muted:#59626F;
+  --line:#D7DCE3;
+  --accent:#1F5FAE;   --accent-soft:#E2ECF8;   /* AI（段取り役） */
+  --kn:#0B6E64;       --kn-soft:#DCF2EE;       /* ナレッジ */
+  --tp:#A64B12;       --tp-soft:#FCEADC;       /* トピック */
+  --ok:#276F43;       --ok-soft:#E1F1E6;
+  --warn:#8A5700;     --warn-soft:#FAEED6;
+  --ng:#A3291F;       --ng-soft:#F8E2DF;
+  --info:#46525D;     --info-soft:#E6EBEE;
+  --hl:#FFF5D3;
+  --f-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1318; --surface:#171C23; --sunk:#1E252E;
+    --ink:#E6EAF0; --muted:#9DA7B4; --line:#2C3541;
+    --accent:#7DB2F0; --accent-soft:#16283D;
+    --kn:#5CCDBF;     --kn-soft:#0F2B28;
+    --tp:#F0A06A;     --tp-soft:#3A2416;
+    --ok:#74C795; --ok-soft:#14301F;
+    --warn:#E5AE52; --warn-soft:#382811;
+    --ng:#F19087; --ng-soft:#3B1916;
+    --info:#B3C0CA; --info-soft:#24313A;
+    --hl:#2C2914;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1318; --surface:#171C23; --sunk:#1E252E;
+  --ink:#E6EAF0; --muted:#9DA7B4; --line:#2C3541;
+  --accent:#7DB2F0; --accent-soft:#16283D;
+  --kn:#5CCDBF;     --kn-soft:#0F2B28;
+  --tp:#F0A06A;     --tp-soft:#3A2416;
+  --ok:#74C795; --ok-soft:#14301F;
+  --warn:#E5AE52; --warn-soft:#382811;
+  --ng:#F19087; --ng-soft:#3B1916;
+  --info:#B3C0CA; --info-soft:#24313A;
+  --hl:#2C2914;
+}
+
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.85;-webkit-text-size-adjust:100%;overflow-x:hidden}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 72px}
+a{color:var(--accent);text-underline-offset:3px}
+b,strong{font-weight:700}
+p{margin:.6em 0}
+.cite{font-size:.78em;color:var(--muted);white-space:nowrap}
+.cite a{color:inherit;text-decoration:none}
+.cite a:hover{color:var(--accent);text-decoration:underline}
+
+/* ── ヘッダー ── */
+.hero{padding:40px 0 18px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:700;margin:0 0 10px}
+.hero h1{font-family:var(--f-display);font-size:clamp(26px,5.6vw,38px);line-height:1.35;margin:0 0 14px;letter-spacing:.01em}
+.hero h1 .q{color:var(--kn)}
+.hero h1 .nb{display:inline-block}
+.lead{font-size:16.5px;color:var(--ink);margin:0 0 16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted);padding:12px 0 0;border-top:1px solid var(--line)}
+.meta b{color:var(--ink);font-weight:700;margin-right:6px}
+
+/* ── 結論 ── */
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--kn);border-radius:var(--r);padding:20px 20px 16px;margin:18px 0 10px}
+.verdict h2{margin:0 0 6px;font-size:14px;letter-spacing:.12em;color:var(--kn);font-family:var(--f-body)}
+.verdict .big{font-family:var(--f-display);font-size:clamp(19px,3.8vw,23px);line-height:1.55;margin:4px 0 14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}
+.three .c{background:var(--sunk);border-radius:12px;padding:12px 14px}
+.three .c .k{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--kn);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.three .c:nth-child(2) .k{background:var(--accent)}
+.three .c:nth-child(3) .k{background:var(--tp)}
+:root[data-theme="dark"] .three .c .k{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .three .c .k{color:#0F1318}}
+.three .c h3{font-size:15.5px;margin:0 0 4px;line-height:1.5}
+.three .c p{font-size:14px;margin:0;line-height:1.7}
+.asked{margin:16px 0 0;padding:12px 14px;background:var(--hl);border-radius:10px;font-size:14px}
+.asked ol{margin:4px 0 0;padding-left:1.4em}
+.asked li{margin:2px 0}
+
+.figtoc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.figtoc a{font-size:12.5px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.figtoc a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── セクション ── */
+section{margin:46px 0 0}
+section > h2{font-family:var(--f-display);font-size:clamp(21px,4.4vw,26px);line-height:1.45;margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
+section > h2 .no{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;flex:none}
+h3{font-size:17px;line-height:1.55;margin:22px 0 6px}
+.kind{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.kind.off{background:var(--accent-soft);color:var(--accent)}
+.kind.rec{background:var(--tp-soft);color:var(--tp)}
+.note{font-size:14px;color:var(--muted);background:var(--sunk);border-radius:10px;padding:10px 14px;margin:12px 0}
+.note b{color:var(--ink)}
+.warnbox{font-size:14.5px;background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:10px;padding:10px 14px;margin:12px 0}
+.warnbox b{color:var(--warn)}
+
+/* ── 図 ── */
+figure{margin:20px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 12px;scroll-margin-top:12px}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
+.ftitle{font-weight:700;font-size:15px;margin:0 0 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ftitle .fn{font-size:12px;color:#fff;background:var(--ink);border-radius:6px;padding:1px 8px;flex:none}
+:root[data-theme="dark"] .ftitle .fn{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ftitle .fn{color:#0F1318}}
+
+/* 図1 流れ */
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.flow > li{position:relative;border-radius:12px;padding:10px 14px;border:1px solid var(--line);background:var(--sunk)}
+.flow > li + li::before{content:"";position:absolute;top:-15px;left:30px;border:7px solid transparent;border-top:9px solid var(--muted);border-bottom:0}
+.flow .who{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);margin-right:6px}
+.flow .bubble{font-weight:700}
+.flow .st{display:flex;gap:12px;align-items:flex-start}
+.flow .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--accent);margin-top:2px}
+:root[data-theme="dark"] .flow .n{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .flow .n{color:#0F1318}}
+.flow .st > div > b{display:block;font-size:15px}
+.flow .st p{margin:2px 0 0;font-size:14px;line-height:1.7}
+.flow li.ai{background:var(--accent-soft);border-color:transparent}
+.flow li.kn{background:var(--kn-soft);border-color:var(--kn);border-width:2px}
+.flow li.kn .n{background:var(--kn)}
+.flow li.ans{background:var(--surface)}
+.flow .three-slot{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.flow .slot{font-size:12.5px;border-radius:8px;padding:2px 9px;background:var(--surface);border:1px solid var(--kn);color:var(--kn);font-weight:700}
+.flow .slot.out{border-style:dashed;border-color:var(--line);color:var(--muted);font-weight:500;text-decoration:line-through}
+
+/* 図2 比較カード */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.card .hd{padding:10px 14px;background:var(--kn-soft);border-bottom:1px solid var(--line)}
+.card.b .hd{background:var(--accent-soft)}
+.card .hd .tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--kn);border-radius:6px;padding:0 8px;margin-right:6px}
+.card.b .hd .tag{background:var(--accent)}
+:root[data-theme="dark"] .card .hd .tag{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card .hd .tag{color:#0F1318}}
+.card .hd b{font-size:15px}
+.card .hd small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.card dl{margin:0;padding:6px 14px 10px}
+.card dt{font-size:12px;color:var(--muted);font-weight:700;margin-top:8px}
+.card dd{margin:0;font-size:14px;line-height:1.65}
+.card .fit{margin:4px 14px 12px;padding:8px 10px;border-radius:8px;background:var(--sunk);font-size:13.5px}
+.fork{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:12px;font-size:13.5px}
+.fork div{background:var(--sunk);border-radius:10px;padding:8px 10px}
+.fork .mid{background:none;font-weight:700;color:var(--muted);text-align:center;padding:0}
+
+/* 図3 届く範囲 */
+.scope .box{border:2px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin-top:6px;background:var(--surface)}
+.scope .box .lbl{font-size:13.5px;font-weight:700}
+.scope .row{display:flex;gap:8px;flex-wrap:wrap}
+.scope .row > .box{flex:1 1 180px}
+.scope .reg{border-color:var(--kn);background:var(--kn-soft)}
+.scope .in{border:1.5px solid var(--kn);background:var(--surface);font-size:13px;font-weight:500;padding:4px 10px;flex:1 1 90px}
+.scope .out{border-style:dashed;color:var(--muted)}
+.scope .site,.scope .lib{border-style:dashed}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:0 8px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.badge.yes{background:var(--kn);color:#fff}
+:root[data-theme="dark"] .badge.yes{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .badge.yes{color:#0F1318}}
+.badge.no{background:var(--sunk);color:var(--muted);border:1px solid var(--line)}
+.badge.tp{background:var(--tp-soft);color:var(--tp)}
+
+/* 図4 ツリー */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:14px;padding-left:16px;border-left:2px solid var(--line)}
+.tree li{position:relative;margin:6px 0}
+.tree ul > li::before{content:"";position:absolute;left:-16px;top:15px;width:12px;border-top:2px solid var(--line)}
+.node{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.node .ty{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.node.pub{border-color:var(--kn)}
+.node.reg{background:var(--kn-soft);border-color:var(--kn)}
+.node.skip{background:var(--sunk);color:var(--muted);border-style:dashed}
+.node .why{font-size:12.5px;color:var(--muted)}
+
+/* 図5 上位3件 */
+.rank{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rank .col h4{margin:0 0 8px;font-size:14px}
+.rank .col.bad h4{color:var(--ng)}
+.rank .col.good h4{color:var(--ok)}
+.rank ol{list-style:none;margin:0;padding:0;counter-reset:r}
+.rank li{counter-increment:r;display:flex;gap:8px;align-items:center;font-size:13.5px;padding:6px 8px;border-radius:8px;margin:4px 0;background:var(--sunk)}
+.rank li::before{content:counter(r);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--surface);border:1px solid var(--line)}
+.rank .seat{border:2px solid var(--kn);border-radius:10px;padding:2px 4px;position:relative;margin-top:6px}
+.rank .seat::after{content:"答えに使う席（上位3件）";position:absolute;top:-11px;right:8px;font-size:11px;font-weight:700;background:var(--surface);color:var(--kn);padding:0 6px}
+.rank li.old{background:var(--ng-soft)}
+.rank li.right{background:var(--ok-soft)}
+.rank li.cut{opacity:.6}
+.rank .res{margin-top:8px;font-size:13.5px;padding:8px 10px;border-radius:8px}
+.rank .bad .res{background:var(--ng-soft)}
+.rank .good .res{background:var(--ok-soft)}
+
+/* 図6 文書の書き方 */
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.paper{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;position:relative;font-size:13.5px;line-height:1.7}
+.paper .lab{position:absolute;top:-10px;left:12px;font-size:12px;font-weight:700;padding:0 8px;border-radius:999px}
+.paper.bad .lab{background:var(--ng);color:#fff}
+.paper.good .lab{background:var(--ok);color:#fff}
+:root[data-theme="dark"] .paper .lab{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .paper .lab{color:#0F1318}}
+.paper .fname{font-size:12px;color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:6px;margin:4px 0 8px;word-break:break-all}
+.paper .h{font-weight:700;margin:8px 0 2px}
+.paper .lk{color:var(--accent);text-decoration:underline}
+.paper .img{display:inline-block;border:1px dashed var(--muted);border-radius:6px;padding:2px 8px;color:var(--muted);font-size:12.5px;margin:4px 0}
+.paper .pin{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.paper.bad .pin{background:var(--ng-soft);color:var(--ng)}
+.paper.good .pin{background:var(--ok-soft);color:var(--ok)}
+
+/* 図7 選ばれ方 */
+.pick .q{max-width:420px;margin:0 auto;background:var(--sunk);border-radius:14px 14px 14px 4px;padding:8px 14px;font-size:14px}
+.pick .hub{max-width:420px;margin:14px auto 0;text-align:center;background:var(--accent-soft);border-radius:12px;padding:8px 12px;font-size:14px;position:relative}
+.pick .hub::before,.pick .cands::before{content:"";position:absolute;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:9px solid var(--muted);border-bottom:0}
+.pick .hub::before{top:-14px}
+.pick .cands{position:relative;margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick .cands::before{top:-15px}
+.cand{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);font-size:13px;line-height:1.6}
+.cand .t{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.cand b{display:block;font-size:14px;margin-bottom:2px}
+.cand.sel{border:2px solid var(--kn);background:var(--kn-soft)}
+.cand.sel .t::after{content:" ✓ 選ばれた";color:var(--kn)}
+.cand.vague{border-style:dashed}
+.cand.vague .t::after{content:" 説明があいまい";color:var(--ng)}
+.cand.tpc{border-color:var(--tp)}
+
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.ex > div{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7}
+.ex .x{background:var(--ng-soft)}
+.ex .o{background:var(--ok-soft)}
+.ex .h{font-weight:700;font-size:13px;margin-bottom:4px}
+.ex .x .h{color:var(--ng)}
+.ex .o .h{color:var(--ok)}
+.ex dl{margin:0}
+.ex dt{font-size:12px;color:var(--muted);font-weight:700}
+.ex dd{margin:0 0 6px}
+
+/* 図8 振り分け */
+.route .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.route .top .q{background:var(--sunk);border-radius:14px 14px 14px 4px;padding:6px 12px;font-size:14px}
+.route .top .arr{color:var(--muted);font-weight:700}
+.route .top .hub{background:var(--accent-soft);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700}
+.lane{display:grid;grid-template-columns:minmax(0,1.05fr) 26px minmax(0,1fr);align-items:stretch;gap:6px;margin:8px 0}
+.lane .when{background:var(--sunk);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6}
+.lane .when small{display:block;color:var(--muted);font-size:12.5px}
+.lane .ar{display:grid;place-items:center;color:var(--muted);font-weight:700}
+.lane .to{border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6;border:2px solid var(--line);background:var(--surface)}
+.lane .to b{display:block;font-size:14px}
+.lane.t1 .to{border-color:var(--tp);background:var(--tp-soft)}
+.lane.t2 .to{border-color:var(--tp);background:linear-gradient(100deg,var(--tp-soft) 20%,var(--kn-soft) 85%)}
+.lane.t3 .to{border-color:var(--kn);background:var(--kn-soft)}
+.lane.t4 .to{border-style:dashed}
+
+/* 図9 キャンバス */
+.canvas{background:
+  radial-gradient(circle,var(--line) 1px,transparent 1.2px) 0 0/16px 16px,var(--sunk);border-radius:12px;padding:14px 12px}
+.nd{max-width:460px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--info);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.65;position:relative}
+.nd + .nd,.nd + .br,.br + .nd{margin-top:22px}
+.nd + .nd::before,.br + .nd::before,.nd + .br::before{content:"";position:absolute;top:-17px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:9px solid var(--muted);border-bottom:0}
+.br{position:relative;max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.br .nd{margin:0;max-width:none}
+.canvas .nd + .br::before{content:none}
+.br > .nd::before{content:"";position:absolute;top:-17px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:9px solid var(--muted);border-bottom:0}
+.nd .ty{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.nd b{font-size:14px}
+.nd.trg{border-left-color:var(--accent)}
+.nd.inp{border-left-color:var(--info)}
+.nd.gen{border-left-color:var(--kn);background:var(--kn-soft)}
+.nd.cnd{border-left-color:var(--warn)}
+.nd.msg{border-left-color:var(--tp)}
+.nd.outp{border-left-color:var(--ok)}
+.nd ul{margin:4px 0 0;padding-left:1.2em}
+.nd li{margin:1px 0}
+
+/* 図10 スイッチ */
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.sw .lab{font-size:14px;font-weight:700;line-height:1.5}
+.sw .lab small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;line-height:1.6}
+.sw .row{display:contents}
+.sw .row > *{padding:9px 0;border-bottom:1px solid var(--line)}
+.tg{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;white-space:nowrap}
+.tg i{display:inline-block;width:38px;height:22px;border-radius:999px;position:relative;background:var(--line)}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tg.on i{background:var(--kn)}
+.tg.on i::after{left:19px}
+.tg.on{color:var(--kn)}
+.tg.off{color:var(--muted)}
+.tg.cond i{background:var(--warn)}
+.tg.cond i::after{left:11px}
+.tg.cond{color:var(--warn)}
+
+/* 図11 OK/NG */
+.okng{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.okng > div{border-radius:12px;padding:12px 14px}
+.okng .ok{background:var(--ok-soft)}
+.okng .ng{background:var(--ng-soft)}
+.okng h4{margin:0 0 6px;font-size:14.5px}
+.okng .ok h4{color:var(--ok)}
+.okng .ng h4{color:var(--ng)}
+.okng ul{margin:0;padding-left:1.15em;font-size:13.5px;line-height:1.7}
+.okng li{margin:4px 0}
+.okng q{quotes:"「" "」";font-weight:700}
+
+/* 図12 点検 */
+.chk{list-style:none;margin:0;padding:0;counter-reset:c}
+.chk li{counter-increment:c;display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin:8px 0}
+.chk li::before{content:counter(c);display:grid;place-items:center;align-self:start;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
+:root[data-theme="dark"] .chk li::before{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chk li::before{color:#0F1318}}
+.chk .see,.chk .fix{border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.65}
+.chk .see{background:var(--sunk)}
+.chk .fix{background:var(--warn-soft)}
+.chk .see b,.chk .fix b{display:block;font-size:12px;color:var(--muted)}
+.chk .fix b{color:var(--warn)}
+.chk li.last .fix{background:var(--accent-soft)}
+.chk li.last .fix b{color:var(--accent)}
+
+/* ── 表 ── */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.65}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--muted);background:var(--sunk);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;width:30%}
+tr.asked-row td{background:var(--hl)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.ng{background:var(--ng-soft);color:var(--ng)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+
+/* ── リスト・カード ── */
+.rules{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.rules > li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 14px}
+.rules > li h4{margin:0 0 2px;font-size:15px;line-height:1.55}
+.rules > li h4 .rn{display:inline-block;min-width:24px;color:var(--kn);font-weight:700}
+.rules > li p{margin:2px 0 0;font-size:14px;line-height:1.75}
+.rules.tp > li h4 .rn{color:var(--tp)}
+.rules.ai > li h4 .rn{color:var(--accent)}
+
+/* ── 出典 ── */
+.srcs{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.srcs li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;scroll-margin-top:12px}
+.src-top{display:flex;gap:8px;align-items:baseline}
+.src-n{font-weight:700;color:var(--muted);flex:none;font-size:13px}
+.src-t{font-weight:700;font-size:14.5px;line-height:1.5;word-break:break-word}
+.src-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.tag{font-size:11.5px;font-weight:700;border-radius:4px;padding:0 6px}
+.tag.off{background:var(--accent-soft);color:var(--accent)}
+.tag.oth{background:var(--warn-soft);color:var(--warn)}
+.src-sum{font-size:13.5px;margin:4px 0 0;line-height:1.7}
+.src-url{font-size:11.5px;color:var(--muted);margin:2px 0 0;word-break:break-all}
+
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer p{margin:4px 0}
+
+@media (max-width:680px){
+  .three,.cmp,.rank,.docs,.ex,.okng{grid-template-columns:1fr}
+  .pick .cands{grid-template-columns:1fr}
+  .fork{grid-template-columns:1fr}
+  .fork .mid{display:none}
+  .lane{grid-template-columns:1fr;gap:2px}
+  .lane .ar{transform:rotate(90deg);height:18px}
+  .br{gap:8px}
+  .br .nd{font-size:12.5px;padding:8px 9px}
+  .chk li{grid-template-columns:30px minmax(0,1fr)}
+  .chk .fix{grid-column:2}
+  .wrap{padding:0 16px 64px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">RESEARCH NOTE ／ COPILOT STUDIO 標準ハーネス</p>
+  <h1>SharePoint ナレッジを<br><span class="q">“うまく引かせる”</span><span class="nb">エージェントの作り方</span></h1>
+  <p class="lead">SharePoint の資料をもとに答えるエージェントを、Copilot Studio の<b>標準ハーネス</b>で作るときのコツを、Microsoft の公式ドキュメントで調べて図にまとめました。検索のしくみから、フォルダの分け方、文書の書き方、ナレッジの説明文、トピックの作り方、うまく答えないときの点検手順までを1枚にしています。</p>
+  <div class="meta">
+    <span><b>調査日</b>2026-12-13</span>
+    <span><b>対象</b>Copilot Studio 標準ハーネス（生成オーケストレーション）</span>
+    <span><b>主な根拠</b>Microsoft Learn（2026-08〜12-04 更新分）</span>
+  </div>
+</header>
+
+<section class="verdict" aria-labelledby="h-verdict" style="margin-top:18px">
+  <h2 id="h-verdict">結論</h2>
+  <p class="big">うまく引けるかどうかは、AI の賢さよりも<br>「<b>資料棚の整え方</b>」と「<b>選ばれるための説明</b>」でほぼ決まります。</p>
+  <div class="three">
+    <div class="c">
+      <span class="k">置き方</span>
+      <h3>答えに使われるのは上位3件だけ</h3>
+      <p>1回の質問で使われるのは、ナレッジごとの検索結果の上位3件です<span class="cite"><a href="#s3">[3]</a><a href="#s8">[8]</a></span>。古い版・下書き・似た文書が混ざると、正しい文書が席を取れません。確定版だけのフォルダを作って登録します。</p>
+    </div>
+    <div class="c">
+      <span class="k">説明文</span>
+      <h3>AI は「名前と説明」で選ぶ</h3>
+      <p>どのナレッジやトピックを使うかは、名前と説明文がいちばんの手がかりです<span class="cite"><a href="#s9">[9]</a></span>。「社内資料」のような説明では選ばれません。何に使い、何に使わないかを書きます。</p>
+    </div>
+    <div class="c">
+      <span class="k">トピック</span>
+      <h3>探す範囲はトピックで絞る</h3>
+      <p>「経費の質問は経費フォルダだけで答える」は、トピックの<b>生成回答ノード</b>で決めます<span class="cite"><a href="#s12">[12]</a></span>。指示文（Instructions）では検索のしかたそのものは変えられません<span class="cite"><a href="#s10">[10]</a></span>。</p>
+    </div>
+  </div>
+  <div class="asked">
+    <b>このページで答える3つの質問</b>
+    <ol>
+      <li>ナレッジをうまく引っ張るには？ → <a href="#h-how">01</a>・<a href="#h-doc">04</a>・<a href="#h-desc">05</a>・<a href="#h-set">07</a>・<a href="#h-inst">08</a></li>
+      <li>SharePoint のフォルダはどう分ける？ → <a href="#h-way">02</a>・<a href="#h-folder">03</a></li>
+      <li>トピックはどう作る？ → <a href="#h-topic">06</a></li>
+    </ol>
+  </div>
+  <p class="note" style="margin-bottom:4px">このページは<b>標準ハーネス</b>向けです。Microsoft Copilot ハーネスにはトピックがなく、スキルなど別の部品で組み立てるため、作り方が変わります（ハーネスのちがいは <a href="research_copilot-studio-harnesses.html">いまのCopilot Studioのハーネスはどれ？</a> を参照）。</p>
+  <nav class="figtoc" aria-label="このページの図">
+    <a href="#f1">図1 答えができるまで</a><a href="#f2">図2 つなぎ方は2種類</a><a href="#f3">図3 届く範囲</a><a href="#f4">図4 フォルダ構成例</a><a href="#f5">図5 上位3件の取り合い</a><a href="#f6">図6 文書の書き方</a><a href="#f7">図7 選ばれ方</a><a href="#f8">図8 振り分け</a><a href="#f9">図9 トピックの例</a><a href="#f10">図10 設定</a><a href="#f11">図11 指示文</a><a href="#f12">図12 点検手順</a>
+  </nav>
+</section>
+
+<!-- ───────── 00 早見表 ───────── -->
+<section aria-labelledby="h-matrix">
+  <h2 id="h-matrix"><span class="no">00</span>よく聞かれることの早見表</h2>
+  <p>数字は 2026年12月13日時点の公式ドキュメントの値です。<span class="pill ok">○ 確認済み</span>は公式に明記、<span class="pill warn">△ 食い違い</span>は公式のページどうしで書いてあることが違うものです。</p>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>質問</th><th>答え</th><th>確かさ</th><th>根拠</th></tr></thead>
+    <tbody>
+      <tr><td>SharePoint はいくつ登録できる？</td><td>生成オーケストレーションなら SharePoint の URL は <b>25 個</b>まで。ナレッジ全体では 500 個まで。ナレッジが 25 個を超えると、説明文で候補を絞ってから探します。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s2">[2]</a><a href="#s6">[6]</a></td></tr>
+      <tr class="asked-row"><td>ファイルの大きさの上限は？</td><td>同じテナントに Microsoft 365 Copilot ライセンスが<b>ない</b>：<b>7MB</b> まで。<b>ある</b>＋「テナント グラフ グラウンディング」オン：<b>200MB</b> まで。アップロード型（後述の B）：512MB まで。</td><td><span class="pill warn">△ 食い違い</span><br><small>RAG の解説ページだけ 15MB と記載</small></td><td><a href="#s2">[2]</a><a href="#s3">[3]</a><a href="#s7">[7]</a><a href="#s8">[8]</a></td></tr>
+      <tr><td>読める形式は？</td><td>Word・PowerPoint・PDF と、モダンページ。<b>SPFx 部品入りのページ、クラシックページ（.aspx）、独自 CSS やアコーディオン型メニューのサイトは使われません</b>。Excel は入れられますが、集計・分析の質問は苦手です。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s2">[2]</a></td></tr>
+      <tr class="asked-row"><td>権限のない文書はどうなる？</td><td>質問した人が読めない文書は答えに使われません。<b>エラーは出ず、「見つからない」と同じ見え方</b>になります。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s1">[1]</a><a href="#s3">[3]</a></td></tr>
+      <tr><td>「○○.pdf には何と書いてある？」と聞ける？</td><td><b>聞けません</b>。ファイル名を指定した質問や、フォルダ内のファイル一覧・件数の質問には答えられません。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s2">[2]</a></td></tr>
+      <tr><td>文書の中のリンク先も読む？</td><td><b>読みません</b>。リンク先も使いたいなら、それ自体をナレッジとして登録します。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s1">[1]</a></td></tr>
+      <tr><td>暗号化つきの秘密度ラベル・パスワード付きは？</td><td>中身を読めません。一覧では「準備完了（Ready）」と出ても、答えには使われません。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s3">[3]</a><a href="#s5">[5]</a></td></tr>
+      <tr><td>置いた文書はいつから使える？</td><td>URL 登録型（A）は SharePoint 検索の索引ができしだい。アップロード型（B）は <b>4〜6 時間ごと</b>の自動同期（手動では更新できません）。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s3">[3]</a><a href="#s4">[4]</a></td></tr>
+      <tr class="asked-row"><td>指示文で「このフォルダを先に探して」と言える？</td><td>検索のしかた自体は変えられません。「どんなときに、どのナレッジを使うか」のヒントは書けます。範囲をきっちり決めたいならトピックで絞ります。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s10">[10]</a><a href="#s12">[12]</a></td></tr>
+      <tr class="asked-row"><td>トピックはいくつまで作れる？</td><td>1 エージェント 1,000 個まで。ただし生成オーケストレーションが候補にできるトピックとアクションは合わせて 128 個まで。</td><td><span class="pill ok">○ 確認済み</span></td><td><a href="#s2">[2]</a><a href="#s23">[23]</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">黄色の行は、今回の質問（引っ張り方・フォルダ・トピック）にとくに関係が深いものです。</p>
+</section>
+
+<!-- ───────── 01 しくみ ───────── -->
+<section aria-labelledby="h-how">
+  <h2 id="h-how"><span class="no">01</span>しくみ：質問が答えになるまで</h2>
+  <p>Copilot Studio は、資料を<b>検索してから答える</b>方式（RAG＝検索拡張生成）で動きます。ナレッジは「AI が答えるときに開く資料棚」です。棚から何を取り出せるかで、答えの質が決まります。</p>
+  <figure id="f1">
+    <p class="ftitle"><span class="fn">図1</span>1つの質問が答えになるまでの5段階</p>
+    <ol class="flow">
+      <li><span class="who">ユーザー</span><span class="bubble">「交通費の申請はいつまで？」</span></li>
+      <li class="ai"><div class="st"><span class="n">0</span><div><b>何を使うか決める</b><p>トピック・ナレッジ・ツールの<b>名前と説明</b>を見て、使うものを選ぶ（生成オーケストレーション＝AI が段取りを決めるしくみ）<span class="cite"><a href="#s9">[9]</a></span></p></div></div></li>
+      <li class="ai"><div class="st"><span class="n">1</span><div><b>質問を言い換える</b><p>直近の会話（最大 10 往復分）も手がかりにして、検索しやすい言葉に直す<span class="cite"><a href="#s8">[8]</a></span></p></div></div></li>
+      <li class="kn"><div class="st"><span class="n">2</span><div><b>資料を探す</b><p>ナレッジごとに<b>上位3件</b>を取ってくる。SharePoint は社内検索（Microsoft Search）のしくみで探し、<b>その人が読める文書だけ</b>が対象<span class="cite"><a href="#s3">[3]</a><a href="#s6">[6]</a><a href="#s8">[8]</a></span></p>
+        <div class="three-slot"><span class="slot">1位</span><span class="slot">2位</span><span class="slot">3位</span><span class="slot out">4位以下は使われない</span></div></div></div></li>
+      <li class="ai"><div class="st"><span class="n">3</span><div><b>答えをまとめる</b><p>取ってきた文章をもとに、出典（引用）つきで答えを作る<span class="cite"><a href="#s8">[8]</a></span></p></div></div></li>
+      <li class="ai"><div class="st"><span class="n">4</span><div><b>確かめる</b><p>有害な内容や、資料に根拠のない内容を取り除く<span class="cite"><a href="#s8">[8]</a></span></p></div></div></li>
+      <li class="ans"><span class="who">エージェント</span><span class="bubble">「翌月 5 営業日までです。［1］」</span></li>
+    </ol>
+    <figcaption>うまく引けないときは、まず「0 で別のものが選ばれていないか」「2 で上位3件に入れているか」を疑います。この2か所に効くのが、このページの 03〜06 です。</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── 02 つなぎ方 ───────── -->
+<section aria-labelledby="h-way">
+  <h2 id="h-way"><span class="no">02</span>SharePoint のつなぎ方は2種類</h2>
+  <p>「ナレッジの追加」画面には、SharePoint の入口が<b>2つ</b>あります<span class="cite"><a href="#s1">[1]</a><a href="#s4">[4]</a></span>。名前は同じでも、探し方も向いている使い方もちがいます。最初にどちらで登録するかを決めます。</p>
+  <figure id="f2">
+    <p class="ftitle"><span class="fn">図2</span>A「その場で検索」と B「コピーして索引」</p>
+    <div class="cmp">
+      <div class="card a">
+        <div class="hd"><span class="tag">A</span><b>上の段（Featured）の SharePoint</b><small>URL を登録し、質問のたびに SharePoint を直接検索</small></div>
+        <dl>
+          <dt>資料の置き場所</dt><dd>SharePoint のまま</dd>
+          <dt>探し方</dt><dd>SharePoint の検索（Microsoft Search）を使う</dd>
+          <dt>新しさ</dt><dd>ほぼリアルタイム（検索の索引ができしだい）</dd>
+          <dt>Dataverse の容量</dt><dd>使わない</dd>
+          <dt>絞り込み</dt><dd>タイトル・作成者・更新者・更新日でフィルターできる</dd>
+          <dt>秘密度ラベル</dt><dd>対応（ラベルに応じて見せる相手を絞る）</dd>
+          <dt>大きさ</dt><dd>7MB まで（条件を満たせば 200MB）</dd>
+        </dl>
+        <p class="fit"><b>向いている：</b>よく更新される規程・お知らせサイト、文書が多いライブラリ、更新日などで絞り込みたいとき</p>
+      </div>
+      <div class="card b">
+        <div class="hd"><span class="tag">B</span><b>「ファイルのアップロード」欄の SharePoint</b><small>選んだファイル・フォルダを Dataverse にコピーして索引を作る</small></div>
+        <dl>
+          <dt>資料の置き場所</dt><dd>Dataverse（Power Platform のデータ置き場）にコピー</dd>
+          <dt>探し方</dt><dd>意味の近さで探す検索（ベクトル検索＝文章を数値にして近いものを探す）</dd>
+          <dt>新しさ</dt><dd>4〜6 時間ごとに自動同期</dd>
+          <dt>Dataverse の容量</dt><dd>使う（コピーと索引のぶん）</dd>
+          <dt>絞り込み</dt><dd>なし</dd>
+          <dt>秘密度ラベル</dt><dd>非対応（暗号化されたファイルは読めない）</dd>
+          <dt>大きさ</dt><dd>1ファイル 512MB、1ソース 1,000 ファイル・50 フォルダ・10 階層まで</dd>
+        </dl>
+        <p class="fit"><b>向いている：</b>決まったファイル・フォルダだけを使う、PDF の<b>ページ単位</b>で出典を出したい、SharePoint リストを使う</p>
+      </div>
+    </div>
+    <div class="fork">
+      <div><b>よく更新される・量が多い・更新日で絞りたい</b><br>→ A</div>
+      <div class="mid">or</div>
+      <div><b>資料が決まっている・意味で探す精度を上げたい</b><br>→ B</div>
+    </div>
+    <figcaption>公式 FAQ の比較表をかみくだいたものです<span class="cite"><a href="#s4">[4]</a></span>。どちらも利用者のサインインが必要で、読める人にだけ答えます。B はドキュメントライブラリを丸ごと選ぶことはできず、フォルダかファイルを選びます<span class="cite"><a href="#s5">[5]</a></span>。B と SharePoint リストを使うには、環境で「Dataverse 検索」がオンになっている必要があります<span class="cite"><a href="#s3">[3]</a><a href="#s4">[4]</a></span>。</figcaption>
+  </figure>
+  <h3>SharePoint リスト（表形式のデータ）を使うとき</h3>
+  <p>リストもナレッジにできます。ただし、<b>1 エージェントに 10 個まで</b>が推奨で、<b>3万5千行を超えると質と速さが落ちます</b><span class="cite"><a href="#s1">[1]</a><a href="#s3">[3]</a></span>。また、検索の対象になるのは<b>先頭の 2,048 行</b>まで、既定のビューの参照列は 12 個までです<span class="cite"><a href="#s2">[2]</a></span>。大きなリストはテーマごとに分けておきます。</p>
+  <p class="note"><b>△ 食い違い：</b>同時に選べるリストの数は、「10 個まで」と書くページ<span class="cite"><a href="#s1">[1]</a></span>と「15 個まで」と書くページ<span class="cite"><a href="#s2">[2]</a></span>があります。B で一度に選べるファイル・フォルダの数も「5 個」<span class="cite"><a href="#s5">[5]</a></span>と「15 個」<span class="cite"><a href="#s2">[2]</a></span>で分かれています。実際の画面で確かめてください。</p>
+</section>
+
+<!-- ───────── 03 フォルダ構成 ───────── -->
+<section aria-labelledby="h-folder">
+  <h2 id="h-folder"><span class="no">03</span>フォルダ構成：棚の分け方</h2>
+  <p>公式に「このフォルダ構成にしなさい」という決まりはありません。ここでは、公式に書かれている<b>検索のしくみと制限から逆算した</b>分け方を紹介します。<span class="kind off">公式</span>は公式の記載、<span class="kind rec">おすすめ</span>はそこから組み立てた進め方です。</p>
+
+  <figure id="f3">
+    <p class="ftitle"><span class="fn">図3</span>登録した URL が届く範囲</p>
+    <div class="scope">
+      <div class="box site"><span class="lbl">サイト「総務ポータル」</span><span class="badge no">見ない</span>
+        <div class="box lib"><span class="lbl">ライブラリ「ナレッジ_公開」</span><span class="badge no">見ない</span>
+          <div class="row">
+            <div class="box reg"><span class="lbl">フォルダ「02_経費・出張」</span><span class="badge yes">ここを登録</span>
+              <div class="row" style="margin-top:4px">
+                <div class="box in">出張 <span class="badge yes">届く</span></div>
+                <div class="box in">交際費 <span class="badge yes">届く</span></div>
+              </div>
+            </div>
+            <div class="box out"><span class="lbl">フォルダ「01_勤怠・休暇」</span><span class="badge no">見ない</span><br><small>となりのフォルダ</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption>登録した URL と、その下のフォルダだけを探します。親フォルダ・となりのフォルダ・ほかのサイトは、別に登録しない限り見ません<span class="cite"><a href="#s1">[1]</a></span>。コミュニケーションサイトでもチームサイトでも動きは同じです<span class="cite"><a href="#s1">[1]</a></span>。フォルダ名は説明用の例です。</figcaption>
+  </figure>
+
+  <figure id="f4">
+    <p class="ftitle"><span class="fn">図4</span>おすすめの構成例（総務の問い合わせエージェントの場合）</p>
+    <ul class="tree">
+      <li><span class="node"><span class="ty">サイト</span>総務ポータル</span>
+        <ul>
+          <li><span class="node pub"><span class="ty">ライブラリ</span>ナレッジ_公開<span class="why">… 確定版だけを置く</span></span>
+            <ul>
+              <li><span class="node reg"><span class="ty">フォルダ</span>01_勤怠・休暇<span class="badge yes">ナレッジ①</span></span></li>
+              <li><span class="node reg"><span class="ty">フォルダ</span>02_経費・出張<span class="badge yes">ナレッジ②</span></span></li>
+              <li><span class="node reg"><span class="ty">フォルダ</span>03_PC・アカウント<span class="badge yes">ナレッジ③</span></span></li>
+              <li><span class="node reg"><span class="ty">フォルダ</span>04_福利厚生<span class="badge yes">ナレッジ④</span></span></li>
+            </ul>
+          </li>
+          <li><span class="node skip"><span class="ty">ライブラリ</span>作業中<span class="why">… 下書き・改訂中。登録しない</span></span></li>
+          <li><span class="node skip"><span class="ty">ライブラリ</span>アーカイブ<span class="why">… 旧版。登録しない</span></span></li>
+          <li><span class="node skip"><span class="ty">ライブラリ</span>部内限定<span class="why">… 見せる相手がちがう。別エージェントか登録しない</span></span></li>
+        </ul>
+      </li>
+    </ul>
+    <figcaption>テーマごとのフォルダを、テーマごとに別のナレッジとして登録すると、説明文やトピックで「どこを探すか」を選べるようになります。名前はすべて架空の例です。</figcaption>
+  </figure>
+
+  <ol class="rules">
+    <li><h4><span class="rn">1</span>「確定版」と「作業中・旧版」を別の場所に分ける <span class="kind rec">おすすめ</span></h4>
+      <p>答えに使われるのは上位3件だけです<span class="cite"><a href="#s3">[3]</a><a href="#s8">[8]</a></span>。旧版や下書きが同じ場所にあると、そちらが席を取ってしまいます（図5）。古い内容が答えに出たときの公式の対処も「元の文書を更新し、必要なら索引を作り直す」です<span class="cite"><a href="#s20">[20]</a></span>。</p></li>
+    <li><h4><span class="rn">2</span>1フォルダ＝1テーマで、テーマごとに登録する <span class="kind rec">おすすめ</span></h4>
+      <p>登録した URL の下だけを探すので<span class="cite"><a href="#s1">[1]</a></span>、テーマで分けておけば、AI が説明文で選んだり<span class="cite"><a href="#s9">[9]</a></span>、トピックで範囲を絞ったり<span class="cite"><a href="#s12">[12]</a></span>できます。ただし生成オーケストレーションで登録できる SharePoint の URL は 25 個までなので<span class="cite"><a href="#s2">[2]</a></span>、細かく分けすぎないようにします。</p></li>
+    <li><h4><span class="rn">3</span>見せる相手ごとに置き場所を分ける <span class="kind off">公式</span></h4>
+      <p>答えは質問した人の閲覧権限で絞られ、最低でも「閲覧」の権限が必要です<span class="cite"><a href="#s1">[1]</a></span>。公式は「フォルダの権限の継承だけに頼らず、本人が実際にそのファイルを開けるか確かめる」よう勧めています<span class="cite"><a href="#s3">[3]</a></span>。</p></li>
+    <li><h4><span class="rn">4</span>暗号化・パスワード付きの文書は置かない <span class="kind off">公式</span></h4>
+      <p>読めないのに「準備完了」と表示されるので、気づきにくい落とし穴です<span class="cite"><a href="#s3">[3]</a><a href="#s5">[5]</a></span>。会社のルールが許すなら、保護をかけないコピーを公開用の場所に置くのが公式の回避策です<span class="cite"><a href="#s3">[3]</a></span>。</p></li>
+    <li><h4><span class="rn">5</span>登録したあとはサイト名・フォルダ名を変えない <span class="kind off">公式</span></h4>
+      <p>名前を変えるとリンクが切れ、答えなくなることがあります。変えたときは、SharePoint 管理者に権限と新しいリンクを用意してもらい、ナレッジを登録し直します<span class="cite"><a href="#s1">[1]</a><a href="#s3">[3]</a></span>。</p></li>
+    <li><h4><span class="rn">6</span>ファイル名（タイトル）に年度や版を入れる <span class="kind rec">おすすめ</span></h4>
+      <p>A の方式では、タイトル・作成者・更新者・更新日でフィルターを組めます<span class="cite"><a href="#s1">[1]</a></span>。「更新日が 2026年4月1日以降」のように古い文書を外したり、タイトルで絞ったりしやすくなります。</p></li>
+    <li><h4><span class="rn">7</span>部署や国ごとのフォルダは「変数」で切り替える <span class="kind off">公式</span></h4>
+      <p>ナレッジの URL に変数を入れると、会話の中で決まった部署・国のフォルダだけを探せます<span class="cite"><a href="#s1">[1]</a><a href="#s13">[13]</a></span>。公式の指示文の例にも「社員の国に関係するフォルダだけを探す」が出てきます<span class="cite"><a href="#s10">[10]</a></span>。フォルダ名の付け方をそろえておくのがコツです。</p></li>
+  </ol>
+
+  <figure id="f5">
+    <p class="ftitle"><span class="fn">図5</span>上位3件の席の取り合い（「交通費の申請期限は？」と聞いたとき）</p>
+    <div class="rank">
+      <div class="col bad">
+        <h4>✕ 整理前：旧版と下書きが同じフォルダ</h4>
+        <div class="seat"><ol>
+          <li class="old">経費規程_2024（旧版）</li>
+          <li class="old">経費規程_改訂案（下書き）</li>
+          <li>経費精算 FAQ</li>
+        </ol></div>
+        <ol start="4" style="counter-reset:r 3"><li class="right cut">経費規程_2026（いまの版）</li></ol>
+        <p class="res">いまの版が4位で席に入れず、<b>古い期限が答えに出る</b>おそれ</p>
+      </div>
+      <div class="col good">
+        <h4>○ 整理後：確定版だけのフォルダ</h4>
+        <div class="seat"><ol>
+          <li class="right">経費規程_2026（いまの版）</li>
+          <li>経費精算 FAQ</li>
+          <li>出張旅費の手引き</li>
+        </ol></div>
+        <ol start="4" style="counter-reset:r 3"><li class="cut">交際費の申請手順</li></ol>
+        <p class="res">席がすべて「いま有効な資料」で埋まり、<b>正しい期限で答えられる</b></p>
+      </div>
+    </div>
+    <figcaption>順位はイメージです。上位3件だけが使われることは公式に書かれています<span class="cite"><a href="#s3">[3]</a><a href="#s8">[8]</a></span>。</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── 04 文書の書き方 ───────── -->
+<section aria-labelledby="h-doc">
+  <h2 id="h-doc"><span class="no">04</span>文書の書き方：検索に見つけてもらう</h2>
+  <p>棚を整えたら、次は1冊ずつの中身です。検索は「質問の言葉」と「文書の言葉」の近さで順位を決めるので、<b>聞く人の言葉で書いてあるか</b>が効きます。</p>
+  <figure id="f6">
+    <p class="ftitle"><span class="fn">図6</span>見つかりにくい文書と、見つかりやすい文書</p>
+    <div class="docs">
+      <div class="paper bad"><span class="lab">✕ 見つかりにくい</span>
+        <p class="fname">規程集_最終版(2).pdf ／ 120ページ</p>
+        <p class="h">第7章 その他の事項<span class="pin">見出しがあいまい</span></p>
+        <p>7-3 旅費等の取扱いについては、別紙のとおりとする。<span class="lk">別紙はこちら</span><span class="pin">リンク先は読まない</span></p>
+        <span class="img">［申請期限の表（画像）］</span><span class="pin">答えが画像の中だけ</span>
+        <p>※最新の情報は担当へ確認のこと。<span class="pin">「最新」が書いていない</span></p>
+      </div>
+      <div class="paper good"><span class="lab">○ 見つかりやすい</span>
+        <p class="fname">経費・出張｜交通費の申請ルール_2026年度版.docx ／ 4ページ</p>
+        <p class="h">交通費はいつまでに申請する？<span class="pin">聞く人の言葉</span></p>
+        <p>交通費は、使った月の<b>翌月 5 営業日まで</b>に経費精算システムで申請します。<span class="pin">答えを本文に</span></p>
+        <p class="h">期限を過ぎたときは？</p>
+        <p>上長の承認コメントをつけて申請します。この文書は 2026年4月1日から有効です。<span class="pin">有効な版を明記</span></p>
+      </div>
+    </div>
+    <figcaption>内容は架空の例です。1ファイル1テーマで、見出しを「質問の形」にし、答えを本文の文章で書いています。</figcaption>
+  </figure>
+  <ol class="rules">
+    <li><h4><span class="rn">1</span>見出しと言葉を、聞く人の言い方に合わせる <span class="kind off">公式</span></h4>
+      <p>検索の順位で負けるときの公式の対処は「節を短くし、ユーザーの言葉に合った見出しにする」「質問の言葉と文書の言葉が合っているか確かめる」です<span class="cite"><a href="#s20">[20]</a></span>。社内の略語や正式名称だけでなく、ふだんの言い方も本文に入れておきます。</p></li>
+    <li><h4><span class="rn">2</span>答えは本文に、文章で書く <span class="kind off">公式</span></h4>
+      <p>ファイル名やフォルダ名を手がかりにした質問には答えられず<span class="cite"><a href="#s2">[2]</a></span>、文書の中のリンクもたどりません<span class="cite"><a href="#s1">[1]</a></span>。「詳細は別紙」で終わらせず、要点を本文に書きます。大事な答えは関係する節それぞれに書いておくのも、公式の改善策のひとつです<span class="cite"><a href="#s20">[20]</a></span>。</p></li>
+    <li><h4><span class="rn">3</span>1ファイル1テーマ、長すぎないように <span class="kind off">公式</span></h4>
+      <p>7MB を超えるファイルは分けるよう公式が勧めています<span class="cite"><a href="#s2">[2]</a></span>。Microsoft 365 Copilot の宣言型エージェント向けのガイドには「1ファイル約3万6千字（15〜20ページ）まで」という目安があります<span class="cite"><a href="#s22">[22]</a></span>。Copilot Studio の決まりではありませんが、分ける目安として使えます。</p></li>
+    <li><h4><span class="rn">4</span>表や画像だけに答えを置かない <span class="kind rec">おすすめ</span></h4>
+      <p>宣言型エージェント向けのガイドは「表などの特殊な書式は読み取れない」としています<span class="cite"><a href="#s22">[22]</a></span>。一方、B の方式で取りこんだ PDF は表や画像の文字も認識すると書かれています<span class="cite"><a href="#s8">[8]</a></span>。方式で差があるので、大事な数字は文章でも書いておくのが安全です。</p></li>
+    <li><h4><span class="rn">5</span>「いちばん」「最新」は文書の側で言い切る <span class="kind off">公式</span></h4>
+      <p>計算・比較や、「いちばん安い」「最新」のような言葉を含む質問は苦手だと公式に書かれています<span class="cite"><a href="#s21">[21]</a></span>。「この版が現在有効です」「上限は1泊1万円です」のように、文書に答えそのものを書いておきます。</p></li>
+    <li><h4><span class="rn">6</span>読める形式で保存する <span class="kind off">公式</span></h4>
+      <p>Word・PowerPoint・PDF・モダンページが対象です。Excel は入れられても、集計や分析の質問はうまく答えられないことがあります<span class="cite"><a href="#s2">[2]</a></span>。</p></li>
+  </ol>
+</section>
+
+<!-- ───────── 05 説明文 ───────── -->
+<section aria-labelledby="h-desc">
+  <h2 id="h-desc"><span class="no">05</span>ナレッジの名前と説明：選ばれるために</h2>
+  <p>ナレッジを登録するとき、名前と説明を書く欄があります。生成オーケストレーションでは、この<b>名前と説明が「どれを使うか」のいちばんの手がかり</b>です<span class="cite"><a href="#s9">[9]</a></span>。公式も「とくに生成 AI を使うときは、くわしく書く」よう求めています<span class="cite"><a href="#s1">[1]</a></span>。</p>
+  <figure id="f7">
+    <p class="ftitle"><span class="fn">図7</span>AI は名前と説明を読んで、使うものを選ぶ</p>
+    <div class="pick">
+      <div class="q">「出張のときのホテル代の上限はいくら？」</div>
+      <div class="hub"><b>AI（段取り役）</b>：候補の名前と説明を読みくらべる</div>
+      <div class="cands">
+        <div class="cand sel"><span class="t">ナレッジ</span><b>経費・出張のルール</b>交通費・宿泊費・日当・領収書など、経費精算と出張旅費の質問に使う。給与・勤怠には使わない。</div>
+        <div class="cand vague"><span class="t">ナレッジ</span><b>資料フォルダ</b>社内の資料です。</div>
+        <div class="cand tpc"><span class="t">トピック</span><b>出張の申請手続き</b>出張申請の入力を案内する。費用の上限の質問には使わない。</div>
+      </div>
+    </div>
+    <figcaption>説明があいまいな「資料フォルダ」は、中身が合っていても選ばれにくくなります。似た説明のものが並ぶと、1つしか選ばれず、どれが選ばれるかも不安定になります<span class="cite"><a href="#s9">[9]</a></span>。ナレッジが 25 個を超えると、説明文で候補を絞り込んでから検索します<span class="cite"><a href="#s6">[6]</a></span>。</figcaption>
+  </figure>
+  <div class="ex">
+    <div class="x"><p class="h">✕ よくない例</p><dl><dt>名前</dt><dd>資料</dd><dt>説明</dt><dd>社内の資料です。</dd></dl></div>
+    <div class="o"><p class="h">○ よい例</p><dl><dt>名前</dt><dd>勤怠・休暇のルール</dd><dt>説明</dt><dd>有給休暇・振替休日・残業の申請・勤怠の締め日など、勤怠と休暇のルールについての質問に使う。給与の金額や経費精算の質問には使わない。</dd></dl></div>
+  </div>
+  <p>公式の書き方のコツ<span class="cite"><a href="#s9">[9]</a></span>をまとめると、次のとおりです。</p>
+  <ul>
+    <li><b>やさしい言葉で、1〜2文</b>：専門用語や略語は避けるか、言いかえも書く</li>
+    <li><b>利用者が使いそうな言葉を入れる</b>：「有給」「休み」「年休」のように、同じものの言い方を並べる</li>
+    <li><b>名前は短く、ほかと重ならない具体的なものに</b>：「規程」より「経費・出張のルール」</li>
+    <li><b>何に使わないかも書く</b>：似たナレッジやトピックと区別するのにいちばん効く</li>
+  </ul>
+</section>
+
+<!-- ───────── 06 トピック ───────── -->
+<section aria-labelledby="h-topic">
+  <h2 id="h-topic"><span class="no">06</span>トピックの作り方：台本と範囲を決める</h2>
+  <p>トピックは<b>会話の台本</b>です。標準ハーネスでは「決まった流れはトピック、自由な質問はナレッジ」と役割を分けるのが基本で、トピックの中の手順は作った人が決め、どのトピックを使うかは AI が決めます<span class="cite"><a href="#s19">[19]</a></span>。SharePoint ナレッジのエージェントでは、トピックは<b>「探す範囲を決める場所」</b>としても使います。</p>
+  <figure id="f8">
+    <p class="ftitle"><span class="fn">図8</span>質問の振り分けの全体像</p>
+    <div class="route">
+      <div class="top"><span class="q">ユーザーの質問</span><span class="arr">→</span><span class="hub">AI が名前と説明で振り分け</span></div>
+      <div class="lane t1"><div class="when">手続き・決まった流れ<small>例：申請のしかたを順に案内、問い合わせを受け付ける</small></div><div class="ar">→</div><div class="to"><b>トピック</b>質問・条件・ツール（フローなど）で決まった手順を進める</div></div>
+      <div class="lane t2"><div class="when">答える範囲を決めたい質問<small>例：経費の質問は経費フォルダだけで答える</small></div><div class="ar">→</div><div class="to"><b>生成回答ノード入りのトピック</b>「選択したソースのみを検索」で、決めたナレッジだけを探す</div></div>
+      <div class="lane t3"><div class="when">それ以外の自由な質問</div><div class="ar">→</div><div class="to"><b>エージェント全体のナレッジ</b>ナレッジページに登録したものすべてから探す</div></div>
+      <div class="lane t4"><div class="when">どれでも答えられない</div><div class="ar">→</div><div class="to"><b>フォールバック（予備の対応）</b>言い直しを2回までお願いし、だめなら担当者への引き継ぎ（エスカレート）へ</div></div>
+    </div>
+    <figcaption>トピックのナレッジは、エージェント全体のナレッジより優先されます<span class="cite"><a href="#s12">[12]</a><a href="#s13">[13]</a></span>。トピックで範囲を指定しないと、AI はナレッジページのすべてのナレッジを探します<span class="cite"><a href="#s10">[10]</a></span>。フォールバックの動きは<span class="cite"><a href="#s18">[18]</a></span>。</figcaption>
+  </figure>
+
+  <ol class="rules tp">
+    <li><h4><span class="rn">1</span>トピックは「説明文」で呼ばれる <span class="kind off">公式</span></h4>
+      <p>生成オーケストレーションでは、トピックのきっかけ（トリガー）は既定で「<b>エージェントが選択する</b>」になり、トピックの名前と説明が質問に合うと動きます<span class="cite"><a href="#s14">[14]</a></span>。05 と同じく、説明文の書き方が決め手です。従来型（クラシック）のエージェントでは、代わりに「トリガーフレーズ」を 5〜10 個入れます<span class="cite"><a href="#s14">[14]</a></span>。</p></li>
+    <li><h4><span class="rn">2</span>範囲を絞るなら「生成回答」ノード <span class="kind off">公式</span></h4>
+      <p>トピックに生成回答ノードを置き、データソースで「<b>選択したソースのみを検索</b>」をオンにして、使うナレッジだけを選びます。ほかのナレッジがまざらず、答えの質を保てます<span class="cite"><a href="#s12">[12]</a></span>。ただし、そこで見つからなくても<b>ほかのナレッジには探しに行きません</b><span class="cite"><a href="#s12">[12]</a></span>。見つからなかったときの案内を用意しておきます。</p></li>
+    <li><h4><span class="rn">3</span>大量の Q&amp;A を1問1トピックにしない <span class="kind rec">おすすめ</span></h4>
+      <p>トピックは 1,000 個まで、生成オーケストレーションが候補にできるのは 128 個までです<span class="cite"><a href="#s2">[2]</a><a href="#s23">[23]</a></span>。公式も、大量の FAQ はトピックの外に出すよう勧めています<span class="cite"><a href="#s16">[16]</a></span>。よくある質問は文書にまとめてナレッジに任せ、トピックは手続きや範囲の絞り込みが必要なものに使います。</p></li>
+    <li><h4><span class="rn">4</span>小さく分けて、使い回す <span class="kind off">公式</span></h4>
+      <p>大きなトピック1つより、小さなトピックをいくつか作るほうが管理しやすく、選ばれ方もはっきりします。同じ流れが何度も出てくるなら、1つのトピックにまとめてほかから呼び出します<span class="cite"><a href="#s15">[15]</a></span>。トピックの種類は「調べる（〜とは？）」「手続きをする（〜したい）」「困りごとを解決する（〜が動かない）」の3つに分けて考えると整理しやすくなります<span class="cite"><a href="#s16">[16]</a></span>。</p></li>
+    <li><h4><span class="rn">5</span>似たトピックを作らない <span class="kind off">公式</span></h4>
+      <p>説明が似ていると、1つしか選ばれず、どれが選ばれるかも不安定になります<span class="cite"><a href="#s9">[9]</a></span>。「何に使わないか」を説明に書いて区別します。「ピザを注文」「飲み物を注文」のように分けず、「注文」1つにして種類を聞く、というまとめ方も公式の例にあります<span class="cite"><a href="#s15">[15]</a></span>。</p></li>
+    <li><h4><span class="rn">6</span>結果は「出力」で AI に返す <span class="kind off">公式</span></h4>
+      <p>トピックがメッセージを出したうえに AI も答えると、同じ答えが2回出ることがあります。結果は出力（変数）で返し、「回答済み（answered）」の出力を付けるのが公式に試された型です<span class="cite"><a href="#s17">[17]</a></span>。トピックの入力は、会話から AI が自動で埋め、足りなければ聞き返してくれます<span class="cite"><a href="#s24">[24]</a></span>。</p></li>
+    <li><h4><span class="rn">7</span>いじっても効かないトピックに注意 <span class="kind off">公式</span></h4>
+      <p>生成オーケストレーションでは「会話ブースト」システムトピックは使われないので、ここを直してもナレッジの探し方は変わりません<span class="cite"><a href="#s9">[9]</a></span>。また、古いエージェントに残っている「レッスン」トピックはナレッジより先に動くことがあるので、オフにするか削除します<span class="cite"><a href="#s21">[21]</a></span>。</p></li>
+  </ol>
+
+  <figure id="f9">
+    <p class="ftitle"><span class="fn">図9</span>トピックの例：「経費・出張の質問」</p>
+    <div class="canvas">
+      <div class="nd trg"><span class="ty">トリガー：エージェントが選択する</span><b>説明</b>：経費精算・交通費・宿泊費・日当・領収書のルールについての質問に答える。給与や勤怠の質問には使わない。</div>
+      <div class="nd inp"><span class="ty">入力（任意）</span><b>出張の種類</b>（国内／海外）— 会話から読み取れなければ AI が聞き返す</div>
+      <div class="nd gen"><span class="ty">生成回答</span><b>ユーザーの質問をもとに答える</b>
+        <ul>
+          <li>ナレッジ：「経費・出張のルール」だけ（<b>選択したソースのみを検索</b>：オン）</li>
+          <li>Web 検索・AI の一般的な知識：オフ</li>
+          <li>答えを変数にも保存しておく</li>
+        </ul></div>
+      <div class="nd cnd"><span class="ty">条件</span><b>保存した答えが空か？</b></div>
+      <div class="br">
+        <div class="nd msg"><span class="ty">空のとき → メッセージ</span>「規程の中に見つかりませんでした。経理の問い合わせ窓口へどうぞ」と案内</div>
+        <div class="nd outp"><span class="ty">答えがあるとき → 出力</span><b>answered</b> ＝ true（回答済み）を返して終わる</div>
+      </div>
+    </div>
+    <figcaption>架空の例です。生成回答ノードは、ノードの詳細設定で答えを変数に保存できます<span class="cite"><a href="#s12">[12]</a></span>。「メッセージを送信」を外して自分で答えを組み立てる場合、Teams では出典リンクを自分で表示させる必要があります<span class="cite"><a href="#s7">[7]</a><a href="#s12">[12]</a></span>。</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── 07 設定 ───────── -->
+<section aria-labelledby="h-set">
+  <h2 id="h-set"><span class="no">07</span>設定：資料だけで答えさせるスイッチ</h2>
+  <p>「SharePoint の資料に書いてあることだけで答えてほしい」ときの設定です。画面の名前は英語版・日本語版で表記がちがうことがあります。</p>
+  <figure id="f10">
+    <p class="ftitle"><span class="fn">図10</span>「資料だけで答える」ためのスイッチ早見</p>
+    <div class="sw">
+      <div class="row"><div class="lab">Web 検索（Web の情報を使用する）<small>オンだと Bing で公開 Web も探し、資料以外の答えがまざる<span class="cite"><a href="#s7">[7]</a></span></small></div><div><span class="tg off"><i></i>オフ</span></div></div>
+      <div class="row"><div class="lab">一般的な知識<small>エージェント全体の設定と、生成回答ノードの「AI が独自の一般的な知識を使う」の両方<span class="cite"><a href="#s1">[1]</a></span></small></div><div><span class="tg off"><i></i>オフ</span></div></div>
+      <div class="row"><div class="lab">根拠のない応答を許可する<small>オフにすると、資料もツールも使わずに作った答えは止まり、フォールバックへ。ただし引用が付かないと、正しい答えまで止まることがある<span class="cite"><a href="#s7">[7]</a></span></small></div><div><span class="tg off"><i></i>オフ</span></div></div>
+      <div class="row"><div class="lab">テナント グラフ グラウンディング（セマンティック検索）<small>SharePoint の検索の質が上がり、200MB まで読める。同じテナントに M365 Copilot ライセンスが必要。ライセンスを持つ利用者には既定で効き、持たない利用者のぶんは追加の Copilot クレジット。認証は「Microsoft で認証」のときだけ<span class="cite"><a href="#s7">[7]</a></span></small></div><div><span class="tg cond"><i></i>条件つきオン</span></div></div>
+      <div class="row"><div class="lab">SharePoint のフィルター（詳細設定）<small>タイトル・作成者・更新者・更新日で、探す文書を絞る。絞りすぎると「見つからない」になる<span class="cite"><a href="#s1">[1]</a><a href="#s3">[3]</a></span></small></div><div><span class="tg cond"><i></i>必要なら</span></div></div>
+      <div class="row"><div class="lab">モデレーション（有害な内容の制限）<small>既定は「高」。高いほど答えが出にくくなり、低いほど有害な内容のおそれが増える<span class="cite"><a href="#s7">[7]</a></span></small></div><div><span class="tg on"><i></i>既定のまま</span></div></div>
+    </div>
+    <figcaption>このほか「公式ソース」（信頼できる資料に印を付ける機能）は、生成オーケストレーションでは使えません<span class="cite"><a href="#s7">[7]</a></span>。テナントで「制限付き SharePoint 検索」がオンだと、SharePoint のナレッジ自体が使えなくなります<span class="cite"><a href="#s1">[1]</a><a href="#s3">[3]</a></span>。</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── 08 指示文 ───────── -->
+<section aria-labelledby="h-inst">
+  <h2 id="h-inst"><span class="no">08</span>指示文（Instructions）：書いてよいこと・効かないこと</h2>
+  <p>指示文は AI への「仕事の心得」です。ナレッジの引き方を良くしようとして書きすぎると、かえって答えが出なくなることがあります。公式も「指示文はできるだけ短くシンプルに」としています<span class="cite"><a href="#s10">[10]</a></span>。</p>
+  <figure id="f11">
+    <p class="ftitle"><span class="fn">図11</span>指示文に書くこと・書かないこと</p>
+    <div class="okng">
+      <div class="ok"><h4>○ 書くと効く</h4>
+        <ul>
+          <li>使い分けのヒント：<q>経費の質問には経費・出張のルールを使う。勤怠の質問には使わない</q><span class="cite"><a href="#s10">[10]</a></span></li>
+          <li>答え方の形：<q>手順は番号つきで書く</q><span class="cite"><a href="#s10">[10]</a><a href="#s20">[20]</a></span></li>
+          <li>答えない範囲（ガードレール）：<q>総務の制度に関係ない質問には、答えられないと伝える</q><span class="cite"><a href="#s10">[10]</a></span></li>
+          <li>資料どうしが食い違うとき：<q>食い違ったら○○規程を優先し、食い違いがあることも伝える</q><span class="cite"><a href="#s20">[20]</a></span></li>
+          <li>資料にないとき：<q>資料に書いていないことは、わからないと伝える</q><span class="cite"><a href="#s20">[20]</a></span></li>
+        </ul></div>
+      <div class="ng"><h4>✕ 効かない・逆効果</h4>
+        <ul>
+          <li>検索のしかたを変えようとする指示（<q>全ファイルを読んでから答えて</q>など）→ 効かないので消す<span class="cite"><a href="#s10">[10]</a></span></li>
+          <li>フォールバックの文言を変える指示 → フォールバックトピックで直す<span class="cite"><a href="#s10">[10]</a></span></li>
+          <li>引用（出典）を消す・形式をきつく縛る（<q>JSON だけで答えて</q>など）→ 引用が消え、答え自体が捨てられることがある<span class="cite"><a href="#s7">[7]</a><a href="#s11">[11]</a></span></li>
+          <li>登録していないナレッジやツールを使えという指示 → 持っていないものは使えない<span class="cite"><a href="#s10">[10]</a><a href="#s11">[11]</a></span></li>
+        </ul></div>
+    </div>
+    <figcaption>かぎかっこの中は書き方の例です。指示文が複雑になって答えが出なくなったら、いったん全部消して1つずつ戻しながら試すよう公式が勧めています<span class="cite"><a href="#s10">[10]</a></span>。</figcaption>
+  </figure>
+  <p class="warnbox"><b>△ 公式どうしで食い違い：</b>引用について、「答えにはいつも文中の引用を付けるよう指示文に書く」と勧めるページ<span class="cite"><a href="#s7">[7]</a></span>と、「引用に関する指示は避ける」と求めるページ<span class="cite"><a href="#s11">[11]</a></span>があります。まずは引用にふれない指示文で試し、「引用が抜けて答えが止まる」症状が出たときだけ、引用を付ける一文を足してみるのが無難です（このページのおすすめ）。</p>
+</section>
+
+<!-- ───────── 09 点検 ───────── -->
+<section aria-labelledby="h-check">
+  <h2 id="h-check"><span class="no">09</span>うまく答えないときの点検手順</h2>
+  <p>「すみません、よくわかりません」と返ってくるときは、上から順に確かめます。多くは公式のトラブルシューティング<span class="cite"><a href="#s3">[3]</a></span>の内容です。</p>
+  <figure id="f12">
+    <p class="ftitle"><span class="fn">図12</span>上から順に確かめる8つの点検</p>
+    <ol class="chk">
+      <li><div class="see"><b>確かめる</b>SharePoint の検索窓で、その文書にしかない言葉を検索して出てくるか</div><div class="fix"><b>出ないなら</b>索引がまだ。待つか、急ぐならサイト管理者がサイトの設定から再インデックス（索引の作り直し）を依頼<span class="cite"><a href="#s3">[3]</a></span></div></li>
+      <li><div class="see"><b>確かめる</b>質問した本人が、そのファイルを直接開けるか（同じ人の Microsoft 365 Copilot Chat でも聞いてみる）</div><div class="fix"><b>開けないなら</b>権限を直す。エラーは出ないので気づきにくい<span class="cite"><a href="#s3">[3]</a></span></div></li>
+      <li><div class="see"><b>確かめる</b>暗号化つきの秘密度ラベル・二重キー暗号化（DKE）・パスワードがかかっていないか</div><div class="fix"><b>かかっているなら</b>保護を外すか、保護なしのコピーを公開用の場所へ<span class="cite"><a href="#s3">[3]</a></span></div></li>
+      <li><div class="see"><b>確かめる</b>形式と大きさ（7MB／200MB、SPFx 入り・クラシックページではないか）</div><div class="fix"><b>合わないなら</b>ファイルを分ける・形式を変える・B の方式（512MB まで）を使う<span class="cite"><a href="#s2">[2]</a><a href="#s3">[3]</a></span></div></li>
+      <li><div class="see"><b>確かめる</b>フィルターの条件や、生成回答ノードの「選択したソースのみを検索」で外れていないか</div><div class="fix"><b>外れているなら</b>条件をゆるめる・ソースを足す。変数を使う条件は、実際の値をテストで確認<span class="cite"><a href="#s3">[3]</a></span></div></li>
+      <li><div class="see"><b>確かめる</b>テナントで「制限付き SharePoint 検索」がオンになっていないか</div><div class="fix"><b>オンなら</b>管理者に相談し、対象のサイトを許可リストに入れてもらう<span class="cite"><a href="#s3">[3]</a></span></div></li>
+      <li><div class="see"><b>確かめる</b>モデレーション（有害な内容の制限）で止まっていないか</div><div class="fix"><b>止まっているなら</b>Application Insights のログで確認でき、レベルを調整できる（下げすぎに注意）<span class="cite"><a href="#s3">[3]</a></span></div></li>
+      <li class="last"><div class="see"><b>確かめる</b>ここまで問題がないのに、別の資料が選ばれる・順位で負ける</div><div class="fix"><b>見直す</b>ナレッジとトピックの説明文（05・06）、文書の見出しと言葉（04）、旧版の整理（03）<span class="cite"><a href="#s9">[9]</a><a href="#s20">[20]</a></span></div></li>
+    </ol>
+    <figcaption>テストパネルでは、ほかのナレッジをいったんオフにして1つずつ試すと原因を切り分けやすくなります<span class="cite"><a href="#s21">[21]</a></span>。アクティビティマップを開くと、AI がどのトピック・ナレッジを選んだかを追えます<span class="cite"><a href="#s9">[9]</a></span>。</figcaption>
+  </figure>
+  <h3>それでも足りないときの別の道</h3>
+  <ul>
+    <li><b>B の方式に切りかえる・足す</b>：意味で探すベクトル検索になり、PDF はページ単位で出典を示せます<span class="cite"><a href="#s4">[4]</a><a href="#s5">[5]</a></span>（Dataverse の容量を使い、同期は4〜6時間ごと）。</li>
+    <li><b>テナント グラフ グラウンディングをオンにする</b>：M365 Copilot ライセンスがある会社なら、検索の質と扱える大きさが上がります<span class="cite"><a href="#s7">[7]</a></span>。</li>
+    <li><b>Azure AI Search を使う</b>：大量の文書を独自に索引できますが、<b>利用者ごとの権限で絞られない</b>点に注意が必要です<span class="cite"><a href="#s19">[19]</a></span>。</li>
+  </ul>
+  <p>直したあとは、よくある質問を集めたテスト用の質問集で、同じ質問をもう一度流して確かめます（評価機能）<span class="cite"><a href="#s20">[20]</a></span>。</p>
+</section>
+
+<!-- ───────── 10 注意 ───────── -->
+<section aria-labelledby="h-caution">
+  <h2 id="h-caution"><span class="no">10</span>説明するときの注意点</h2>
+  <ul>
+    <li><b>前提は標準ハーネスの生成オーケストレーション</b>です。従来型（クラシック）のエージェントでは、SharePoint の URL は生成回答ノードごとに 4 個までなど、上限や動きがちがいます<span class="cite"><a href="#s6">[6]</a></span>。</li>
+    <li><b>数値と画面の名前は 2026年12月13日時点</b>のものです。Copilot Studio はよく変わるので、使う前に出典を開いて確かめてください。日本語の画面表記は、Learn の日本語訳と一致しないことがあります。</li>
+    <li><b>利用者のサインインが前提</b>です。Teams・Power Apps・Microsoft Copilot では「Microsoft で認証」が既定で、Teams では1対1のチャットなら手動の認証なしで使えます（グループチャット・チャネルはまだ）<span class="cite"><a href="#s1">[1]</a></span>。シングルサインオンのアプリのゲストユーザーには、SharePoint からの答えは出ません<span class="cite"><a href="#s1">[1]</a></span>。</li>
+    <li><b>B の方式と SharePoint リスト</b>は、環境の「Dataverse 検索」がオンであることが必要で、利用者側にも Dataverse の基本的な権限が要ると書かれています<span class="cite"><a href="#s3">[3]</a><a href="#s4">[4]</a></span>。</li>
+    <li><b>RAG は「事実を調べて答える」のが得意</b>で、文書どうしの比較や、長い文書全体の深い読み解きには向かないと公式が明言しています<span class="cite"><a href="#s8">[8]</a></span>。</li>
+    <li>出典 <a href="#s22">[22]</a> は Microsoft 365 Copilot の宣言型エージェント（Agent Builder など）向けのページで、Copilot Studio の決まりではありません。目安として引いています。</li>
+  </ul>
+</section>
+
+<!-- ───────── 出典 ───────── -->
+<section aria-labelledby="h-src">
+  <h2 id="h-src"><span class="no">SRC</span>根拠（出典）</h2>
+  <p>日付は各ページの <code>ms.date</code>（記事の日付）と、ページ末尾の「最終更新日」です。2026年12月13日に確認しました。</p>
+  <ol class="srcs">
+    <li id="s1"><div class="src-top"><span class="src-n">[1]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-sharepoint">Add SharePoint as a knowledge source（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-08-04 ／ 最終更新 2026-10-05</span></div>
+      <p class="src-sum">登録した URL とその下だけを探す、閲覧権限のない文書は使わない、名前と説明はくわしく、リンク先はたどらない、名前を変えるとリンクが切れる、タイトル・作成者・更新者・更新日のフィルター、URL に変数を入れる方法、リストは 10 個・3万5千行が目安、制限付き SharePoint 検索で使えなくなること。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-sharepoint</p></li>
+    <li id="s2"><div class="src-top"><span class="src-n">[2]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas">Quotas and limits（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-10-27 ／ 最終更新 2026-10-28</span></div>
+      <p class="src-sum">ナレッジは 1 エージェント 500 個、トピック 1,000 個、SharePoint の URL は生成オーケストレーションで 25 個。7MB／200MB／512MB の大きさの上限、対応形式（モダンページのみ、SPFx・クラシック・独自 CSS は不可）、ファイル名を指定した質問やファイル一覧には答えられない、リストは先頭 2,048 行まで、B の方式の上限（1,000 ファイル・50 フォルダ・10 階層、同時選択 15 個）。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas</p></li>
+    <li id="s3"><div class="src-top"><span class="src-n">[3]</span><a class="src-t" href="https://learn.microsoft.com/en-us/troubleshoot/power-platform/copilot-studio/knowledge/sharepoint-no-response">SharePoint knowledge sources don't return results in Copilot Studio（Microsoft Learn トラブルシューティング）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-08-05 ／ 最終更新 2026-08-06</span></div>
+      <p class="src-sum">SharePoint を探すときは上位3件だけで答えを作る。索引の確認と再インデックス、権限不足はエラーにならない、暗号化ラベル・DKE・パスワード付きは読めない、名前変更でリンクが切れる、制限付き SharePoint 検索、7MB と 200MB の条件、リストの注意、フィルターの外れ、モデレーションの確認方法。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/troubleshoot/power-platform/copilot-studio/knowledge/sharepoint-no-response</p></li>
+    <li id="s4"><div class="src-top"><span class="src-n">[4]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-unstructured-data">Unstructured data as a knowledge source（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-08-26 ／ 最終更新 2026-08-26</span></div>
+      <p class="src-sum">FAQ「Add knowledge の2つの SharePoint の違い」。A（SharePoint コネクタ）と B（ファイルのアップロード）の置き場所・探し方・新しさ（B は4〜6時間ごと）・容量・フィルター・秘密度ラベルの比較と使い分け。手動での同期はできない、Dataverse 検索が必要。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-unstructured-data</p></li>
+    <li id="s5"><div class="src-top"><span class="src-n">[5]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-unstructured-data">Add unstructured data as a knowledge source（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-10-30 ／ 最終更新 2026-10-30</span></div>
+      <p class="src-sum">B の方式の手順。ドキュメントライブラリは対象外、ファイル・フォルダは一度に 5 個まで選択、512MB、秘密度ラベル付き・パスワード付きは「準備完了」でも答えない、PDF はページ単位の引用に対応、名前と説明はくわしく。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-add-unstructured-data</p></li>
+    <li id="s6"><div class="src-top"><span class="src-n">[6]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio">Knowledge sources summary（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-12-03 ／ 最終更新 2026-12-04</span></div>
+      <p class="src-sum">SharePoint は Graph 検索で探し、利用者の Entra ID 認証で読める範囲だけ。生成オーケストレーションでは SharePoint の URL 25 個、クラシックでは生成回答ノードごとに 4 個。ナレッジが 25 個を超えると説明で候補を絞ってから探す。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio</p></li>
+    <li id="s7"><div class="src-top"><span class="src-n">[7]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-source-settings">Configure knowledge source settings（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-12-03 ／ 最終更新 2026-12-04</span></div>
+      <p class="src-sum">根拠のない応答を許可する、Web の情報、モデレーション（既定は高）、テナント グラフ グラウンディング（M365 Copilot ライセンス・Microsoft で認証が条件、200MB、追加費用）、公式ソースは生成オーケストレーションでは使えない。引用が付かないと答えが止まることと、その対処（引用を付ける指示を書く）。Teams の引用表示の制限。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-source-settings</p></li>
+    <li id="s8"><div class="src-top"><span class="src-n">[8]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/retrieval-augmented-generation">Enhance AI responses with Retrieval Augmented Generation（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-24 ／ 最終更新 2026-11-24</span></div>
+      <p class="src-sum">標準ハーネスの RAG は「言い換え（直近10往復）→ 各ソースから上位3件を取得 → 引用つきで要約 → 安全確認」の4段階。SharePoint は最大 15MB のファイルを取得すると記載（他ページの 7MB と食い違い）。アップロードした PDF は表・画像の文字を認識。RAG は事実の質問向きで、文書比較や長文の深い分析には向かない。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/retrieval-augmented-generation</p></li>
+    <li id="s9"><div class="src-top"><span class="src-n">[9]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions">Orchestrate agent behavior with generative AI（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-09 ／ 最終更新 2026-11-09</span></div>
+      <p class="src-sum">生成オーケストレーションは、トピック・ツール・ナレッジの説明をいちばんの手がかりに選ぶ。説明の書き方（やさしい言葉、キーワード、1〜2文、使わない場面も書く）。似た説明は1つしか選ばれず不安定。会話ブーストのシステムトピックは使われない。アクティビティマップでの確認。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions</p></li>
+    <li id="s10"><div class="src-top"><span class="src-n">[10]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/generative-mode-guidance">Configure high-quality instructions for generative orchestration（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-04 ／ 最終更新 2026-11-04</span></div>
+      <p class="src-sum">特定のナレッジだけを探させるには、トピックの生成回答ノードに入れる（入れないとナレッジページの全部を探す）。指示文では検索のしかたは変えられない、フォールバックの文言は変えられない、指示文は短く。使い分けのヒントやガードレールの書き方、国別フォルダだけを探す例。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/generative-mode-guidance</p></li>
+    <li id="s11"><div class="src-top"><span class="src-n">[11]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-instructions">Write agent instructions（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-18 ／ 最終更新 2026-11-18</span></div>
+      <p class="src-sum">持っていないナレッジやツールを使えという指示は効かない。引用の形式や動きを変える指示（「citation」「reference」などの言葉を含む）は避ける。変えると答えが捨てられることがある。/ で部品を指定できる。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-instructions</p></li>
+    <li id="s12"><div class="src-top"><span class="src-n">[12]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node">Use generative answers in a topic（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-19 ／ 最終更新 2026-11-23</span></div>
+      <p class="src-sum">生成回答ノードのソースはエージェント全体のナレッジより優先。「選択したソースのみを検索」で使うナレッジを限定でき、見つからなくてもほかには探しに行かない。答えを変数に保存する方法と、Teams で引用を自分で表示させる必要。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-boost-node</p></li>
+    <li id="s13"><div class="src-top"><span class="src-n">[13]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-generative-answers-sharepoint-onedrive">Use SharePoint content for generative answers（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-09-28 ／ 最終更新 2026-09-28</span></div>
+      <p class="src-sum">トピックの生成回答ノードで SharePoint を使う手順。ノードのナレッジが優先され、エージェント全体のナレッジは予備になる。URL に変数を使ってテーマごとに探す範囲を切り替える例。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-generative-answers-sharepoint-onedrive</p></li>
+    <li id="s14"><div class="src-top"><span class="src-n">[14]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-triggers">Set topic triggers（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-17 ／ 最終更新 2026-11-18</span></div>
+      <p class="src-sum">生成オーケストレーションの既定トリガーは「エージェントが選択する」（名前と説明で判断）。クラシックは「ユーザーがフレーズを言う」で、トリガーフレーズは 5〜10 個。そのほかのトリガーの種類。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-triggers</p></li>
+    <li id="s15"><div class="src-top"><span class="src-n">[15]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/topic-authoring-best-practices">Follow topic authoring best practices（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-04 ／ 最終更新 2026-11-04</span></div>
+      <p class="src-sum">小さなトピックに分ける、共通部分は1つにまとめて呼び出す、トピックの重なりを避ける、エンティティ（種類の選択肢）でトピックの数を減らす。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/topic-authoring-best-practices</p></li>
+    <li id="s16"><div class="src-top"><span class="src-n">[16]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/defining-chatbot-topics">Defining agent topics（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-04 ／ 最終更新 2026-11-04</span></div>
+      <p class="src-sum">トピックは「情報」「手続き」「トラブル対応」の3種類で考える。影響の大きいものから作る。トピックは 1,000 個までなので、大量の Q&amp;A はトピックの外に出す。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/defining-chatbot-topics</p></li>
+    <li id="s17"><div class="src-top"><span class="src-n">[17]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/generative-orchestration-topics">Design topics as mini-agents that avoid duplicate messages（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-04 ／ 最終更新 2026-11-04</span></div>
+      <p class="src-sum">トピックを「小さなエージェント」として設計する。名前と説明で呼ばれ、入力を受け取り、結果は出力で返す。「answered（回答済み）」などの出力で二重の返事を防ぐ型。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/generative-orchestration-topics</p></li>
+    <li id="s18"><div class="src-top"><span class="src-n">[18]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-system-fallback-topic">Configure the system fallback topic（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-13 ／ 最終更新 2026-11-14</span></div>
+      <p class="src-sum">意図がわからないときは言い直しを2回までお願いし、それでもだめならエスカレートのシステムトピックへ。フォールバックトピックはカスタマイズできる。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-system-fallback-topic</p></li>
+    <li id="s19"><div class="src-top"><span class="src-n">[19]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/standard-harness-overview">Standard harness overview（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-24 ／ 最終更新 2026-11-24</span></div>
+      <p class="src-sum">標準ハーネスは、トピック・トリガー・ノードが中心。決まった流れはトピックで、どのトピックを使うかは生成オーケストレーションが決める。SharePoint は読める範囲だけ、Azure AI Search は利用者の権限で絞られない。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/standard-harness-overview</p></li>
+    <li id="s20"><div class="src-top"><span class="src-n">[20]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/evaluation-triage-remediation">Map failure patterns to remediation strategies（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-12-01 ／ 最終更新 2026-12-01</span></div>
+      <p class="src-sum">評価で見つかった失敗の直し方の一覧。違う資料が選ばれる → 名前・索引・言葉のずれを確認。順位で負ける → 節を短く、ユーザーの言葉に合う見出しに、大事な答えを複数の節に。古い内容 → 更新して再索引。食い違い → 優先する資料を指示文で決める。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/evaluation-triage-remediation</p></li>
+    <li id="s21"><div class="src-top"><span class="src-n">[21]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-test">Test your agent's knowledge sources（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-05-27 ／ 最終更新 2026-08-03</span></div>
+      <p class="src-sum">ナレッジの状態（準備完了・処理中・不明・エラー）の意味。ほかのナレッジをオフにして1つずつ試す。計算・比較・「いちばん」「最新」を含む質問は苦手。レッスントピックがナレッジより先に動くことがある。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-test</p></li>
+    <li id="s22"><div class="src-top"><span class="src-n">[22]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/optimize-content-retrieval">Optimize content retrieval（Microsoft Learn・Microsoft 365 Copilot 宣言型エージェント向け）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span class="tag oth">別製品</span><span>ms.date 2025-08-07 ／ 最終更新 2026-11-16</span></div>
+      <p class="src-sum">M365 Copilot の宣言型エージェント向けのコツ。SharePoint のファイルは約3万6千字（15〜20ページ）までが目安、表などの特殊な書式は読み取れない。Copilot Studio の決まりではないため、目安としてのみ引用。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/optimize-content-retrieval</p></li>
+    <li id="s23"><div class="src-top"><span class="src-n">[23]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/language-understanding">Design effective language understanding（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-04 ／ 最終更新 2026-11-04</span></div>
+      <p class="src-sum">生成オーケストレーションの制限として「トピックとアクションは 128 個まで」「1つの流れで5メッセージまで」。トピックは、正確さが必要な場面の決まった道として使う考え方。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/language-understanding</p></li>
+    <li id="s24"><div class="src-top"><span class="src-n">[24]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-managing-topic-inputs-outputs">Manage topic inputs and outputs（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-07-06 ／ 最終更新 2026-08-19</span></div>
+      <p class="src-sum">トピックの入力は、生成オーケストレーションなら会話から自動で埋め、足りなければ AI が質問を作って聞く。結果は出力として返し、AI が文脈に合わせて答えを作れる。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-managing-topic-inputs-outputs</p></li>
+  </ol>
+</section>
+
+<footer>
+  <p><b>調査日</b>：2026-12-13 ／ 対象：Microsoft Copilot Studio（標準ハーネス）</p>
+  <p><b>出典の日付</b>（最終更新）：[1] 10-05、[2] 10-28、[3] 08-06、[4] 08-26、[5] 10-30、[6] 12-04、[7] 12-04、[8] 11-24、[9] 11-09、[10] 11-04、[11] 11-18、[12] 11-23、[13] 09-28、[14] 11-18、[15] 11-04、[16] 11-04、[17] 11-04、[18] 11-14、[19] 11-24、[20] 12-01、[21] 08-03、[22] 11-16、[23] 11-04、[24] 08-19（すべて 2026年）</p>
+  <p>フォルダ名・文書名・会話の例はすべて説明用の架空のものです。関連ページ：<a href="research_copilot-studio-harnesses.html">いまのCopilot Studioのハーネスはどれ？</a></p>
+</footer>
+
+</div>
+</body>
+</html>
