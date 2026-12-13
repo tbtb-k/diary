@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Copilot Studio の標準ハーネスで、SharePoint をナレッジにしたエージェントがうまく答えられるようにするコツを図解。検索のしくみ、2種類のつなぎ方、フォルダ構成、文書の書き方、ナレッジの説明文、トピックの作り方、設定、エージェント別の指示文の例、うまく答えないときの点検手順。2026年12月13日調査、Microsoft Learn（2026年12月4日更新分まで）が根拠。">
+<meta name="description" content="Copilot Studio の標準ハーネスで、SharePoint をナレッジにしたエージェントがうまく答えられるようにするコツを図解。検索のしくみ、2種類のつなぎ方、フォルダ構成、文書の書き方、ナレッジの説明文、トピックの作り方と画面での作成手順の例、設定、エージェント別の指示文の例、うまく答えないときの点検手順。2026年12月13日調査、Microsoft Learn（2026年12月4日更新分まで）が根拠。">
 <style>
   *{box-sizing:border-box}
   html{color-scheme:light dark}
@@ -356,6 +356,43 @@ figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
 .precheck .h{margin:0 0 4px;font-weight:700;color:var(--accent)}
 .precheck ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.75}
 
+/* トピックの作成手順 */
+.howto .goal{font-size:13.5px;background:var(--sunk);border-radius:10px;padding:8px 12px;margin:0 0 6px;line-height:1.75}
+.phase{font-size:12px;font-weight:700;letter-spacing:.1em;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.phase::after{content:"";flex:1;border-top:1px solid var(--line)}
+.phase.prep{color:var(--kn)}
+.phase.make{color:var(--tp)}
+.phase.test{color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0}
+.steps > li{position:relative;padding:0 0 14px 40px;counter-increment:st}
+.steps > li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:var(--tp)}
+.steps.prep > li::before{background:var(--kn)}
+.steps.test > li::before{background:var(--accent)}
+:root[data-theme="dark"] .steps > li::before{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .steps > li::before{color:#0F1318}}
+.steps > li::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;border-left:2px dotted var(--line)}
+.steps > li:last-child::after{display:none}
+.steps .do{margin:2px 0 0;font-weight:700;font-size:15px;line-height:1.55}
+.steps p{margin:3px 0 0;font-size:13.5px;line-height:1.8}
+.steps .sub{margin:4px 0 0;padding-left:1.15em;font-size:13.5px;line-height:1.75}
+.steps .sub li{margin:2px 0}
+.ui{display:inline-block;font-size:12.5px;font-weight:700;line-height:1.5;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 7px;margin:1px 1px;white-space:nowrap}
+.gt{color:var(--muted);font-weight:700;margin:0 1px}
+.say{display:block;margin:6px 0 0;padding:7px 11px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.75}
+.say small{color:var(--muted)}
+.tip{display:block;margin-top:6px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.tip::before{content:"ポイント ";font-weight:700;color:var(--tp)}
+.mini{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}
+.mini .mb{border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;line-height:1.4;text-align:center;border:1.5px solid var(--line);background:var(--surface)}
+.mini .mb small{font-weight:500;font-size:11.5px;color:var(--muted)}
+.mini .in{border-color:var(--info)}
+.mini .q{border-color:var(--warn)}
+.mini .tool{border-color:var(--tp);background:var(--tp-soft)}
+.mini .out{border-color:var(--ok);background:var(--ok-soft)}
+.mini .ai{border-color:var(--accent);background:var(--accent-soft)}
+.mini .ma{color:var(--muted);font-weight:700}
+@media (max-width:680px){.mini{flex-direction:column;align-items:stretch}.mini .ma{transform:rotate(90deg);align-self:center;line-height:1}}
+
 /* ── 表 ── */
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.65}
@@ -416,7 +453,7 @@ footer p{margin:4px 0}
 <header class="hero">
   <p class="eyebrow">RESEARCH NOTE ／ COPILOT STUDIO 標準ハーネス</p>
   <h1>SharePoint ナレッジを<br><span class="q">“うまく引かせる”</span><span class="nb">エージェントの作り方</span></h1>
-  <p class="lead">SharePoint の資料をもとに答えるエージェントを、Copilot Studio の<b>標準ハーネス</b>で作るときのコツを、Microsoft の公式ドキュメントで調べて図にまとめました。検索のしくみから、フォルダの分け方、文書の書き方、ナレッジの説明文、トピックの作り方、エージェント別の指示文の例、うまく答えないときの点検手順までを1枚にしています。</p>
+  <p class="lead">SharePoint の資料をもとに答えるエージェントを、Copilot Studio の<b>標準ハーネス</b>で作るときのコツを、Microsoft の公式ドキュメントで調べて図にまとめました。検索のしくみから、フォルダの分け方、文書の書き方、ナレッジの説明文、トピックの作り方と作成手順の例、エージェント別の指示文の例、うまく答えないときの点検手順までを1枚にしています。</p>
   <div class="meta">
     <span><b>調査日</b>2026-12-13</span>
     <span><b>対象</b>Copilot Studio 標準ハーネス（生成オーケストレーション）</span>
@@ -449,12 +486,12 @@ footer p{margin:4px 0}
     <ol>
       <li>ナレッジをうまく引っ張るには？ → <a href="#h-how">01</a>・<a href="#h-doc">04</a>・<a href="#h-desc">05</a>・<a href="#h-set">07</a>・<a href="#h-inst">08</a></li>
       <li>SharePoint のフォルダはどう分ける？ → <a href="#h-way">02</a>・<a href="#h-folder">03</a></li>
-      <li>トピックはどう作る？ → <a href="#h-topic">06</a></li>
+      <li>トピックはどう作る？ → <a href="#h-topic">06</a>（<a href="#h-topic-steps">画面での作成手順の例</a>つき）</li>
     </ol>
   </div>
   <p class="note" style="margin-bottom:4px">このページは<b>標準ハーネス</b>向けです。Microsoft Copilot ハーネスにはトピックがなく、スキルなど別の部品で組み立てるため、作り方が変わります（ハーネスのちがいは <a href="research_copilot-studio-harnesses.html">いまのCopilot Studioのハーネスはどれ？</a> を参照）。</p>
   <nav class="figtoc" aria-label="このページの図">
-    <a href="#f1">図1 答えができるまで</a><a href="#f2">図2 つなぎ方は2種類</a><a href="#f3">図3 届く範囲</a><a href="#f4">図4 フォルダ構成例</a><a href="#f5">図5 上位3件の取り合い</a><a href="#f6">図6 文書の書き方</a><a href="#f7">図7 選ばれ方</a><a href="#f8">図8 振り分け</a><a href="#f9">図9 トピックの例</a><a href="#f10">図10 設定</a><a href="#f11">図11 指示文</a><a href="#h-inst-ex">指示文の例</a><a href="#f12">図12 点検手順</a>
+    <a href="#f1">図1 答えができるまで</a><a href="#f2">図2 つなぎ方は2種類</a><a href="#f3">図3 届く範囲</a><a href="#f4">図4 フォルダ構成例</a><a href="#f5">図5 上位3件の取り合い</a><a href="#f6">図6 文書の書き方</a><a href="#f7">図7 選ばれ方</a><a href="#f8">図8 振り分け</a><a href="#f9">図9 トピックの例</a><a href="#h-topic-steps">トピックの作成手順</a><a href="#f10">図10 設定</a><a href="#f11">図11 指示文</a><a href="#h-inst-ex">指示文の例</a><a href="#f12">図12 点検手順</a>
   </nav>
 </section>
 
@@ -756,12 +793,127 @@ footer p{margin:4px 0}
         </ul></div>
       <div class="nd cnd"><span class="ty">条件</span><b>保存した答えが空か？</b></div>
       <div class="br">
-        <div class="nd msg"><span class="ty">空のとき → メッセージ</span>「規程の中に見つかりませんでした。経理の問い合わせ窓口へどうぞ」と案内</div>
-        <div class="nd outp"><span class="ty">答えがあるとき → 出力</span><b>answered</b> ＝ true（回答済み）を返して終わる</div>
+        <div class="nd msg"><span class="ty">空のとき → メッセージ</span>「規程の中に見つかりませんでした。経理の問い合わせ窓口へどうぞ」と案内し、<b>answered</b> ＝ true</div>
+        <div class="nd outp"><span class="ty">答えがあるとき → 出力</span><b>answered</b> ＝ true（回答済み）にして終わる</div>
       </div>
     </div>
-    <figcaption>架空の例です。生成回答ノードは、ノードの詳細設定で答えを変数に保存できます<span class="cite"><a href="#s12">[12]</a></span>。「メッセージを送信」を外して自分で答えを組み立てる場合、Teams では出典リンクを自分で表示させる必要があります<span class="cite"><a href="#s7">[7]</a><a href="#s12">[12]</a></span>。</figcaption>
+    <figcaption>架空の例です。生成回答ノードは、ノードの詳細設定で答えを変数に保存できます<span class="cite"><a href="#s12">[12]</a></span>。「メッセージを送信」を外して自分で答えを組み立てる場合、Teams では出典リンクを自分で表示させる必要があります<span class="cite"><a href="#s7">[7]</a><a href="#s12">[12]</a></span>。画面での作り方は、すぐ下の「手順例1」にあります。</figcaption>
   </figure>
+
+  <h3 id="h-topic-steps">作成手順の例：画面でどう作るか</h3>
+  <p>図9のトピックを、Copilot Studio の画面で一から作る手順です。あわせて、指示文の例B から呼ばれる「問い合わせ受付」のような<b>手続き型</b>のトピックの作り方も載せました。</p>
+  <p class="note"><b>画面の名前について：</b>ボタン名は Microsoft Learn 日本語版の表記に合わせています（<span class="ui">トピックの追加</span>のように表示）。実際の画面では表記や位置が少しちがうことがあります。名前・文面はすべて架空の例です。</p>
+
+  <figure id="fs1" class="howto">
+    <p class="ftitle"><span class="fn">手順例1</span>図9の「経費・出張の質問」トピックを作る（範囲を絞る型）</p>
+    <p class="goal"><b>できあがり：</b>経費の質問には「経費・出張のルール」のナレッジだけで答え、見つからなければ経理の窓口を案内する。どちらの場合も「回答済み」を AI に知らせて、同じ答えが2回出ないようにする。</p>
+
+    <p class="phase prep">準備する</p>
+    <ol class="steps prep" style="counter-reset:st 0">
+      <li><p class="do">ナレッジを登録しておく</p>
+        <p><span class="ui">ナレッジ</span><span class="gt">＞</span><span class="ui">ナレッジの追加</span><span class="gt">＞</span><span class="ui">SharePoint</span> で「02_経費・出張」フォルダの URL を登録します。名前は「経費・出張のルール」、説明は05の書き方で「何に使い、何に使わないか」まで書きます<span class="cite"><a href="#s1">[1]</a></span>。</p></li>
+    </ol>
+
+    <p class="phase make">作る</p>
+    <ol class="steps make" style="counter-reset:st 1">
+      <li><p class="do">空のトピックを作り、名前をつける</p>
+        <p><span class="ui">トピック</span><span class="gt">＞</span><span class="ui">トピックの追加</span><span class="gt">＞</span><span class="ui">空白から</span>。トリガーだけが置かれた画面になります。上のバーで名前を「経費・出張の質問」にします。名前にピリオド（.）は使いません（あとで書き出せなくなるため）<span class="cite"><a href="#s25">[25]</a></span>。</p></li>
+      <li><p class="do">トリガーに「いつ使うか」を書く</p>
+        <p>トリガーが<span class="ui">エージェントが選択する</span>になっていることを確かめ、説明欄に次のように書きます<span class="cite"><a href="#s14">[14]</a></span>。</p>
+        <span class="say">経費精算・交通費・宿泊費・日当・領収書のルールについての質問に答える。給与や勤怠の質問には使わない。<br>answered が true なら、利用者はすでに答えを受け取っているので、もう一度答えない。</span>
+        <span class="tip">1行目は「いつ使うか」、2行目は「終わったあとどうするか」。この2段で書くのが公式の型です<span class="cite"><a href="#s17">[17]</a></span>。<span class="ui">詳細</span>パネルにも説明欄がありますが、そちらは作る人どうしのメモ用で、AI が選ぶときに読むのはトリガーの説明です<span class="cite"><a href="#s14">[14]</a><a href="#s25">[25]</a></span>。</span></li>
+      <li><p class="do">「回答済み」の出力を作る</p>
+        <p><span class="ui">詳細</span><span class="gt">＞</span><span class="ui">出力</span><span class="gt">＞</span><span class="ui">新しい変数の作成</span>。名前は <b>answered</b>、型は「はい／いいえ」（ブール型）、説明は「このトピックの中で利用者が返事を受け取ったら true」にします<span class="cite"><a href="#s24">[24]</a><a href="#s17">[17]</a></span>。</p></li>
+      <li><p class="do">生成回答ノードを置く</p>
+        <p>トリガーの下の<span class="ui">＋</span>（ノードの追加）<span class="gt">＞</span><span class="ui">詳細設定</span><span class="gt">＞</span><span class="ui">生成回答</span>。入力には、利用者の発言（システム変数 Activity.Text）を選びます<span class="cite"><a href="#s12">[12]</a></span>。</p></li>
+      <li><p class="do">探す範囲を「経費・出張のルール」だけにする</p>
+        <p>ノードの<span class="ui">データソース</span>の<span class="ui">編集</span>を開き、<span class="ui">選択したソースのみを検索</span>をオンにして「経費・出張のルール」だけにチェックを入れます。Web 検索と「AI が独自の一般的な知識を使う」はオフにします<span class="cite"><a href="#s12">[12]</a><a href="#s13">[13]</a><a href="#s1">[1]</a></span>。</p></li>
+      <li><p class="do">答えを変数にも残す</p>
+        <p>ノードの<span class="ui">…</span><span class="gt">＞</span><span class="ui">プロパティ</span><span class="gt">＞</span><span class="ui">詳細設定</span>で、答えを保存する変数（例：<b>経費の答え</b>）を作ります<span class="cite"><a href="#s12">[12]</a></span>。<span class="ui">メッセージを送信</span>はオンのままにします。オンのままなら、Teams でも出典リンクが自動で付きます<span class="cite"><a href="#s7">[7]</a></span>。</p></li>
+      <li><p class="do">見つからなかったときの分かれ道を作る</p>
+        <p>生成回答ノードの下の<span class="ui">＋</span><span class="gt">＞</span><span class="ui">条件の追加</span>。条件は「経費の答え」が<span class="ui">空白である</span>にします<span class="cite"><a href="#s26">[26]</a></span>。</p>
+        <ul class="sub">
+          <li><b>条件の側（空のとき）</b>：<span class="ui">メッセージを送信</span>ノードで「規程の中に見つかりませんでした。経理の問い合わせ窓口へどうぞ」と案内</li>
+          <li><b>両方の側</b>：<span class="ui">変数の管理</span><span class="gt">＞</span><span class="ui">変数値の設定</span>で、answered を true にする<span class="cite"><a href="#s27">[27]</a></span></li>
+        </ul>
+        <span class="tip">「見つかりませんでした」も利用者への返事なので、どちらの側でも answered を true にして、AI が別の資料で答え直さないようにします（このページのおすすめ）。</span></li>
+      <li><p class="do">保存する</p>
+        <p>右上の<span class="ui">保存</span>を押します<span class="cite"><a href="#s25">[25]</a></span>。</p></li>
+    </ol>
+
+    <p class="phase test">確かめる</p>
+    <ol class="steps test" style="counter-reset:st 9">
+      <li><p class="do">指示文に「回答済み」を確かめる一文を足す</p>
+        <p>エージェントの概要ページの指示文に、次の一文を足します。</p>
+        <span class="say">トピックを呼んだあとは、answered という出力を確かめる。true なら、利用者はすでに答えを受け取っているので、同じ内容をくり返さず、残りの用件だけに答える。</span>
+        <span class="tip">公式の見本（英語）を短く日本語にしたものです。出力だけでは足りず、新しいモデルにはこの一文も必要とされています<span class="cite"><a href="#s17">[17]</a><a href="#s31">[31]</a></span>。08 の例A に足して使えます。</span></li>
+      <li><p class="do">テストパネルで試す</p>
+        <p><span class="ui">テスト</span>で「交通費の申請期限は？」と聞きます。<span class="ui">アクティビティ マップ</span>で、このトピックが選ばれたかを確かめます。返事をクリックすると、その返事を出したノードに飛べます<span class="cite"><a href="#s29">[29]</a></span>。</p>
+        <span class="tip">「有給は何日？」のように、<b>選ばれては困る質問</b>も試します。同じ答えが2回出ないかも見ます。</span></li>
+      <li><p class="do">直して公開する</p>
+        <p>選ばれないときはトリガーの説明（05）を、答えがずれるときはナレッジと文書（03・04）を直します。すでに公開しているエージェントなら、<span class="ui">公開</span>で反映します。</p></li>
+    </ol>
+  </figure>
+
+  <figure id="fs2" class="howto">
+    <p class="ftitle"><span class="fn">手順例2</span>「問い合わせ受付」トピックを作る（手続き型：入力 → フロー → 出力）</p>
+    <p class="goal"><b>できあがり：</b>指示文の例B から呼ばれ、困りごとを担当者に引き継いで受付番号を返す。トピックは自分では返事をせず、結果を AI に渡す<b>「小さなエージェント」型</b>にする<span class="cite"><a href="#s17">[17]</a></span>。</p>
+    <div class="mini">
+      <span class="mb in">入力<br><small>困っている内容・使っている機器</small></span><span class="ma">→</span>
+      <span class="mb q">質問<br><small>連絡方法（メール／Teams）</small></span><span class="ma">→</span>
+      <span class="mb tool">フロー<br><small>受付を登録</small></span><span class="ma">→</span>
+      <span class="mb out">出力<br><small>受付番号・連絡方法</small></span><span class="ma">→</span>
+      <span class="mb ai">AI が<br><small>利用者に伝える</small></span>
+    </div>
+
+    <p class="phase prep">準備する</p>
+    <ol class="steps prep" style="counter-reset:st 0">
+      <li><p class="do">受付を登録するフローを用意する</p>
+        <p>困りごと・機器・連絡方法を受け取り、受付番号を返すフロー（エージェントフローや Power Automate のフロー）を作っておきます。フローの作り方はこのページでは省略します。</p></li>
+    </ol>
+
+    <p class="phase make">作る</p>
+    <ol class="steps make" style="counter-reset:st 1">
+      <li><p class="do">空のトピックを作る</p>
+        <p><span class="ui">トピックの追加</span><span class="gt">＞</span><span class="ui">空白から</span>。名前は「問い合わせ受付」<span class="cite"><a href="#s25">[25]</a></span>。</p></li>
+      <li><p class="do">トリガーの説明を書く</p>
+        <span class="say">IT の困りごとを担当者に引き継ぐときに使う。手順書で解決しなかったとき、または利用者が担当者との連絡を希望したときに使う。<br>このトピックが返した受付番号と連絡方法を、利用者に伝える。</span>
+        <span class="tip">2行目が「終わったあとどうするか」。トピックの中で返事を出さないかわりに、伝える役を AI にまかせています<span class="cite"><a href="#s17">[17]</a></span>。</span></li>
+      <li><p class="do">入力を2つ作る</p>
+        <p><span class="ui">詳細</span><span class="gt">＞</span><span class="ui">入力</span><span class="gt">＞</span><span class="ui">新しい変数の作成</span>で、次の2つを作ります<span class="cite"><a href="#s24">[24]</a></span>。</p>
+        <ul class="sub">
+          <li><b>困っている内容</b>：説明「利用者の困りごとを1〜2文にまとめたもの。会話から読み取る」</li>
+          <li><b>使っている機器</b>：説明「パソコン・スマートフォンなど、困っている機器の種類」</li>
+        </ul>
+        <p>埋め方は既定の<span class="ui">最適なオプションで動的に入力</span>のまま。会話から読み取れなければ、AI が質問を作って聞いてくれます<span class="cite"><a href="#s24">[24]</a></span>。</p>
+        <span class="tip">入力の名前は、AI が聞き返すときの質問のもとになります。「何の値か」がわかる名前にします<span class="cite"><a href="#s17">[17]</a></span>。</span></li>
+      <li><p class="do">出力を2つ作る</p>
+        <p><span class="ui">出力</span>タブで「受付番号」（説明「登録された問い合わせの受付番号」）と「連絡方法」（説明「利用者が選んだ連絡方法」）を作ります<span class="cite"><a href="#s24">[24]</a></span>。</p></li>
+      <li><p class="do">選択肢は質問ノードで聞く</p>
+        <p><span class="ui">＋</span><span class="gt">＞</span><span class="ui">質問する</span>で「担当者からの連絡は、メールと Teams のどちらがよいですか？」と入れます。<span class="ui">識別</span>で<span class="ui">複数選択オプション</span>を選んで「メール」「Teams」を入れ、保存先には手順5で作った出力の「連絡方法」を選びます<span class="cite"><a href="#s28">[28]</a></span>。</p>
+        <span class="tip">「メールか Teams か」のように決まった選択肢から選ばせるもの（独自のエンティティ）は、いまはトピックの入力に使えないため、質問ノードで聞きます<span class="cite"><a href="#s9">[9]</a></span>。</span></li>
+      <li><p class="do">フローを呼ぶ</p>
+        <p><span class="ui">＋</span>からツールを追加し、手順1のフローを選びます。フローの入力に「困っている内容」「使っている機器」「連絡方法」を渡します<span class="cite"><a href="#s25">[25]</a></span>。</p></li>
+      <li><p class="do">結果を出力に入れる</p>
+        <p><span class="ui">変数の管理</span><span class="gt">＞</span><span class="ui">変数値の設定</span>で、出力の「受付番号」に、フローが返した番号を入れます<span class="cite"><a href="#s27">[27]</a></span>。</p>
+        <span class="tip">返事のメッセージノードは置きません。受付番号の伝え方は AI にまかせます（手順3の説明の2行目がその指示です）<span class="cite"><a href="#s17">[17]</a><a href="#s24">[24]</a></span>。</span></li>
+      <li><p class="do">保存する</p>
+        <p><span class="ui">保存</span>を押します<span class="cite"><a href="#s25">[25]</a></span>。</p></li>
+    </ol>
+
+    <p class="phase test">確かめる</p>
+    <ol class="steps test" style="counter-reset:st 9">
+      <li><p class="do">流れどおりに試す</p>
+        <p><span class="ui">テスト</span>で「プリンターから印刷できない」→ 手順の案内 →「担当者につないで」と進めます。このトピックが呼ばれるか、足りない入力を AI が聞いてくれるか、受付番号が<b>1回だけ</b>伝えられるかを見ます。変数の値もテストパネルで確かめられます<span class="cite"><a href="#s29">[29]</a></span>。</p>
+        <span class="tip">フローが失敗して受付番号が空のときの案内も、条件ノードで足しておくと安心です。</span></li>
+    </ol>
+  </figure>
+
+  <div class="note">
+    <p style="margin:0 0 4px"><b>近道：Copilot に下書きを作ってもらう</b></p>
+    <p style="margin:0"><span class="ui">トピックの追加</span><span class="gt">＞</span><span class="ui">Copilot で説明から追加</span>で、名前と「どんなトピックか」を書くと、AI がノードを組んだ下書きを作ってくれます<span class="cite"><a href="#s30">[30]</a></span>。ただし公式は<b>英語で説明する</b>ことを前提にしていて、使える言語や使用量に上限があります<span class="cite"><a href="#s30">[30]</a></span>。下書きはトリガーフレーズつきで作られるので、トリガーの種類と説明、生成回答のデータソースは、手順例1のとおりに自分で確かめ直します（このページのおすすめ）。</p>
+    <span class="say">例：Answer questions about expense and business-trip rules using only the "Expense and travel rules" knowledge source. If no answer is found, tell the user to contact the accounting help desk.<br><small>（経費・出張のルールの質問に、そのナレッジだけで答え、見つからなければ経理の窓口を案内する）</small></span>
+  </div>
 </section>
 
 <!-- ───────── 07 設定 ───────── -->
@@ -1071,12 +1223,40 @@ footer p{margin:4px 0}
       <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-07-06 ／ 最終更新 2026-08-19</span></div>
       <p class="src-sum">トピックの入力は、生成オーケストレーションなら会話から自動で埋め、足りなければ AI が質問を作って聞く。結果は出力として返し、AI が文脈に合わせて答えを作れる。</p>
       <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-managing-topic-inputs-outputs</p></li>
+    <li id="s25"><div class="src-top"><span class="src-n">[25]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics">Create and edit topics（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-17 ／ 最終更新 2026-11-18</span></div>
+      <p class="src-sum">「トピックの追加」→「空白から」で作り、トリガーを設定し、「詳細」で名前と説明（作る人向けのメモ）を入れて保存する手順。トピック名にピリオドは使わない。ノードの種類（メッセージ・質問・条件・変数の管理・ツール・詳細設定）。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-create-edit-topics</p></li>
+    <li id="s26"><div class="src-top"><span class="src-n">[26]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-using-conditions">Add conditions to topics（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2024-10-11 ／ 最終更新 2026-06-17</span></div>
+      <p class="src-sum">「条件の追加」で分岐を作る手順。条件の側と「その他すべての条件」の側に分かれる。「空白である／空白でない」は比べる値がいらない。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-using-conditions</p></li>
+    <li id="s27"><div class="src-top"><span class="src-n">[27]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-variables">Work with variables（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-10 ／ 最終更新 2026-11-10</span></div>
+      <p class="src-sum">「変数の管理」→「変数値の設定」ノードで、変数に値を入れる手順。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-variables</p></li>
+    <li id="s28"><div class="src-top"><span class="src-n">[28]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-ask-a-question">Ask a question（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-06 ／ 最終更新 2026-11-07</span></div>
+      <p class="src-sum">質問ノードの追加、「識別」で答えの種類（複数選択オプションなど）を選ぶ、答えを保存する変数を選ぶ・作る手順。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-ask-a-question</p></li>
+    <li id="s29"><div class="src-top"><span class="src-n">[29]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-test-bot">Test your agent（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-19 ／ 最終更新 2026-11-19</span></div>
+      <p class="src-sum">テストパネルの使い方。生成オーケストレーションではアクティビティ マップで AI の計画を追える。返事をクリックすると元のノードに移動、トピック間の追跡、変数の値の確認。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-test-bot</p></li>
+    <li id="s30"><div class="src-top"><span class="src-n">[30]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-authoring">Create and edit topics with Copilot（Microsoft Learn）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-07-02 ／ 最終更新 2026-08-03</span></div>
+      <p class="src-sum">「トピックの追加」→「Copilot で説明から追加」で、説明からトピックの下書きを作る。説明は平易な英語で書く前提で、対応言語・使用量に制限あり。作られたトピックにはトリガーフレーズとノードが入る。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-authoring</p></li>
+    <li id="s31"><div class="src-top"><span class="src-n">[31]</span><a class="src-t" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/generative-orchestration-duplicate-messages">Design best practices to avoid duplicate messages（Microsoft Learn ガイダンス）</a></div>
+      <div class="src-meta"><span class="tag off">公式</span><span>ms.date 2026-11-04 ／ 最終更新 2026-11-04</span></div>
+      <p class="src-sum">生成回答ノードは答えを画面に出すか変数に保存できるが、それだけでは AI 側に結果が伝わらない。トピックの出力（回答済み・表示した値）で知らせ、指示文に「answered を確かめる」一文を入れる見本。</p>
+      <p class="src-url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/generative-orchestration-duplicate-messages</p></li>
   </ol>
 </section>
 
 <footer>
   <p><b>調査日</b>：2026-12-13 ／ 対象：Microsoft Copilot Studio（標準ハーネス）</p>
-  <p><b>出典の日付</b>（最終更新）：[1] 10-05、[2] 10-28、[3] 08-06、[4] 08-26、[5] 10-30、[6] 12-04、[7] 12-04、[8] 11-24、[9] 11-09、[10] 11-04、[11] 11-18、[12] 11-23、[13] 09-28、[14] 11-18、[15] 11-04、[16] 11-04、[17] 11-04、[18] 11-14、[19] 11-24、[20] 12-01、[21] 08-03、[22] 11-16、[23] 11-04、[24] 08-19（すべて 2026年）</p>
+  <p><b>出典の日付</b>（最終更新）：[1] 10-05、[2] 10-28、[3] 08-06、[4] 08-26、[5] 10-30、[6] 12-04、[7] 12-04、[8] 11-24、[9] 11-09、[10] 11-04、[11] 11-18、[12] 11-23、[13] 09-28、[14] 11-18、[15] 11-04、[16] 11-04、[17] 11-04、[18] 11-14、[19] 11-24、[20] 12-01、[21] 08-03、[22] 11-16、[23] 11-04、[24] 08-19、[25] 11-18、[26] 06-17、[27] 11-10、[28] 11-07、[29] 11-19、[30] 08-03、[31] 11-04（すべて 2026年）</p>
   <p>フォルダ名・文書名・会話の例はすべて説明用の架空のものです。関連ページ：<a href="research_copilot-studio-harnesses.html">いまのCopilot Studioのハーネスはどれ？</a></p>
 </footer>
 
