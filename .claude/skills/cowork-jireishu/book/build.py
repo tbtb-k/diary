@@ -10,13 +10,14 @@
   style.css      … 見た目
   app.js         … 画面での動き（絞り込み・コピー）
   icons.svg      … アイコン
+  illust.py      … 事例の場面のイメージ図と、表紙の絵（SVG をうめこむ）
 できあがり:
   pages/books/jirei_copilot-cowork-katsuyou-jireishu.html（PDF は pdf.js で作る）
   pages/ の直下ではなく books/ に置くのは、サイトのトップページの一覧に出さないため（トップページは pages/ の直下だけを並べる）
 
 文章の中で使える書き方: **太字**、[[黄色のマーカー]]
 ページの中で使える置きかえ: {{VERSION}} {{EDITION}} {{EDITION_EN}} {{ASOF}} {{UPDATED}}
-  {{P:ページのid}}（そのページの番号） {{ICON:名前}}（アイコン） {{TOTAL}}
+  {{P:ページのid}}（そのページの番号） {{ICON:名前}}（アイコン） {{TOTAL}} {{COVER_ILLUST}}（表紙の絵）
 """
 import html
 import json
@@ -25,6 +26,9 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True  # __pycache__ を作らない（リポジトリに入れないため）
+import illust  # noqa: E402
 ROOT = HERE.parents[3]
 C = json.loads((HERE / "content.json").read_text(encoding="utf-8"))
 META = C["meta"]
@@ -95,7 +99,7 @@ def render_case(c):
       <p class="c-lead">{md(c['lead'])}</p>
     </div>
   </div>
-  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>{md(c['scene'])}</p></div>
+  <div class="c-scene"><div class="sx"><span class="q">こんな場面、ありませんか</span><p>{md(c['scene'])}</p></div>{illust.scene_svg(c['no'])}</div>
   <div class="c-compare">
     <div class="cmp chat">
       <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>{len(ch['you'])}<small>つ</small></b></span></div>
@@ -241,6 +245,7 @@ def main():
     sheets = [t for _, t in front] + [render_case(c) for c in CASES] + [t for _, t in back]
     body = "\n".join(sheets)
     body = body.replace("{{POWERS_COVER}}", render_powers_cover())
+    body = body.replace("{{COVER_ILLUST}}", illust.cover_svg())
     body = body.replace("{{POWERS}}", render_powers(pages))
     body = body.replace("{{TOC}}", render_toc(pages))
     body = body.replace("{{HAYAMI}}", render_hayami(pages))
