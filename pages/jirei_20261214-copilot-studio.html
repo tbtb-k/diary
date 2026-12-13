@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Studio の活用事例（Arcadis）。2026年12月14日作成。公開情報（Microsoft Customer Stories）をもとにまとめています。">
+<title>200以上の拠点の点検データを読み解く時間を、4割減らしました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Studio</span>2026年12月14日／建設コンサルタント（Arcadis）・現場の点検データの分析</p>
+
+  <h1>200以上の拠点の点検データを読み解く時間を、4割減らしました</h1>
+
+  <div class="lead">
+    <p>オランダを拠点とする設計・エンジニアリング会社 Arcadis は、大手製造業のお客様の200以上の拠点について、監査や点検の記録を読み解き、リスクの芽を見つける仕事を担っていましたが、この分析に手間がかかっていました。</p>
+    <p>そこで、まず点検のやり方をそろえたうえで、Copilot Studio で「取りまとめ役」と「専門のエージェント」が分担して答えるしくみを作りました。</p>
+    <p>Arcadis によると、チームが現場の記録の分析にかける時間は40%減り、やり方をそろえたことで、お客様のコンプライアンス（法令順守）対応の費用も25%減りました。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>拠点がいくつもあると、点検や監査の記録が拠点ごとにばらばらの形で集まってきます。「最近、似たような指摘が増えている拠点はどこか」を知りたくても、記録を1つずつ開いて読み比べるしかなく、気づいたときには問題が大きくなっている。そんな経験はないでしょうか。</p>
+  <p>Arcadis は約34,000人、30か国以上で働く設計・エンジニアリング・コンサルティングの会社です。出典によると、大手製造業のお客様は、200以上の拠点で、監査・点検・試験・保守のやり方をそろえたいと考えていました。Arcadis のチームにとっては、現場から集まる記録（エビデンス）を分析し、新しく生まれつつあるリスクを見つける作業に時間がかかっていました。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>使ったのは Copilot Studio（専用の AI アシスタント＝エージェントを、画面の操作で作れるマイクロソフトのツール）です。Arcadis は、いきなり AI を入れるのではなく、まずお客様の点検のやり方をそろえ、次にデータの土台を整え、最後にエージェントを加える、という順番で進めました。この取り組みを「Assurance AI」と呼んでいます。</p>
+  <p>データの置き場所には Dataverse（Power Platform の中にある、整理されたデータを安全に保管するデータベース）を使い、データをきれいにして1か所に集めました。そのうえで、質問を受けて振り分ける「Client Risk &amp; Advisory エージェント」（取りまとめ役）が、それぞれ特定のデータを受け持つ専門のエージェント（子エージェント）に質問を回すしくみにしました。専門のエージェントは、Dataverse の MCP サーバー（AI がデータベースを読みに行くための決まった接続口）を通じてデータを取り出します。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="Assurance AI が質問に答える流れ">
+      <li><div class="box">担当者が<br>質問する</div></li>
+      <li><div class="box">取りまとめ役が<br>振り分ける</div></li>
+      <li><div class="box">専門のエージェントが<br>データを調べる</div></li>
+      <li><div class="box">担当者が<br>リスクを判断</div></li>
+    </ol>
+    <figcaption>Assurance AI で点検データを分析する流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>お客様の200以上の拠点で、監査・点検・試験・保守のやり方をそろえます。</li>
+    <li>拠点から集まる記録を Dataverse に集め、データをきれいにして、権限を管理できる形で保管します。</li>
+    <li>データの種類ごとに専門のエージェントを作り、取りまとめ役のエージェントが質問の中身に合わせて振り分けるようにします。</li>
+    <li>担当者は、エージェントの答えをもとに、どの拠点でリスクが生まれつつあるかを確かめ、対応を考えます。</li>
+  </ol>
+  <p class="src-note">※ 手順4は、出典にある「記録を分析し、新しいリスクを見つける」という説明をもとに、Copilot Studio の一般的な使い方で補っています。Arcadis が実際に使った設定や、専門のエージェントの数は公開されていません。</p>
+  <p>Arcadis は社内向けにも Copilot Studio のエージェントを使っています。たとえば「Reimagining Arcadis Q&amp;A エージェント」は、社員が会社の変革プログラムについて、プログラムが認めた答えを Teams やブラウザーで探せるものです。社内のチームが知識を最新に保ち、利用者の感想も見直しています。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>拠点ごとのやり方がそろっておらず、現場から集まる記録を読み解いてリスクを見つけるのに時間がかかっていました。</p></div>
+    <div class="after"><h3>いま</h3><p>やり方をそろえて記録を1か所に集め、エージェントが記録の分析を手伝います。分析にかける時間が減り、リスクの確認に手を回しやすくなりました。</p></div>
+  </div>
+  <p>数字は、出典の顧客事例で Arcadis の取り組みとして紹介されたものです。点検のやり方をそろえたことで、お客様のコンプライアンス対応の費用が25%減りました。さらに Assurance AI によって、Arcadis のチームが現場の記録の分析にかける時間が40%減りました。どのように測ったかは公表されていません。社内全体では、Copilot Studio で1,000を超えるエージェント、Agent Builder で10,000を超えるエージェントが作られています。</p>
+  <p>次の段階として、拠点のデータ、監査の結果、是正・予防の対応、事故の記録などをつなげて、どこで手を打つべきかを見える化する「Facility Intelligence」を開発中です。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>いきなりエージェントを作らず、まず「同じ種類の記録が、同じ形で集まっているか」を確かめます。形がばらばらなら、記入の項目をそろえるところから始めます。</li>
+    <li>記録を1か所（たとえば SharePoint の1つのリストや、Dataverse の表）に集め、見てよい人を決めます。</li>
+    <li>「先月、指摘が多かった拠点は？」のような質問を3つほど決めて、1つのエージェントで試します。データの種類が増えて答えが不安定になったら、専門のエージェントに分けることを検討します。</li>
+  </ol>
+  <p>準備するもの：Copilot Studio が使える環境と、分析に使ってよい記録のデータです。Dataverse や MCP サーバーの利用には、ライセンスや管理者の設定が必要で、会社によって使える範囲が変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>データの土台が整っていないと、AI の答えは信頼されません</strong>
+    <p>出典では、プロセスをそろえ、信頼できるデータの土台を作ってからエージェントを加える順番が大切だとしています。Arcadis の資産戦略・変革を担当するグローバルディレクターは、Dataverse の土台があったことで、AI を「考え方」から「信頼できる気づき」に変えられたと話しています（意訳）。また、Managed Environments（Power Platform の環境に同じルールをかける管理のしくみ）と Copilot Agent Kit（エージェントの設計・テスト・運用を記録し、管理するための道具）で、各エージェントがどう作られ、試され、動いているかをたどれるようにしています。GDPR（EU の個人データ保護のルール）や EU AI 法への対応にも、この記録を使っています。</p>
+  </div>
+  <p>社内で真似するときは、お客様の情報や点検の結果など機密性の高いデータを、誰が読めるのかを先に決めてください。AI はもっともらしい間違い（ハルシネーション）を答えることがあります。リスクの判断は、エージェントの答えをきっかけにして、最終的には担当者が記録の元データで確かめるようにしましょう。Arcadis でも、開発中の別のエージェントでは、提案された対応を人が承認・修正・却下してから保存する形にしています。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、「AI を入れる前に、やり方とデータをそろえた」ことです。やり方をそろえただけでも費用が減り、その土台の上でエージェントが力を発揮しました。この順番は、点検に限らず、日報、問い合わせの記録、品質の報告など、数が多くて読み比べが大変な記録すべてに使えます。</p>
+  <p>自分の職場に置き換えると、拠点や担当者ごとに形がばらばらな報告書が、最初の候補になりそうです。まずは記入の項目をそろえて1か所に集め、「どこで何が増えているか」をエージェントに聞いてみるところから始めてください。</p>
+
+  <footer>
+    <p>出典：Microsoft Customer Stories「Arcadis scales client delivery with Microsoft Copilot Studio and Power Platform」（ページ表示日 2026年11月19日）<br>
+    <a href="https://www.microsoft.com/en/customers/story/27724-arcadis-microsoft-power-platform">https://www.microsoft.com/en/customers/story/27724-arcadis-microsoft-power-platform</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月14日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>
