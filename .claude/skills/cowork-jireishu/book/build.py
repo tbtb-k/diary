@@ -11,7 +11,8 @@
   app.js         … 画面での動き（絞り込み・コピー）
   icons.svg      … アイコン
 できあがり:
-  pages/jirei_copilot-cowork-katsuyou-jireishu.html（PDF は pdf.js で作る）
+  pages/books/jirei_copilot-cowork-katsuyou-jireishu.html（PDF は pdf.js で作る）
+  pages/ の直下ではなく books/ に置くのは、サイトのトップページの一覧に出さないため（トップページは pages/ の直下だけを並べる）
 
 文章の中で使える書き方: **太字**、[[黄色のマーカー]]
 ページの中で使える置きかえ: {{VERSION}} {{EDITION}} {{EDITION_EN}} {{ASOF}} {{UPDATED}}
@@ -309,7 +310,8 @@ def main():
 </body>
 </html>
 """
-    dest = ROOT / "pages" / META["html"]
+    dest = ROOT / "pages" / META.get("dir", "") / META["html"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(out, encoding="utf-8")
     print(f"OK: {dest.relative_to(ROOT)}（{total} ページ・事例 {len(CASES)} 件・v{META['version']}）")
 

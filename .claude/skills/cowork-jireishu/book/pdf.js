@@ -2,7 +2,7 @@
 /* Copilot Cowork 活用事例集の PDF を作る（A4・背景つき）。
    使い方（リポジトリの直下で、build.py のあとに）:
      node .claude/skills/cowork-jireishu/book/pdf.js
-   pages/ に HTML と同じ名前の .pdf ができる。ページ数が HTML のページ数と同じかも確かめる。 */
+   pages/books/ に HTML と同じ名前の .pdf ができる。ページ数が HTML のページ数と同じかも確かめる。 */
 const { chromium } = require("playwright");
 const fs = require("fs");
 const os = require("os");
@@ -44,8 +44,8 @@ function getPrintFonts() {
 
 const ROOT = path.resolve(__dirname, "../../../..");
 const content = JSON.parse(fs.readFileSync(path.join(__dirname, "content.json"), "utf8"));
-const HTML = path.join(ROOT, "pages", content.meta.html);
-const PDF = path.join(ROOT, "pages", content.meta.pdf);
+const HTML = path.join(ROOT, "pages", content.meta.dir || "", content.meta.html);
+const PDF = path.join(ROOT, "pages", content.meta.dir || "", content.meta.pdf);
 
 (async () => {
   const browser = await chromium.launch();
