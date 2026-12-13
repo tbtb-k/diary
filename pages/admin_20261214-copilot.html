@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="2026/12/07〜12/14 の Copilot 関連のメッセージセンター投稿24件（新規21・更新3）と、前号からの持ち越し24件を、管理者の対応要否と、オンにしたときの影響で整理した週次ダイジェスト（2026/12/14号・No.04）">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>Copilot 管理ダイジェスト 2026/12/14号</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 一列の業務ブリーフ。上に件数の比率バー、続いて「今週やること」、あとは放置したときの影響が大きい順に並べる */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --fg: #18212c;
+  --muted: #586473;
+  --line: #d9dfe6;
+  --accent: #0e6a6a;
+  --red: #b8322a;   --red-bg: #fbeceb;
+  --amber: #9a6410; --amber-bg: #fbf2e2;
+  --blue: #2a64a8;  --blue-bg: #e8f0fa;
+  --green: #2d7a50; --green-bg: #e7f4ec;
+  --grey: #6b7684;  --grey-bg: #eceff3;
+  --font-display: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #19212a; --fg: #e6ebf0; --muted: #9aa6b4; --line: #2c3743;
+    --accent: #5cc4c0;
+    --red: #f08a80;   --red-bg: #3a1f1d;
+    --amber: #e6b25c; --amber-bg: #372a14;
+    --blue: #86b6ee;  --blue-bg: #1b2b40;
+    --green: #7fcf9f; --green-bg: #18301f;
+    --grey: #a3adb9;  --grey-bg: #252e38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #19212a; --fg: #e6ebf0; --muted: #9aa6b4; --line: #2c3743;
+  --accent: #5cc4c0;
+  --red: #f08a80;   --red-bg: #3a1f1d;
+  --amber: #e6b25c; --amber-bg: #372a14;
+  --blue: #86b6ee;  --blue-bg: #1b2b40;
+  --green: #7fcf9f; --green-bg: #18301f;
+  --grey: #a3adb9;  --grey-bg: #252e38;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- header ---------- */
+.top {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2.25rem);
+  padding-bottom: 2rem;
+}
+.top .wrap { display: grid; gap: 0.9rem; }
+.eyebrow {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  font-size: 0.78rem; letter-spacing: 0.08em; color: var(--muted); font-weight: 500;
+}
+.eyebrow .draft {
+  border: 1px solid var(--accent); color: var(--accent);
+  padding: 0 0.5em; border-radius: 3px; letter-spacing: 0.04em;
+}
+h1 {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(1.75rem, 5vw, 2.4rem); line-height: 1.25; margin: 0;
+  text-wrap: balance;
+}
+.period { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.period strong { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.mix { display: grid; gap: 0.6rem; margin-top: 0.4rem; }
+.mix-bar {
+  display: flex; height: 14px; border-radius: 3px; overflow: hidden;
+  background: var(--line);
+}
+.mix-bar span { display: block; height: 100%; }
+.mix-legend {
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding: 0; list-style: none;
+  font-size: 0.85rem;
+}
+.mix-legend li { display: flex; align-items: center; gap: 0.4rem; }
+.mix-legend b { font-variant-numeric: tabular-nums; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.sw-red { background: var(--red); } .sw-amber { background: var(--amber); }
+.sw-blue { background: var(--blue); } .sw-green { background: var(--green); }
+.sw-grey { background: var(--grey); }
+
+/* ---------- sections ---------- */
+main { display: grid; gap: 2.75rem; padding-block: 2.25rem 3.5rem; }
+section { display: grid; gap: 1rem; }
+.sec-head { display: grid; gap: 0.3rem; }
+.sec-head h2 {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; margin: 0;
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; text-wrap: balance;
+}
+.sec-head p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+
+.level {
+  font-family: var(--font-body); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
+  padding: 0.1em 0.6em; border-radius: 3px; white-space: nowrap;
+}
+.lv-red { color: var(--red); background: var(--red-bg); }
+.lv-amber { color: var(--amber); background: var(--amber-bg); }
+.lv-blue { color: var(--blue); background: var(--blue-bg); }
+.lv-green { color: var(--green); background: var(--green-bg); }
+.lv-grey { color: var(--grey); background: var(--grey-bg); }
+
+/* ---------- todo ---------- */
+.todo {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  margin: 0; padding: 0.4rem 0; list-style: none;
+}
+.todo li + li { border-top: 1px solid var(--line); }
+.todo label {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: start;
+  padding: 0.85rem 1.1rem; cursor: pointer;
+}
+.todo input { width: 18px; height: 18px; margin-top: 0.3rem; accent-color: var(--accent); }
+.todo .t { font-weight: 700; display: block; }
+.todo .d { color: var(--muted); font-size: 0.88rem; display: block; }
+.todo input:checked + span .t { text-decoration: line-through; color: var(--muted); }
+
+/* ---------- verdict chips ---------- */
+.vd {
+  display: inline-block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.03em;
+  padding: 0.05em 0.6em; border-radius: 999px; white-space: nowrap; line-height: 1.7;
+}
+.vd-ok { color: var(--green); background: var(--green-bg); }
+.vd-cond { color: var(--amber); background: var(--amber-bg); }
+.vd-check { color: var(--red); background: var(--red-bg); }
+
+/* ---------- detail cards ---------- */
+.cards { display: grid; gap: 1rem; }
+.item {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 1.1rem 1.25rem 1.2rem; display: grid; gap: 0.7rem; min-width: 0;
+}
+.item-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; font-size: 0.8rem; }
+.mc { font-family: var(--font-mono); color: var(--muted); font-size: 0.8rem; }
+.tag {
+  font-size: 0.72rem; color: var(--muted); border: 1px solid var(--line);
+  padding: 0 0.45em; border-radius: 3px;
+}
+.item h3 { margin: 0; font-size: 1.05rem; line-height: 1.55; font-weight: 700; text-wrap: balance; }
+.item dl { margin: 0; display: grid; grid-template-columns: 7.5em 1fr; gap: 0.45rem 1rem; }
+.item dt { color: var(--muted); font-size: 0.85rem; font-weight: 500; padding-top: 0.1em; }
+.item dd { margin: 0; min-width: 0; }
+.item dd.where { display: grid; gap: 0.3rem; }
+.item .risk-sep { grid-column: 1 / -1; border-top: 1px dashed var(--line); margin-block: 0.2rem; }
+.item dd.judge { display: grid; gap: 0.3rem; }
+.item dd.judge .vd { justify-self: start; }
+.path code, .item code {
+  font-family: var(--font-mono); font-size: 0.85em; background: var(--grey-bg);
+  padding: 0.05em 0.35em; border-radius: 3px; overflow-wrap: anywhere;
+}
+.src {
+  justify-self: start; font-size: 0.72rem; font-weight: 700; padding: 0.05em 0.55em; border-radius: 3px;
+  border: 1px solid currentColor;
+}
+.src-art { color: var(--green); }
+.src-doc { color: var(--blue); }
+.src-guess { color: var(--amber); }
+.src-none { color: var(--grey); }
+.item .more { font-size: 0.85rem; justify-self: start; }
+
+/* ---------- compact lists ---------- */
+.rows {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  margin: 0; padding: 0; list-style: none;
+}
+.rows li {
+  display: grid; grid-template-columns: 7.2rem 1fr; gap: 0.2rem 1rem;
+  padding: 0.9rem 1.1rem;
+}
+.rows li + li { border-top: 1px solid var(--line); }
+.rows .mc { padding-top: 0.15rem; }
+.rows .body { min-width: 0; display: grid; gap: 0.2rem; }
+.rows .ttl { font-weight: 700; }
+.rows .note { color: var(--muted); font-size: 0.88rem; }
+.rows .note b { color: var(--fg); font-weight: 500; }
+.rows .verdict {
+  font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.5rem;
+  margin-top: 0.15rem;
+}
+.rows .verdict .lbl { color: var(--muted); font-size: 0.8rem; }
+.rows .verdict .txt { flex: 1 1 16rem; min-width: 0; }
+
+/* ---------- diff / carry ---------- */
+.diff-stats { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; }
+.diff-stats li {
+  display: flex; align-items: baseline; gap: 0.35rem;
+  border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.75rem; background: var(--bg);
+}
+.diff-stats b { font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+.diff-stats .k { color: var(--muted); }
+.diff-note {
+  margin: 0; background: var(--surface); border: 1px dashed var(--line); border-radius: 6px;
+  padding: 0.9rem 1.1rem; color: var(--muted); font-size: 0.9rem;
+}
+.tag-upd { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+.tag-carry { color: var(--muted); border-style: dashed; }
+.rows .change { font-size: 0.88rem; }
+.rows .change b { font-weight: 700; }
+
+/* ---------- about ---------- */
+.about {
+  border-top: 1px solid var(--line); padding-top: 1.75rem;
+  display: grid; gap: 1rem; font-size: 0.9rem; color: var(--muted);
+}
+.about h2 { font-family: var(--font-display); font-size: 1.05rem; color: var(--fg); margin: 0; }
+.about h3 { font-size: 0.9rem; color: var(--fg); margin: 0.4rem 0 0; }
+.about ul { margin: 0; padding-left: 1.2em; display: grid; gap: 0.35rem; }
+.legend { display: grid; gap: 0.45rem; margin: 0; }
+.legend div { display: grid; grid-template-columns: 8.5em 1fr; gap: 0.75rem; align-items: start; }
+.legend dt { margin: 0; }
+.legend dd { margin: 0; }
+
+@media (max-width: 560px) {
+  .item dl { grid-template-columns: 1fr; gap: 0.1rem; }
+  .item dd { margin-bottom: 0.45rem; }
+  .rows li { grid-template-columns: 1fr; }
+  .legend div { grid-template-columns: 1fr; gap: 0.1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .todo input:checked + span .t { transition: color 0.15s; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow"><span>週次ダイジェスト</span><span>No.04</span><span>2026/12/14号</span></div>
+    <h1>Copilot 管理ダイジェスト</h1>
+    <p class="period">対象期間 <strong>2026/12/07 07:07 〜 12/14 07:07</strong>（日本時間）　この期間に出た・更新された Copilot 関連のメッセージセンターの投稿は <strong>24 件</strong>でした（新規 21 件・更新 3 件）。前の号から持ち越した <strong>24 件</strong>もあわせて載せています。</p>
+    <div class="mix" aria-label="仕分け結果の内訳">
+      <div class="mix-bar" role="img" aria-label="要判断6件、確認推奨5件、必要なら有効化1件、対応不要10件、Copilot Studio・Power Platform 2件">
+        <span class="sw-red" style="width: calc(6 / 24 * 100%)"></span>
+        <span class="sw-amber" style="width: calc(5 / 24 * 100%)"></span>
+        <span class="sw-blue" style="width: calc(1 / 24 * 100%)"></span>
+        <span class="sw-green" style="width: calc(10 / 24 * 100%)"></span>
+        <span class="sw-grey" style="width: calc(2 / 24 * 100%)"></span>
+      </div>
+      <ul class="mix-legend">
+        <li><span class="sw sw-red"></span>要判断 <b>6</b></li>
+        <li><span class="sw sw-amber"></span>確認推奨 <b>5</b></li>
+        <li><span class="sw sw-blue"></span>必要なら有効化 <b>1</b></li>
+        <li><span class="sw sw-green"></span>対応不要 <b>10</b></li>
+        <li><span class="sw sw-grey"></span>Copilot Studio・Power Platform <b>2</b></li>
+      </ul>
+    </div>
+    <ul class="diff-stats" aria-label="前の号からの変化">
+      <li><span class="k">新規</span><b>21</b></li>
+      <li><span class="k">更新</span><b>3</b></li>
+      <li><span class="k">持ち越し</span><b>24</b></li>
+      <li><span class="k">完了</span><b>3</b></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="todo" aria-labelledby="todo-h">
+    <div class="sec-head">
+      <h2 id="todo-h">今週やること</h2>
+      <p>新しい「要判断」と、持ち越しのうち期限が近いものから選びました。チェックはこのブラウザにだけ保存されます。</p>
+    </div>
+    <ul class="todo">
+      <li><label><input type="checkbox" id="todo-1"><span><span class="t">Copilot Code の新しい管理設定（実行場所・サンドボックス・Work IQ の権限）を確認し、誰に使わせるか決める</span><span class="d">12月中旬から、Frontier 以外でも条件を満たす Copilot 利用者に広がります。ポリシー・対象の利用者・プラグインの設定を見直すよう案内されています（MC1587361）</span></span></label></li>
+      <li><label><input type="checkbox" id="todo-2"><span><span class="t">Copilot Cowork の「ブラウザ操作」と「社外へのメール送信」をどこまで許すか決める</span><span class="d">ブラウザ操作は Frontier で 12/15、全世界で 2027/1/21 から標準でオンに（MC1585902）。社外メールの送信は、毎回の承認・全面禁止・ドメインの例外を選べる設定が 12月から出ます（MC1583195）</span></span></label></li>
+      <li><label><input type="checkbox" id="todo-3"><span><span class="t">古い「コネクタ分析」画面から、残したいデータを 12/25 までに書き出す</span><span class="d">持ち越し中。12/25 から廃止が始まり、12/31 には完全に使えなくなります（MC1575960）</span></span></label></li>
+      <li><label><input type="checkbox" id="todo-4"><span><span class="t">Copilot デスクトップアプリのアプリ内ブラウザの管理ポリシーを整える</span><span class="d">持ち越し中。ポリシーの目安は 12/28（MC1568702）、リンクがアプリ内で開く標準オンの対応期限は 2027/1/3（MC1560922）</span></span></label></li>
+      <li><label><input type="checkbox" id="todo-5"><span><span class="t">App Builder エージェント（vibe.powerapps.com）で作ったアプリを、12/31 までに移すか書き出す</span><span class="d">年末で終了します。作った人に知らせ、移行先（Copilot Cowork か Copilot Studio）を案内してください（MC1505609）</span></span></label></li>
+    </ul>
+  </section>
+
+  <section id="diff" aria-labelledby="diff-h">
+    <div class="sec-head">
+      <h2 id="diff-h">先週からの変化</h2>
+      <p>前の号のあとに Microsoft が書きかえたお知らせと、期限が過ぎて一覧から外したお知らせです。</p>
+    </div>
+    <ul class="rows">
+      <li><span class="mc">MC1532253</span><span class="body"><span class="ttl"><span class="tag tag-upd">更新</span> Teams 会議の Copilot ポリシーが 2 つに分かれる</span><span class="change"><b>前回からの変化：</b>展開の開始が 2026年12月 → 2027年1月に延期。「管理者の操作は不要」だった案内が「スクリプトを更新し、チームに知らせる」に変わりました。判定：オンでOK → 条件つきでOK</span></span></li>
+      <li><span class="mc">MC1575962</span><span class="body"><span class="ttl"><span class="tag tag-upd">更新</span> Copilot の音声会話で話す言語を選べるようになる</span><span class="change"><b>前回からの変化：</b>展開の時期が「12月上旬〜下旬」→「12月中旬〜下旬」に少し遅れました。判定は変わりません</span></span></li>
+      <li><span class="mc">MC1222978</span><span class="body"><span class="ttl"><span class="tag tag-upd">更新</span> Copilot ダッシュボードで、利用状況を「1人1日」単位で書き出せるようになる</span><span class="change"><b>前回からの変化：</b>正式提供の時期（2027年1月末）が加わり、アクセスは今の Viva の機能アクセス管理（Feature Access Management）の設定で決まることが書き足されました。判定は変わりません</span></span></li>
+      <li><span class="mc">MC1556104 / MC1556090 / MC1556095</span><span class="body"><span class="ttl"><span class="level lv-red">要判断</span> PowerPoint の Copilot に「プラグイン」が追加される（Windows・Mac・Web）</span><span class="change"><b>完了：</b>期限 2026/12/10 を過ぎたため一覧から外しました。Word・Excel のプラグイン（MC1578590）は持ち越しで続きます</span></span></li>
+    </ul>
+  </section>
+
+  <section id="carry" aria-labelledby="carry-h">
+    <div class="sec-head">
+      <h2 id="carry-h">前の号からの持ち越し <span class="count">24 件</span></h2>
+      <p>前の号までの「要判断」「確認推奨」のうち、まだ期限や展開の時期が来ていないものです（同じ機能の投稿はまとめて 22 行にしています）。期限が近い順に並べました。期限を過ぎると自動で「完了」になります。</p>
+    </div>
+    <ul class="rows">
+      <li><span class="mc">MC1557759</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> エージェントや Cowork の使い道を自動で分類する機能（Frontier 参加テナントのみ・プレビュー）</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/19</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">集計の目的と、誰がどこまで見られるかを社内に説明してから使うのがおすすめです。</span></span></span></li>
+      <li><span class="mc">MC1558033</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot でのアプリ作成機能（Managed Runtime）が正式提供に</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/19</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">アプリを作れる人の範囲と、クレジットの上限を決めてからなら問題ありません。</span></span></span></li>
+      <li><span class="mc">MC1560916</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> 新しいAIモデル「GPT-6.2 Sol」「Astra」が使えるようになる</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/19</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">Astra は OpenAI をサブプロセッサ（処理の委託先）として許可している場合だけ使えるので、その設定を社内ルールと照らして決めてください。</span></span></span></li>
+      <li><span class="mc">MC1562275</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot ライセンスがない人の検索画面が新しくなる</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/19（11月下旬〜）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-ok">オンでOK</span><span class="txt">SharePoint や OneDrive の共有設定をまだ見直していないなら、この機会に確認しておくと安心です。</span></span></span></li>
+      <li><span class="mc">MC1577158</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Teams モバイルの Facilitator で、対面の会話のメモを話者つきで取れるようになる</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2026/12/20（12月中旬から）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">「使う前に相手に知らせる」「社外の人や機微な話し合いでは使わない」などのルールを伝えてからなら問題ありません。</span></span></span></li>
+      <li><span class="mc">MC1579695</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> ［教育機関向け］大学生の Copilot Chat で「Study and Learn」エージェントが最初から選ばれる</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2026/12/20（12月中旬までに完了）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-ok">オンでOK</span><span class="txt">学生が自分で閉じられ、管理者も止められるので、そのままで問題になりにくいです。</span></span></span></li>
+      <li><span class="mc">MC1568702</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot デスクトップアプリのアプリ内ブラウザを管理するポリシーが追加される</span><span class="note">初出 2026/11/30号 ／ 期限・目安 2026/12/28</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">Edge と同じ方針でポリシーを設定し、少人数で試してから広げるならオンで問題ありません。</span></span></span></li>
+      <li><span class="mc">MC1523085</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Viva Insights で GitHub Copilot の利用状況が標準で表示されるようになる</span><span class="note">初出 2026/11/30号 ／ 期限・目安 2026/12/31（12月中旬から）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-ok">オンでOK</span><span class="txt">今のロールで見られる範囲が適切なら問題ありません。開発部門には「利用状況が集計される」ことを伝えておくと安心です。</span></span></span></li>
+      <li><span class="mc">MC1559638 / MC1559632 / MC1535647</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot ノートブックが「ワークスペース」に変わり、ホーム画面も刷新される</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/31（12月から全世界で展開）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-ok">オンでOK</span><span class="txt">名前と画面が変わるので利用者への周知を。今週、ワークスペースの記憶（メモリー）を改善する投稿（MC1584668）も出ています。</span></span></span></li>
+      <li><span class="mc">MC1550540</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot ワークスペースで、エージェントを選ぶ方式が「エージェント型チャット」に置きかわる（Frontier 参加テナントのみ）</span><span class="note">初出 2026/11/30号 ／ 期限・目安 2026/12/31（12月から）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-ok">オンでOK</span><span class="txt">機能は変わらないので、Frontier を使っている人に画面の変化を知らせておけば十分です。</span></span></span></li>
+      <li><span class="mc">MC1557754</span><span class="body"><span class="ttl"><span class="level lv-red">要判断</span> 利用上限を超えても Copilot Credits（従量課金）でモデルを使い続けられるようになる</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/31（12月〜）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-check">先に確認</span><span class="txt">支出ポリシーで月の上限を決めてあればオンで問題ありません。上限を決めないままオンにするのは避けてください。</span></span></span></li>
+      <li><span class="mc">MC1562269</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot デスクトップアプリと Edge の間で、パスワードや閲覧履歴を同期できるようになる</span><span class="note">初出 2026/11/21号 ／ 期限・目安 2026/12/31（12月〜）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-check">先に確認</span><span class="txt">Edge でパスワード同期を禁止している会社は、Copilot アプリでも同じ方針で止められるかを確認してから広めてください。</span></span></span></li>
+      <li><span class="mc">MC1575960</span><span class="body"><span class="ttl"><span class="level lv-red">要判断</span> 検索の古い「コネクタ分析」画面が12月末で使えなくなる</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2026/12/31（12/25 から廃止が始まる）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="txt">判定なし（機能の廃止のため）。コネクタを使っている会社は 12/25 までに書き出しを。</span></span></span></li>
+      <li><span class="mc">MC1578590</span><span class="body"><span class="ttl"><span class="level lv-red">要判断</span> Word と Excel の Copilot にも「プラグイン」が使えるようになる（Plugin Registry）</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2026/12/31（11月〜12月）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">Microsoft 製や、データの送り先と利用規約を確認済みのプラグインだけを許可するなら問題ありません。PowerPoint の判断とそろえて決めましょう。</span></span></span></li>
+      <li><span class="mc">MC1560922</span><span class="body"><span class="ttl"><span class="level lv-red">要判断</span> Copilot デスクトップアプリで、チャット内のリンクがアプリの中で開くようになる</span><span class="note">初出 2026/11/21号 ／ 対応期限 2027/01/03（1月上旬から標準でオン）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-check">先に確認</span><span class="txt">Edge で閲覧やダウンロードを制限している会社は、アプリ内ブラウザにも同じ制限を設定できるまで <code>BrowsingEnabled</code> を <code>Off</code> にしておくのが安全です。</span></span></span></li>
+      <li><span class="mc">MC1537656</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> ［教育機関向け］Copilot へのアクセス設定についてのデータプライバシーのお知らせ</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2027/01/04</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="txt">判定なし（中身が公開されていないため）。教育機関を担当している場合は、権限のある人に自社のメッセージセンターで本文を確認してもらってください。</span></span></span></li>
+      <li><span class="mc">MC1574667</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> iPhone・iPad 版 Word で最新の Copilot 機能を使うにはアプリの更新が必要</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2027/01/04</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="txt">判定なし（アプリの更新のお願いのため）。iPhone・iPad で Word の Copilot を使っている人に、更新するよう案内してください。</span></span></span></li>
+      <li><span class="mc">MC1574669</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot デスクトップアプリのアプリ内ブラウザに「新しいタブ」が付く</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2027/01/10（12月中旬〜2027年1月上旬）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">アプリ内ブラウザに Edge と同じ制限をかけられているならオンで問題ありません。</span></span></span></li>
+      <li><span class="mc">MC1481313</span><span class="body"><span class="ttl"><span class="level lv-red">要判断</span> Teams の古い保持ポリシーが Copilot のやり取りを対象にしなくなる</span><span class="note">初出 2026/11/30号 ／ 期限・目安 2027/01/15（2027年1月中旬から）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="txt">判定なし（機能の追加ではないため）。今の Teams 保持ポリシーが Copilot も対象にしているなら、Copilot 用のポリシーを別に作ってください。</span></span></span></li>
+      <li><span class="mc">MC1446805</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot ダッシュボードから Copilot 利用者に絞ったアンケート（Viva Pulse）を送れるようになる</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2027/01/20（正式提供は2027年1月中旬）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">アンケートを送ってよい人（推進事務局など）を決め、ロールをその人たちに絞っておけば問題ありません。</span></span></span></li>
+      <li><span class="mc">MC1538999</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Work IQ API から Copilot コネクタのデータも使えるようになる</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2027/01/31（2027年1月）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">つないでいるコネクタの公開範囲（誰が見られるか）が適切なら問題ありません。</span></span></span></li>
+      <li><span class="mc">MC1575964</span><span class="body"><span class="ttl"><span class="level lv-amber">確認推奨</span> Copilot ライセンスを割り当てるときの「ウェルカムメール」を止める選択肢がなくなる</span><span class="note">初出 2026/12/07号 ／ 期限・目安 2027/01/31（2027年1月から）</span><span class="verdict"><span class="lbl">オンでいい？</span><span class="txt">判定なし（オプションの廃止のため）。1月以降にライセンスを配る予定があれば、社内の案内メールの文面と時期を見直しておくと親切です。</span></span></span></li>
+    </ul>
+  </section>
+
+  <section id="red" aria-labelledby="red-h">
+    <div class="sec-head">
+      <h2 id="red-h"><span class="level lv-red">要判断</span>放置すると自動でオンになる・お金や期限が絡む <span class="count">6 件</span></h2>
+      <p>何もしないと会社の意思と関係なく利用者側の挙動や記録の残り方が変わるもの。対応するかを決めてください（同じ機能の 2 件は 1 枚にまとめています）。</p>
+    </div>
+    <div class="cards">
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1587361</span><span class="tag">Microsoft Copilot</span><span class="tag">12月中旬から</span></div>
+        <h3>Microsoft Copilot Code が正式提供になり、Frontier 以外の利用者にも広がる</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>これまで Frontier（先行プログラム）の参加者だけが使えた Microsoft Copilot Code が正式提供になり、条件を満たす Microsoft 365 Copilot の利用者にも広がります。あわせて、実行する場所、サンドボックス（隔離された実行環境）、Work IQ の権限を決める新しい管理設定が加わります。</dd>
+          <dt>いつから</dt><dd>2026年12月中旬から</dd>
+          <dt>放置すると</dt><dd>対象の利用者が使えるようになります。投稿では、ポリシー、対象になる利用者、プラグインの設定を見直すよう勧めています。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">実行場所・サンドボックス・Work IQ の権限の管理設定（投稿に記載）。設定画面の場所は要約に書かれていません。今週の別の投稿（MC1585918）で、管理センターの Copilot の設定に「Code」の絞り込みが付くとされているので、そこから探せると思われます（推測）。</span><span class="src src-art">記事に記載</span><span class="src src-guess">推測</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>コードを作って動かせる機能が、開発者以外にも広がります。どこで実行されるか、社内のデータ（Work IQ）にどこまで触れられるかを決めないままだと、思わぬ処理や情報の持ち出しにつながる可能性があります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-check">先に確認</span><span>実行場所はサンドボックスに限る、Work IQ の権限は必要な範囲に絞る、などの方針を決めてから広げてください。まずは希望する部署だけで試すのが安全です。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1587361" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1585902</span><span class="tag">Copilot Cowork</span><span class="tag">Frontier 12/15・全世界 2027/1/21</span></div>
+        <h3>Copilot Cowork のブラウザ操作が標準でオンになる</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>Copilot Cowork が Web ページを開いて作業する「ブラウザ操作」が、利用者が自分で有効にしなくても最初から使える状態になります。</dd>
+          <dt>いつから</dt><dd>Frontier 参加テナントで 2026年12月15日から、全世界で 2027年1月21日から</dd>
+          <dt>放置すると</dt><dd>標準でオンになります。今のセキュリティポリシーはそのまま効き、使うときは利用者の同意が必要です（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">Microsoft 365 の設定とグループポリシーで、ブラウザ操作を管理・制限できます（投稿に記載）。具体的な項目名は要約に書かれていません。</span><span class="src src-art">記事に記載</span><span class="src src-none">記載なし</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>AI が利用者に代わって Web サイトを操作します。社外のサイトへの入力やダウンロードが起きうるので、閲覧を制限している会社では方針とのずれが出る可能性があります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-check">先に確認</span><span>Edge などにかけている閲覧の制限が Cowork のブラウザ操作にも効くかを確かめてから広げてください。確かめられるまでは、管理設定で制限しておくのが安全です。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1585902" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1429018</span><span class="tag">Microsoft Teams</span><span class="tag">2027年2月から</span></div>
+        <h3>Teams 会議の「会議メモリー」ファイルが自動で作られるようになる</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>Teams が会議の要点をまとめた「会議メモリー」のファイルを AI で作り、Microsoft 365 Copilot や Facilitator の回答に使うようになります。</dd>
+          <dt>いつから</dt><dd>2027年2月から展開。管理者向けの設定は、その 4 週間前から使えます</dd>
+          <dt>放置すると</dt><dd>会議ごとにファイルが作られます。ファイルは SharePoint に保存され、保持ポリシーの対象になり、会議の参加者だけが見られます（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">展開の 4 週間前から使える管理者向けの設定（投稿に記載）。設定の名前と場所は要約に書かれていません。</span><span class="src src-art">記事に記載</span><span class="src src-none">記載なし</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>会議の中身がファイルとして残るようになります。録画や文字起こしを残さない運用にしている会議でも、要点が残る可能性があります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-cond">条件つきでOK</span><span>参加者だけが見られ、保持ポリシーで管理できるので、会議の記録についての社内ルールと合っていれば問題ありません。1月に管理設定が出たら、記録を残さない会議の扱いを決めてください。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1429018" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1166852 / MC1288531</span><span class="tag">Microsoft Viva</span><span class="tag">2027/1/15 で終了</span></div>
+        <h3>Viva の Copilot エージェントダッシュボード（プレビュー）と書き出し機能が 2027/1/15 で終了する</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>Viva の Copilot エージェントダッシュボード（エージェントの利用状況を見るプレビューの画面）と、その書き出し機能が、正式提供にならずに終わります。</dd>
+          <dt>いつから</dt><dd>2027年1月15日で終了</dd>
+          <dt>放置すると</dt><dd>1/15 以降、ダッシュボードも書き出しも使えなくなります。投稿では、それまでに過去のデータ（個人が特定されない形のエージェントのデータ）を書き出すよう案内しています。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">今のダッシュボードからデータを書き出します。以後のエージェントの報告は Viva Insights の「Agent 365 Dashboard」を使い、その書き出しは引き続き使えます（投稿に記載）。</span><span class="src src-art">記事に記載</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>機能の終了です。エージェントの利用状況を定期的に報告している場合は、報告の元データを Agent 365 Dashboard に切りかえる必要があります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span>判定なし（機能の終了のため）。使っていない会社は影響ありません。使っている会社は 1/15 までに書き出しを。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1166852" target="_blank" rel="noopener">詳細を見る（MC1166852）</a>
+        <a class="more" href="https://mc.merill.net/message/MC1288531" target="_blank" rel="noopener">詳細を見る（MC1288531）</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1511052</span><span class="tag">SharePoint・OneDrive</span><span class="tag">2027年3月を過ぎると停止</span></div>
+        <h3>SharePoint・OneDrive の古い形式（.agent）のエージェントが 2027年3月を過ぎると使えなくなる</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>SharePoint と OneDrive で作った「.agent」ファイル形式のエージェントが、2027年3月を過ぎると動かなくなります。今後のエージェントづくりと管理は、Copilot 全体のしくみ（プラグインストア、Agent 365 のガバナンス）にまとめられます。</dd>
+          <dt>いつから</dt><dd>2027年3月を過ぎると動かなくなる</dd>
+          <dt>放置すると</dt><dd>.agent 形式のエージェントが使えなくなります。利用者は Microsoft Copilot Agent Builder に移るか、エージェントをアップグレードするか、スキルに変換する必要があります（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">移行の方法は投稿に書かれています（Agent Builder への移行・アップグレード・スキルへの変換）。社内に .agent のエージェントがどれだけあるかを調べる方法は要約に書かれていません。</span><span class="src src-art">記事に記載</span><span class="src src-none">記載なし</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>機能の終了です。サイトに置いたエージェントを業務で使っている部署は、3月を過ぎると急に使えなくなって困ります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span>判定なし（機能の終了のため）。まだ時間はありますが、よく使われているエージェントの持ち主に、年明けから移行を始めるよう知らせておきましょう。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1511052" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="amber" aria-labelledby="amber-h">
+    <div class="sec-head">
+      <h2 id="amber-h"><span class="level lv-amber">確認推奨</span>自動で変わるが、設定は引き継がれる・周知が必要 <span class="count">5 件</span></h2>
+      <p>管理者の操作はほぼ不要。ただし画面や名前が変わるので、一度見ておく・利用者に知らせておくと安心です。</p>
+    </div>
+    <div class="cards">
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1532253</span><span class="tag tag-upd">更新</span><span class="tag">Microsoft Teams</span><span class="tag">2027年1月から</span></div>
+        <h3>Teams 会議の Copilot ポリシーが 2 つに分かれる</h3>
+        <dl>
+          <dt>前回からの変化</dt><dd>展開の開始が 2026年12月 → 2027年1月に延期されました。「管理者の操作は不要」だった案内が「スクリプトを更新し、チームに知らせる」に変わったため、判定を「オンでOK」→「条件つきでOK」にしました。</dd>
+          <dt>何が変わる</dt><dd>Teams の Copilot 会議ポリシーが、「MeetingAI」と「TranscriptionWithMeetingAI」の 2 つのポリシーに置きかわり、会議での AI と文字起こしを分けて管理できるようになります。</dd>
+          <dt>いつから</dt><dd>2027年1月から展開</dd>
+          <dt>放置すると</dt><dd>今の設定は新しいポリシーに自動で引き継がれます。データの処理のしかたは変わりません（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">古いポリシーを PowerShell などのスクリプトで設定している場合は、スクリプトを更新します。関係するチームにも知らせます（投稿に記載）。</span><span class="src src-art">記事に記載</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>設定は引き継がれますが、古いポリシー名を使うスクリプトがあると、1月以降に設定の変更が思いどおりに効かなくなる可能性があります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-cond">条件つきでOK</span><span>スクリプトで会議ポリシーを管理していなければ、そのままで問題ありません。管理しているなら、1月までに新しいポリシー名に書きかえてください。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1532253" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1583195</span><span class="tag">Copilot Cowork</span><span class="tag">2026年12月から</span></div>
+        <h3>Copilot Cowork が社外にメールを送ることを、管理者が制限できるようになる</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>Copilot Cowork は、利用者の承認があれば社外にメールを送れます。新しい管理設定で、社外への送信を「毎回承認が必要」「全面禁止」「特定のドメインだけ例外」にできるようになります。</dd>
+          <dt>いつから</dt><dd>2026年12月から展開</dd>
+          <dt>放置すると</dt><dd>今のまま、利用者の承認があれば社外に送れます。設定を厳しくすると、スケジュールした作業が承認待ちで止まることがあり、送れなかったメールは下書きとして残ります（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">新しい管理設定（投稿に記載）。設定の場所は要約に書かれていません。</span><span class="src src-art">記事に記載</span><span class="src src-none">記載なし</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>利用者が中身をよく見ずに承認すると、AI が書いたメールがそのまま社外に出ていきます。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-cond">条件つきでOK</span><span>まずは「社外への送信は毎回承認」にし、取引の多い相手のドメインだけ例外にする形がおすすめです。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1583195" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1585918</span><span class="tag">Microsoft 365 管理センター</span><span class="tag">時期の記載なし</span></div>
+        <h3>管理センターの「Copilot の設定」が「すべての設定」に変わり、絞り込みが付く</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>Microsoft 365 管理センターの Copilot の設定ページが「All settings（すべての設定）」という名前になり、Chat・Cowork・Code・Autopilot での絞り込みと、5 つの分類が付きます。「Applies to（対象）」の列に、どの機能に効く設定かが書かれるようになります。</dd>
+          <dt>いつから</dt><dd>記載なし</dd>
+          <dt>放置すると</dt><dd>今の設定はそのままで、管理者の操作は不要です（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">操作は不要です（投稿に記載）。</span><span class="src src-art">記事に記載</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>画面の名前と並びが変わるので、社内の手順書や画面の説明が古くなります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-ok">オンでOK</span><span>設定は変わりません。手順書のスクリーンショットや画面の名前だけ、更新しておきましょう。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1585918" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1173208</span><span class="tag">Copilot ダッシュボード</span><span class="tag">パブリックプレビュー</span></div>
+        <h3>Copilot ダッシュボードの週ごとの利用データ書き出しが、標準オンのプレビューで始まる</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>Copilot ダッシュボードで、会社全体のデータを見られる人が、過去 6 か月分の週ごとの Copilot 利用データ（個人が特定されない形）をダウンロードできるようになります。</dd>
+          <dt>いつから</dt><dd>記載なし（パブリックプレビューとして開始）</dd>
+          <dt>放置すると</dt><dd>標準でオンのプレビューとして使えるようになります（投稿に記載）。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">止める方法は要約に書かれていません。今週更新された MC1222978 では、ダッシュボードの書き出しは Viva の機能アクセス管理の設定で決まるとされているので、同じ設定で制御できると思われます（推測）。</span><span class="src src-none">記載なし</span><span class="src src-guess">推測</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>個人が特定されない形とはいえ、利用データがファイルとして社内に出回ります。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-ok">オンでOK</span><span>会社全体のデータを見られる人は限られているはずです。書き出したファイルの置き場所と共有範囲だけ、推進事務局で決めておくと安心です。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1173208" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+      <article class="item">
+        <div class="item-meta"><span class="mc">MC1546438</span><span class="tag">Microsoft Copilot</span><span class="tag">EU・EFTA のテナント</span></div>
+        <h3>Copilot の Claude モデルが EU データ境界の中で動くようになる（EU・EFTA のテナント）</h3>
+        <dl>
+          <dt>何が変わる</dt><dd>対象の EU・EFTA のテナントでは、Copilot で使える Claude モデルが、標準で EU データ境界（データを EU の中で扱うしくみ）の中で動くようになります。管理者は、動かす場所を選んだり、使える範囲を絞ったり、止めたりできます。また「Claude を Copilot アプリの中だけで許可する」という選択肢はなくなります。</dd>
+          <dt>いつから</dt><dd>2026年12月9日から</dd>
+          <dt>放置すると</dt><dd>今の設定はそのまま守られます（投稿に記載）。題名には「対応が必要な場合があります」とあります。</dd>
+          <dt>どこを触る</dt><dd class="where"><span class="path">動かす場所の選択と、有効化・制限・無効化ができます（投稿に記載）。設定の場所は要約に書かれていません。</span><span class="src src-art">記事に記載</span><span class="src src-none">記載なし</span></dd>
+          <div class="risk-sep" role="presentation"></div>
+          <dt>オンのままだと</dt><dd>EU・EFTA 以外のテナントには、データの場所の変更は関係ありません。「Copilot アプリの中だけ」で Claude を許可していた場合、その選択肢がなくなったあとの扱いは要約からは分かりません。</dd>
+          <dt>オンでいい？</dt><dd class="judge"><span class="vd vd-cond">条件つきでOK</span><span>EU に拠点のあるテナントを担当している場合は、Claude の設定がどうなったかを自社のメッセージセンターで確認してください。それ以外は様子見で問題ありません。</span></dd>
+        </dl>
+        <a class="more" href="https://mc.merill.net/message/MC1546438" target="_blank" rel="noopener">詳細を見る</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="blue" aria-labelledby="blue-h">
+    <div class="sec-head">
+      <h2 id="blue-h"><span class="level lv-blue">必要なら有効化</span>放置すればオフのまま <span class="count">1 件</span></h2>
+      <p>使いたい場合だけ管理者が設定します。何もしなければ利用者には出てきません。「オンにするなら」に、有効化するときの注意点をまとめています。</p>
+    </div>
+    <ul class="rows">
+      <li><span class="mc">MC1584660</span><span class="body"><span class="ttl">営業開拓（Sales Development）とサービス（Service）のエージェントが有償プレビューに（Frontier 参加テナントのみ）</span><span class="note">2026/12/7 から。使うと Copilot Credits を消費します。<b>管理者による有効化、支出ポリシー、Frontier への参加と必要なライセンスが前提です。</b>使用量の請求と管理は、Microsoft 365 管理センターの Agent 365 で行います。</span><span class="verdict"><span class="lbl">オンにするなら</span><span class="vd vd-cond">条件つきでOK</span><span class="txt">プレビューでも費用がかかります。支出ポリシーで上限を決め、試す部署を絞ってから有効にしてください。</span></span></span></li>
+    </ul>
+  </section>
+
+  <section id="green" aria-labelledby="green-h">
+    <div class="sec-head">
+      <h2 id="green-h"><span class="level lv-green">対応不要</span>利用者向けの機能追加 <span class="count">10 件</span></h2>
+      <p>管理者の操作はいりません。</p>
+    </div>
+    <ul class="rows">
+      <li><span class="mc">MC1588807</span><span class="body"><span class="ttl">SharePoint で Copilot に説明するだけでサイトを作れる「Site Builder」</span><span class="note">2026年10月中旬からプレビュー、12月下旬に正式提供。作りたいサイトを説明し、AI が出した案を確認して作ります。今のサイト作成の設定がそのまま効きます。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">サイトを作れる人の範囲は変わりません。サイトが増えすぎないよう、作成ルールがあれば改めて案内を。</span></span></span></li>
+      <li><span class="mc">MC1584671</span><span class="body"><span class="ttl">Teams のメッセージ入力欄で、Copilot が文章を書き直してくれる「Write with Copilot」</span><span class="note">2026年12月中旬〜下旬に全世界で展開。口調や長さを入力欄の中で調整できます。Copilot ライセンスがある人が対象。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">送る前に本人が確認する機能なので、問題になりにくいです。</span></span></span></li>
+      <li><span class="mc">MC1584662</span><span class="body"><span class="ttl">Researcher のレポートを会話の中で読み、まとめて書き出せるようになる</span><span class="note">2026年12月中旬から。別のレポート画面と「Convert to」の選択肢はなくなり、書き出しは1つのメニューにまとまります。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">画面が少し変わるので、Researcher の使い方の資料があれば更新を。</span></span></span></li>
+      <li><span class="mc">MC1585915</span><span class="body"><span class="ttl">ブランドキットにデザインのガイドラインを入れ、Copilot の資料づくりに反映できる</span><span class="note">2026年12月中旬に全世界で展開。ブランド管理者がガイドラインをアップロードすると、Copilot が作るプレゼンに反映されます。ガイドラインのないキットは変わりません。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">デザインのルールがある会社ほど便利です。広報やデザインの担当に知らせておきましょう。</span></span></span></li>
+      <li><span class="mc">MC1584668</span><span class="body"><span class="ttl">Copilot ワークスペースの記憶（メモリー）が改善される</span><span class="note">2026年11月〜2027年2月に展開。Copilot Premium ライセンスを持つ法人向けの利用者が対象。持ち越し中の「ワークスペースが会話の記憶を保持する」（MC1559632）の続きです。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">記憶を使う機能そのものは前から周知の対象です（持ち越しの MC1559632）。追加の対応はいりません。</span></span></span></li>
+      <li><span class="mc">MC1536065</span><span class="body"><span class="ttl">Copilot Chat が、内容に合った別のモード（Cowork など）への切りかえを提案する</span><span class="note">2026年11月中旬から。切りかえると、チャットの内容も引き継がれます。管理者の操作は不要で、利用者への周知とアクセスの方針の見直しが勧められています。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">Cowork を使える人を絞っている場合は、提案が出たときの扱いを利用者に知らせておくと親切です。</span></span></span></li>
+      <li><span class="mc">MC1587349</span><span class="body"><span class="ttl">Copilot の使用状況レポートで、1日分の利用者別データを書き出せるようになる</span><span class="note">2026年12月中旬から。直近 7 日のうち 1 日を選んで、利用者ごとのデータを書き出す「By day」が加わります。今のレポートとライセンスは変わりません。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">管理者向けのレポートの改善です。社内の手順書があれば更新を。</span></span></span></li>
+      <li><span class="mc">MC1583200</span><span class="body"><span class="ttl">人物情報のカスタムコネクタで、データの不備がわかりやすく表示される</span><span class="note">2027年1月から。データを取り込むときに、早めに分かりやすいエラーが出るようになります。必要なデータの条件は変わりません。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">コネクタを作る担当者向けの改善です。</span></span></span></li>
+      <li><span class="mc">MC1575962</span><span class="body"><span class="ttl"><span class="tag tag-upd">更新</span> Copilot の音声会話で話す言語を選べるようになる</span><span class="note">2026年12月中旬〜下旬に全世界で展開（前回は「12月上旬〜下旬」）。管理者の操作は不要。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">日本語で話しかけたいのに英語で返ってくる、という悩みが減ります。</span></span></span></li>
+      <li><span class="mc">MC1222978</span><span class="body"><span class="ttl"><span class="tag tag-upd">更新</span> Copilot ダッシュボードで、利用状況を「1人1日」単位で書き出せるようになる</span><span class="note">2026年5月中旬からプレビュー、2027年1月末に正式提供（今回追加）。28日分の、個人が特定されない形のデータ。ライセンスが 50 以上で、会社全体のデータを見られる人が対象。アクセスは今の Viva の機能アクセス管理の設定で決まります。</span><span class="verdict"><span class="lbl">オンのままだと</span><span class="vd vd-ok">オンでOK</span><span class="txt">書き出したファイルの置き場所と共有範囲だけ、推進事務局で決めておくと安心です。</span></span></span></li>
+    </ul>
+  </section>
+
+  <section id="grey" aria-labelledby="grey-h">
+    <div class="sec-head">
+      <h2 id="grey-h"><span class="level lv-grey">担当者向け</span>Copilot Studio・Power Platform <span class="count">2 件</span></h2>
+      <p>エージェントやワークフローを作る人、Power Platform の担当者向けです。</p>
+    </div>
+    <ul class="rows">
+      <li><span class="mc">MC1505609</span><span class="body"><span class="ttl">App Builder エージェントと vibe.powerapps.com が 2026/12/31 で終了する</span><span class="note">新しいアプリの作成は 2026年11月上旬に終了済み。<b>作った人は年末までにアプリを移行するか、ダウンロードしてください。</b>移行ツールは11月上旬から用意されています。今後の新しいアプリは Copilot Cowork か Copilot Studio で作ります。</span><span class="verdict"><span class="lbl">使うなら</span><span class="txt">判定なし（機能の終了のため）。使っていた人がいるかを Power Platform の担当に確かめ、いれば年内の移行を案内してください。</span></span></span></li>
+      <li><span class="mc">MC1586949</span><span class="body"><span class="ttl">Power Platform のデザイナーで、コメントのインポート・エクスポートがなくなる</span><span class="note">2027年1月11日から。キャンバスアプリ、モデル駆動型アプリ、クラウドフロー（クラシックのみ）、Copilot Studio のトピックとノード、Power Pages の各デザイナーが対象。環境の中でコメントを追加・表示・編集することはできますが、環境の間でコメントを移せなくなります。</span><span class="verdict"><span class="lbl">使うなら</span><span class="txt">判定なし（機能の終了のため）。開発環境から本番環境へコメントごと移す運用をしている場合は、やり方を見直してください。</span></span></span></li>
+    </ul>
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-h">
+    <h2 id="about-h">この資料について</h2>
+    <ul>
+      <li>情報源は、Microsoft 365 メッセージセンターの公開アーカイブ <a href="https://mc.merill.net/" target="_blank" rel="noopener">mc.merill.net</a> の RSS です。Microsoft 社員が個人で運営している非公式サイトで、全テナント共通の投稿が載っています。</li>
+      <li>契約しているライセンスによっては、自社のテナントには届かない投稿も含まれます。設定を変える前に、自社のメッセージセンターで MC 番号を検索して確認してください。</li>
+      <li>仕分けと日本語の要約は Claude が投稿の要約文から作成しました。日付や条件は要約の記載どおりです。</li>
+      <li>「オンのままだと」「オンでいい？」は、投稿の内容と、セキュリティ・費用についての一般的な考え方をもとにした Claude の見立てです。結論は会社のルールによって変わるので、最終判断は情報セキュリティ担当と相談してください。</li>
+      <li>「過去の投稿の更新」は、今週内容が更新された以前の投稿です。</li>
+      <li>前の号と比べた「更新」「持ち越し」「完了」は、毎号の記録（お知らせごとの判定と期限）と見比べて出しています。期限を過ぎた「要判断」「確認推奨」は、自動で「完了」として一覧から外します。</li>
+      <li>毎週月曜の朝に自動で作っています。</li>
+    </ul>
+    <h3>「オンでいい？」の判定</h3>
+    <dl class="legend">
+      <div><dt><span class="vd vd-ok">オンでOK</span></dt><dd>そのまま使って問題になりにくいもの。必要なら利用者への案内だけ。</dd></div>
+      <div><dt><span class="vd vd-cond">条件つきでOK</span></dt><dd>書いてある条件（範囲を絞る、上限を決めるなど）を満たせば問題ないもの。</dd></div>
+      <div><dt><span class="vd vd-check">先に確認</span></dt><dd>社内ルールや既存の設定と食い違う可能性があり、オンにする前に確認が必要なもの。</dd></div>
+    </dl>
+    <h3>「どこを触る」の根拠</h3>
+    <dl class="legend">
+      <div><dt><span class="src src-art">記事に記載</span></dt><dd>投稿そのものに設定方法が書かれています。</dd></div>
+      <div><dt><span class="src src-doc">公式ドキュメント</span></dt><dd>投稿には書かれていないため、Microsoft Learn の説明から補いました。</dd></div>
+      <div><dt><span class="src src-guess">推測</span></dt><dd>関連する既存の設定場所からの推測です。画面で確認してから操作してください。</dd></div>
+      <div><dt><span class="src src-none">記載なし</span></dt><dd>設定場所が要約に書かれていません。詳細記事を確認してください。</dd></div>
+    </dl>
+  </section>
+</main>
+
+<script>
+(function () {
+  var KEY = 'copilot-digest-todo:' + location.pathname;
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  document.querySelectorAll('.todo input[type=checkbox]').forEach(function (box) {
+    if (saved[box.id]) box.checked = true;
+    box.addEventListener('change', function () {
+      saved[box.id] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>
