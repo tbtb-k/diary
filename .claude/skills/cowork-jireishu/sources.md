@@ -27,7 +27,12 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 |---|---|---|
 | https://learn.microsoft.com/en-us/microsoft-365/copilot/scheduled-prompts | Chat の「スケジュールされたタスク」（旧：スケジュールされたプロンプト）。1人あたり有効10件・合計50件。答えはチャットに届く | 2026-12-13（ms.date 2026-11-03） |
 | https://support.microsoft.com/en-us/microsoft-365-copilot/schedule-your-most-used-copilot-prompts | 同じく利用者向けの説明（作り方・結果の見方・Task Hub） | 2026-12-13 |
-| （要確認）Edge for Business の Copilot のブラウザー操作 | 2026年5月の Microsoft Edge Blog では限定プレビュー。GA になったら、力5（画面を操作する）の「Chat は画面を操作できません」を見直す | 2026-12-13 |
+| https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes | Microsoft 365 Copilot のリリースノート（GA のものだけ）。「Additional Outlook triage actions in Copilot」（2026-09-23：メールの削除・移動・コピー・分類、フォルダと仕分けルールの作成。5通を超える操作やルールの変更は確認あり）、「Scheduling with Copilot chat in classic Outlook」（2026-08-25：空き探し・会議室・議題・招待の送信）、「Copilot Cowork supports local Microsoft Edge browser use」（2026-11-04） | 2026-12-13 |
+| https://support.microsoft.com/en-au/office/create-and-view-outlook-rules-with-microsoft-365-copilot-e62a74d7-ead1-4926-997d-aadb4154f0e7 | Outlook の Copilot で仕分けルールを作る・見る・変える・消す（確認してから） | 2026-12-13 |
+| https://techcommunity.microsoft.com/blog/outlook/copilot-in-outlook-new-agentic-experiences-for-email-and-calendar/4499798 | Chat で会議の日程調整（「Available now in English」）、Outlook の Copilot が決まりに沿って出欠を返す（新しい Outlook で提供中）、Chat からメールを送る（3月時点は Frontier） | 2026-12-13 |
+| https://support.microsoft.com/en-au/topic/draft-and-send-email-using-microsoft-365-copilot-chat-b311f2f8-61ff-484f-9ecf-bda16471cea5 | Chat でメールを下書きして送る（このページは「Frontier の人だけ」と書いたまま。2026年11月の Microsoft Q&A では、Copilot アプリで「送信」ボタンが出る環境の報告あり）。冊子では「1件ずつなら送れる（会社の設定や時期による）」と書く | 2026-12-13 |
+| https://techcommunity.microsoft.com/blog/outlook/copilot-in-outlook-new-agentic-experiences-for-email-and-calendar/4514601 | 受信トレイの整理・会議の重なりの解消・辞退のおすすめなどは 2026年4月時点で Frontier。GA になったら事例03・04を見直す | 2026-12-13 |
+| （確認済み）Edge for Business の AI によるブラウザー操作 | 2026年5月は限定プレビュー。Ignite 2026（11月）で、Edge for Business のページは「Work smarter with Cowork」として Cowork のブラウザー操作を案内。Chat 自体が画面を操作する GA の発表は見つからない。力5の書き方はそのままでよい | 2026-12-13 |
 | （要確認）Chat のきっかけで動く機能 | 2026-12-13 時点で見つかっていない。出てきたら、力4の書き方を見直す | 2026-12-13 |
 
 ## 必要なときに見るページ
