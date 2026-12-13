@@ -17,7 +17,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "../../../..");
 const content = JSON.parse(fs.readFileSync(path.join(__dirname, "content.json"), "utf8"));
-const FILE = path.join(ROOT, "pages", content.meta.html);
+const FILE = path.join(ROOT, "pages", content.meta.dir || "", content.meta.html);
 const EXPECT_SHEETS = 30;
 const EXPECT_CASES = 20;
 const args = process.argv.slice(2);

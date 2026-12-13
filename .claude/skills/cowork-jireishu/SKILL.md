@@ -1,15 +1,16 @@
 ---
 name: cowork-jireishu
-description: 2026年12月のあいだ1日2回（5:43・14:43）、学習記録サイト（tbtb-k/diary）の冊子「Copilot Cowork 活用事例集」（pages/jirei_copilot-cowork-katsuyou-jireishu.html と .pdf）を少しずつ磨いて、チェックに通った版を main に公開する手順。年内（12/31）に v1.0 として仕上げる。「Cowork 事例集のブラッシュアップ」「cowork-jireishu」と言われたとき、または定期実行から呼ばれたときに使う。
+description: 2026年12月のあいだ1日2回（5:43・14:43）、学習記録サイト（tbtb-k/diary）の冊子「Copilot Cowork 活用事例集」（pages/books/jirei_copilot-cowork-katsuyou-jireishu.html と .pdf）を少しずつ磨いて、チェックに通った版を main に公開する手順。年内（12/31）に v1.0 として仕上げる。「Cowork 事例集のブラッシュアップ」「cowork-jireishu」と言われたとき、または定期実行から呼ばれたときに使う。
 ---
 
 # Copilot Cowork 活用事例集のブラッシュアップ
 
 Microsoft 365 Copilot の機能「Copilot Cowork」の活用事例集（20事例・A4 30ページ前後）を、**1回に少しずつ** 良くして公開します。持ち主は、この冊子をほかの会社（展開先）の一般社員に配ります。「見た人が、この事例集を使いたくなる」ことがゴールです。
 
-- 公開先：`tbtb-k/diary` の `main` ブランチ（サイト https://tbtb-k.github.io/diary/pages/jirei_copilot-cowork-katsuyou-jireishu.html と同じ名前の .pdf）。持ち主は、このタスクで **main へ直接 push すること** を許可しています。プルリクエストは作りません。
+- 公開先：`tbtb-k/diary` の `main` ブランチ（サイト https://tbtb-k.github.io/diary/pages/books/jirei_copilot-cowork-katsuyou-jireishu.html と同じ名前の .pdf）。持ち主は、このタスクで **main へ直接 push すること** を許可しています。プルリクエストは作りません。
 - 期間：2026年12月14日〜12月31日。**日本時間で 2027-01-01 以降に呼ばれたら、何もせずに終了** し、「スケジュールは終わったので消してOK」と報告します。
 - この実行は無人で動きます。途中で質問はせず、いちばん妥当な判断で最後まで進めます。
+- 置き場所は `pages/books/`（`pages/` の直下ではない）。サイトのトップページは `pages/` の直下の HTML だけを自動で並べるので、ここに置くと **main には載るけれど、トップページの一覧には出ません**（持ち主の希望）。`pages/` の直下に移したり、トップページ（index.html）からリンクしたりしません。
 
 ## 冊子の決まり（毎回かならず守る）
 
@@ -35,9 +36,9 @@ Microsoft 365 Copilot の機能「Copilot Cowork」の活用事例集（20事例
 | `book/content.json` | **中身の正本**。5つの力・20事例（場面・Chat との比較・流れ・頼み方・注意…）と版の情報 |
 | `book/pages/*.html` | 事例以外のページ（表紙・はじめに・5つの力・目次・早見表・コツ・道具・はじめる前に・シート・用語集）。`{{…}}` は build.py が埋める |
 | `book/style.css`・`book/app.js`・`book/icons.svg` | 見た目・絞り込みとコピーのボタン・アイコン（自作。Microsoft のロゴは使わない） |
-| `book/build.py` | 上を1枚の HTML（`pages/jirei_copilot-cowork-katsuyou-jireishu.html`）に組み立てる |
+| `book/build.py` | 上を1枚の HTML（`pages/books/jirei_copilot-cowork-katsuyou-jireishu.html`）に組み立てる |
 | `book/check.js` | 自動チェック（ページ数・A4 からのはみ出し・URL／メール／電話／社名っぽい文字・黄色の文字・スマホ幅）。`--shots DIR` でスクリーンショット |
-| `book/pdf.js` | 印刷用の CSS で PDF（`pages/jirei_copilot-cowork-katsuyou-jireishu.pdf`）を作り、ページ数を確かめる |
+| `book/pdf.js` | 印刷用の CSS で PDF（`pages/books/jirei_copilot-cowork-katsuyou-jireishu.pdf`）を作り、ページ数を確かめる |
 | `book/fetch_learn.py` | Microsoft Learn のページを文字だけにして保存する（事実チェック用） |
 | `sources.md` | 事実の確認に使う公式ページの一覧（冊子には載せない） |
 | `backlog.md` | 改善のネタ帳 |
@@ -111,7 +112,7 @@ node .claude/skills/cowork-jireishu/book/check.js --shots /tmp/cj/shots
 
 ### 5. 作るときの決まり
 
-- 中身は `book/content.json`（事例）と `book/pages/*.html`（ほかのページ）を直します。生成された `pages/jirei_copilot-cowork-katsuyou-jireishu.html` を直接直しません（次の build で消えます）。
+- 中身は `book/content.json`（事例）と `book/pages/*.html`（ほかのページ）を直します。生成された `pages/books/jirei_copilot-cowork-katsuyou-jireishu.html` を直接直しません（次の build で消えます）。
 - 版の情報（content.json の meta）を毎回更新します。
   - `version`：前の版の小数点以下に1を足す（`0.1` → `0.2` → … → `0.10` → `0.11`）。12/31 の昼の回だけ `1.0`。
   - `updated`：今日（YYYY-MM-DD）。
@@ -129,9 +130,9 @@ python3 .claude/hooks/privacy_guard.py scan
 ```
 
 - check.js が **OK** になるまで直します（「注意」は直せれば直す）。
-- pdf.js は、PDF を軽くするための印刷用フォント（Google Fonts の固定の太さの版）を一時フォルダに取ってきて使います（1.3MB ほど）。「印刷用のフォントを取れなかった」と出たら、重い PDF（6MB 以上）はリポジトリを太らせるので、`git checkout origin/main -- pages/jirei_copilot-cowork-katsuyou-jireishu.pdf` で PDF だけ前の版に戻し、報告に書きます。
+- pdf.js は、PDF を軽くするための印刷用フォント（Google Fonts の固定の太さの版）を一時フォルダに取ってきて使います（1.3MB ほど）。「印刷用のフォントを取れなかった」と出たら、重い PDF（6MB 以上）はリポジトリを太らせるので、`git checkout origin/main -- pages/books/jirei_copilot-cowork-katsuyou-jireishu.pdf` で PDF だけ前の版に戻し、報告に書きます。
 - 変えたページのスクリーンショットを自分の目で見て、崩れ・はみ出し・読みにくさがないことを確かめます。スマホ幅（`mobile-*.png`）も、変えたところに関係があれば見ます。
-- どうしても OK にならないときは **公開しません**。`git checkout origin/main -- .claude/skills/cowork-jireishu/book pages/jirei_copilot-cowork-katsuyou-jireishu.html pages/jirei_copilot-cowork-katsuyou-jireishu.pdf` で元に戻し、直らなかったことを `log.md` と `backlog.md` に書いて、その記録だけ公開して報告します。
+- どうしても OK にならないときは **公開しません**。`git checkout origin/main -- .claude/skills/cowork-jireishu/book pages/books/jirei_copilot-cowork-katsuyou-jireishu.html pages/books/jirei_copilot-cowork-katsuyou-jireishu.pdf` で元に戻し、直らなかったことを `log.md` と `backlog.md` に書いて、その記録だけ公開して報告します。
 
 ### 7. 校閲（昼の回の ⑤ と、12/31 の最終版のときだけ）
 
@@ -140,7 +141,7 @@ python3 .claude/hooks/privacy_guard.py scan
 ```bash
 python3 .claude/skills/office-manager/office.py budget review       # 1行目が OK のときだけ校閲エージェントを呼ぶ
 mkdir -p /tmp/review
-python3 .claude/skills/reviewer/pack.py pages/jirei_copilot-cowork-katsuyou-jireishu.html --kind jirei --no-linkcheck --max 70000 > /tmp/review/pack.md
+python3 .claude/skills/reviewer/pack.py pages/books/jirei_copilot-cowork-katsuyou-jireishu.html --kind jirei --no-linkcheck --max 70000 > /tmp/review/pack.md
 ```
 
 - 校閲エージェントの回数は、ほかのエージェントと共有の週の上限から使うので、**この冊子では1回の校閲につき1回だけ**（2回目は頼まない）にします。要修正は自分で直し、直したことを記録に書きます。
@@ -159,13 +160,13 @@ python3 .claude/skills/reviewer/pack.py pages/jirei_copilot-cowork-katsuyou-jire
 
 ```bash
 python3 .claude/hooks/privacy_guard.py outgoing     # push の前にも自動で動く
-git add .claude/skills/cowork-jireishu/ pages/jirei_copilot-cowork-katsuyou-jireishu.html pages/jirei_copilot-cowork-katsuyou-jireishu.pdf
+git add .claude/skills/cowork-jireishu/ pages/books/jirei_copilot-cowork-katsuyou-jireishu.html pages/books/jirei_copilot-cowork-katsuyou-jireishu.pdf
 git commit -m "Cowork casebook v0.N: <英語で短い要約>"
 git push origin HEAD:main
 ```
 
 - 情報ガードに止められたら、表示された直し方どおりに伏せてから、コミットをまとめ直して push します。ガードを外したり `--no-verify` を付けたりはしません。
-- ガードが **PDF の中**（圧縮されたデータの、意味のない記号の並び）だけで止めたときも、ガードを回避しません（フックの変更、`.gitattributes` などで PDF をガードの外に出すこともしません）。PDF だけ前の版に戻し（`git checkout origin/main -- pages/jirei_copilot-cowork-katsuyou-jireishu.pdf`）、コミットをまとめ直して HTML を公開し、「PDF は次の回に持ち越し」と報告に書きます。
+- ガードが **PDF の中**（圧縮されたデータの、意味のない記号の並び）だけで止めたときも、ガードを回避しません（フックの変更、`.gitattributes` などで PDF をガードの外に出すこともしません）。PDF だけ前の版に戻し（`git checkout origin/main -- pages/books/jirei_copilot-cowork-katsuyou-jireishu.pdf`）、コミットをまとめ直して HTML を公開し、「PDF は次の回に持ち越し」と報告に書きます。
 - push が「non-fast-forward」で断られたら、`git pull --rebase origin main` をしてから、もう一度 push します。ネットワークエラーのときだけ、2秒・4秒・8秒・16秒と間をあけて最大4回やり直します。force push はしません。
 - セッションに指定の作業ブランチがあれば、同じコミットをそちらにも push してかまいません。
 - ほかのページ・index.html・ほかのスキル・office.json は変更しません（校閲の記録 talks/ の1ファイルは除く）。
@@ -185,7 +186,7 @@ git push origin HEAD:main
 Cowork 事例集 v0.N（12/DD 朝 or 昼）📘
 ・今回やったこと：<1〜2行>
 ・見てほしいところ：<事例番号やページ>
-・読む：https://tbtb-k.github.io/diary/pages/jirei_copilot-cowork-katsuyou-jireishu.html （PDF は同じ名前の .pdf）
+・読む：https://tbtb-k.github.io/diary/pages/books/jirei_copilot-cowork-katsuyou-jireishu.html （PDF は同じ名前の .pdf）
 ・チェック：全部OK（30ページ・注意0件）／採点 xx 点（昼の回だけ）
 ・感想への対応：<#番号と内容／届いた感想はなし>
 ```
