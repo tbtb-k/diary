@@ -36,6 +36,7 @@ Microsoft 365 Copilot の機能「Copilot Cowork」の活用事例集（20事例
 | `book/content.json` | **中身の正本**。5つの力・20事例（場面・Chat との比較・流れ・頼み方・注意…）と版の情報 |
 | `book/pages/*.html` | 事例以外のページ（表紙・はじめに・5つの力・目次・早見表・コツ・道具・はじめる前に・シート・用語集）。`{{…}}` は build.py が埋める |
 | `book/style.css`・`book/app.js`・`book/icons.svg` | 見た目・絞り込みとコピーのボタン・アイコン（自作。Microsoft のロゴは使わない） |
+| `book/illust.py` | 事例の「こんな場面」のイメージ図（20枚）と表紙の絵。SVG を手で組んだもの（画像ファイルや AI の画像は使わない）。紺と黄が基本、文字は数字と記号だけ、人は顔のない上半身。**事例の場面を作りかえたら、その番号の図（`s01`〜`s20`）も描き直す**。`python3 book/illust.py <出力先>` で20枚の一覧の HTML が出るので、見比べてから組みこむ。図の枠は 170×93（viewBox 220×120）で、ページの高さに余裕がないので大きくしない |
 | `book/build.py` | 上を1枚の HTML（`pages/books/jirei_copilot-cowork-katsuyou-jireishu.html`）に組み立てる |
 | `book/check.js` | 自動チェック（ページ数・A4 からのはみ出し・URL／メール／電話／社名っぽい文字・黄色の文字・スマホ幅）。`--shots DIR` でスクリーンショット |
 | `book/pdf.js` | 印刷用の CSS で PDF（`pages/books/jirei_copilot-cowork-katsuyou-jireishu.pdf`）を作り、ページ数を確かめる |
