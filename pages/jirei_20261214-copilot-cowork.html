@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Cowork の活用事例（Microsoft クラウドのサプライチェーン）。2026年12月14日作成。公開情報（Microsoft Customer Stories）をもとにまとめています。">
+<title>見積もりの読み比べは Cowork が下ごしらえ。決めるのは人のままで、作業時間の約4割減を見込みます</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Cowork</span>2026年12月14日／IT（Microsoft のクラウドのサプライチェーン）・見積もりの比較と調達</p>
+
+  <h1>見積もりの読み比べは Cowork が下ごしらえ。決めるのは人のままで、作業時間の約4割減を見込みます</h1>
+
+  <div class="lead">
+    <p>Microsoft のクラウドのサプライチェーン（データセンターの機器を調達する部門）では、仕入れ先から届く見積もりを、価格・納期・契約条件ごとに手作業に近い形で読み比べていました。</p>
+    <p>そこで、見積もりの記録を基幹システムに移したうえで、Copilot Cowork（やってほしいことを伝えると、AI が手順を計画し、メール・会議・ファイルなどをまたいで作業を進めてくれる Microsoft 365 Copilot の機能）をそのシステムにつなぎ、記録集めと比べる作業を任せました。</p>
+    <p>Microsoft は、Cowork によって、ERP に移したあとの流れと比べて処理にかかる時間が約41%減ると見込み、もとの手続きと比べた見積もり処理の時間は71%減を目標にしています。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>何社かに見積もりをお願いすると、返ってくる書類は会社ごとに形がばらばらです。金額だけでなく、納期や支払い条件、保証の中身も違うので、表に打ち直して1行ずつ見比べる。そのうえで上司に「なぜこの会社にしたいのか」を説明する資料を作る。どれも大事ですが、時間のかかる仕事です。</p>
+  <p>Microsoft のクラウドのサプライチェーンでは、調達の担当マネージャーが、クラウドの機器の見積もり依頼（RFQ＝仕入れ先に条件を出して見積もりを出してもらう手続き）を担当しています。出典によると、この手続きは大部分が手作業でした。仕入れ先からの回答を比べるには、価格・納期・契約条件を注意深く分析する必要がありました。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>まず、見積もり依頼の手続きを Dynamics 365 ERP（会社のお金やモノの流れを管理する Microsoft の基幹システム）に移しました。そのうえで、Dynamics 365 ERP 用のプラグイン（Cowork にほかのシステムをつなぐための追加部品）を使って、Cowork を ERP のデータにつなぎました。Cowork は「頼まれた結果に向けて、自分で手順を考えて作業を進める」機能です。担当マネージャーは、見積もり依頼の記録と仕入れ先からの回答を集めること、見積もりどうしの違いを調べること、推薦案を用意することを Cowork に任せています。</p>
+  <p>Cowork には、この仕事のために選び抜いた「スキル」（決まった仕事の進め方をまとめた手順書のようなもの）を用意しました。スキルごとに、何を受け取るか、どのデータを使うか、どこで止まるかをはっきり決めています。正式な記録はあくまで ERP に残し、Cowork は判断のまわりの情報を集めて読み解く役です。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="見積もりの比較を Cowork に任せる流れ">
+      <li><div class="box">担当者が<br>比較を依頼する</div></li>
+      <li><div class="box">Cowork が ERP から<br>記録を集める</div></li>
+      <li><div class="box">違いを調べて<br>推薦案を作る</div></li>
+      <li><div class="box">担当者が確認して<br>交渉・決定する</div></li>
+    </ol>
+    <figcaption>見積もりの比較を Cowork に任せる流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>担当マネージャーが、比べたい見積もり依頼を Cowork に伝えます。</li>
+    <li>Cowork が、ERP から見積もり依頼の記録と、仕入れ先からの回答を取り出します。</li>
+    <li>Cowork が、見積もりどうしの違いを調べ、確認用の推薦案を用意します。</li>
+    <li>担当マネージャーが推薦案を確かめ、交渉や承認、価格の決定、発注先の決定を自分で行います。</li>
+  </ol>
+  <p class="src-note">※ 手順1は、Cowork の一般的な使い方で補っています。Microsoft のチームが実際に使った依頼文やスキルの中身は公開されていません。</p>
+  <p>この見積もり依頼の流れは、すでに本番で動いていて、チームは使った人の感想を集めています。また、廃止したデータセンターの機器から再利用できる部品を回収する「Circular Cloud」のチームも、同じプラグインで Cowork を ERP につなぎ、手元にある部品と必要な量を照らし合わせる計画づくりに使っています。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>見積もり依頼の手続きは大部分が手作業でした。担当者が、仕入れ先ごとの価格・納期・契約条件を自分で集めて読み比べていました。</p></div>
+    <div class="after"><h3>いま</h3><p>記録は ERP にまとまり、記録集めと読み比べ、推薦案づくりは Cowork が下ごしらえします。担当者は、交渉や最終の判断に時間を使えます。</p></div>
+  </div>
+  <p>数字は、Microsoft が出典の顧客事例で公表した見込みの値で、実際に測った結果ではありません。Cowork によって、ERP に移したあとの流れと比べて処理にかかる時間が約41%減ると見込んでいます。ERP への移行と Cowork を合わせると、もとの手続きと比べて見積もり処理の時間が71%減ることを目標にしています。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>「毎回、同じ観点で読み比べている書類」を1つ選びます。見積もり、提案書、応募書類などが候補です。</li>
+    <li>比べる観点（価格・納期・条件など）と、最後に人が決めることを紙に書き出します。これが Cowork に伝える依頼の中身になります。</li>
+    <li>まずは過去の、答えが分かっている書類で Cowork に比較表と推薦案を作らせ、自分の判断と合っているかを確かめます。</li>
+  </ol>
+  <p>準備するもの：Microsoft 365 Copilot のライセンスです。加えて、管理者が Cowork を使えるようにし、使った分だけ課金される仕組み（従量課金）をオンにしている必要があります（Microsoft Learn「Get started with Copilot Cowork」）。ERP などほかのシステムにつなぐには、プラグインの導入と管理者の許可が必要です。使えるかどうかは、ライセンスや社内の設定で変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>任せる範囲と、人が決める範囲を先に分けておく</strong>
+    <p>出典では、Cowork は利用者の Dynamics 365 の権限の範囲で動き、秘密の価格情報を扱うこともあるとしています。そのためチームは、適切なアクセス制限、答えが分かっているデータでのテスト、あとから確かめられる結果、重要な変更の前の人による確認をそろえるよう求めています。担当役員は「AI は根拠を集める手伝いができる。調達の判断を下すのは、いまも人だ」と話しています（意訳）。また、一度に全部を変えず、実際に仕事をしている人の声を聞きながら少しずつ進めています。</p>
+  </div>
+  <p>Cowork は、メールの送信などの大事な操作の前に、利用者の承認を求めます（Microsoft Learn）。それでも、推薦案の数字は必ず元の書類と照らし合わせてください。AI はもっともらしい間違い（ハルシネーション）をすることがあります。価格や取引先の情報は機密性が高いので、誰がどこまで Cowork に扱わせてよいかを、社内のルールで確かめてから始めましょう。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、Cowork に「判断」ではなく「判断の材料をそろえる仕事」を任せたことです。記録を集め、違いを洗い出し、案を作るところまでを AI が受け持ち、決めるのは人が持ったまま。この分け方は、調達に限らず、採用の書類選考の下準備、契約書の条件の比較、補助金の申請先選びなど、多くの「比べて決める」仕事に使えます。</p>
+  <p>自分の職場に置き換えると、何社かの見積もりや提案を表に打ち直している作業が、最初の候補になりそうです。まずは過去の案件で、Cowork の比較が自分の判断とどれだけ合うかを試すところから始めてください。</p>
+
+  <footer>
+    <p>出典：Microsoft Customer Stories「Microsoft transforms its cloud supply chain with Copilot Cowork and Dynamics 365 ERP」（ページ表示日 2026年12月3日）<br>
+    <a href="https://www.microsoft.com/en/customers/story/27804-microsoft-dynamics-erp">https://www.microsoft.com/en/customers/story/27804-microsoft-dynamics-erp</a></p>
+    <p>使うための条件：Microsoft Learn「Get started with Copilot Cowork」「Copilot Cowork common questions」（2026年11月18日・12月10日更新）<br>
+    <a href="https://learn.microsoft.com/en-us/copilot/cowork/get-started">https://learn.microsoft.com/en-us/copilot/cowork/get-started</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月14日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>

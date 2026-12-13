@@ -71,6 +71,9 @@
 | 2026-11-30 | Copilot Studio（Agent Builder 枠の代替） | SIAG（南チロル） | pages/jirei_20261130-copilot-studio-2.html | https://www.microsoft.com/en/customers/story/26118-siag-dynamics-365-customer-service |
 | 2026-12-07 | Agent Builder | S&P Global Commodity Insights | pages/jirei_20261207-agent-builder.html | https://www.microsoft.com/en/customers/story/25029-s-and-p-global-microsoft-365 |
 | 2026-12-07 | Copilot Studio | Emmi | pages/jirei_20261207-copilot-studio.html | https://www.microsoft.com/en/customers/story/27529-emmi-schweiz-microsoft-copilot-studio |
+| 2026-12-14 | Copilot Studio | Arcadis | pages/jirei_20261214-copilot-studio.html | https://www.microsoft.com/en/customers/story/27724-arcadis-microsoft-power-platform |
+| 2026-12-14 | Copilot Studio（Agent Builder 枠の代替） | NTTデータグループ | pages/jirei_20261214-copilot-studio-2.html | https://www.microsoft.com/ja-jp/customers/story/27283-ntt-data-group-corporation-microsoft-365-copilot |
+| 2026-12-14 | Copilot Cowork | Microsoft（クラウドのサプライチェーン） | pages/jirei_20261214-copilot-cowork.html | https://www.microsoft.com/en/customers/story/27804-microsoft-dynamics-erp |
 
 ## ネタ帳（候補）
 
@@ -149,6 +152,11 @@
   https://www.microsoft.com/en-us/copilot/solutions/service
   月次のお客様の声のふり返り（アンケート・サービス通知・ヘルプデスクの記録）を Cowork が担当、約1週間分の人手が約20ドルに、という発言1つのみ。8ブロックが埋まらず見送り。詳しい事例が出たら再検討。
 
+- **Copilot Cowork?**｜Zurich U.S.（顧客事例 27751、2026-11-20、本文確認済み）
+  https://www.microsoft.com/en/customers/story/27751-zurich-schweiz-microsoft-365
+  Copilot 展開（1万人超・93%）が中心。Cowork は財務チームの経費ダッシュボードづくり（数週間→数時間）の1文のみ。Copilot Studio のエージェントも一言（ZEUS でサービスデスクのチケット20%減）。単独では弱い。
+- 見送りメモ：SIX（27770、2026-02）は社員作成のエージェント例があるが、ツール名（Agent Builder／Studio）の記載なし。
+
 ### 見送り（その枠では記事にならない。読み直さなくてよい。枠の記載がないものは Agent Builder 枠）
 
 - OBC（2026-04-06）：「エージェントビルダー」は回答文を整えるツールづくりに一言出てくるだけ。
@@ -198,3 +206,4 @@
 - 2026-11-23：配信を「2日に1回（奇数日の朝 8:50）」から「週に1回（毎週月曜の朝 8:50）」に変更。毎回の本数（Agent Builder・Copilot Studio で2本＋Cowork は見つかった回だけ）はそのまま。
 - 2026-11-30：Agent Builder 枠は、WebSearch（標準・拡張）でも顧客事例が出ず、Copilot Studio を2本（デンソー工機部＝ja-jp 顧客事例 2026-04-10、SIAG＝顧客事例 2026-02-20。adoption.microsoft.com の一覧から本文確認して採用）にした。2本とも Agent Builder の記載なし。デンソーはどのエージェントをどのツールで作ったかが書かれていないため、記事にその旨を注記。Agent Factory ホワイトペーパー（2026-02）の NTT DATA は Foundry 中心で Agent Builder は一般論のみ。Cowork 枠は休み（Ignite の Lilly は1段落のみ）。Eide Bailly（Studio は計画のみ）も見送り。www.softbank.jp は今回も名前解決できず読めなかった。ja-jp 顧客事例は curl では混雑ページが返り、WebFetch で読んだ。
 - 2026-12-07：Agent Builder 枠は S&P Global Commodity Insights（顧客事例 2025-08-14、本文に「Microsoft Copilot agent builder」と Graph コネクタの記載。公開から1年超のため2年以内に広げて採用。Microsoft 365 ブログ 2026-07-30 の事例一覧から見つけた）。お客様向けのエージェントで、作り方の細部は出典になく注記。Copilot Studio 枠は Emmi（顧客事例 2026-11-17）。Cowork 枠は休み（EY の発言1つのみ、ほかは製品ページ・解説記事）。会議のおすすめ・持ち主からの依頼はなし。www.softbank.jp と www.city.fukuoka.lg.jp はネットワーク設定で許可されておらず読めなかった。校閲エージェント1回（要修正なし、提案3件を反映）。
+- 2026-12-14：Agent Builder 枠は、WebSearch（標準・拡張）でも Agent Builder が主役の事例が出ず、Copilot Studio を2本（Arcadis＝顧客事例 2026-11-19、NTTデータグループ＝ja-jp 顧客事例 2026-10-19）にした。Arcadis は「Agent Builder で1万体超」の一文のみ、NTTデータは「簡易な用途にエージェント ビルダー」の一文のみで、Agent Builder 枠には不向き。Cowork 枠は Microsoft のクラウドのサプライチェーン（顧客事例 27804、2026-12-03、Cowork を Dynamics 365 ERP につないだ見積もり比較。41%・71%は見込みの値）。04 の条件は Learn「Get started」「common questions」（2026-11-18・12-10 更新）で確認。「Copilot Credits」の名前は今回の Learn ページになく、記事では「従量課金」とだけ書いた。会議のおすすめ・持ち主からの依頼はなし。顧客事例は curl では本文が取れず WebFetch で読んだ。ブロックされたホストなし。校閲エージェント1回（要修正なし、提案2件を反映）。

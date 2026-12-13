@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Studio の活用事例（NTTデータグループ）。2026年12月14日作成。公開情報（日本マイクロソフト 導入事例）をもとにまとめています。">
+<title>4週間で3つの AI エージェントの試作品を作り、その作り方を社内で教え合うしくみに広げました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Studio</span>2026年12月14日／IT サービス（NTTデータグループ）・社内のバックオフィス業務</p>
+
+  <h1>4週間で3つの AI エージェントの試作品を作り、その作り方を社内で教え合うしくみに広げました</h1>
+
+  <div class="lead">
+    <p>NTTデータグループは、Copilot Studio の製品知識はあったものの、自社の業務の課題を AI エージェントとして形にする実践的なノウハウが足りないと感じていました。</p>
+    <p>そこで、マイクロソフトのエンジニアがプロジェクトに入って一緒に作る「CAD プログラム」を日本で初めて採用し、Copilot Studio で3つのエージェントの MVP（まず使える最小限の試作品）を並行して作りました。</p>
+    <p>4週間の取り組みで得た作り方は、参加者3,400名を超える社内コミュニティで共有され、2026年4月からは社内の部門どうしで開発を手伝う「社内 FDE プログラム」に広がっています。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>研修で AI エージェントの作り方は習った。画面の操作も分かる。けれど、いざ自分の部署の仕事で作ろうとすると「どの業務から手をつけるか」「どこまで作り込めばよいか」が決められず、手が止まってしまう。そんな経験はないでしょうか。</p>
+  <p>NTTデータグループは、2023年に Microsoft 365 Copilot を先行導入し、2026年には国内グループ会社も含めて約2万ユーザーに広げました。2025年には、個人の仕事を助ける「Chat Based AI」から、会社への影響が大きい業務処理を担う「Operational AI」へ、取り組みの軸を移しています。その第一歩として、バックオフィス（社内の事務や管理の仕事）を効率化するエージェントを作ろうとしました。出典によると、製品の知識はあっても、業務の課題をエージェントとして実現するための実践的な知見が足りませんでした。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>中心となったのは、IT の社内基盤を担う ITマネジメント室です。この部署は、簡単な用途には Microsoft 365 Copilot のエージェント ビルダー（チャット画面から手軽にエージェントを作れる機能）を、複雑な処理を含む本格的な用途には Copilot Studio（専用の AI アシスタント＝エージェントを、画面の操作で作れるマイクロソフトのツール）を使い分けることにしました。</p>
+  <p>Copilot Studio での開発の力をつけるため、2025年11月に CAD プログラム（Copilot Agent Development Program）の採用を決めました。マイクロソフト米国本社の日本人エンジニアが FDE（Forward Deployed Engineer＝お客様の現場に入り込んで一緒に作る技術者）としてプロジェクトに加わり、4週間で MVP を共同で作る支援です。作ったのは、①社員の質問に高い精度で答えるエージェント、②Microsoft 系のライセンスを管理するエージェント（ここまで ITマネジメント室）、③Power Platform や AI に関する外部の情報を自動で集めるエージェント（AI技術部）の3つです。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="4週間で試作品を作る流れ">
+      <li><div class="box">現場アンケートで<br>候補業務を集める</div></li>
+      <li><div class="box">効果と実現性で<br>絞り込む</div></li>
+      <li><div class="box">約1週間で<br>MVP の形にする</div></li>
+      <li><div class="box">検証と改善を<br>くり返す</div></li>
+    </ol>
+    <figcaption>CAD プログラムでエージェントを作った流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>現場へのアンケートの結果から、エージェントにしたい業務の候補を挙げます。</li>
+    <li>マイクロソフト側が効果・影響の大きさ・実現できるかを評価し、優先順位をつけて対象を絞ります。Copilot Studio ではなく別のやり方が向いている、という助言もありました。</li>
+    <li>要件を決めてから約1週間で MVP の形にします。</li>
+    <li>マイクロソフト側が作り、NTTデータ側が試して感想を返す、というサイクルをくり返します。担当者どうしは約2日に1回連絡を取り合いました。</li>
+  </ol>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>製品の知識はあっても、業務の課題をエージェントとして形にする実践的な進め方が分からず、社内の事例づくりが進んでいませんでした。</p></div>
+    <div class="after"><h3>いま</h3><p>4週間で3つのエージェントの試作品ができ、進め方の勘所を身につけました。作ったエージェントと作り方は社内コミュニティで共有され、開発に行き詰まった部門を社内のメンバーが手伝うしくみができました。</p></div>
+  </div>
+  <p>数字は、出典の顧客事例で NTTデータグループの取り組みとして紹介されたものです。プログラムの期間は4週間、並行して作ったエージェントは3つ、要件を決めてから MVP の形になるまで約1週間でした。作ったエージェントと「レシピ」（作り方の手順）は Teams の Copilot コミュニティで公開され、参加者はグループ会社の社員も含めて3,400名を超えています。エージェントを使って減った作業時間などの数字は公表されていません。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>部署のメンバーに「手間がかかっている仕事」を短いアンケートで聞き、エージェントの候補を5つほど集めます。</li>
+    <li>「効果の大きさ」と「作りやすさ」で候補を並べ、1つに絞ります。簡単な質問応答ならエージェント ビルダー、ほかのシステムとつなぐならCopilot Studio、と道具も選びます。</li>
+    <li>最初から完璧を目指さず、1週間で動く試作品を作り、使う人に試してもらって直す、をくり返します。</li>
+  </ol>
+  <p>準備するもの：Copilot Studio またはエージェント ビルダーが使える環境と、エージェントに読ませてよい資料です。CAD プログラムのような外部の支援を受けられるかどうか、どのツールを使えるかは、ライセンスや社内の設定で変わります。</p>
+  <p class="src-note">※ 手順1〜3は、出典の進め方を、外部の支援がない職場でも試せる形に置きかえたものです。NTTデータグループが実際に使った設定やアンケートの中身は公開されていません。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>答えの精度が上がらないときは、資料の置き場所を見直します</strong>
+    <p>質問に答えるエージェントでは、なかなか回答の精度が上がりませんでした。マイクロソフト側の提案で、知識の元を SharePoint（社内の共有ファイル置き場）から、項目を決めてデータを整理して入れる Dataverse に変えたところ、精度が上がったそうです。出典では、最初から完璧な要件を決めようとせず、MVP の考え方で始めて現場と話しながら軌道修正すること、そして業務のどこを AI に任せ、どこを人が持つかを見極めることが大切だったと振り返っています。</p>
+  </div>
+  <p>社内で真似するときは、ライセンスの情報や社員からの問い合わせなど、扱うデータを誰が見てよいかを先に決めてください。AI はもっともらしい間違い（ハルシネーション）を答えることがあります。試作品の段階では、答えを人が確かめる運用にしておきましょう。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、作ったエージェントそのものより、「作り方を身につけ、それを社内で手渡していく」しくみを作ったことです。外部の専門家に教わった進め方を、社内の詳しい人がほかの部門に教える形に変えると、エージェントづくりは一部の人の仕事ではなくなります。</p>
+  <p>自分の職場に置き換えると、すでにエージェントを作ったことのある人が、まだ作れていないチームと1〜2週間だけ組んで、一緒に試作品を作る形が考えられます。できたものと作り方を、社内のチャットやコミュニティで共有するところまでを1セットにしてみてください。</p>
+
+  <footer>
+    <p>出典：日本マイクロソフト 導入事例「日本初の CAD プログラム活用で、NTTデータグループが Microsoft Copilot Studio の MVP 開発力を強化」（2026年10月19日公開）<br>
+    <a href="https://www.microsoft.com/ja-jp/customers/story/27283-ntt-data-group-corporation-microsoft-365-copilot">https://www.microsoft.com/ja-jp/customers/story/27283-ntt-data-group-corporation-microsoft-365-copilot</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月14日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>
