@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Copilot Studio の標準ハーネスで、SharePoint をナレッジにしたエージェントがうまく答えられるようにするコツを図解。検索のしくみ、2種類のつなぎ方、フォルダ構成、文書の書き方、ナレッジの説明文、トピックの作り方、設定、うまく答えないときの点検手順。2026年12月13日調査、Microsoft Learn（2026年12月4日更新分まで）が根拠。">
+<meta name="description" content="Copilot Studio の標準ハーネスで、SharePoint をナレッジにしたエージェントがうまく答えられるようにするコツを図解。検索のしくみ、2種類のつなぎ方、フォルダ構成、文書の書き方、ナレッジの説明文、トピックの作り方、設定、エージェント別の指示文の例、うまく答えないときの点検手順。2026年12月13日調査、Microsoft Learn（2026年12月4日更新分まで）が根拠。">
 <style>
   *{box-sizing:border-box}
   html{color-scheme:light dark}
@@ -331,6 +331,31 @@ figcaption{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.7}
 .chk li.last .fix{background:var(--accent-soft)}
 .chk li.last .fix b{color:var(--accent)}
 
+/* 指示文の例 */
+.ix .scene{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;line-height:1.7}
+.chip.k{background:var(--kn-soft);color:var(--kn)}
+.chip.t{background:var(--tp-soft);color:var(--tp)}
+.chip.s{background:var(--sunk);color:var(--muted)}
+.ixg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.instbox{position:relative}
+.inst{margin:0;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--f-body);font-size:13.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;color:var(--ink);tab-size:2}
+.inst .hd{font-weight:700;color:var(--accent)}
+.inst .ref{font-weight:700;color:var(--kn);background:var(--kn-soft);border-radius:4px;padding:0 3px}
+.inst .ref.t{color:var(--tp);background:var(--tp-soft)}
+.mk{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:11.5px;font-weight:700;margin-left:6px;vertical-align:1px;line-height:1;font-family:var(--f-body)}
+:root[data-theme="dark"] .mk{color:#0F1318}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mk{color:#0F1318}}
+.copy{position:absolute;top:8px;right:8px;font-family:var(--f-body);font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.whys{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.whys li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:13.5px;line-height:1.7}
+.whys .mk{margin:3px 0 0}
+.whys b{display:block;font-size:14px}
+.precheck{margin:18px 0 0;background:var(--accent-soft);border-radius:12px;padding:12px 16px}
+.precheck .h{margin:0 0 4px;font-weight:700;color:var(--accent)}
+.precheck ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.75}
+
 /* ── 表 ── */
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;line-height:1.65}
@@ -371,7 +396,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-si
 footer p{margin:4px 0}
 
 @media (max-width:680px){
-  .three,.cmp,.rank,.docs,.ex,.okng{grid-template-columns:1fr}
+  .three,.cmp,.rank,.docs,.ex,.okng,.ixg{grid-template-columns:1fr}
   .pick .cands{grid-template-columns:1fr}
   .fork{grid-template-columns:1fr}
   .fork .mid{display:none}
@@ -391,7 +416,7 @@ footer p{margin:4px 0}
 <header class="hero">
   <p class="eyebrow">RESEARCH NOTE ／ COPILOT STUDIO 標準ハーネス</p>
   <h1>SharePoint ナレッジを<br><span class="q">“うまく引かせる”</span><span class="nb">エージェントの作り方</span></h1>
-  <p class="lead">SharePoint の資料をもとに答えるエージェントを、Copilot Studio の<b>標準ハーネス</b>で作るときのコツを、Microsoft の公式ドキュメントで調べて図にまとめました。検索のしくみから、フォルダの分け方、文書の書き方、ナレッジの説明文、トピックの作り方、うまく答えないときの点検手順までを1枚にしています。</p>
+  <p class="lead">SharePoint の資料をもとに答えるエージェントを、Copilot Studio の<b>標準ハーネス</b>で作るときのコツを、Microsoft の公式ドキュメントで調べて図にまとめました。検索のしくみから、フォルダの分け方、文書の書き方、ナレッジの説明文、トピックの作り方、エージェント別の指示文の例、うまく答えないときの点検手順までを1枚にしています。</p>
   <div class="meta">
     <span><b>調査日</b>2026-12-13</span>
     <span><b>対象</b>Copilot Studio 標準ハーネス（生成オーケストレーション）</span>
@@ -429,7 +454,7 @@ footer p{margin:4px 0}
   </div>
   <p class="note" style="margin-bottom:4px">このページは<b>標準ハーネス</b>向けです。Microsoft Copilot ハーネスにはトピックがなく、スキルなど別の部品で組み立てるため、作り方が変わります（ハーネスのちがいは <a href="research_copilot-studio-harnesses.html">いまのCopilot Studioのハーネスはどれ？</a> を参照）。</p>
   <nav class="figtoc" aria-label="このページの図">
-    <a href="#f1">図1 答えができるまで</a><a href="#f2">図2 つなぎ方は2種類</a><a href="#f3">図3 届く範囲</a><a href="#f4">図4 フォルダ構成例</a><a href="#f5">図5 上位3件の取り合い</a><a href="#f6">図6 文書の書き方</a><a href="#f7">図7 選ばれ方</a><a href="#f8">図8 振り分け</a><a href="#f9">図9 トピックの例</a><a href="#f10">図10 設定</a><a href="#f11">図11 指示文</a><a href="#f12">図12 点検手順</a>
+    <a href="#f1">図1 答えができるまで</a><a href="#f2">図2 つなぎ方は2種類</a><a href="#f3">図3 届く範囲</a><a href="#f4">図4 フォルダ構成例</a><a href="#f5">図5 上位3件の取り合い</a><a href="#f6">図6 文書の書き方</a><a href="#f7">図7 選ばれ方</a><a href="#f8">図8 振り分け</a><a href="#f9">図9 トピックの例</a><a href="#f10">図10 設定</a><a href="#f11">図11 指示文</a><a href="#h-inst-ex">指示文の例</a><a href="#f12">図12 点検手順</a>
   </nav>
 </section>
 
@@ -783,6 +808,126 @@ footer p{margin:4px 0}
     <figcaption>かぎかっこの中は書き方の例です。指示文が複雑になって答えが出なくなったら、いったん全部消して1つずつ戻しながら試すよう公式が勧めています<span class="cite"><a href="#s10">[10]</a></span>。</figcaption>
   </figure>
   <p class="warnbox"><b>△ 公式どうしで食い違い：</b>引用について、「答えにはいつも文中の引用を付けるよう指示文に書く」と勧めるページ<span class="cite"><a href="#s7">[7]</a></span>と、「引用に関する指示は避ける」と求めるページ<span class="cite"><a href="#s11">[11]</a></span>があります。まずは引用にふれない指示文で試し、「引用が抜けて答えが止まる」症状が出たときだけ、引用を付ける一文を足してみるのが無難です（このページのおすすめ）。</p>
+
+  <h3 id="h-inst-ex">エージェント別：指示文の例</h3>
+  <p>3つのタイプのエージェントについて、指示文の見本を作りました。どれも同じ5つの見出し（<b>役割・資料の使い分け・答え方・答えない範囲・資料にないとき</b>）でそろえています。番号の丸は、右（スマホでは下）の「なぜこう書くか」と対応しています。</p>
+  <p class="note"><b>使うときの注意：</b>名前はすべて架空の例です。自分のナレッジ・トピックの名前に置きかえてください。<b>「/」で始まる名前</b>は、貼りつけたあとに編集画面で「/」を打ち、メニューから選び直します。手で打った名前は、少しずれるだけで効かないことがあります<span class="cite"><a href="#s10">[10]</a><a href="#s11">[11]</a></span>。</p>
+
+  <figure id="fxA" class="ix">
+    <p class="ftitle"><span class="fn">例A</span>総務の問い合わせエージェント（規程の Q&amp;A 型）</p>
+    <p class="scene"><span class="chip k">ナレッジ：勤怠・休暇のルール</span><span class="chip k">ナレッジ：PC・アカウントの手引き</span><span class="chip k">ナレッジ：福利厚生のご案内</span><span class="chip t">トピック：経費・出張の質問（図9）</span><span class="chip s">Web 検索・一般的な知識：オフ</span></p>
+    <div class="ixg">
+      <div class="instbox"><button type="button" class="copy" data-target="ixA">コピー</button>
+<pre class="inst" id="ixA"><span class="hd"># 役割</span><span class="mk">1</span>
+あなたは総務部の問い合わせ窓口です。社員からの勤怠・経費・PC・福利厚生の質問に、社内の規程にもとづいて答えます。
+
+<span class="hd"># 資料の使い分け</span><span class="mk">2</span>
+- 勤怠・休暇の質問には <span class="ref">/勤怠・休暇のルール</span> を使う
+- 交通費・出張・経費精算の質問には <span class="ref t">/経費・出張の質問</span> を使う
+- PC・アカウントの質問には <span class="ref">/PC・アカウントの手引き</span> を使う
+- 福利厚生の質問には <span class="ref">/福利厚生のご案内</span> を使う
+
+<span class="hd"># 答え方</span><span class="mk">3</span>
+1. はじめに結論を1〜2文で答える
+2. 手続きがあるときは、手順を番号つきで書く
+3. 期限・金額・提出先は、資料に書いてある表記のまま使う
+
+<span class="hd"># 答えない範囲</span><span class="mk">4</span>
+- 給与の金額、人事評価、個人の勤怠記録など、個人に関する質問には答えず、人事部の窓口を案内する
+- 総務の制度と関係のない質問には、答えられないと伝える
+
+<span class="hd"># 資料にないとき・食い違うとき</span><span class="mk">5</span>
+- 資料に書いていないことは推測せず、規程に見つからなかったと伝える
+- 資料どうしの内容が食い違うときは、年度の新しい規程を優先し、食い違いがあることも伝える</pre>
+      </div>
+      <ol class="whys">
+        <li><span class="mk">1</span><div><b>役割は1〜2文で</b>だれのための、何のエージェントかを決めます。指示文はエージェント全体にかかる心得です<span class="cite"><a href="#s19">[19]</a></span>。</div></li>
+        <li><span class="mk">2</span><div><b>迷いそうなところだけヒントを</b>説明文だけでは選び分けが不安なところに書き足します<span class="cite"><a href="#s10">[10]</a></span>。経費は図9のトピックに回し、経費フォルダだけで答えさせています。</div></li>
+        <li><span class="mk">3</span><div><b>番号や見出しで書く</b>番号つきの箇条書きや Markdown の見出しは、AI が読み取りやすい書き方です。ていねいな口調は既定なので書かなくてかまいません<span class="cite"><a href="#s10">[10]</a></span>。</div></li>
+        <li><span class="mk">4</span><div><b>ガードレール</b>答えない範囲は指示文で決めます。ぜったいに答えさせたくない話題は、決まった返事をするトピックを作るほうが確実です<span class="cite"><a href="#s10">[10]</a></span>。</div></li>
+        <li><span class="mk">5</span><div><b>ないとき・食い違うとき</b>公式の改善策に出てくる書き方です<span class="cite"><a href="#s20">[20]</a></span>。「年度の新しい規程」を見分けられるよう、ファイル名に年度を入れておきます（03 の6）。</div></li>
+      </ol>
+    </div>
+  </figure>
+
+  <figure id="fxB" class="ix">
+    <p class="ftitle"><span class="fn">例B</span>社内 IT ヘルプデスク（困りごと解決＋受付型）</p>
+    <p class="scene"><span class="chip k">ナレッジ：IT手順書</span><span class="chip t">トピック：問い合わせ受付（担当者への連絡を登録）</span><span class="chip s">根拠のない応答を許可する：オン（聞き返しのため）</span></p>
+    <div class="ixg">
+      <div class="instbox"><button type="button" class="copy" data-target="ixB">コピー</button>
+<pre class="inst" id="ixB"><span class="hd"># 役割</span><span class="mk">1</span>
+あなたは社内の IT ヘルプデスクです。PC・アカウント・ネットワークの困りごとを、IT 手順書にもとづいて一緒に解決します。
+
+<span class="hd"># 進め方</span><span class="mk">2</span>
+次の順番で進める。
+1. 何に困っているかがわからないときは、使っている機器と、画面に出ているメッセージを聞く
+2. <span class="ref">/IT手順書</span> から当てはまる手順を探し、1回の返事で3手順までにして案内する
+3. 手順をためしても解決しないとき、または利用者が担当者との連絡を希望したときは、<span class="ref t">/問い合わせ受付</span> を使う
+
+<span class="hd"># 答え方</span><span class="mk">3</span>
+- 画面のボタンやメニューの名前は、手順書の表記どおりに書く
+- 手順を案内したら、最後に「解決しましたか？」とたずねる
+
+<span class="hd"># 答えない範囲</span><span class="mk">4</span>
+- パスワードや認証コードは聞かない。送られてきても使わない
+- 手順書にない設定変更は案内せず、<span class="ref t">/問い合わせ受付</span> を使う
+
+<span class="hd"># 資料にないとき</span><span class="mk">5</span>
+- 手順書に当てはまる手順がないときは、推測で手順を作らず、<span class="ref t">/問い合わせ受付</span> を使う</pre>
+      </div>
+      <ol class="whys">
+        <li><span class="mk">1</span><div><b>役割</b>「一緒に解決する」と書くと、答えを一度に出し切るより、やりとりしながら進める動きになります（このページのおすすめ）。</div></li>
+        <li><span class="mk">2</span><div><b>順番どおりにしてほしいときは番号で</b>「次の順番で」と書いて番号をふると、順に進めてくれます<span class="cite"><a href="#s10">[10]</a></span>。トピックも「/」で指定できます<span class="cite"><a href="#s11">[11]</a></span>。</div></li>
+        <li><span class="mk">3</span><div><b>聞き返しには設定が必要</b>1の質問や「解決しましたか？」のような聞き返しは、「根拠のない応答を許可する」が<b>オフだと止められます</b><span class="cite"><a href="#s10">[10]</a></span>。このタイプはオンにして、4・5で範囲をしばります。必要な情報を確実に集めたいなら、トピックの入力で聞く方法もあります<span class="cite"><a href="#s24">[24]</a></span>。</div></li>
+        <li><span class="mk">4</span><div><b>危ない情報は受け取らない</b>パスワードのように扱ってはいけない情報は、はっきり書いておきます<span class="cite"><a href="#s10">[10]</a></span>。</div></li>
+        <li><span class="mk">5</span><div><b>行き止まりを作らない</b>手順書にないときは推測させず、人につなぐ道（受付トピック）に回します<span class="cite"><a href="#s20">[20]</a></span>。</div></li>
+      </ol>
+    </div>
+  </figure>
+
+  <figure id="fxC" class="ix">
+    <p class="ftitle"><span class="fn">例C</span>営業向けの商品資料アシスタント（資料さがし型）</p>
+    <p class="scene"><span class="chip k">ナレッジ：商品カタログ</span><span class="chip k">ナレッジ：導入事例集</span><span class="chip s">トピックなし（ナレッジ中心）</span><span class="chip s">Web 検索：オフ</span></p>
+    <div class="ixg">
+      <div class="instbox"><button type="button" class="copy" data-target="ixC">コピー</button>
+<pre class="inst" id="ixC"><span class="hd"># 役割</span><span class="mk">1</span>
+あなたは営業担当向けの商品資料アシスタントです。自社商品の仕様・価格・導入事例を、営業部の公開資料から探して答えます。
+
+<span class="hd"># 資料の使い分け</span><span class="mk">2</span>
+- どの商品の話かわからないときは、先に商品名を確認する
+- 仕様と価格は <span class="ref">/商品カタログ</span>、導入事例は <span class="ref">/導入事例集</span> を使う
+
+<span class="hd"># 答え方</span><span class="mk">3</span>
+- 価格や仕様を答えるときは、その資料の年度も書く
+- 3つ以上の商品をくらべる依頼には、商品ごとの要点を箇条書きで示し、くわしい比較は商品カタログの比較ページを見るよう案内する
+
+<span class="hd"># 答えない範囲</span><span class="mk">4</span>
+- 値引きや見積もりの金額は答えず、営業企画の窓口を案内する
+- 資料にない他社の商品の情報は答えない
+
+<span class="hd"># 資料にないとき</span><span class="mk">5</span>
+- 資料に書いていない仕様は推測せず、書いていないと伝える</pre>
+      </div>
+      <ol class="whys">
+        <li><span class="mk">1</span><div><b>役割</b>「公開資料から探して答える」と書き、資料さがしの係であることをはっきりさせます。</div></li>
+        <li><span class="mk">2</span><div><b>先に商品名を確かめる</b>商品ごとにフォルダを分けているなら、URL の変数で探す範囲を切り替える方法（03 の7）とも組み合わせられます<span class="cite"><a href="#s1">[1]</a></span>。聞き返しの設定は例B の3と同じ注意が必要です<span class="cite"><a href="#s10">[10]</a></span>。</div></li>
+        <li><span class="mk">3</span><div><b>苦手なことは形を決めてよける</b>「最新」の判断は苦手なので、年度を書かせて利用者が確かめられるようにします<span class="cite"><a href="#s21">[21]</a></span>。文書どうしの細かい比較も得意ではないため、要点と資料の案内にとどめます<span class="cite"><a href="#s8">[8]</a></span>。</div></li>
+        <li><span class="mk">4</span><div><b>お金の話は人へ</b>資料だけで決められないことは窓口に回すよう書きます<span class="cite"><a href="#s10">[10]</a></span>。</div></li>
+        <li><span class="mk">5</span><div><b>推測させない</b>資料にないことは「ない」と言わせます<span class="cite"><a href="#s20">[20]</a></span>。</div></li>
+      </ol>
+    </div>
+  </figure>
+
+  <div class="precheck">
+    <p class="h">書いたあとの5つのチェック</p>
+    <ul>
+      <li><b>短いか</b>：指示文はできるだけ短くシンプルに<span class="cite"><a href="#s10">[10]</a></span></li>
+      <li><b>名前は「/」で選んだか</b>：ナレッジ・トピックは一覧から選ぶ<span class="cite"><a href="#s11">[11]</a></span></li>
+      <li><b>持っていないものを書いていないか</b>：登録していないナレッジやツールは使えない<span class="cite"><a href="#s11">[11]</a></span></li>
+      <li><b>さわれないところに触れていないか</b>：検索のしかた・引用・フォールバックの文言<span class="cite"><a href="#s10">[10]</a><a href="#s11">[11]</a></span></li>
+      <li><b>1つ足すたびに試したか</b>：答えが出なくなったら、1行ずつ戻して原因をさがす<span class="cite"><a href="#s10">[10]</a></span></li>
+    </ul>
+  </div>
 </section>
 
 <!-- ───────── 09 点検 ───────── -->
@@ -936,5 +1081,18 @@ footer p{margin:4px 0}
 </footer>
 
 </div>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var pre=document.getElementById(b.dataset.target).cloneNode(true);
+    pre.querySelectorAll('.mk').forEach(function(m){m.remove();});
+    var t=pre.textContent.replace(/[ \t]+\n/g,'\n').trim();
+    var done=function(msg){b.textContent=msg;setTimeout(function(){b.textContent='コピー';},1600);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){done('コピーしました');},function(){done('コピーできませんでした');});
+    }else{done('コピーできませんでした');}
+  });
+});
+</script>
 </body>
 </html>
