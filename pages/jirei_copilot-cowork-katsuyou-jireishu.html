@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot Cowork 活用事例集</title>
+<meta name="description" content="Copilot Chat では届かなかった20の仕事を、Copilot Cowork に任せる活用事例集（モデルケース）。HTML と PDF。">
+<meta name="generator" content="cowork-jireishu/build.py v0.1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Copilot Cowork 活用事例集 — スタイル
+   基調色：紺 #1b365d と 黄 #FFCD00。ほかは紺を薄めた色と、注意の赤茶だけ。
+   黄色の上の文字はかならず紺（白地に黄色の文字は読めないので使わない）。 */
+:root{
+  --navy:#1b365d; --navy-900:#0f2240; --navy-800:#162d4f; --navy-600:#2c4b78; --navy-300:#9fb1c9;
+  --navy-150:#d5deea; --navy-100:#e7edf5; --navy-50:#f3f6fa;
+  --yellow:#FFCD00; --yellow-300:#ffdd4d; --yellow-150:#ffefa6; --yellow-100:#fff6cf; --yellow-50:#fffbea;
+  --ink:#1c2a40; --sub:#4f5f77; --faint:#7d8a9e; --rule:#d9e0ea; --paper:#ffffff; --canvas:#e6eaf1;
+  --alert:#a8432b; --alert-50:#fbefeb;
+  --f-jp:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  --f-head:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-num:"Outfit","Noto Sans JP",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--f-jp);font-size:12px;line-height:1.7;
+  font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+b,strong{font-weight:700}
+mark{background:linear-gradient(transparent 58%,var(--yellow-150) 58%);color:inherit;padding:0 .08em}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.14em}
+.num{font-family:var(--f-num);font-feature-settings:"tnum" 1}
+
+/* ───────── 画面の上のバー（印刷しない） ───────── */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(15,34,64,.96);backdrop-filter:blur(8px);color:#fff;
+  display:flex;align-items:center;gap:18px;padding:10px 22px;box-shadow:0 2px 14px rgba(15,34,64,.25)}
+.tb-brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:14px;white-space:nowrap;color:#fff;text-decoration:none}
+.tb-brand .mk{width:26px;height:26px;border-radius:7px;background:var(--yellow);color:var(--navy);display:grid;place-items:center}
+.tb-brand .mk .ic{width:16px;height:16px;stroke-width:2.2}
+.tb-brand .ver{font-family:var(--f-num);font-size:11px;font-weight:600;color:var(--navy-900);background:var(--yellow);border-radius:99px;padding:1px 8px}
+.tb-filters{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tb-filters::-webkit-scrollbar{display:none}
+.tb-lbl{font-size:11px;color:var(--navy-300);margin:0 2px 0 8px;white-space:nowrap}
+.chip-btn{appearance:none;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:inherit;font-size:12px;
+  border-radius:99px;padding:4px 11px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;line-height:1.4}
+.chip-btn .ic{width:13px;height:13px}
+.chip-btn:hover{border-color:var(--yellow)}
+.chip-btn[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--navy-900);font-weight:700}
+.tb-select{appearance:none;font:inherit;font-size:12px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 26px 4px 12px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.tb-select option{color:var(--ink)}
+.tb-actions{display:flex;gap:8px}
+.tb-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:6px 14px;text-decoration:none;cursor:pointer;border:0;white-space:nowrap}
+.tb-btn .ic{width:14px;height:14px}
+.tb-btn.primary{background:var(--yellow);color:var(--navy-900)}
+.tb-btn.ghost{background:rgba(255,255,255,.1);color:#fff}
+.tb-btn:hover{filter:brightness(1.06)}
+.filter-status{display:none;max-width:210mm;margin:18px auto 0;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border-radius:12px;padding:10px 16px;
+  box-shadow:0 1px 2px rgba(15,34,64,.08);font-size:13px}
+.filter-status b{color:var(--navy);font-family:var(--f-num);font-size:16px}
+.filter-status button{font:inherit;font-size:12px;border:1px solid var(--navy-150);background:var(--navy-50);color:var(--navy);border-radius:99px;padding:4px 12px;cursor:pointer}
+body.filtering .filter-status{display:flex}
+body.filtering .sheet:not(.case){display:none}
+.sheet.case.hide{display:none}
+
+/* ───────── 紙（A4） ───────── */
+.book{padding:28px 0 60px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.sheet{position:relative;width:210mm;height:297mm;background:var(--paper);overflow:hidden;
+  padding:40px 46px 48px;display:flex;flex-direction:column;
+  box-shadow:0 1px 2px rgba(15,34,64,.06),0 22px 48px -26px rgba(15,34,64,.45)}
+.folio{position:absolute;left:46px;right:46px;bottom:18px;display:flex;justify-content:space-between;align-items:center;
+  font-size:9px;color:var(--faint);letter-spacing:.02em}
+.folio .pg{font-family:var(--f-num);font-weight:600;color:var(--navy);font-size:10px}
+.folio .pg span{color:var(--faint);font-weight:500}
+.lbl{font-family:var(--f-head);font-weight:700;font-size:11px;color:var(--navy);letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.lbl .ic{width:13px;height:13px}
+.eyebrow{font-family:var(--f-num);font-weight:600;font-size:10.5px;letter-spacing:.28em;color:var(--navy-600);text-transform:uppercase}
+.pg-title{font-family:var(--f-head);font-weight:900;font-size:30px;line-height:1.25;color:var(--navy);letter-spacing:.01em;margin-top:6px}
+.pg-title .y{background:linear-gradient(transparent 62%,var(--yellow) 62%)}
+.pg-lead{font-size:13px;line-height:1.85;color:var(--sub);margin-top:12px}
+.pg-head{padding-bottom:18px;border-bottom:2px solid var(--navy);margin-bottom:20px;position:relative}
+.pg-head::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:6px;background:var(--yellow)}
+
+/* ───────── 表紙 ───────── */
+.cover{background:var(--navy);color:#fff;padding:0;overflow:hidden}
+.cover .cv-bg{position:absolute;inset:0;background:
+  radial-gradient(120% 80% at 100% 100%,rgba(255,205,0,.0) 40%,transparent 41%),
+  linear-gradient(160deg,#1f3d68 0%,#1b365d 45%,#11264a 100%)}
+.cover .cv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 30%,#000 70%,transparent 100%)}
+.cover .cv-sun{position:absolute;width:560px;height:560px;border-radius:50%;background:var(--yellow);right:-210px;bottom:-230px}
+.cover .cv-ring{position:absolute;width:760px;height:760px;border-radius:50%;border:1.5px solid rgba(255,205,0,.35);right:-310px;bottom:-330px}
+.cover .cv-20{position:absolute;right:34px;bottom:72px;font-family:var(--f-num);font-weight:800;font-size:210px;line-height:.8;color:var(--navy);letter-spacing:-.04em}
+.cover .cv-20 small{display:block;font-family:var(--f-head);font-size:20px;font-weight:900;letter-spacing:.1em;text-align:right;margin-top:14px;color:var(--navy)}
+.cover .cv-in{position:relative;z-index:2;height:100%;padding:44px 50px 40px;display:flex;flex-direction:column}
+.cover .cv-top{display:flex;justify-content:space-between;align-items:center}
+.cover .cv-top .eyebrow{color:var(--yellow)}
+.cover .cv-top .ed{font-family:var(--f-num);font-size:10.5px;letter-spacing:.2em;color:rgba(255,255,255,.7)}
+.cover .cv-title{margin-top:92px}
+.cover .cv-pre{font-family:var(--f-num);font-size:15px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:.06em}
+.cover .cv-name{font-family:var(--f-num);font-weight:700;font-size:64px;line-height:1.02;letter-spacing:-.01em;margin-top:8px}
+.cover .cv-jp{font-family:var(--f-head);font-weight:900;font-size:66px;line-height:1.1;letter-spacing:.04em;margin-top:6px;display:inline-block;position:relative}
+.cover .cv-jp::after{content:"";position:absolute;left:2px;right:0;bottom:-10px;height:8px;background:var(--yellow);border-radius:2px}
+.cover .cv-tag{font-family:var(--f-head);font-weight:900;font-size:27px;color:var(--yellow);margin-top:46px;letter-spacing:.04em}
+.cover .cv-sub{font-size:14px;line-height:1.9;color:rgba(255,255,255,.86);margin-top:12px;max-width:430px}
+.cover .cv-powers{margin-top:40px;display:flex;flex-direction:column;gap:10px;max-width:470px}
+.cover .cv-pw{display:flex;align-items:center;gap:12px;font-size:13px;color:#fff}
+.cover .cv-pw .d{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,205,0,.75);color:var(--yellow);display:grid;place-items:center;flex:none}
+.cover .cv-pw .d .ic{width:15px;height:15px}
+.cover .cv-pw b{font-family:var(--f-head);font-size:14px;font-weight:700;min-width:120px;white-space:nowrap}
+.cover .cv-pw span{color:rgba(255,255,255,.7);font-size:11.5px}
+.cover .cv-foot{margin-top:auto;font-size:9.5px;line-height:1.7;color:rgba(255,255,255,.66);max-width:380px}
+.cover .cv-foot .v{display:inline-block;font-family:var(--f-num);font-weight:700;font-size:11px;color:var(--navy-900);background:var(--yellow);border-radius:99px;padding:1px 10px;margin-bottom:8px;letter-spacing:.04em}
+
+/* ───────── はじめに ───────── */
+.intro-hero{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:20px}
+.lane{border-radius:14px;padding:16px 18px 14px;position:relative;display:grid;grid-template-columns:236px 1fr;gap:6px 18px;align-items:center}
+.lane.chat{background:var(--navy-50);border:1px solid var(--navy-100)}
+.lane.cw{background:var(--navy);color:#fff}
+.lane h3{font-family:var(--f-head);font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.lane .tag-s{font-size:10px;font-weight:700;border-radius:99px;padding:1px 8px;background:#fff;color:var(--navy);border:1px solid var(--navy-150)}
+.lane.cw .tag-s{background:var(--yellow);border-color:var(--yellow);color:var(--navy-900)}
+.lane .one{font-size:11.5px;color:var(--sub);line-height:1.65}
+.lane.cw .one{color:rgba(255,255,255,.82)}
+.lane-steps{display:flex;align-items:stretch;gap:0;grid-column:2;grid-row:1 / span 3}
+.lane-steps li{flex:1;border-radius:9px;padding:9px 6px;font-size:11px;position:relative;margin-right:14px;line-height:1.45;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center}
+.lane-steps li .ic{width:16px;height:16px}
+.lane-steps li:last-child{margin-right:0}
+.lane-steps li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg);opacity:.45}
+.lane h3,.lane .one,.lane .loop{grid-column:1}
+.lane.chat .lane-steps li{background:#fff;border:1px solid var(--navy-100)}
+.lane.chat .lane-steps li.you{background:var(--yellow-100);border-color:var(--yellow-150)}
+.lane.cw .lane-steps li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.lane.cw .lane-steps li.you{background:var(--yellow);color:var(--navy-900);border-color:var(--yellow);font-weight:700}
+.lane .loop{font-size:10.5px;color:var(--sub);display:flex;align-items:center;gap:5px;line-height:1.5}
+.lane.cw .loop{color:var(--yellow)}
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;margin-top:4px}
+.cmp-table th,.cmp-table td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+.cmp-table thead th{font-family:var(--f-head);font-size:12px;color:var(--navy);border-bottom:2px solid var(--navy)}
+.cmp-table thead th.cw{background:var(--navy);color:#fff;border-radius:8px 8px 0 0}
+.cmp-table tbody th{width:20%;font-weight:700;color:var(--sub);font-size:11px}
+.cmp-table td.cw{background:var(--yellow-50);font-weight:500}
+.cmp-src{font-size:9.5px;color:var(--faint);margin-top:6px}
+.note-box{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 14px;background:var(--navy-50);border:1px solid var(--navy-100);font-size:11.5px;line-height:1.75}
+.note-box .ic{width:18px;height:18px;color:var(--navy);margin-top:2px}
+.note-box b{color:var(--navy)}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.where li{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.45;display:flex;gap:7px;align-items:center}
+.where li .ic{width:16px;height:16px;color:var(--navy)}
+.intro-bottom{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:22px}
+
+/* ───────── 5つの力 ───────── */
+.pw-list{display:flex;flex-direction:column;gap:10px}
+.pw-row{display:grid;grid-template-columns:62px 1fr 176px;gap:16px;align-items:center;border-radius:14px;border:1px solid var(--rule);padding:22px 16px 22px 16px;background:#fff;position:relative;overflow:hidden}
+.pw-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--yellow)}
+.pw-ic{width:54px;height:54px;border-radius:16px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;position:relative}
+.pw-ic .ic{width:26px;height:26px;stroke-width:1.9}
+.pw-ic .n{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--yellow);color:var(--navy-900);font-family:var(--f-num);font-weight:800;font-size:12px;display:grid;place-items:center;border:2px solid #fff}
+.pw-name{font-family:var(--f-head);font-weight:900;font-size:19px;color:var(--navy);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pw-name small{font-family:var(--f-jp);font-size:11.5px;font-weight:700;color:var(--sub)}
+.pw-desc{font-size:11.5px;line-height:1.75;margin-top:4px}
+.pw-chat{font-size:10.5px;color:var(--sub);margin-top:6px;display:flex;gap:6px;align-items:center}
+.pw-chat .c{font-size:9.5px;font-weight:700;border-radius:4px;padding:0 6px;background:var(--navy-100);color:var(--navy)}
+.pw-cases{display:flex;flex-direction:column;gap:0}
+.pw-cases a{display:flex;gap:8px;align-items:center;font-size:11px;line-height:1.35;color:var(--ink);text-decoration:none;padding:4px 0;white-space:nowrap;border-bottom:1px dashed var(--rule)}
+.pw-cases a:last-child{border-bottom:0}
+.pw-cases a .num{font-weight:700;color:var(--navy);font-size:12px;min-width:18px}
+.pw-cases a:hover{color:var(--navy)}
+.pw-foot{margin-top:auto;display:flex;gap:14px;align-items:center;font-size:11px;color:var(--sub)}
+.legend-you{display:inline-flex;align-items:center;gap:6px}
+.legend-you i{width:12px;height:12px;border-radius:50%;background:var(--yellow);border:2px solid var(--navy);display:inline-block}
+
+/* ───────── 目次 ───────── */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;flex:1;align-content:start}
+.toc-grp{break-inside:avoid}
+.toc-grp h3{display:flex;align-items:center;gap:8px;font-family:var(--f-head);font-weight:900;font-size:13px;color:var(--navy);padding:6px 0 6px;border-bottom:1.5px solid var(--navy)}
+.toc-grp h3 .d{width:22px;height:22px;border-radius:7px;background:var(--navy);color:var(--yellow);display:grid;place-items:center}
+.toc-grp h3 .d .ic{width:13px;height:13px}
+.toc-grp h3 small{font-family:var(--f-jp);font-size:10px;font-weight:500;color:var(--sub);margin-left:auto}
+.toc-grp a{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink)}
+.toc-grp a:hover .t{color:var(--navy);text-decoration:underline}
+.toc-grp a .num.n{font-weight:800;color:var(--navy);font-size:13px}
+.toc-grp a .t{font-size:11.5px;font-weight:700;line-height:1.45;word-break:auto-phrase;text-wrap:balance}
+.toc-grp a .t small{display:block;font-weight:500;font-size:9.5px;color:var(--sub);margin-top:1px}
+.toc-grp a .p{font-family:var(--f-num);font-size:10.5px;color:var(--faint)}
+.badge-admin{display:inline-block;font-size:8.5px;font-weight:700;color:var(--alert);border:1px solid #e3b9ad;background:var(--alert-50);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;line-height:1.5}
+.toc-more{display:flex;flex-direction:column;gap:0}
+.toc-more a{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--rule);font-size:11px;color:var(--ink);text-decoration:none}
+.toc-more a span{font-family:var(--f-num);color:var(--faint);font-size:10.5px}
+.anatomy{margin-top:auto;background:var(--navy-50);border-radius:14px;padding:12px 16px}
+.anatomy .lbl{margin-bottom:8px}
+.ana-mini{background:#fff;border-radius:6px;height:190px;padding:8px;display:flex;flex-direction:column;gap:5px;box-shadow:0 1px 2px rgba(15,34,64,.1);position:relative}
+.ana-mini i{display:block;border-radius:3px;background:var(--navy-100);position:relative}
+.ana-mini i b{position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:15px;height:15px;border-radius:50%;background:var(--yellow);color:var(--navy-900);font-family:var(--f-num);font-style:normal;font-size:9px;font-weight:800;display:grid;place-items:center;border:1.5px solid var(--navy)}
+.ana-list{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 16px;font-size:10px;line-height:1.45}
+.ana-list li{display:flex;gap:7px}
+.ana-list li b.k{flex:none;width:16px;height:16px;border-radius:50%;background:var(--yellow);color:var(--navy-900);font-family:var(--f-num);font-size:9.5px;font-weight:800;display:grid;place-items:center;border:1.5px solid var(--navy);margin-top:1px}
+.ana-list li span b{color:var(--navy);display:block;font-size:11px}
+
+/* ───────── 事例ページ ───────── */
+.case{padding-top:32px}
+.c-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.c-power{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:4px 14px 4px 5px;font-size:11px}
+.c-power .d{width:22px;height:22px;border-radius:50%;background:var(--yellow);color:var(--navy-900);display:grid;place-items:center}
+.c-power .d .ic{width:13px;height:13px;stroke-width:2.1}
+.c-power .k{font-family:var(--f-num);font-weight:600;letter-spacing:.08em;color:var(--yellow);font-size:10.5px}
+.c-power b{font-family:var(--f-head);font-size:12.5px}
+.c-tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:10.5px;font-weight:700;color:var(--navy);background:var(--navy-100);border-radius:99px;padding:2px 10px}
+.ready{font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 10px;display:inline-flex;align-items:center;gap:4px}
+.ready .ic{width:12px;height:12px}
+.ready.today{background:var(--yellow-100);color:var(--navy-900);border:1px solid var(--yellow-150)}
+.ready.admin{background:var(--alert-50);color:var(--alert);border:1px solid #ebc9bf}
+.c-head{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.c-no{font-family:var(--f-num);font-weight:800;font-size:78px;line-height:.82;color:var(--navy);letter-spacing:-.04em;position:relative;padding-bottom:12px}
+.c-no::after{content:"";position:absolute;left:3px;right:3px;bottom:0;height:7px;background:var(--yellow);border-radius:1px}
+.c-title{font-family:var(--f-head);font-weight:900;font-size:27px;line-height:1.36;color:var(--navy);letter-spacing:.01em;word-break:auto-phrase;text-wrap:balance}
+.c-lead{font-size:13.5px;line-height:1.8;color:var(--sub);margin-top:8px;text-wrap:pretty}
+.c-scene{margin-top:20px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--navy-50)}
+.c-scene .q{font-family:var(--f-head);font-weight:900;font-size:11px;color:var(--navy);writing-mode:horizontal-tb;background:#fff;border:1px solid var(--navy-150);border-radius:8px;padding:5px 8px;line-height:1.35;text-align:center;white-space:nowrap}
+.c-scene p{font-size:13px;line-height:1.85}
+.c-compare{display:grid;grid-template-columns:1fr 28px 1fr;gap:0;margin-top:18px;align-items:stretch}
+.cmp{border-radius:14px;padding:16px 18px 16px;display:flex;flex-direction:column}
+.cmp.chat{background:#fff;border:1px solid var(--rule)}
+.cmp.cw{background:var(--navy);color:#fff}
+.cmp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cmp-h .who{font-family:var(--f-head);font-weight:900;font-size:14.5px;line-height:1.3}
+.cmp.chat .cmp-h .who{color:var(--sub)}
+.cmp-h .cnt{text-align:right;line-height:1}
+.cmp-h .cnt i{display:block;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.04em;margin-bottom:3px}
+.cmp.chat .cnt i{color:var(--faint)}
+.cmp.cw .cnt i{color:var(--navy-300)}
+.cmp-h .cnt b{font-family:var(--f-num);font-weight:800;font-size:34px;letter-spacing:-.02em}
+.cmp.chat .cnt b{color:var(--navy-300)}
+.cmp.cw .cnt b{color:var(--yellow)}
+.cmp-h .cnt b small{font-size:11px;font-weight:700;margin-left:2px;font-family:var(--f-jp)}
+.cmp-can{font-size:12px;line-height:1.65;margin-top:6px}
+.cmp.chat .cmp-can{color:var(--sub)}
+.cmp.cw .cmp-can{color:rgba(255,255,255,.8)}
+.unit{display:inline-block;font-size:9.5px;font-weight:700;border-radius:4px;padding:0 6px;margin-top:5px;align-self:flex-start}
+.cmp.chat .unit{background:var(--navy-100);color:var(--navy)}
+.cmp.cw .unit{background:var(--yellow);color:var(--navy-900)}
+.ysteps{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.ysteps li{font-size:11.5px;line-height:1.35;border-radius:7px;padding:5px 9px;display:flex;align-items:center;gap:5px}
+.cmp.chat .ysteps li{background:var(--navy-50);color:var(--ink);border:1px solid var(--navy-100)}
+.cmp.chat .ysteps li .ic{color:var(--navy-300);width:11px;height:11px}
+.cmp.cw .ysteps li{background:var(--yellow);color:var(--navy-900);font-weight:700}
+.cmp.cw .ysteps li .ic{width:11px;height:11px}
+.cmp-arrow{display:grid;place-items:center;color:var(--navy)}
+.cmp-arrow .ic{width:18px;height:18px;stroke-width:2.2}
+.c-flow{margin-top:22px}
+.c-flow>.lbl{justify-content:space-between}
+.c-flow>.lbl>span:first-child{display:flex;align-items:center;gap:6px}
+.nw{white-space:nowrap}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px;position:relative}
+.flow::before{content:"";position:absolute;left:10%;right:10%;top:23px;height:2px;background:repeating-linear-gradient(90deg,var(--navy-300) 0 6px,transparent 6px 11px)}
+.flow li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 5px}
+.flow .dot{width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--navy);color:var(--navy);display:grid;place-items:center;position:relative;z-index:1}
+.flow .dot .ic{width:21px;height:21px}
+.flow .dot .s{position:absolute;left:-5px;top:-5px;width:17px;height:17px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--f-num);font-size:9.5px;font-weight:700;display:grid;place-items:center}
+.flow li.you .dot{background:var(--yellow);border-color:var(--navy)}
+.flow li.you .dot .s{background:var(--navy-900)}
+.flow .nl{font-size:11.5px;font-weight:700;line-height:1.45;margin-top:9px;color:var(--ink)}
+.flow .nt{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:700;border-radius:99px;padding:1px 7px;background:var(--yellow);color:var(--navy-900)}
+.c-prompt{margin-top:22px;border-radius:14px;background:var(--yellow-50);border:1px solid var(--yellow-150);padding:16px 18px 14px 18px;position:relative}
+.c-prompt .lbl{justify-content:space-between}
+.c-prompt .lbl span{display:flex;align-items:center;gap:6px}
+.c-prompt blockquote{font-size:13px;line-height:1.9;margin-top:9px;padding-left:14px;border-left:3px solid var(--yellow);color:var(--ink)}
+.c-prompt .ph{font-size:10px;color:var(--sub);margin-top:8px}
+.copy{appearance:none;border:1px solid var(--navy-150);background:#fff;color:var(--navy);font:inherit;font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.copy .ic{width:12px;height:12px}
+.copy:hover{background:var(--navy);color:#fff}
+.copy.done{background:var(--navy);color:var(--yellow);border-color:var(--navy)}
+.c-bottom{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:12px;margin-top:auto;padding-top:20px}
+.c-box{border-radius:12px;padding:13px 15px;border:1px solid var(--rule);background:#fff}
+.c-box ul{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.c-box li{font-size:11.5px;line-height:1.65;display:flex;gap:7px;align-items:flex-start}
+.c-box li .ic{width:14px;height:14px;margin-top:2px;color:var(--navy)}
+.c-box.out li{font-weight:700}
+.c-box.warn{background:var(--alert-50);border-color:#efd3cb}
+.c-box.warn .lbl{color:var(--alert)}
+.c-box.warn li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--alert);margin-top:7px}
+.c-box.next{background:var(--navy-50);border-color:var(--navy-100)}
+.c-box.next p{font-size:11.5px;line-height:1.75;margin-top:7px}
+.uses{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;letter-spacing:0}
+.uses i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--sub);margin-right:3px}
+.uses span{font-size:9.5px;font-weight:700;color:var(--navy);background:var(--navy-50);border:1px solid var(--navy-100);border-radius:4px;padding:1px 6px}
+
+.ask{margin-top:12px;border-radius:14px;border:1.5px dashed var(--navy-300);padding:14px 18px}
+.ask ol{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:9px}
+.ask li{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.65;font-weight:700;color:var(--ink)}
+.ask li b{flex:none;width:20px;height:20px;border-radius:50%;background:var(--yellow);color:var(--navy-900);font-family:var(--f-num);font-size:11px;display:grid;place-items:center;margin-top:1px}
+
+/* ───────── 早見表 ───────── */
+.hy{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
+.hy th,.hy td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+.hy thead th{font-family:var(--f-head);font-size:10.5px;color:#fff;background:var(--navy);font-weight:700;padding:7px 8px;white-space:nowrap}
+.hy thead th:first-child{border-radius:8px 0 0 0}
+.hy thead th:last-child{border-radius:0 8px 0 0}
+.hy td.n{font-family:var(--f-num);font-weight:800;color:var(--navy);font-size:12px;width:30px}
+.hy td.t{font-weight:700;line-height:1.4}
+.hy td.t a{color:var(--ink);text-decoration:none}
+.hy td.d{color:var(--sub);font-size:10px;line-height:1.35}
+.hy td.p{white-space:nowrap}
+.hy .pp{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--navy)}
+.hy .pp i{width:18px;height:18px;border-radius:6px;background:var(--navy);color:var(--yellow);display:inline-grid;place-items:center}
+.hy .pp i .ic{width:11px;height:11px}
+.hy td.w{font-family:var(--f-num);font-weight:700;white-space:nowrap;color:var(--navy);font-size:11px}
+.hy td.w s{color:var(--navy-300);text-decoration:none;font-weight:600}
+.hy td.r{white-space:nowrap}
+.hy tbody tr:nth-child(even) td{background:var(--navy-50)}
+.decide{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.decide li{border-radius:12px;padding:9px 11px;font-size:10px;line-height:1.5;border:1px solid var(--rule);background:#fff;display:flex;flex-direction:column;gap:6px}
+.decide li b{font-family:var(--f-head);font-size:11px;color:var(--navy);line-height:1.45}
+.decide li .to{margin-top:auto;align-self:flex-start;font-size:10px;font-weight:700;border-radius:99px;padding:1px 9px}
+.decide li .to.cw{background:var(--navy);color:var(--yellow)}
+.decide li .to.ch{background:var(--navy-100);color:var(--navy)}
+
+/* ───────── コツ・道具・はじめる前に ───────── */
+.tips{display:grid;grid-template-columns:1fr;gap:8px}
+.tip{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.tip .k{width:40px;height:40px;border-radius:11px;background:var(--navy);color:var(--yellow);font-family:var(--f-num);font-weight:800;font-size:17px;display:grid;place-items:center}
+.tip h3{font-family:var(--f-head);font-weight:900;font-size:16px;color:var(--navy)}
+.tip p{font-size:12.5px;line-height:1.8;margin-top:3px}
+.tip p q{quotes:"「" "」";background:var(--yellow-100);border-radius:4px;padding:0 4px;font-weight:700}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.ba > div{border-radius:14px;padding:14px 16px;font-size:12px;line-height:1.85}
+.ba .bad{background:var(--navy-50);border:1px solid var(--navy-100);color:var(--sub)}
+.ba .good{background:var(--yellow-50);border:1px solid var(--yellow-150)}
+.ba .lbl{margin-bottom:6px}
+.ba .bad .lbl{color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border-radius:14px;border:1px solid var(--rule);padding:15px 17px;background:#fff}
+.card h3{font-family:var(--f-head);font-weight:900;font-size:15px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h3 .d{width:28px;height:28px;border-radius:9px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;flex:none}
+.card h3 .d .ic{width:15px;height:15px}
+.card p,.card li{font-size:12px;line-height:1.8}
+.card p{margin-top:6px}
+.card ul{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.card li{padding-left:12px;position:relative}
+.card li::before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 1px var(--navy)}
+.card .eg{margin-top:8px;font-size:11px;background:var(--navy-50);border-radius:8px;padding:6px 9px;color:var(--sub)}
+.card.hl{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card.hl h3{color:#fff}
+.card.hl h3 .d{background:var(--yellow);color:var(--navy-900)}
+.card.hl .eg{background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
+.card.warn{background:var(--alert-50);border-color:#efd3cb}
+.card.warn h3{color:var(--alert)}
+.card.warn h3 .d{background:var(--alert);color:#fff}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.approve{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.approve li{border-radius:12px;background:var(--navy-50);padding:12px 14px;font-size:11.5px;line-height:1.65}
+.approve li b{display:flex;align-items:center;gap:6px;font-family:var(--f-head);font-size:12px;color:var(--navy);margin-bottom:3px}
+.approve li b .ic{width:15px;height:15px}
+.sec-h{font-family:var(--f-head);font-weight:900;font-size:15px;color:var(--navy);margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.sec-h::before{content:"";width:5px;height:16px;background:var(--yellow);border-radius:2px}
+
+/* ───────── わたしの1件シート ───────── */
+.ws{display:flex;flex-direction:column;gap:10px;flex:1}
+.ws-q{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.ws-q .k{font-family:var(--f-num);font-weight:800;font-size:13px;color:var(--navy-900);background:var(--yellow);border-radius:8px;width:30px;height:24px;display:grid;place-items:center}
+.ws-q h3{font-family:var(--f-head);font-weight:700;font-size:12.5px;color:var(--navy)}
+.ws-q p{font-size:10px;color:var(--sub);margin-top:1px}
+.ws-line{height:26px;border-bottom:1px dashed var(--navy-300)}
+.ws-line.tall{height:60px;border:1px dashed var(--navy-300);border-radius:8px;margin-top:6px;background:repeating-linear-gradient(transparent 0 19px,var(--navy-100) 19px 20px)}
+.ws-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:11px}
+.ws-checks span{display:inline-flex;align-items:center;gap:6px}
+.ws-checks span::before{content:"";width:12px;height:12px;border:1.5px solid var(--navy);border-radius:3px}
+.ws-scale{display:flex;gap:10px;margin-top:6px;font-size:11px;align-items:center}
+.ws-scale span{border:1.5px solid var(--navy-150);border-radius:99px;padding:1px 14px}
+
+/* ───────── 用語集 ───────── */
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.gl div{padding:7px 0;border-bottom:1px solid var(--rule)}
+.gl dt{font-family:var(--f-head);font-weight:900;font-size:12px;color:var(--navy)}
+.gl dd{margin:2px 0 0;font-size:10.5px;line-height:1.65}
+.about{margin-top:auto;background:var(--navy);color:#fff;border-radius:14px;padding:16px 18px;font-size:10.5px;line-height:1.8}
+.about h3{font-family:var(--f-head);font-weight:900;font-size:13px;color:var(--yellow);margin-bottom:6px}
+.about li{padding-left:12px;position:relative}
+.about li::before{content:"";position:absolute;left:0;top:.75em;width:5px;height:5px;background:var(--yellow);border-radius:50%}
+.about .ver{margin-top:10px;font-family:var(--f-num);font-size:10px;color:var(--navy-300);letter-spacing:.04em}
+
+/* ───────── スマホ・タブレット（A4 をやめて流れる1列に） ───────── */
+@media screen and (max-width:880px){
+  body{font-size:14px}
+  .topbar{flex-wrap:wrap;gap:8px 12px;padding:8px 12px}
+  .tb-brand{font-size:13px}
+  .tb-filters{order:3;flex-basis:100%}
+  .tb-actions{margin-left:auto}
+  .tb-btn.ghost{display:none}
+  .book{padding:12px 10px 40px;gap:14px}
+  .filter-status{margin:12px 10px 0}
+  .sheet{width:100%;height:auto;min-height:0;padding:26px 18px 46px;border-radius:14px;overflow:visible}
+  .folio{left:18px;right:18px;bottom:14px}
+  .pg-title{font-size:24px}
+  .cover{min-height:92vh;overflow:hidden}
+  .lane{grid-template-columns:1fr}
+  .lane-steps{grid-column:1;grid-row:auto;flex-wrap:wrap;gap:8px 0}
+  .lane-steps li{min-width:40%}
+  .cover .cv-in{padding:28px 22px 26px;min-height:92vh}
+  .cover .cv-title{margin-top:48px}
+  .cover .cv-name{font-size:44px}
+  .cover .cv-jp{font-size:44px}
+  .cover .cv-tag{font-size:22px;margin-top:34px}
+  .cover .cv-sun{width:360px;height:360px;right:-150px;bottom:-150px}
+  .cover .cv-ring{display:none}
+  .cover .cv-20{font-size:120px;right:20px;bottom:40px}
+  .cover .cv-20 small{font-size:14px}
+  .cover .cv-powers{margin-top:28px}
+  .cover .cv-foot{margin-top:40px;max-width:60%}
+  .intro-hero,.intro-bottom,.two,.grid3,.ba,.toc,.gl{grid-template-columns:1fr}
+  .where{grid-template-columns:1fr 1fr}
+  .pw-row{grid-template-columns:52px 1fr;gap:12px}
+  .pw-ic{width:48px;height:48px}
+  .pw-cases{grid-column:1 / -1}
+  .anatomy{grid-template-columns:1fr}
+  .ana-mini{display:none}
+  .ana-list{grid-template-columns:1fr}
+  .grow{grid-template-columns:1fr 1fr}
+  .ng{grid-template-columns:1fr}
+  .ask ol{grid-template-columns:1fr}
+  .c-flow>.lbl{flex-wrap:wrap;gap:8px}
+  .c-flow .uses{justify-content:flex-start}
+  .c-top{flex-wrap:wrap}
+  .c-tags{justify-content:flex-start}
+  .c-no{font-size:52px}
+  .c-title{font-size:20px}
+  .c-lead{font-size:14px}
+  .c-scene{grid-template-columns:1fr}
+  .c-scene .q{justify-self:start}
+  .c-scene p{font-size:14px}
+  .c-compare{grid-template-columns:1fr}
+  .cmp-arrow{transform:rotate(90deg);height:26px}
+  .cmp-can{font-size:13px}
+  .ysteps li{font-size:12.5px}
+  .flow{grid-template-columns:1fr;gap:10px}
+  .flow::before{left:19px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--navy-300) 0 6px,transparent 6px 11px)}
+  .flow li{flex-direction:row;text-align:left;gap:12px;padding:0}
+  .flow .nl{margin-top:0;font-size:13px}
+  .flow .nt{margin-top:0;margin-left:auto;white-space:nowrap}
+  .c-prompt blockquote{font-size:14px}
+  .c-bottom{grid-template-columns:1fr}
+  .c-box li,.c-box.next p{font-size:13px}
+  .hy-wrap{overflow-x:auto}
+  .hy{min-width:620px}
+  .decide{grid-template-columns:1fr 1fr}
+  .tip p,.card p,.card li,.note-box,.cmp-table{font-size:13px}
+  .approve{grid-template-columns:1fr}
+}
+
+/* ───────── 印刷・PDF ───────── */
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff}
+  .topbar,.filter-status,.copy,.no-print{display:none !important}
+  .book{padding:0;gap:0;display:block}
+  .sheet,.sheet.case.hide,body.filtering .sheet:not(.case){display:flex !important;box-shadow:none;margin:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.2 2.4L12.7 20 21 3z"/><path d="M10.2 12.9 15 8.4"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M8 5.5h7.5a3.25 3.25 0 0 1 0 6.5h-7a3.25 3.25 0 0 0 0 6.5H16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2.1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3.5 19 10l-6.2 1.9L10.4 18 5 3.5z"/><path d="m13 12.2 5 5"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.2"/><path d="M2.5 8.8h19"/><path d="M5.6 6.4h.01M8 6.4h.01M10.4 6.4h.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="m3.6 6.8 8.4 6.4 8.4-6.4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.8h8l4.2 4.2V21H6z"/><path d="M14 2.8V7h4.2M9 12h6.2M9 15.6h6.2M9 8.6h2.4"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.8"/><path d="M3.5 9.4h17M3.5 14.7h17M9.6 4v16"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="12.6" rx="1.8"/><path d="M12 16.6V20M8.4 20.5h7.2"/><path d="M7 12.6l3.1-3.1 2.4 2.2 4.2-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3" height="7" rx=".6"/><rect x="10.5" y="6.5" width="3" height="11.5" rx=".6"/><rect x="15.5" y="13" width="3" height="5" rx=".6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4.8 4.8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3.2 2.8 14.8 0 18M12 3c-2.8 3.2-2.8 14.8 0 18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 4.5h11a2 2 0 0 1 2 2v6.4a2 2 0 0 1-2 2H9.2L5.6 17.8V14.9H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M19.5 9h.4a1.6 1.6 0 0 1 1.6 1.6v5.2a1.6 1.6 0 0 1-1.6 1.6h-.9v2.4l-3-2.4h-3.2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-7.6L7 20v-3.3H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M7.5 9.2h9M7.5 12.4h5.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.2h11M9 12h11M9 17.8h11"/><path d="M4.2 6.2h.01M4.2 12h.01M4.2 17.8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.8 12.3 2.9 2.9 5.5-6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.2a2 2 0 0 1 2-2h3.8l2.2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-meeting" viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.4 19.5a5.6 5.6 0 0 1 11.2 0"/><circle cx="17.2" cy="9.4" r="2.3"/><path d="M15.8 14.3a4.6 4.6 0 0 1 5 4.6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.8" y="2.6" width="10.4" height="18.8" rx="2.2"/><path d="M10.8 18.4h2.4"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M3.8 5h16.4l-6.3 7.4v5.8l-3.8 1.9v-7.7z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 2.6 20h18.8z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path d="M19 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.6a7.6 7.6 0 0 1 15.2 0"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.2a1.2 1.2 0 0 0-1.2-1.2H5.2A1.2 1.2 0 0 0 4 5.2v9.1a1.2 1.2 0 0 0 1.2 1.2h3.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v11.4M7 10.4l5 5 5-5M4.5 20.2h15"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><rect x="3" y="8.5" width="18" height="8.5" rx="1.8"/><path d="M7 14h10v6.5H7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8M14 8.6v6.8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.2"/><path d="m11 12 8.5-8.5M16.2 6.8l2.4 2.4M14 9l2 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.2 21 8l-9 4.8L3 8z"/><path d="m3 12.2 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.9-.9 1.6-1.9-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><path d="M7.5 11h.01M10 7.4h.01M14.2 7.4h.01M16.8 11h.01"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 17v4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a2.5 2.5 0 0 1 2 1 2.5 2.5 0 0 1 2-1h6v14h-6a2 2 0 0 0-2 1.5 2 2 0 0 0-2-1.5H4z"/><path d="M12 5.5V20"/></symbol>
+    <symbol id="i-yen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.6 7 3.4 5 3.4-5M12 12v5.5M9 12.6h6M9 15.2h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2M5.5 5.5c.6 3.4 3 6 6 7.4M10.5 5.5c-.7 3.6-3 6.3-6.5 7.8"/><path d="m12.5 20.5 3.8-9 3.8 9M13.8 17.6h5"/></symbol>
+  </defs>
+</svg>
+
+<nav class="topbar" aria-label="冊子の操作">
+  <a class="tb-brand" href="#cover"><span class="mk"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span>Copilot Cowork 活用事例集<span class="ver">v0.1</span></a>
+  <div class="tb-filters" role="group" aria-label="事例の絞り込み">
+    <span class="tb-lbl">力で探す</span>
+    <button class="chip-btn" type="button" data-power-btn="all" aria-pressed="true">すべて</button>
+    <button class="chip-btn" type="button" data-power-btn="1" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>実行する</button><button class="chip-btn" type="button" data-power-btn="2" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>やりきる</button><button class="chip-btn" type="button" data-power-btn="3" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>時間で動く</button><button class="chip-btn" type="button" data-power-btn="4" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>きっかけで動く</button><button class="chip-btn" type="button" data-power-btn="5" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg>画面を操作する</button>
+    <span class="tb-lbl">部署</span>
+    <select class="tb-select" id="dept-select" aria-label="部署で絞り込む"><option value="all">すべての部署</option><option value="営業">営業</option><option value="総務">総務</option><option value="人事">人事</option><option value="経理・購買">経理・購買</option><option value="企画・マーケ">企画・マーケ</option><option value="広報">広報</option><option value="情シス">情シス</option><option value="CS">CS</option><option value="管理職">管理職</option><option value="全部署">全部署</option></select>
+  </div>
+  <div class="tb-actions">
+    <a class="tb-btn primary" href="jirei_copilot-cowork-katsuyou-jireishu.pdf" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>PDF</a>
+    <button class="tb-btn ghost" type="button" id="print-btn"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>印刷</button>
+  </div>
+</nav>
+<div class="filter-status" id="filter-status" role="status"><span>条件に合う事例 <b id="filter-count">20</b> 件</span><button type="button" id="filter-reset">すべてのページを表示</button></div>
+<main class="book">
+<section class="sheet cover" id="cover" aria-label="表紙">
+  <div class="cv-bg"></div>
+  <div class="cv-grid"></div>
+  <div class="cv-ring"></div>
+  <div class="cv-sun"></div>
+  <div class="cv-20 num">20<small>の仕事</small></div>
+  <div class="cv-in">
+    <div class="cv-top">
+      <span class="eyebrow">Copilot Cowork Casebook</span>
+      <span class="ed">2026.12 EDITION</span>
+    </div>
+    <div class="cv-title">
+      <p class="cv-pre">Microsoft 365 Copilot</p>
+      <h1><span class="cv-name">Copilot Cowork</span><br><span class="cv-jp">活用事例集</span></h1>
+    </div>
+    <p class="cv-tag">下書きの、その先まで。</p>
+    <p class="cv-sub">Copilot Chat では届かなかった20の仕事を、Cowork に任せてみる。<br>「頼んだら、終わっている」がどういうことか、職場の場面で見ていきます。</p>
+    <div class="cv-powers">
+      <div class="cv-pw"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><b>実行する</b><span>送る・招待する・投稿する、まで</span></div>
+<div class="cv-pw"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><b>やりきる</b><span>何段階もの仕事を、1回の依頼で</span></div>
+<div class="cv-pw"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><b>時間で動く</b><span>毎朝・毎週・月初に、ひとりでに</span></div>
+<div class="cv-pw"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><b>きっかけで動く</b><span>メールや Teams のメッセージが届いたら</span></div>
+<div class="cv-pw"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><b>画面を操作する</b><span>いつもの Web システムに、代わりに入力</span></div>
+    </div>
+    <div class="cv-foot">
+      <span class="v">v0.1 ・ 2026年12月版</span><br>
+      Microsoft 365 Copilot の機能「Copilot Cowork」の活用例です（Anthropic の「Claude Cowork」とは別のものです）。この冊子は Microsoft の公式資料ではありません。
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="intro" aria-label="はじめに">
+  <div class="pg-head">
+    <p class="eyebrow">Introduction</p>
+    <h2 class="pg-title">頼んだら、<span class="y">最後までやってくれる。</span></h2>
+    <p class="pg-lead">Copilot Cowork は、Microsoft 365 Copilot の機能のひとつです。やってほしいことを伝えると、Cowork が手順を考え、メール・予定表・ファイル・Teams をまたいで、仕事を最後まで進めます。メールの送信のような大事な操作の前には、いったん止まって、あなたの確認を待ちます。</p>
+  </div>
+
+  <div class="intro-hero">
+    <div class="lane chat">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg> Copilot Chat <span class="tag-s">考える相棒</span></h3>
+      <p class="one">聞けば答え、頼めば下書きを作ります。そこから先を動かすのは、あなたです。</p>
+      <ol class="lane-steps">
+        <li class="you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>聞く・頼む</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>答える・下書き</li>
+        <li class="you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>送る・入れる・次を頼む</li>
+      </ol>
+      <p class="loop"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg> 次の作業のたびに、このくり返し</p>
+    </div>
+    <div class="lane cw">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg> Copilot Cowork <span class="tag-s">任せる相棒</span></h3>
+      <p class="one">ゴールを伝えると、手順を考えて、アプリをまたいで動きます。</p>
+      <ol class="lane-steps">
+        <li class="you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>ゴールを伝える</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>計画して進める</li>
+        <li class="you"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>大事な所だけ確認</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>完了まで</li>
+      </ol>
+      <p class="loop"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> 決まった時間や、メールの到着をきっかけにも動けます</p>
+    </div>
+  </div>
+
+  <table class="cmp-table" aria-label="Copilot Chat と Copilot Cowork のちがい">
+    <thead><tr><th></th><th>Copilot Chat</th><th class="cw">Copilot Cowork</th></tr></thead>
+    <tbody>
+      <tr><th>ひとことで</th><td>下書き・要約・質問への答えを、すばやく</td><td class="cw">アプリをまたいで、仕事を<b>最後まで</b>進める</td></tr>
+      <tr><th>かかる時間</th><td>数秒〜数分</td><td class="cw">数分〜数時間（自分で進めていく）</td></tr>
+      <tr><th>仕事の大きさ</th><td>1つの作業を、1つの会話で</td><td class="cw">何段階もの作業を、いくつもの情報源から</td></tr>
+      <tr><th>向いているとき</th><td>すぐに答えや下書きがほしいとき</td><td class="cw">送る・登録するなど、実際に<b>動いてほしい</b>とき</td></tr>
+      <tr><th>よくある使い方</th><td>今日のふり返り、進み具合の確認、質問、文章づくり</td><td class="cw">受信トレイや予定の整理、新しい取り組みの立ち上げ、会議の準備</td></tr>
+    </tbody>
+  </table>
+  <p class="cmp-src">Microsoft が公開している Cowork のよくある質問（2026年12月時点）の比較をもとに、やさしい言葉に言いかえています。</p>
+
+  <div class="intro-bottom">
+    <div class="note-box"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><div><b>どちらがえらい、ではありません。</b><br>考える・下書きするなら Chat、動いてもらうなら Cowork。Chat で考えた会話を、Cowork に引きついで動かすこともできます。この冊子では、Chat では届かなかった「その先」の20の仕事を集めました。</div></div>
+    <div>
+      <p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg> どこで使える？</p>
+      <ul class="where">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg>ブラウザー</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>パソコンのアプリ</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>iPhone・Android</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Outlook・Teams</li>
+      </ul>
+      <p class="cmp-src" style="margin-top:8px">使えるかどうかは会社の設定しだいです（→ p.28「はじめる前に」）。</p>
+    </div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">02 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="powers" aria-label="Cowork ならではの5つの力">
+  <div class="pg-head">
+    <p class="eyebrow">5 Powers</p>
+    <h2 class="pg-title">Chat ではできない、<span class="y">5つの力</span></h2>
+    <p class="pg-lead">この冊子の20の事例には、どれも「Copilot Chat ではできない、Cowork ならではの力」が1つずつ入っています。力ごとに4つずつ、職場の場面で紹介します。</p>
+  </div>
+  <div class="pw-list">
+    <div class="pw-row">
+  <div class="pw-ic"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span class="n">1</span></div>
+  <div><p class="pw-name">実行する<small>送る・招待する・投稿する、まで</small></p><p class="pw-desc">メールの送信、会議の招待、Teams への投稿、受信トレイや予定の整理まで、実際の操作を代わりに行います。大事な操作の前には、かならずあなたの確認を待ちます。</p>
+  <p class="pw-chat"><span class="c">Chat だと</span>Chat は文面を作るところまで。送る・入れるのはあなたです。</p></div>
+  <div class="pw-cases"><a href="#case-01"><span class="num">01</span><span>日程調整から招待まで</span></a><a href="#case-02"><span class="num">02</span><span>会議のまとめを全員に</span></a><a href="#case-03"><span class="num">03</span><span>受信トレイの大掃除</span></a><a href="#case-04"><span class="num">04</span><span>重なった予定の交通整理</span></a></div>
+</div>
+<div class="pw-row">
+  <div class="pw-ic"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg><span class="n">2</span></div>
+  <div><p class="pw-name">やりきる<small>何段階もの仕事を、1回の依頼で</small></p><p class="pw-desc">調べる → まとめる → 資料にする → 届ける。アプリをまたぐ何段階もの仕事を、手順を自分で考えながら最後まで進めます。</p>
+  <p class="pw-chat"><span class="c">Chat だと</span>Chat は1回に1つずつ。あいだをつなぐのはあなたです。</p></div>
+  <div class="pw-cases"><a href="#case-05"><span class="num">05</span><span>初めての訪問の準備</span></a><a href="#case-06"><span class="num">06</span><span>月次の数字から報告まで</span></a><a href="#case-07"><span class="num">07</span><span>受け入れ準備を一式</span></a><a href="#case-08"><span class="num">08</span><span>勉強会の段取り</span></a></div>
+</div>
+<div class="pw-row">
+  <div class="pw-ic"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="n">3</span></div>
+  <div><p class="pw-name">時間で動く<small>毎朝・毎週・月初に、ひとりでに</small></p><p class="pw-desc">「毎朝8時半に」「毎週金曜に」と頼んでおけば、その時間になると自動で仕事を始めます。</p>
+  <p class="pw-chat"><span class="c">Chat だと</span>Chat は、あなたが開いて頼んだときだけ動きます。</p></div>
+  <div class="pw-cases"><a href="#case-09"><span class="num">09</span><span>毎朝のブリーフィング</span></a><a href="#case-10"><span class="num">10</span><span>金曜の週報</span></a><a href="#case-11"><span class="num">11</span><span>月曜の業界ウォッチ</span></a><a href="#case-12"><span class="num">12</span><span>月初のふり返り資料</span></a></div>
+</div>
+<div class="pw-row">
+  <div class="pw-ic"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="n">4</span></div>
+  <div><p class="pw-name">きっかけで動く<small>メールや Teams のメッセージが届いたら</small></p><p class="pw-desc">「このお客さまからメールが来たら」「＠メンションされたら」。決めたできごとをきっかけに、準備を始めます。</p>
+  <p class="pw-chat"><span class="c">Chat だと</span>Chat は、あなたが気づいて頼んだときだけ動きます。</p></div>
+  <div class="pw-cases"><a href="#case-13"><span class="num">13</span><span>お客さまのメールに備える</span></a><a href="#case-14"><span class="num">14</span><span>＠メンションを1行で</span></a><a href="#case-15"><span class="num">15</span><span>問い合わせの下書きと共有</span></a><a href="#case-16"><span class="num">16</span><span>申請の記録と受付</span></a></div>
+</div>
+<div class="pw-row">
+  <div class="pw-ic"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg><span class="n">5</span></div>
+  <div><p class="pw-name">画面を操作する<small>いつもの Web システムに、代わりに入力</small></p><p class="pw-desc">Microsoft Edge で、あなたがふだん使っている Web システムを開き、画面への入力を代わりに進めます。使うには管理者の設定が必要です。</p>
+  <p class="pw-chat"><span class="c">Chat だと</span>Chat は画面を操作できません。入力するのはあなたです。</p></div>
+  <div class="pw-cases"><a href="#case-17"><span class="num">17</span><span>出張の経費精算</span></a><a href="#case-18"><span class="num">18</span><span>請求情報を管理表に</span></a><a href="#case-19"><span class="num">19</span><span>研修システムへの登録</span></a><a href="#case-20"><span class="num">20</span><span>展示会の申込フォーム</span></a></div>
+</div>
+  </div>
+  <div class="pw-foot">
+    <span class="legend-you"><i></i> 事例の図で黄色の丸は「あなたの出番」（選ぶ・確かめる・承認する）</span>
+    <span class="badge-admin" style="font-size:10px">設定が必要</span><span>管理者の設定が必要な事例</span>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">03 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="toc" aria-label="目次">
+  <div class="pg-head" style="margin-bottom:14px">
+    <p class="eyebrow">Contents</p>
+    <h2 class="pg-title">目次</h2>
+  </div>
+  <div class="toc">
+    <div class="toc-grp"><h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span>力1　実行する<small>送る・招待する・投稿する、まで</small></h3><a href="#case-01"><span class="num n">01</span><span class="t">6人の日程調整を、招待を送るところまで<small>総務・全部署</small></span><span class="p">p.5</span></a><a href="#case-02"><span class="num n">02</span><span class="t">会議が終わったら、決まったことを全員に<small>全部署</small></span><span class="p">p.6</span></a><a href="#case-03"><span class="num n">03</span><span class="t">受信トレイの大掃除を、仕分けのルールづくりまで<small>営業事務・アシスタントなど</small></span><span class="p">p.7</span></a><a href="#case-04"><span class="num n">04</span><span class="t">重なった予定の交通整理を、辞退の連絡まで<small>管理職</small></span><span class="p">p.8</span></a></div>
+<div class="toc-grp"><h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span>力2　やりきる<small>何段階もの仕事を、1回の依頼で</small></h3><a href="#case-05"><span class="num n">05</span><span class="t">はじめて訪問するお客さまの準備を、ひとまとめに<small>営業</small></span><span class="p">p.9</span></a><a href="#case-06"><span class="num n">06</span><span class="t">月次の数字から、報告スライドと説明メールまで<small>経営企画・営業管理</small></span><span class="p">p.10</span></a><a href="#case-07"><span class="num n">07</span><span class="t">新しく来る人の受け入れ準備を、一式まとめて<small>人事・受け入れ部署</small></span><span class="p">p.11</span></a><a href="#case-08"><span class="num n">08</span><span class="t">社内勉強会の段取りを、告知から当日の準備まで<small>推進チーム・広報</small></span><span class="p">p.12</span></a></div>
+<div class="toc-grp"><h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span>力3　時間で動く<small>毎朝・毎週・月初に、ひとりでに</small></h3><a href="#case-09"><span class="num n">09</span><span class="t">毎朝8時半、今日の「やること」が届いている<small>全員</small></span><span class="p">p.13</span></a><a href="#case-10"><span class="num n">10</span><span class="t">金曜17時、週報の下書きができている<small>全部署</small></span><span class="p">p.14</span></a><a href="#case-11"><span class="num n">11</span><span class="t">月曜の朝、業界の動きがチームに届いている<small>マーケティング・企画</small></span><span class="p">p.15</span></a><a href="#case-12"><span class="num n">12</span><span class="t">月初に、先月の問い合わせのふり返り資料ができている<small>カスタマーサポート</small></span><span class="p">p.16</span></a></div>
+<div class="toc-grp"><h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span>力4　きっかけで動く<small>メールや Teams のメッセージが届いたら</small></h3><a href="#case-13"><span class="num n">13</span><span class="t">大事なお客さまからメールが来たら、返信の準備ができている<small>営業</small></span><span class="p">p.17</span></a><a href="#case-14"><span class="num n">14</span><span class="t">Teams で呼ばれたら、移動中でも1行でわかる<small>管理職・現場リーダー</small></span><span class="p">p.18</span></a><a href="#case-15"><span class="num n">15</span><span class="t">問い合わせが届いたら、回答の下書きとチームへの共有まで<small>情報システム・ヘルプデスク</small></span><span class="p">p.19</span></a><a href="#case-16"><span class="num n">16</span><span class="t">申請メールが届いたら、管理表への記録と受付の返信まで<small>総務</small></span><span class="p">p.20</span></a></div>
+<div class="toc-grp"><h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span>力5　画面を操作する<small>いつもの Web システムに、代わりに入力</small></h3><a href="#case-17"><span class="num n">17</span><span class="t">出張から帰ったら、経費精算の入力まで<span class="badge-admin">設定が必要</span><small>出張する全員・経理</small></span><span class="p">p.21</span></a><a href="#case-18"><span class="num n">18</span><span class="t">取引先ポータルの請求情報を、管理表にまとめる<span class="badge-admin">設定が必要</span><small>経理・購買</small></span><span class="p">p.22</span></a><a href="#case-19"><span class="num n">19</span><span class="t">受講者のリストを、研修システムに登録する<span class="badge-admin">設定が必要</span><small>人事・研修担当</small></span><span class="p">p.23</span></a><a href="#case-20"><span class="num n">20</span><span class="t">展示会の申込フォームを、社内の企画書から埋める<span class="badge-admin">設定が必要</span><small>広報・営業企画</small></span><span class="p">p.24</span></a></div>
+    <div class="toc-grp">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>使いこなす</h3>
+      <div class="toc-more">
+        <a href="#hayami">早見表：自分の仕事から探す<span>p.25</span></a>
+        <a href="#tips">うまく頼む5つのコツ<span>p.26</span></a>
+        <a href="#tools">もっと便利に：使いこなしの道具<span>p.27</span></a>
+        <a href="#before">はじめる前に知っておきたいこと<span>p.28</span></a>
+        <a href="#worksheet">わたしの最初の1件シート<span>p.29</span></a>
+        <a href="#glossary">用語集・この冊子について<span>p.30</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="anatomy">
+    <p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>事例のページの見方</p>
+        <ul class="ana-list">
+      <li><b class="k">1</b><span><b>力・部署・準備</b>どの力の事例か、どの部署向けか、すぐ試せるか</span></li>
+      <li><b class="k">2</b><span><b>こんな場面</b>いまの困りごと</span></li>
+      <li><b class="k">3</b><span><b>Chat だと／Cowork なら</b>あなたの作業がいくつ減るか</span></li>
+      <li><b class="k">4</b><span><b>Cowork の動き</b>黄色の丸が、あなたの出番</span></li>
+      <li><b class="k">5</b><span><b>そのまま使える頼み方</b>○○ を書きかえれば使えます</span></li>
+      <li><b class="k">6</b><span><b>できあがるもの・注意・もう一歩</b>使う前に読んでおきたいこと</span></li>
+    </ul>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">04 <span>/ 30</span></span></footer></section>
+
+
+<section class="sheet case" id="case-01" data-power="1" data-depts="総務 全部署" aria-label="事例01 6人の日程調整を、招待を送るところまで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="k">POWER 1</span><b>実行する</b></span>
+    <span class="c-tags"><span class="tag">総務・全部署</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">01</div>
+    <div>
+      <h2 class="c-title">6人の日程調整を、招待を送るところまで</h2>
+      <p class="c-lead">関係者の予定から空いている時間の候補を出し、Teams 会議つきの招待を送るまで任せます。あなたは候補を選んで、送る前に確かめるだけです。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>30分の打ち合わせのために、6人の予定表を順に開いて空きを探し、候補を聞いて、返事を待って、招待を作る。気づけば半日がかり。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>6<small>つ</small></b></span></div>
+      <p class="cmp-can">招待の文面や議題の案は作れます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>予定を見比べる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>候補を決める</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>招待を作る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>議題を書く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>参加者を入れる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>送信する</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>候補を選ぶ</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>送信を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>予定の調整</span><span>メール</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg></span><span class="nl">頼まれた条件を読む</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nl">参加者の空きを確かめる</span></li><li class="you"><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">候補を3つ出す</span><span class="nt">あなたが選ぶ</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">議題つきの招待を作る</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">招待を送る</span><span class="nt">送る前に確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>来週の火〜木で、○○プロジェクトの打ち合わせ（30分）を入れたいです。参加者は○○さん、△△さんほか計6人です。全員が空いている時間の候補を3つ出してください。私が選んだら、Teams 会議つきの招待を送ってください。議題は「進み具合の確認」「来月の段取り」の2つです。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>会議の招待（Teams 会議つき）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>招待に入れる議題</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>予定表の公開のしかたによっては、空き時間が見えない人がいます</span></li><li><span>社外の人の空きは見えません。候補を聞くメールの下書きを頼みましょう</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>打ち合わせが終わったら、まとめの共有も任せられます（→ 02）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">05 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-02" data-power="1" data-depts="全部署" aria-label="事例02 会議が終わったら、決まったことを全員に">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="k">POWER 1</span><b>実行する</b></span>
+    <span class="c-tags"><span class="tag">全部署</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">02</div>
+    <div>
+      <h2 class="c-title">会議が終わったら、決まったことを全員に</h2>
+      <p class="c-lead">Teams 会議の記録から、決まったこと・宿題・期限を整理して、参加者へのまとめメールと Teams チャネルへの投稿まで進めます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>会議のあと、メモを見返してまとめを書き、宿題を担当ごとに整理して、メールとチャネルの両方に送る。翌日に回すと、記憶もあいまいに。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">会議の要約や、まとめの下書きは作れます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>要約を頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>宿題を整理する</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>宛先を入れる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールを送る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>チャネルに貼る</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>中身を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>会議</span><span>メール</span><span>Teams</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-meeting"/></svg></span><span class="nl">会議の記録を読む</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">決定事項と宿題を整理</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">メールと投稿の文を作る</span></li><li class="you"><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="nl">中身を確かめる</span><span class="nt">あなたが確認</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">送信・投稿する</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>今日14時の「○○定例」の内容から、決まったこと、宿題（担当と期限）、次回までに確かめることを整理してください。参加者全員にまとめのメールを送り、○○チームの Teams チャネルにも短くした内容を投稿してください。送る前に見せてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>参加者へのまとめメール</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>チャネルへの投稿</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>宿題の一覧（担当・期限）</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>文字起こしがない会議は、メモやチャットだけが材料になります</span></li><li><span>宿題の担当と期限は、読みちがいがないか送る前に確かめます</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>次回の定例の議題のたたきも、いっしょに頼めます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">06 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-03" data-power="1" data-depts="営業 全部署" aria-label="事例03 受信トレイの大掃除を、仕分けのルールづくりまで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="k">POWER 1</span><b>実行する</b></span>
+    <span class="c-tags"><span class="tag">営業事務・アシスタントなど</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">03</div>
+    <div>
+      <h2 class="c-title">受信トレイの大掃除を、仕分けのルールづくりまで</h2>
+      <p class="c-lead">たまったメールを用件ごとのフォルダに分け、返事が必要なものには返信し、これから届くメールの仕分けルールまで作ります。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>月曜の朝、未読が80件。お知らせ、請求、お客さまからの問い合わせが混ざって、大事なメールが埋もれてしまう。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">メールの要約や、優先順位の整理はできます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>フォルダを作る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールを移す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>返信を書く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>送信する</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>ルールを作る</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>分け方を確かめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>返信とルールを確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>メール</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">受信トレイを読む</span></li><li class="you"><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">分け方の案を出す</span><span class="nt">あなたが確認</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="nl">フォルダを作って移す</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">返信の案を作る</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">返信とルールを登録</span><span class="nt">実行の前に確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>受信トレイの未読メールを整理してください。①お客さまからの問い合わせ ②社内からの依頼 ③お知らせ・メールマガジン に分けてフォルダに移し、①で返事が必要なものは返信の案を作ってください。最後に、③が今後自動でフォルダに入る仕分けルールも作ってください。動かす前に、分け方を見せてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>用件ごとのフォルダ</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>返信（確かめてから送信）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-rule"/></svg><span>Outlook の仕分けルール</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>仕分けルールをまちがえると、大事なメールが見えなくなります。中身をよく確かめて</span></li><li><span>はじめは「今週の未読だけ」など、範囲をしぼると安心です</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>毎朝の整理は、決まった時間に自動で動かせます（→ 09）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">07 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-04" data-power="1" data-depts="管理職" aria-label="事例04 重なった予定の交通整理を、辞退の連絡まで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="k">POWER 1</span><b>実行する</b></span>
+    <span class="c-tags"><span class="tag">管理職</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">04</div>
+    <div>
+      <h2 class="c-title">重なった予定の交通整理を、辞退の連絡まで</h2>
+      <p class="c-lead">来週の予定から時間の重なりを見つけて優先度の案を出し、出ない会議は理由を添えて辞退。空いた時間に作業の時間を確保します。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>気づけば同じ時間に会議が3つ。どれに出るか決めて、主催者に連絡して、資料をつくる時間を探して…で朝が終わる。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">重なりの整理や、断りの文面は考えられます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>重なりを探す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>出る会議を決める</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>辞退の連絡をする</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>作業時間を入れる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>優先度を決める</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>辞退を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>予定表の管理</span><span>予定の調整</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nl">来週の予定を読む</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="nl">時間の重なりを探す</span></li><li class="you"><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">優先度の案を出す</span><span class="nt">あなたが決める</span></li><li class="you"><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">理由を添えて辞退</span><span class="nt">送る前に確認</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nl">作業の時間を入れる</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>来週の私の予定を確かめて、時間が重なっている会議を一覧にしてください。それぞれ、どちらを優先するとよいか理由をつけて案を出してください。私が決めたら、出ない会議は主催者にひとこと理由を添えて辞退してください。空いたところに、資料づくりの時間を2時間ずつ入れてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>重なりと優先度の一覧</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>理由を添えた辞退の返信</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>資料づくりの時間</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>辞退の理由は、相手との関係を考えて言い回しを確かめます</span></li><li><span>自分が主催の会議を動かすと、参加者全員に通知が届きます</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>毎週金曜に「来週の重なりチェック」を自動で動かすと、さらにラクに（→ 力3）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">08 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-05" data-power="2" data-depts="営業" aria-label="事例05 はじめて訪問するお客さまの準備を、ひとまとめに">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><span class="k">POWER 2</span><b>やりきる</b></span>
+    <span class="c-tags"><span class="tag">営業</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">05</div>
+    <div>
+      <h2 class="c-title">はじめて訪問するお客さまの準備を、ひとまとめに</h2>
+      <p class="c-lead">相手の会社の公開情報、社内の過去のやりとり、自社の資料を集めて、訪問メモと提案のたたきを作り、同行者への共有まで進めます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>明日はじめて伺うお客さま。会社のことを調べ、過去にだれかがやりとりしていないかメールを探し、資料を集めて…準備だけで夕方に。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">会社の調べものや、提案の骨子づくりは得意です。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>社内のメールを探す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>資料を集める</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メモにまとめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>スライドにする</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>同行者に送る</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>共有の前に確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>調査</span><span>社内検索</span><span>Word</span><span>PowerPoint</span><span>Teams</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="nl">公開情報を調べる</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="nl">社内のメールと資料を探す</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">訪問メモを作る</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg></span><span class="nl">提案のたたきを作る</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="nl">同行者に共有</span><span class="nt">共有の前に確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>明日10時に初めて訪問する○○株式会社（○○業）の準備をしてください。①公開情報から、会社の概要・最近の動き・課題になりそうな点を調べる ②社内のメールと SharePoint から、この会社とのやりとりや使えそうな事例資料を探す ③A4 1枚の訪問メモ（Word）と、提案のたたき5枚（PowerPoint）を作る ④同行する○○さんに Teams で共有する。共有の前に見せてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>訪問メモ（Word）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg><span>提案のたたき（PowerPoint）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>同行者への共有</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>調べた内容は、出どころを確かめてから使います</span></li><li><span>社内の資料は、あなたが見られる範囲のものだけが対象です</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>会社のテンプレートがあれば、スライドをその見た目でそろえられます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">09 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-06" data-power="2" data-depts="企画・マーケ 営業" aria-label="事例06 月次の数字から、報告スライドと説明メールまで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><span class="k">POWER 2</span><b>やりきる</b></span>
+    <span class="c-tags"><span class="tag">経営企画・営業管理</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">06</div>
+    <div>
+      <h2 class="c-title">月次の数字から、報告スライドと説明メールまで</h2>
+      <p class="c-lead">SharePoint にある売上の Excel を読んで、前月との違いや目立つ動きを分析し、グラフ入りの報告スライドと要点メモを作って、部長に送ります。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>月初は集計とグラフづくり、スライドへの貼りつけ、説明の文章…。毎月同じ作業なのに、毎月まる1日かかる。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">数字の読み解きや、コメントの下書きは手伝えます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>ファイルを渡す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>グラフを作る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>スライドに貼る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>要点を書く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールで送る</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>数字と送信を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>Excel</span><span>PowerPoint</span><span>Word</span><span>メール</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">売上の Excel を読む</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="nl">前月・前年と比べる</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg></span><span class="nl">グラフ入りスライドを作る</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">要点メモを作る</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">部長にメール</span><span class="nt">送る前に確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>SharePoint の「月次売上_2026.xlsx」の12月分を、前月と前年の同じ月と比べて分析してください。地域別・商品別で目立つ動きを3つ挙げ、考えられる理由も書いてください。それをもとに、グラフ入りの報告スライド6枚と A4 1枚の要点メモを作り、部長の○○さんに「12月の月次報告」としてメールで送ってください。送る前に確かめさせてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg><span>報告スライド（グラフ入り）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>要点メモ</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>部長あてのメール</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>合計などの大事な数字は、元の表と照らし合わせて確かめます</span></li><li><span>理由はあくまで「仮説」。決めつけない書き方を頼みましょう</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>毎月決まった日に、自動で動かすこともできます（→ 12）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">10 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-07" data-power="2" data-depts="人事" aria-label="事例07 新しく来る人の受け入れ準備を、一式まとめて">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><span class="k">POWER 2</span><b>やりきる</b></span>
+    <span class="c-tags"><span class="tag">人事・受け入れ部署</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">07</div>
+    <div>
+      <h2 class="c-title">新しく来る人の受け入れ準備を、一式まとめて</h2>
+      <p class="c-lead">チェックリスト、初週の予定、資料のフォルダ、ウェルカムメール、チームへの紹介まで、受け入れの準備を1回の依頼で進めます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>来週から新しいメンバー。案内メール、面談の予定、読んでほしい資料、チームへの紹介…毎回同じなのに、毎回どこかが抜ける。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">案内の文面や、予定の案は作れます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>リストを作る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>予定を入れる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>フォルダを作る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールを送る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>紹介を投稿する</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>予定と送信を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>Word</span><span>Excel</span><span>予定の調整</span><span>メール</span><span>Teams</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">受け入れ手順書を読む</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">チェックリストを作る</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="nl">資料のフォルダを作る</span></li><li class="you"><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nl">初週の予定を入れる</span><span class="nt">登録の前に確認</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">メールと紹介を送る</span><span class="nt">送る前に確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>来週月曜に○○さんが営業部に着任します。SharePoint の「受け入れ手順書」に沿って準備してください。①受け入れのチェックリストを Excel で作る ②初週の予定（部長面談・メンター面談・システム説明）を、本人とメンターの○○さんを招待して入れる ③OneDrive に「○○さん受け入れ」フォルダを作り、読んでほしい資料のリンク集を置く ④ウェルカムメールと、チームの Teams チャネルへの紹介文を作る。登録と送信の前に見せてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>受け入れチェックリスト</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>初週の予定</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>資料のフォルダとリンク集</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>ウェルカムメール・紹介の投稿</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>連絡先や評価など、個人の情報が入った資料は、共有する範囲に注意します</span></li><li><span>着任前はアカウントがないことも。予定の招待は着任日以降に</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>この手順を「スキル」にしておくと、次からはひとことで同じ準備ができます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">11 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-08" data-power="2" data-depts="広報 全部署" aria-label="事例08 社内勉強会の段取りを、告知から当日の準備まで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></span><span class="k">POWER 2</span><b>やりきる</b></span>
+    <span class="c-tags"><span class="tag">推進チーム・広報</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">08</div>
+    <div>
+      <h2 class="c-title">社内勉強会の段取りを、告知から当日の準備まで</h2>
+      <p class="c-lead">企画メモ、見やすいお知らせメール、Teams での告知、参加者への招待、当日の進行表まで、イベントの準備をまとめて進めます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>月1回の社内勉強会。企画を書いて、告知文を作って、メールと Teams で流して、招待を送って、進行表を作って…本番前に疲れてしまう。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">企画のアイデアや告知の文面は、すぐ作れます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>企画書に整える</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>お知らせを配信</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>チャネルに告知</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>招待を送る</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>進行表を作る</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>配信と投稿を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>Word</span><span>メール</span><span>Teams</span><span>予定の調整</span><span>PowerPoint</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">企画メモを作る</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">お知らせメールを作る</span></li><li class="you"><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">配信・告知する</span><span class="nt">送る前に確認</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nl">Teams 会議の招待</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg></span><span class="nl">進行表とスライド</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>1月20日16時から、社内勉強会「Copilot で会議をラクにする」をオンラインで開きます。①企画メモ（目的・対象・内容）を Word で作る ②見やすい HTML のお知らせメールを作り、○○部の配信リストに送る ③全社の「勉強会」チャネルに告知を投稿する ④Teams 会議の招待を作る ⑤当日の進行表と、オープニングのスライド3枚を作る。送信と投稿の前に見せてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>企画メモ</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>HTML のお知らせメール</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>チャネルでの告知</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg><span>進行表とスライド</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>大人数への配信は、承認の画面で宛先と中身を必ず確かめます</span></li><li><span>配信リストへの一斉送信が社内のルールで認められているか、先に確認を</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>終わったあと、参加できなかった人向けのまとめも頼めます（→ 02）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">12 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-09" data-power="3" data-depts="全部署" aria-label="事例09 毎朝8時半、今日の「やること」が届いている">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="k">POWER 3</span><b>時間で動く</b></span>
+    <span class="c-tags"><span class="tag">全員</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">09</div>
+    <div>
+      <h2 class="c-title">毎朝8時半、今日の「やること」が届いている</h2>
+      <p class="c-lead">決まった時間に、今日の予定・返事が必要なメール・会議の準備を1枚にまとめて届けます。毎朝、自分で頼む必要はありません。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>朝いちばんに、メールと予定表と Teams を行ったり来たり。「今日なにから手をつけるか」を決めるまでに30分。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">頼めば、その場で今日のまとめを作ってくれます。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">毎朝くり返し</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Chat を開く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>今日のまとめを頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールと予定を見比べる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>1<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">最初に1回だけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>自動の設定を頼む</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>デイリーブリーフィング</span><span>自動実行</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="nl">平日8:30に自動で動く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="nl">今日の予定を確かめる</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">返事が必要なメールを選ぶ</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">会議ごとの準備を書く</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="nl">あなたに届く</span><span class="nt">読むだけ</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>平日の毎朝8時半に、デイリーブリーフィングを作ってください。今日の会議（目的と、準備しておくこと）、返事が必要なメールの上位5件（理由つき）、今日が期限の作業を、スマホで読みやすい長さにまとめて、私あてにメールで送ってください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>毎朝のブリーフィング</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>今日の優先順位</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>決まった時間に動く作業は、ひとり25件まで作れます</span></li><li><span>動くたびに会社の利用量（クレジット）を使います。本当に毎日いるものに</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>金曜の夕方は、週報の下書きも自動で（→ 10）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">13 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-10" data-power="3" data-depts="全部署" aria-label="事例10 金曜17時、週報の下書きができている">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="k">POWER 3</span><b>時間で動く</b></span>
+    <span class="c-tags"><span class="tag">全部署</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">10</div>
+    <div>
+      <h2 class="c-title">金曜17時、週報の下書きができている</h2>
+      <p class="c-lead">毎週金曜の夕方に、送ったメール・出た会議・更新したファイルから週報を作り、上司あてのメールの下書きまで用意しておきます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>金曜の夕方、「今週なにしたっけ」とメールと予定表をさかのぼる。週報を書くための「思い出す作業」がいちばん大変。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">頼めば、今週のふり返りを作ってくれます。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">毎週くり返し</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>思い出して頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>いつもの形式に直す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールに貼る</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">毎週は確かめるだけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>自動の設定を頼む（最初に1回）</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>下書きを確かめて送る</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>Word</span><span>メール</span><span>社内検索</span><span>自動実行</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="nl">金曜17:00に自動で動く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="nl">メール・会議・ファイルを集める</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">案件ごとに整理する</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">いつもの形式で週報に</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">下書きで止まる</span><span class="nt">確かめて送信</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>毎週金曜の17時に、今週の週報を作ってください。私が今週送ったメール、出席した会議、更新したファイルをもとに、案件ごとに「やったこと／決まったこと／来週やること」でまとめ、OneDrive の「週報」フォルダにある前回の週報と同じ形式の Word にしてください。上司の○○さんあてのメールは下書きに保存し、送らないでください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>週報（Word）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>上司あてメールの下書き</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>書かれていない成果を「盛って」いないか、送る前に確かめます</span></li><li><span>社外に出せない案件名が混ざらないかも、あわせて確認を</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>週報の形式を「スキル」にしておくと、毎週の出来がそろいます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">14 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-11" data-power="3" data-depts="企画・マーケ" aria-label="事例11 月曜の朝、業界の動きがチームに届いている">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="k">POWER 3</span><b>時間で動く</b></span>
+    <span class="c-tags"><span class="tag">マーケティング・企画</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">11</div>
+    <div>
+      <h2 class="c-title">月曜の朝、業界の動きがチームに届いている</h2>
+      <p class="c-lead">毎週月曜に、決めた業界や競合の公開情報を調べてまとめ、1枚のレポートにしてチームの Teams チャネルに投稿します。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>業界ニュースのチェックは大事だと分かっていても、忙しい週は後回し。気づいたら、競合の発表を1か月見逃していた。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">頼めば、その場でしっかり調べてまとめてくれます。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">毎週くり返し</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>忘れずに頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>資料に整える</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>チームに共有する</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">最初だけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>自動の設定を頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>はじめの数回を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>調査</span><span>PDF</span><span>Teams</span><span>自動実行</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="nl">月曜8:00に自動で動く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="nl">公開情報を調べる</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">先週からの動きを整理</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">A4 1枚の PDF に</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="nl">チャネルに投稿</span><span class="nt">はじめは確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>毎週月曜の朝8時に、○○業界の先週の動きを調べてください。対象は競合3社（○○、△△、□□）の発表と、業界全体の大きなニュースです。「何があったか／うちへの影響／チームで話したいこと」の3つに分けて A4 1枚の PDF にまとめ、マーケティングチームの「業界ウォッチ」チャネルに投稿してください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>週1回のレポート（PDF）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>チャネルへの投稿</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>調べた内容には、まちがいや古い情報がまじることも。出どころを確かめます</span></li><li><span>有料の記事や社外秘の情報は扱わないよう、指示に書いておきます</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>気になる発表は、そのまま「くわしく調べて」と続けて頼めます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">15 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-12" data-power="3" data-depts="CS" aria-label="事例12 月初に、先月の問い合わせのふり返り資料ができている">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="k">POWER 3</span><b>時間で動く</b></span>
+    <span class="c-tags"><span class="tag">カスタマーサポート</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">12</div>
+    <div>
+      <h2 class="c-title">月初に、先月の問い合わせのふり返り資料ができている</h2>
+      <p class="c-lead">毎月1日に問い合わせの管理表（Excel）を集計して傾向をつかみ、改善案つきのスライドを作って、定例会議の資料フォルダに置きます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>月1回のふり返り会議。前日にあわてて Excel を集計し、グラフを作ってスライドに貼る。肝心の分析まで手が回らない。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">集計や傾向の読み解きは手伝えます。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">毎月くり返し</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>ファイルを渡して頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>スライドにする</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>フォルダに置く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>チームに知らせる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">毎月は確かめるだけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>自動の設定を頼む（最初に1回）</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>数字を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>Excel</span><span>PowerPoint</span><span>Teams</span><span>自動実行</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="nl">毎月1日9:00に動く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">管理表を集計する</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="nl">増えた問い合わせを分析</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg></span><span class="nl">改善案つきのスライド</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="nl">フォルダに置いて知らせる</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>毎月1日の朝9時に、SharePoint の「問い合わせ管理表.xlsx」の先月分を集計してください。種類別の件数、前月との比較、対応にかかった日数を出し、増えている問い合わせの上位3つと改善案を考えてください。スライド5枚にまとめて「月次ふり返り」フォルダに保存し、チームのチャネルに「資料を置きました」と投稿してください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-slides"/></svg><span>ふり返りスライド</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>種類別の集計</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>チームへのお知らせ</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>管理表にお客さまの個人情報があるときは「件数と傾向だけを書く」と指示します</span></li><li><span>集計の数字は、元の表と照らし合わせて確かめます</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>定例会議の招待に、できた資料を添えることもできます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">16 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-13" data-power="4" data-depts="営業" aria-label="事例13 大事なお客さまからメールが来たら、返信の準備ができている">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="k">POWER 4</span><b>きっかけで動く</b></span>
+    <span class="c-tags"><span class="tag">営業</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">13</div>
+    <div>
+      <h2 class="c-title">大事なお客さまからメールが来たら、返信の準備ができている</h2>
+      <p class="c-lead">決めたお客さまからメールが届くたびに、要点のまとめ、関係する過去のやりとりと資料、返信の下書きを用意して、あなたの確認を待ちます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>外出中にお客さまから質問のメール。会社に戻ってから過去のやりとりを探し、資料を確かめ、返信を書く。そのあいだ、お客さまは待っています。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">メールを渡せば、要約や返信の案はすぐ作れます。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">届くたびに</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールに気づく</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Chat に渡して頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>過去のやりとりを探す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>返信を仕上げる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">届いたら確かめるだけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>きっかけの設定を頼む（最初に1回）</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>下書きを確かめて送る</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>きっかけ実行</span><span>メール</span><span>社内検索</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="nl">決めた相手からメールが届く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">用件と期限をまとめる</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="nl">過去のやりとりと資料を探す</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">返信の下書きを作る</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="nl">確かめて送る</span><span class="nt">送るのはあなた</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>○○株式会社の方からメールが届いたら、毎回次のことをしてください。①用件と期限を3行でまとめる ②過去3か月のやりとりと、関係する資料を探す ③返信の下書きを作る。送信はせず、私の確認を待ってください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>3行のまとめ</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>関係するやりとりと資料</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>返信の下書き</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>「確認なしでしてよい操作」に、送信は入れないでおきます</span></li><li><span>きっかけで動く作業には、動きすぎを防ぐための回数の上限があります</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>外出先では、スマホの Copilot アプリから中身を確かめられます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">17 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-14" data-power="4" data-depts="管理職" aria-label="事例14 Teams で呼ばれたら、移動中でも1行でわかる">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="k">POWER 4</span><b>きっかけで動く</b></span>
+    <span class="c-tags"><span class="tag">管理職・現場リーダー</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">14</div>
+    <div>
+      <h2 class="c-title">Teams で呼ばれたら、移動中でも1行でわかる</h2>
+      <p class="c-lead">Teams のチャネルで自分が＠メンションされたら、何を求められているかを1行にまとめて、メールで知らせます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>会議と外出が続いて、Teams を開けたのは夕方。「至急お願いします」のメンションに、半日気づかなかった。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">スレッドを開いて頼めば、要約はすぐです。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">呼ばれるたびに</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メンションに気づく</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>スレッドを開く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>要約を頼む</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>1<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">最初に1回だけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>きっかけの設定を頼む</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>きっかけ実行</span><span>Teams</span><span>メール</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="nl">チャネルで＠メンション</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="nl">スレッドを読む</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">だれが・何を・いつまでに</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">1行のメールで知らせる</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="nl">移動中にスマホで読む</span><span class="nt">読むだけ</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>Teams の「○○プロジェクト」チャネルで私が＠メンションされたら、そのスレッドを読んで「だれが・何を・いつまでに」を1行にまとめ、私あてにメールで知らせてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>1行のお知らせメール</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>確認なしでよいのは「自分あてのメール」だけに。ほかの人への送信は自動にしません</span></li><li><span>見張るチャネルはしぼります。通知が多すぎると、読まなくなります</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>返事の下書きまで作らせると、スマホで確かめて送るだけになります</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">18 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-15" data-power="4" data-depts="情シス" aria-label="事例15 問い合わせが届いたら、回答の下書きとチームへの共有まで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="k">POWER 4</span><b>きっかけで動く</b></span>
+    <span class="c-tags"><span class="tag">情報システム・ヘルプデスク</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">15</div>
+    <div>
+      <h2 class="c-title">問い合わせが届いたら、回答の下書きとチームへの共有まで</h2>
+      <p class="c-lead">ヘルプデスク担当のあなたに問い合わせが届くたびに、内容を分類し、社内の手順書から返信の下書きを作って、チームのチャネルに知らせます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>「パスワードを忘れた」「プリンターにつながらない」。同じような問い合わせに、毎回手順書を探して返信を書いている。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">問い合わせ文を渡せば、手順書をもとに回答の案は作れます。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">届くたびに</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールを渡す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>手順書を指定する</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>回答を仕上げる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>チームに知らせる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">届いたら確かめるだけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>きっかけの設定を頼む（最初に1回）</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>下書きを確かめて送る</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>きっかけ実行</span><span>社内検索</span><span>メール</span><span>Teams</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="nl">【問い合わせ】のメールが届く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">分類して緊急度を判断</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="nl">手順書から答えを探す</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">返信の下書きを保存</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="nl">チャネルに1行で共有</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>件名に【問い合わせ】と入ったメールが私に届いたら、毎回次のことをしてください。①内容を「アカウント／パソコン／ネットワーク／その他」に分け、緊急度を判断する ②SharePoint の「ITヘルプ手順書」から答えを探し、返信の下書きを保存する ③ヘルプデスクの Teams チャネルに「分類・緊急度・下書きの有無」を1行で投稿する。返信は送らないでください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>返信の下書き</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>チームへの1行共有</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>手順書にないことは「分からない」とし、推測で答えないよう指示します</span></li><li><span>パスワードなどの秘密の情報は、メールでやりとりしない運用にします</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>よく来る質問は、手順書そのものを書き足す案も出してもらえます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">19 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-16" data-power="4" data-depts="総務" aria-label="事例16 申請メールが届いたら、管理表への記録と受付の返信まで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="k">POWER 4</span><b>きっかけで動く</b></span>
+    <span class="c-tags"><span class="tag">総務</span><span class="ready today"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Cowork があればすぐ試せる</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">16</div>
+    <div>
+      <h2 class="c-title">申請メールが届いたら、管理表への記録と受付の返信まで</h2>
+      <p class="c-lead">備品の申請メールが届くたびに、内容を読み取って SharePoint の管理表（Excel）に1行足し、申請者に「受け付けました」と返信します。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>申請メールを開いて、管理表に書き写して、受付の返信をする。1件3分でも、月に100件あれば5時間。写しまちがいも心配。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">メールから必要な項目を抜き出すのは得意です。<span class="nw">でも、そこから先は――</span></p>
+      <span class="unit">届くたびに</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>メールを渡す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>管理表に書き写す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>受付の返信を書く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>送信する</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      <span class="unit">最初だけ</span>
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>きっかけの設定を頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>はじめの2週間は確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>きっかけ実行</span><span>Excel</span><span>メール</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="nl">【備品申請】のメールが届く</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">品名・数量などを読む</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">管理表に1行足す</span></li><li class="you"><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span><span class="nl">受付の返信を送る</span><span class="nt">はじめは確認</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">足りない項目は聞き返す</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>件名に【備品申請】と入ったメールが届いたら、品名・数量・希望日・申請者・部署を読み取り、SharePoint の「備品申請管理表.xlsx」に1行足してください。そのあと申請者に「受け付けました。○日までに手配します」と返信してください。項目が足りないときは表に足さず、足りない項目を聞く返信の下書きを作ってください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>管理表への記録</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>受付の返信</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span>聞き返しの下書き</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>はじめの2週間は返信を自動にせず、確かめてから送ります</span></li><li><span>毎回まったく同じ形の申請なら、フォームと決まった自動化のしくみのほうが確実なことも</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>月末の「今月の申請のまとめ」は、時間で動く作業にできます（→ 力3）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">20 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-17" data-power="5" data-depts="全部署 経理・購買" aria-label="事例17 出張から帰ったら、経費精算の入力まで">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="k">POWER 5</span><b>画面を操作する</b></span>
+    <span class="c-tags"><span class="tag">出張する全員・経理</span><span class="ready admin"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>管理者の設定が必要</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">17</div>
+    <div>
+      <h2 class="c-title">出張から帰ったら、経費精算の入力まで</h2>
+      <p class="c-lead">届いている領収書や予約の確認メールから明細を作り、社内の経費精算システム（Web）の画面に入力します。最後の「申請」は自分で押します。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>出張のたびに、メールから領収書を探し、金額と日付を確かめ、精算システムに1件ずつ入力。数千円の精算に30分。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>5<small>つ</small></b></span></div>
+      <p class="cmp-can">領収書の中身を読み取って、一覧にするのは手伝えます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>領収書を探す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>明細にまとめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>システムを開く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>1件ずつ入力する</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>申請する</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>明細を確かめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>申請する</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>ブラウザー操作</span><span>メール</span><span>Excel</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="nl">領収書と予約メールを集める</span></li><li class="you"><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">明細の一覧を作る</span><span class="nt">あなたが確認</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg></span><span class="nl">Edge で精算システムを開く</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="nl">明細を入力する</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="nl">申請の前で止まる</span><span class="nt">申請はあなた</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>12月8日〜10日の大阪出張の経費精算をしてください。期間中に届いた交通機関・ホテルの予約確認メールと領収書から、日付・内容・金額の明細を Excel で作って見せてください。私が確かめたら、経費精算システムを開いて明細を入力し、「申請」ボタンを押す前で止めてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>明細の一覧（Excel）</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg><span>入力ずみの精算画面</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>サインインや確認コードの入力は、Cowork があなたに画面を返すので自分で入れます</span></li><li><span>上限額や必要な証明など、会社のルールに合っているかは自分で確かめます</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>ブラウザー操作は、Edge で開いた Web 版の Cowork で使えます（デスクトップアプリ・スマホは対象外）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">21 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-18" data-power="5" data-depts="経理・購買" aria-label="事例18 取引先ポータルの請求情報を、管理表にまとめる">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="k">POWER 5</span><b>画面を操作する</b></span>
+    <span class="c-tags"><span class="tag">経理・購買</span><span class="ready admin"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>管理者の設定が必要</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">18</div>
+    <div>
+      <h2 class="c-title">取引先ポータルの請求情報を、管理表にまとめる</h2>
+      <p class="c-lead">いくつもの取引先の Web ポータルを開いて、今月の請求金額と支払期日を読み取り、支払予定の管理表（Excel）に書き込みます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>月末、取引先ごとにちがうポータルにサインインして、請求金額を確かめて、管理表に書き写す。サイトごとに画面の作りもばらばら。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">画面の内容を貼れば、整理や比較はできます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>サイトを1つずつ開く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>金額と期日を探す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>管理表に写す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>前月と比べる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>サインインを代わる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>結果を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>ブラウザー操作</span><span>Excel</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">対象の取引先を確かめる</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg></span><span class="nl">ポータルを順に開く</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="nl">請求金額と期日を読む</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">管理表に書き込む</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">大きな増減に印をつける</span><span class="nt">あなたが確認</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>SharePoint の「支払予定表_2026.xlsx」の12月のシートにある取引先について、それぞれの請求ポータルを開いて今月の請求金額と支払期日を確かめ、表に書き込んでください。前月より20%以上増えたり減ったりしているものには「要確認」と入れてください。サインインが必要なサイトがあったら、私に代わってください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>更新した支払予定表</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>「要確認」の一覧</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>支払いの操作はさせず、読み取りと書き込みだけにします</span></li><li><span>金額は、最後に請求書の原本と照らし合わせます</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>どのサイトで操作してよいかは、管理者が決めます。使いたいポータルを伝えて相談を</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">22 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-19" data-power="5" data-depts="人事" aria-label="事例19 受講者のリストを、研修システムに登録する">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="k">POWER 5</span><b>画面を操作する</b></span>
+    <span class="c-tags"><span class="tag">人事・研修担当</span><span class="ready admin"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>管理者の設定が必要</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">19</div>
+    <div>
+      <h2 class="c-title">受講者のリストを、研修システムに登録する</h2>
+      <p class="c-lead">Excel の受講者リストをもとに、社内の研修管理システム（Web）の画面で受講者を1人ずつ登録し、終わったら結果の一覧を作ります。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>新人研修の受講者40人。研修システムに名前と社員番号を1人ずつ入力する。単純だけどミスできない作業で、半日がつぶれる。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">リストの整理や、重複のチェックは手伝えます。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>リストを確かめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>システムを開く</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>40人分を入力する</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>結果をまとめる</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>3<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>最初の数人を確かめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>結果を確かめる</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>ブラウザー操作</span><span>Excel</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg></span><span class="nl">受講者リストを読む</span></li><li class="you"><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="nl">重複と空欄を確かめる</span><span class="nt">あなたが確認</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg></span><span class="nl">研修システムを開く</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="nl">1人ずつ登録する</span></li><li class=""><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">結果の一覧を作る</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>OneDrive の「2027新人研修_受講者.xlsx」の受講者を、研修管理システムの「2027年度 新人研修」コースに登録してください。登録の前に、重複や社員番号の空欄がないか確かめて見せてください。登録が終わったら、登録できた人とできなかった人（理由つき）の一覧を作ってください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg><span>研修システムへの登録</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>登録結果の一覧</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>はじめの2〜3人で一時停止して、入力のされ方を確かめてから続けます</span></li><li><span>システムに一括で取り込む機能があるなら、そちらのほうが確実です</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>登録が終わったら、受講者への案内メールまで続けて頼めます（→ 力1）</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">23 <span>/ 30</span></span></footer></section>
+
+<section class="sheet case" id="case-20" data-power="5" data-depts="広報 営業" aria-label="事例20 展示会の申込フォームを、社内の企画書から埋める">
+  <header class="c-top">
+    <span class="c-power"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="k">POWER 5</span><b>画面を操作する</b></span>
+    <span class="c-tags"><span class="tag">広報・営業企画</span><span class="ready admin"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>管理者の設定が必要</span></span>
+  </header>
+  <div class="c-head">
+    <div class="c-no num">20</div>
+    <div>
+      <h2 class="c-title">展示会の申込フォームを、社内の企画書から埋める</h2>
+      <p class="c-lead">社内の企画書をもとに、展示会の出展者ポータル（Web）の入力欄を埋めます。欄ごとの文字数の制限にあわせて、文章も整えます。</p>
+    </div>
+  </div>
+  <div class="c-scene"><span class="q">こんな場面、<br>ありませんか</span><p>展示会の出展登録。入力欄は細かく、文字数の制限もばらばら。企画書から文章をコピーしては削って…をくり返す。</p></div>
+  <div class="c-compare">
+    <div class="cmp chat">
+      <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>4<small>つ</small></b></span></div>
+      <p class="cmp-can">文字数に合わせた文章の作り直しは得意です。<span class="nw">でも、そこから先は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>入力欄を確かめる</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>欄ごとに文章を直す</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>1つずつ貼りつける</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>全体を見直す</li></ul>
+    </div>
+    <div class="cmp-arrow"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></div>
+    <div class="cmp cw">
+      <div class="cmp-h"><span class="who">Copilot Cowork なら</span><span class="cnt"><i>あなたの作業</i><b>2<small>つ</small></b></span></div>
+      <p class="cmp-can">あいだの作業は、Cowork が進めます。<span class="nw">あなたの出番は――</span></p>
+      
+      <ul class="ysteps"><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>頼む</li><li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>入力内容を確かめて送信</li></ul>
+    </div>
+  </div>
+  <div class="c-flow">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Cowork の動き</span><span class="uses"><i>使うもの</i><span>ブラウザー操作</span><span>Word</span></span></p>
+    <ol class="flow"><li class=""><span class="dot"><span class="s">1</span><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="nl">企画書を読む</span></li><li class=""><span class="dot"><span class="s">2</span><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg></span><span class="nl">出展者ポータルを開く</span></li><li class=""><span class="dot"><span class="s">3</span><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span><span class="nl">欄と文字数を確かめる</span></li><li class=""><span class="dot"><span class="s">4</span><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></span><span class="nl">文章を整えて入力</span></li><li class="you"><span class="dot"><span class="s">5</span><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span class="nl">送信の前で止まる</span><span class="nt">送信はあなた</span></li></ol>
+  </div>
+  <div class="c-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>そのまま使える頼み方</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote>SharePoint の「2027春展示会_出展企画書.docx」をもとに、展示会の出展者ポータルの申込フォームを埋めてください。各欄の文字数の制限に合わせて文章を整え、担当者の欄には私の名前と部署を入れてください。「送信」ボタンを押す前で止めて、入力した内容を一覧で見せてください。</blockquote>
+    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  </div>
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>できあがるもの</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg><span>入力ずみの申込フォーム</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>入力内容の一覧</span></li></ul></div>
+    <div class="c-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>ここに注意</p><ul><li><span>社外のサイトに出す情報です。公開してよい内容か確かめます</span></li><li><span>管理者がそのサイトでの操作を許可している必要があります</span></li></ul></div>
+    <div class="c-box next"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>もう一歩</p><p>入力した内容を Word に残しておくと、次の展示会で使い回せます</p></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">24 <span>/ 30</span></span></footer></section>
+<section class="sheet" id="hayami" aria-label="早見表">
+  <div class="pg-head" style="margin-bottom:14px">
+    <p class="eyebrow">Quick Finder</p>
+    <h2 class="pg-title">早見表：<span class="y">自分の仕事から探す</span></h2>
+    <p class="pg-lead" style="margin-top:8px">「あなたの作業」は、各事例のページの「Chat だと」「Cowork なら」に書いた、あなたが手を動かす数です。</p>
+  </div>
+  <div class="hy-wrap">
+    <table class="hy"><thead><tr><th>No.</th><th>事例</th><th>部署</th><th>力</th><th>あなたの作業</th><th>準備</th></tr></thead><tbody><tr><td class="n">01</td><td class="t"><a href="#case-01">6人の日程調整を、招待を送るところまで</a></td><td class="d">総務・全部署</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>実行する</span></td><td class="w"><s>6</s> → 3</td><td class="r">すぐ試せる</td></tr><tr><td class="n">02</td><td class="t"><a href="#case-02">会議が終わったら、決まったことを全員に</a></td><td class="d">全部署</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>実行する</span></td><td class="w"><s>5</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">03</td><td class="t"><a href="#case-03">受信トレイの大掃除を、仕分けのルールづくりまで</a></td><td class="d">営業事務・アシスタントなど</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>実行する</span></td><td class="w"><s>5</s> → 3</td><td class="r">すぐ試せる</td></tr><tr><td class="n">04</td><td class="t"><a href="#case-04">重なった予定の交通整理を、辞退の連絡まで</a></td><td class="d">管理職</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></i>実行する</span></td><td class="w"><s>4</s> → 3</td><td class="r">すぐ試せる</td></tr><tr><td class="n">05</td><td class="t"><a href="#case-05">はじめて訪問するお客さまの準備を、ひとまとめに</a></td><td class="d">営業</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></i>やりきる</span></td><td class="w"><s>5</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">06</td><td class="t"><a href="#case-06">月次の数字から、報告スライドと説明メールまで</a></td><td class="d">経営企画・営業管理</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></i>やりきる</span></td><td class="w"><s>5</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">07</td><td class="t"><a href="#case-07">新しく来る人の受け入れ準備を、一式まとめて</a></td><td class="d">人事・受け入れ部署</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></i>やりきる</span></td><td class="w"><s>5</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">08</td><td class="t"><a href="#case-08">社内勉強会の段取りを、告知から当日の準備まで</a></td><td class="d">推進チーム・広報</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></i>やりきる</span></td><td class="w"><s>5</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">09</td><td class="t"><a href="#case-09">毎朝8時半、今日の「やること」が届いている</a></td><td class="d">全員</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i>時間で動く</span></td><td class="w"><s>3</s> → 1</td><td class="r">すぐ試せる</td></tr><tr><td class="n">10</td><td class="t"><a href="#case-10">金曜17時、週報の下書きができている</a></td><td class="d">全部署</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i>時間で動く</span></td><td class="w"><s>3</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">11</td><td class="t"><a href="#case-11">月曜の朝、業界の動きがチームに届いている</a></td><td class="d">マーケティング・企画</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i>時間で動く</span></td><td class="w"><s>3</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">12</td><td class="t"><a href="#case-12">月初に、先月の問い合わせのふり返り資料ができている</a></td><td class="d">カスタマーサポート</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></i>時間で動く</span></td><td class="w"><s>4</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">13</td><td class="t"><a href="#case-13">大事なお客さまからメールが来たら、返信の準備ができている</a></td><td class="d">営業</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i>きっかけで動く</span></td><td class="w"><s>4</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">14</td><td class="t"><a href="#case-14">Teams で呼ばれたら、移動中でも1行でわかる</a></td><td class="d">管理職・現場リーダー</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i>きっかけで動く</span></td><td class="w"><s>3</s> → 1</td><td class="r">すぐ試せる</td></tr><tr><td class="n">15</td><td class="t"><a href="#case-15">問い合わせが届いたら、回答の下書きとチームへの共有まで</a></td><td class="d">情報システム・ヘルプデスク</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i>きっかけで動く</span></td><td class="w"><s>4</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">16</td><td class="t"><a href="#case-16">申請メールが届いたら、管理表への記録と受付の返信まで</a></td><td class="d">総務</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></i>きっかけで動く</span></td><td class="w"><s>4</s> → 2</td><td class="r">すぐ試せる</td></tr><tr><td class="n">17</td><td class="t"><a href="#case-17">出張から帰ったら、経費精算の入力まで</a></td><td class="d">出張する全員・経理</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></i>画面を操作する</span></td><td class="w"><s>5</s> → 3</td><td class="r"><span class="badge-admin">設定が必要</span></td></tr><tr><td class="n">18</td><td class="t"><a href="#case-18">取引先ポータルの請求情報を、管理表にまとめる</a></td><td class="d">経理・購買</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></i>画面を操作する</span></td><td class="w"><s>4</s> → 3</td><td class="r"><span class="badge-admin">設定が必要</span></td></tr><tr><td class="n">19</td><td class="t"><a href="#case-19">受講者のリストを、研修システムに登録する</a></td><td class="d">人事・研修担当</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></i>画面を操作する</span></td><td class="w"><s>4</s> → 3</td><td class="r"><span class="badge-admin">設定が必要</span></td></tr><tr><td class="n">20</td><td class="t"><a href="#case-20">展示会の申込フォームを、社内の企画書から埋める</a></td><td class="d">広報・営業企画</td><td class="p"><span class="pp"><i><svg class="ic" aria-hidden="true"><use href="#i-cursor"/></svg></i>画面を操作する</span></td><td class="w"><s>4</s> → 2</td><td class="r"><span class="badge-admin">設定が必要</span></td></tr></tbody></table>
+  </div>
+  <p class="sec-h" style="margin-top:14px">Chat と Cowork、迷ったら</p>
+  <ul class="decide">
+    <li><b>答えや下書きが、いますぐほしい</b>相談、要約、文章のたたき、考えの整理<span class="to ch">Chat</span></li>
+    <li><b>送る・入れる・登録するまでしてほしい</b>メール、予定、Teams、ファイル、Web の画面<span class="to cw">Cowork</span></li>
+    <li><b>何段階もあって、アプリをまたぐ</b>調べる→まとめる→資料→届ける<span class="to cw">Cowork</span></li>
+    <li><b>毎回同じ時間・同じきっかけでくり返す</b>毎朝、毎週、メールが届いたら<span class="to cw">Cowork</span></li>
+  </ul>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">25 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="tips" aria-label="うまく頼む5つのコツ">
+  <div class="pg-head">
+    <p class="eyebrow">How to Ask</p>
+    <h2 class="pg-title">うまく頼む<span class="y">5つのコツ</span></h2>
+    <p class="pg-lead">Cowork への頼み方は、新しく来た頼れる同僚へのお願いと同じです。「何を・どこから・どんな形で・どこで止まって」が伝わると、思いどおりに進みます。</p>
+  </div>
+  <div class="tips">
+    <div class="tip"><span class="k">1</span><div><h3>ゴールを書く</h3><p>何ができたら「終わり」かを書きます。<q>週報を作って</q>より<q>上司に送る週報の下書きをメールに保存して</q>。</p></div></div>
+    <div class="tip"><span class="k">2</span><div><h3>材料のありかを書く</h3><p>ファイル名、フォルダ、相手、期間を具体的に。入力欄で <b>/</b>（スラッシュ）を打つと、ファイルや会議、前の Chat の会話を選んで渡せます。</p></div></div>
+    <div class="tip"><span class="k">3</span><div><h3>できあがりの形を書く</h3><p><q>A4 1枚の Word</q><q>スライド5枚</q><q>3行で</q>のように、形と長さを決めます。いつもの形式があれば「前回と同じ形式で」と書きます。</p></div></div>
+    <div class="tip"><span class="k">4</span><div><h3>止めてほしいところを書く</h3><p><q>送る前に見せて</q><q>申請のボタンの前で止めて</q>。大事なところで、あなたの確認をはさみます。</p></div></div>
+    <div class="tip"><span class="k">5</span><div><h3>はじめは範囲をしぼる</h3><p><q>今週の未読だけ</q><q>最初の3人だけ</q>から始めて、思いどおりに動くのを見てから広げます。</p></div></div>
+  </div>
+  <div class="ba">
+    <div class="bad"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg> ざっくり頼むと</p>「来週の会議の準備をしておいて」<br><span style="font-size:10.5px">→ どの会議？ 何を作る？ だれに送る？ を Cowork が聞き返すか、想像で進めます。</span></div>
+    <div class="good"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> 5つのコツで頼むと</p>「来週火曜の○○定例（ゴール）のために、先月の議事メモと○○.xlsx（材料）から、論点3つの A4 1枚メモ（形）を作って。参加者には送らず、私に見せて（止める所）。」</div>
+  </div>
+  <p class="sec-h">確認（承認）の画面で見るところ</p>
+  <ul class="approve">
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>宛先・相手</b>送る相手、招待する人、投稿するチャネルが合っているか。</li>
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>日時・数字</b>日付、時刻、金額、件数に、読みちがいがないか。</li>
+    <li><b><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg>止める・やめる</b>途中で一時停止も、取り消しもできます。迷ったら止めて質問を。</li>
+  </ul>
+  <p class="cmp-src" style="margin-top:10px">「この会話では確認しない」という選び方もできますが、宛先をしぼってから使いましょう。</p>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">26 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="tools" aria-label="使いこなしの道具">
+  <div class="pg-head">
+    <p class="eyebrow">Power-ups</p>
+    <h2 class="pg-title">もっと便利に：<span class="y">使いこなしの道具</span></h2>
+    <p class="pg-lead">事例をいくつか試して「これは毎回使う」と思ったら、次の道具で自分用に育てていきます。</p>
+  </div>
+  <div class="two">
+    <div class="card hl">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>スキル：自分の「型」を覚えさせる</h3>
+      <p>週報の形式、受け入れ準備の手順など、くり返す仕事のやり方を「スキル」として保存できます。次からは、ひとことで同じ手順・同じ形で動きます。</p>
+      <ul><li>会話しながら作れます（作り方を Cowork が案内）</li><li>ひとり50個まで。社内の人に共有もできます</li></ul>
+      <p class="eg">向いている事例：07 受け入れ準備、10 週報、15 問い合わせの下書き</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span>カスタム指示：毎回の好みを伝える</h3>
+      <p>文章の口調、資料の形式、予定の入れ方のルールなど、どの仕事でも守ってほしいことを書いておけます。</p>
+      <p class="eg">例：「社内向けの文はです・ます調で短く」「会議は午前中を避ける」</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>プロジェクト：関係するものをひとまとめ</h3>
+      <p>1つの案件にかかわる作業・指示・資料をまとめておけます。続きの仕事を、同じ前提から頼めます。</p>
+      <p class="eg">例：「○○展示会」プロジェクトに、企画書と過去の申込内容を入れておく</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span>スマホ：外出先で確かめる</h3>
+      <p>iPhone・Android の Copilot アプリから、仕事を頼む、進み具合を見る、承認する、ができます。続きはパソコンで。</p>
+      <p class="eg">向いている事例：13 お客さまのメール、14 ＠メンション</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></span>会社のテンプレート</h3>
+      <p>会社の PowerPoint のテンプレート（色・フォント・ロゴ）があれば、Cowork が作るスライドをその見た目でそろえられます。</p>
+      <p class="eg">向いている事例：05 訪問準備、06 月次報告</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg></span>プラグイン：つなぐ・くわしくなる</h3>
+      <p>会社が用意したプラグインを入れると、ほかの業務システムとつながったり、経理など職種ごとの得意技が増えたりします。</p>
+      <p class="eg">どれが使えるかは、会社（管理者）の設定しだいです</p>
+    </div>
+  </div>
+  <div class="note-box" style="margin-top:auto"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg><div><b>Chat で考えて、Cowork で動かす。</b><br>Copilot Chat で考えを整理した会話は、Cowork の入力欄で <b>/</b> を打って選ぶと、そのまま材料として引きつげます。「Chat で方針を決める → Cowork で実行する」の組み合わせが、いちばん無理がありません。</div></div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">27 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="before" aria-label="はじめる前に知っておきたいこと">
+  <div class="pg-head">
+    <p class="eyebrow">Before You Start</p>
+    <h2 class="pg-title">はじめる前に<span class="y">知っておきたいこと</span></h2>
+    <p class="pg-lead">Cowork は「なんでもできる魔法」ではありません。できること・できないことと、安全に使うための決まりを知っておくと、安心して任せられます。</p>
+  </div>
+  <div class="two">
+    <div class="card hl">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></span>使えるようにするには</h3>
+      <ul>
+        <li>Microsoft 365 Copilot のライセンス</li>
+        <li>会社（管理者）が、Cowork を使えるようにしていること</li>
+        <li>使った分だけ費用がかかるしくみ（従量課金）を、会社が有効にしていること</li>
+      </ul>
+      <p class="eg">使えるか分からないときは、社内の Copilot の担当や情報システム部門に聞いてみましょう。</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-yen"/></svg></span>お金のこと</h3>
+      <p>Cowork は、使った量に応じて会社の「クレジット」（利用量のポイント）を使います。返事を作る、スキルや道具を使う、画像を作る、ブラウザーを操作する、などが数えられます。</p>
+      <p class="eg">管理者がひとりあたりの上限を決めていることもあります。「とりあえず全部を自動に」ではなく、効くところから。</p>
+    </div>
+    <div class="card warn">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></span>できないこと</h3>
+      <ul>
+        <li>パソコンの中のファイルは扱えません。OneDrive や SharePoint に置いて渡します</li>
+        <li>OneDrive・SharePoint のファイルやフォルダは削除しません</li>
+        <li>暗号化されたファイルは、権限によって読めないことがあります</li>
+        <li>添付できるのは、1ファイル200MBまでです</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span>見られる範囲</h3>
+      <p>Cowork が見られるのは、<b>あなたが見られるメールやファイルだけ</b>です。あなたの権限をそのまま引きつぐので、ほかの人の資料を勝手に見ることはありません。秘密度のラベルがついた資料は、そのラベルも表示されます。</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>できあがりは「下書き」</h3>
+      <p>AI が作ったメール・資料・数字は、まちがえることがあります。送る前・承認する前に、宛先・日付・数字を確かめます。法律・医療・お金の最終的な判断を、確かめずに任せる使い方には向きません。</p>
+    </div>
+    <div class="card">
+      <h3><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg></span>ことばと、自動化の上限</h3>
+      <ul>
+        <li>公式には「英語に最適化」とされています。日本語でうまくいかないときは、具体的に・短く区切って頼みます</li>
+        <li>決まった時間に動く作業を登録できるのは、ひとり25件まで</li>
+        <li>きっかけで動く作業には、動きすぎを防ぐ上限があります</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note-box" style="margin-top:12px"><svg class="ic" aria-hidden="true"><use href="#i-web"/></svg><div><b>「画面を操作する」事例（17〜20）を使うには</b><br>管理者がブラウザー操作を許可し、操作してよいサイトを決めていること。Microsoft Edge で開いた Web 版の Cowork で使います（デスクトップアプリとスマホでは使えません）。Edge には、Cowork と同じ仕事用のアカウントでサインインしておきます。</div></div>
+  <div class="ask">
+    <p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>社内の担当に、こう聞いてみよう</p>
+    <ol>
+      <li><b>1</b><span>「Copilot Cowork は、わたしのアカウントで使えますか？」</span></li>
+      <li><b>2</b><span>「ひとりあたりの利用の上限や、使うときのルールはありますか？」</span></li>
+      <li><b>3</b><span>「ブラウザーの操作（事例17〜20）を試せるサイトはありますか？」</span></li>
+    </ol>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">28 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="worksheet" aria-label="わたしの最初の1件シート">
+  <div class="pg-head" style="margin-bottom:14px">
+    <p class="eyebrow">Worksheet</p>
+    <h2 class="pg-title">わたしの<span class="y">最初の1件</span>シート</h2>
+    <p class="pg-lead" style="margin-top:8px">印刷して書きこめます。うまく書けなくても大丈夫。「もっと小さく始めるなら？」と考えるのがコツです。</p>
+  </div>
+  <div class="ws">
+    <div class="ws-q"><span class="k">Q1</span><div><h3>毎日・毎週くり返している仕事は？</h3><p>例：週報、会議のまとめ、申請の受付、月次の集計</p><div class="ws-line"></div></div></div>
+    <div class="ws-q"><span class="k">Q2</span><div><h3>その仕事の「最後」は？</h3><p>Cowork らしさは、ここにあります</p><div class="ws-checks"><span>メールを送る</span><span>予定を入れる</span><span>Teams に投稿</span><span>ファイルを置く</span><span>Web の画面に入力</span></div></div></div>
+    <div class="ws-q"><span class="k">Q3</span><div><h3>いつ始まる仕事？</h3><div class="ws-checks"><span>自分が思い立ったとき</span><span>毎朝・毎週・月初</span><span>メールや Teams が届いたとき</span></div></div></div>
+    <div class="ws-q"><span class="k">Q4</span><div><h3>材料はどこにある？</h3><p>ファイル名・フォルダ・相手・期間</p><div class="ws-line"></div></div></div>
+    <div class="ws-q"><span class="k">Q5</span><div><h3>いちばん近い事例は？　自分が確かめたいところは？</h3><p>事例の No. と、「あなたの出番」にしたいところ</p><div class="ws-line"></div></div></div>
+    <div class="ws-q"><span class="k">Q6</span><div><h3>まちがえたら、どれくらい困る？</h3><div class="ws-scale"><span>小</span><span>中</span><span>大</span><em style="font-style:normal;font-size:10.5px;color:var(--sub)">→ 大なら、かならず「送る前に見せて」</em></div></div></div>
+    <div class="ws-q"><span class="k">Q7</span><div><h3>頼み方を書いてみよう</h3><div class="ws-checks"><span>ゴール</span><span>材料</span><span>形</span><span>止める所</span><span>範囲</span></div><div class="ws-line tall"></div></div></div>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">29 <span>/ 30</span></span></footer></section>
+
+<section class="sheet" id="glossary" aria-label="用語集・この冊子について">
+  <div class="pg-head" style="margin-bottom:12px">
+    <p class="eyebrow">Glossary</p>
+    <h2 class="pg-title">用語集</h2>
+  </div>
+  <dl class="gl">
+    <div><dt>Copilot Cowork</dt><dd>やってほしいことを伝えると、手順を考えて、メール・予定・ファイル・Teams をまたいで仕事を進める、Microsoft 365 Copilot の機能。</dd></div>
+    <div><dt>Copilot Chat</dt><dd>質問に答えたり、文章の下書きや要約を作ったりする、Copilot の会話の画面。</dd></div>
+    <div><dt>承認（確認）</dt><dd>メールの送信など大事な操作の前に、Cowork が止まってあなたの「OK」を待つしくみ。</dd></div>
+    <div><dt>スキル</dt><dd>仕事のやり方をまとめた「手順書」。Word・Excel・メールなどの組み込みのものと、自分で作るものがある。</dd></div>
+    <div><dt>決まった時間に動く作業</dt><dd>「毎朝8時半に」のように時間を決めて、自動で動かす頼みごと。自動化の画面でまとめて管理する。</dd></div>
+    <div><dt>きっかけで動く作業</dt><dd>「メールが届いたら」「＠メンションされたら」など、できごとをきっかけに動く頼みごと。</dd></div>
+    <div><dt>ブラウザー操作</dt><dd>Microsoft Edge で Web のサイトを開き、画面への入力などを Cowork が代わりに行うこと。管理者の許可が必要。</dd></div>
+    <div><dt>OneDrive・SharePoint</dt><dd>仕事のファイルを置くクラウドの場所。OneDrive は自分用、SharePoint はチームや会社で共有する場所。</dd></div>
+    <div><dt>チャネル・＠メンション</dt><dd>チャネルは Teams のテーマごとの話し合いの場所。＠メンションは、名前を指定して呼びかけること。</dd></div>
+    <div><dt>クレジット</dt><dd>Cowork などを使った量を数えるポイント。使った分だけ、会社の残りから減る。</dd></div>
+    <div><dt>カスタム指示</dt><dd>口調や資料の形式など、どの仕事でも守ってほしい好みを書いておくところ。</dd></div>
+    <div><dt>プラグイン</dt><dd>Cowork にほかのシステムとのつながりや、職種ごとの得意技を足す追加の部品。</dd></div>
+  </dl>
+  <div class="about">
+    <h3>この冊子について</h3>
+    <ul>
+      <li>事例はすべて、よくある業務をもとにした<b>モデルケース</b>です。特定の企業・団体・個人や、実際の案件の情報は含みません。会話の例の名前・ファイル名・数字（○○など）は、説明のための架空のものです。</li>
+      <li>効果の大きさは仕事の量や使い方で変わるため、数字での効果は載せていません。「あなたの作業」の数は、各ページの場面の中での手順の数です。</li>
+      <li>機能の名前と内容は、2026年12月時点の Microsoft の公開情報にもとづきます。使える機能は、ライセンス・管理者の設定・時期によって変わります。画面や名前は変わることがあるので、使う前に最新の公式情報を確かめてください。</li>
+      <li>この冊子は Microsoft の公式資料ではありません。Microsoft、Microsoft 365、Copilot、Outlook、Teams、Word、Excel、PowerPoint、OneDrive、SharePoint、Edge は Microsoft グループの商標です。Claude は Anthropic の商標です。そのほかの製品名は各社の商標です。</li>
+    </ul>
+    <p class="ver">Copilot Cowork 活用事例集 ／ 2026年12月版 ／ v0.1（2026-12-13 更新）</p>
+  </div>
+<footer class="folio"><span>Copilot Cowork 活用事例集</span><span>2026年12月版 ・ v0.1</span><span class="pg">30 <span>/ 30</span></span></footer></section>
+
+</main>
+<script>
+/* Copilot Cowork 活用事例集 — 画面での動き（絞り込み・依頼文のコピー・印刷） */
+(function () {
+  var state = { power: "all", dept: "all" };
+  var cases = Array.prototype.slice.call(document.querySelectorAll(".sheet.case"));
+  var status = document.getElementById("filter-status");
+  var count = document.getElementById("filter-count");
+
+  function apply() {
+    var filtering = state.power !== "all" || state.dept !== "all";
+    document.body.classList.toggle("filtering", filtering);
+    var n = 0;
+    cases.forEach(function (s) {
+      var okP = state.power === "all" || s.dataset.power === state.power;
+      var okD = state.dept === "all" || (" " + s.dataset.depts + " ").indexOf(" " + state.dept + " ") >= 0;
+      var show = !filtering || (okP && okD);
+      s.classList.toggle("hide", !show);
+      if (show) n++;
+    });
+    if (count) count.textContent = n;
+    document.querySelectorAll("[data-power-btn]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-power-btn") === state.power ? "true" : "false");
+    });
+    var sel = document.getElementById("dept-select");
+    if (sel && sel.value !== state.dept) sel.value = state.dept;
+    if (filtering) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-power-btn]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.power = b.getAttribute("data-power-btn");
+      apply();
+    });
+  });
+  var sel = document.getElementById("dept-select");
+  if (sel) sel.addEventListener("change", function () { state.dept = sel.value; apply(); });
+  var reset = document.getElementById("filter-reset");
+  if (reset) reset.addEventListener("click", function () { state.power = "all"; state.dept = "all"; apply(); });
+
+  // 目次などのリンクで、絞り込み中に隠れている事例へ飛ぶときは絞り込みを解く
+  document.querySelectorAll('a[href^="#case-"]').forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (document.body.classList.contains("filtering")) { state.power = "all"; state.dept = "all"; apply(); }
+    });
+  });
+
+  // 依頼文のコピー
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var q = btn.closest(".c-prompt").querySelector("blockquote");
+      var text = q ? q.innerText.trim() : "";
+      var done = function () {
+        var label = btn.querySelector("span");
+        var old = label.textContent;
+        btn.classList.add("done"); label.textContent = "コピーしました";
+        setTimeout(function () { btn.classList.remove("done"); label.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+
+  var pr = document.getElementById("print-btn");
+  if (pr) pr.addEventListener("click", function () { window.print(); });
+
+  // URL の #power-1 や #dept-営業 で最初から絞り込めるように
+  var h = decodeURIComponent(location.hash || "");
+  var m = h.match(/^#power-([1-5])$/);
+  if (m) { state.power = m[1]; apply(); }
+  var d = h.match(/^#dept-(.+)$/);
+  if (d) { state.dept = d[1]; apply(); }
+})();
+
+</script>
+</body>
+</html>
