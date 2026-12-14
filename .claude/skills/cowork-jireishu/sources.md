@@ -15,19 +15,19 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 
 | ページ名（base のうしろ） | 何を確かめるか | 最後に確かめた日（ページの ms.date） |
 |---|---|---|
-| `whats-new` | 新しく GA になった機能・変更 | 2026-12-13（2026-12-11） |
-| `use-cowork` | できること・承認・止め方・時間で動く・きっかけで動く・使える場所 | 2026-12-13（2026-11-25） |
-| `cowork-faq` | Chat との違い・できないこと・費用の考え方 | 2026-12-13（2026-11-16） |
-| `get-started` | 使い始める条件（ライセンス・管理者の設定・従量課金） | 2026-12-13（2026-09-14） |
-| `cowork-access` | 見られる範囲・権限 | 2026-12-13（2026-11-04） |
+| `whats-new` | 新しく GA になった機能・変更 | 2026-12-14（2026-12-11。12月：プロジェクトが Chat と共通に・ローカルのブラウザー操作の管理・Accounting プラグインが GA） |
+| `use-cowork` | できること・承認・止め方・時間で動く・きっかけで動く・使える場所 | 2026-12-14（2026-11-25。「/」で Chat の会話を引きつぐ・パソコンからファイルを添付できる、を確認） |
+| `cowork-faq` | Chat との違い・できないこと・費用の考え方 | 2026-12-14（2026-11-16。できないこと：パソコンの中のファイルを直接開く・直すことはできない＝添付はできる） |
+| `get-started` | 使い始める条件（ライセンス・管理者の設定・従量課金） | 2026-12-14（2026-09-14） |
+| `cowork-access` | 見られる範囲・権限 | 2026-12-14（2026-11-04） |
 
 ## Copilot Chat 側の機能（「Chat ではできない」と書く前に確かめる）
 
 | ページ | 何を確かめるか | 最後に確かめた日 |
 |---|---|---|
-| https://learn.microsoft.com/en-us/microsoft-365/copilot/scheduled-prompts | Chat の「スケジュールされたタスク」（旧：スケジュールされたプロンプト）。1人あたり有効10件・合計50件。答えはチャットに届く | 2026-12-13（ms.date 2026-11-03） |
+| https://learn.microsoft.com/en-us/microsoft-365/copilot/scheduled-prompts | Chat の「スケジュールされたタスク」（旧：スケジュールされたプロンプト）。1人あたり有効10件・合計50件。答えはチャットに届く | 2026-12-14（ms.date 2026-11-03） |
 | https://support.microsoft.com/en-us/microsoft-365-copilot/schedule-your-most-used-copilot-prompts | 同じく利用者向けの説明（作り方・結果の見方・Task Hub） | 2026-12-13 |
-| https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes | Microsoft 365 Copilot のリリースノート（GA のものだけ）。「Additional Outlook triage actions in Copilot」（2026-09-23：メールの削除・移動・コピー・分類、フォルダと仕分けルールの作成。5通を超える操作やルールの変更は確認あり）、「Scheduling with Copilot chat in classic Outlook」（2026-08-25：空き探し・会議室・議題・招待の送信）、「Copilot Cowork supports local Microsoft Edge browser use」（2026-11-04） | 2026-12-13 |
+| https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes | Microsoft 365 Copilot のリリースノート（GA のものだけ。2026-12-14 に 12/01 分まで確認：Chat のメール送信の GA・Chat のきっかけ機能は見当たらない）。「Additional Outlook triage actions in Copilot」（2026-09-23：メールの削除・移動・コピー・分類、フォルダと仕分けルールの作成。5通を超える操作やルールの変更は確認あり）、「Scheduling with Copilot chat in classic Outlook」（2026-08-25：空き探し・会議室・議題・招待の送信）、「Copilot Cowork supports local Microsoft Edge browser use」（2026-11-04） | 2026-12-13 |
 | https://support.microsoft.com/en-au/office/create-and-view-outlook-rules-with-microsoft-365-copilot-e62a74d7-ead1-4926-997d-aadb4154f0e7 | Outlook の Copilot で仕分けルールを作る・見る・変える・消す（確認してから） | 2026-12-13 |
 | https://techcommunity.microsoft.com/blog/outlook/copilot-in-outlook-new-agentic-experiences-for-email-and-calendar/4499798 | Chat で会議の日程調整（「Available now in English」）、Outlook の Copilot が決まりに沿って出欠を返す（新しい Outlook で提供中）、Chat からメールを送る（3月時点は Frontier） | 2026-12-13 |
 | https://support.microsoft.com/en-au/topic/draft-and-send-email-using-microsoft-365-copilot-chat-b311f2f8-61ff-484f-9ecf-bda16471cea5 | Chat でメールを下書きして送る（このページは「Frontier の人だけ」と書いたまま。2026年11月の Microsoft Q&A では、Copilot アプリで「送信」ボタンが出る環境の報告あり）。冊子では「1件ずつなら送れる（会社の設定や時期による）」と書く | 2026-12-13 |
@@ -39,9 +39,9 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 
 | ページ名 | 冊子のどこに関係するか | 最後に確かめた日 |
 |---|---|---|
-| `cowork-local-browser` | 画面を操作する（事例17〜20）・はじめる前に | 2026-12-13（2026-10-22） |
+| `cowork-local-browser` | 画面を操作する（事例17〜20）・はじめる前に | 2026-12-14（2026-10-22。デスクトップアプリ・スマホは未対応のまま） |
 | `cowork-customize` | 道具（スキル・カスタム指示） | 2026-12-13（2026-11-25） |
-| `cowork-projects` | 道具（プロジェクト） | 2026-12-13（2026-10-27） |
+| `cowork-projects` | 道具（プロジェクト） | 2026-12-14（2026-10-27。Cowork と Chat で共通、作った人だけのもの、プロジェクトの指示が優先） |
 | `cowork-mobile` | 道具（スマホ）・はじめに（使える場所） | 2026-12-13（2026-09-11） |
 | `cowork-brand-templates` | 道具（会社のテンプレート） | 2026-12-13（2026-06-18） |
 | `cowork-plugins`・`cowork-available-plugins` | 道具（プラグイン） | 2026-12-13（2026-11-25・2026-12-07） |
@@ -50,9 +50,9 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 | `cowork-build-apps` | Frontier のみ（App スキル）。**事例にしない** | 2026-12-13（2026-11-19） |
 | `best-practices` | コツのページ | 2026-12-13（2026-04-07） |
 | `guidance/`・`guidance/design-approvals-recovery` | 承認・止め方の考え方 | 2026-12-13（2026-11-16） |
-| `responsible-ai/copilot-cowork-application-card` | 向かない使い方・注意 | 2026-12-13（2026-12-08） |
+| `responsible-ai/copilot-cowork-application-card` | 向かない使い方・注意 | 2026-12-14（2026-12-08。「英語に最適化」の記載はまだある） |
 
-## 冊子に書いている主な事実（2026-12-13 時点）
+## 冊子に書いている主な事実（2026-12-14 時点）
 
 - Copilot Cowork は Microsoft 365 Copilot の機能。職場のアカウントで一般提供。使うには Microsoft 365 Copilot のライセンス、管理者が Cowork を使えるようにしていること、従量課金（使った分だけ）が有効なことが必要
 - 使える場所：ブラウザー、Windows・Mac のデスクトップアプリ、iPhone・Android のアプリ、Outlook・Teams
@@ -60,6 +60,7 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 - Word・Excel・PowerPoint・PDF を作る／OneDrive・SharePoint の既存ファイルを編集する。HTML のメールも作れる
 - 決まった時間に動く作業は1人25件まで。きっかけ（メール・Teams のチャネル・チャット・@メンション）で動く作業には、動きすぎを防ぐ上限がある。あなたの権限で動く
 - ブラウザー操作：管理者の許可と、操作してよいサイトの設定が必要。Microsoft Edge で開いた Web 版の Cowork だけ（デスクトップアプリ・スマホでは使えない）。サインインなどでは人に手を戻す
-- できないこと：パソコンの中のファイル、OneDrive・SharePoint のファイルやフォルダの削除。暗号化されたファイルは権限しだい。1ファイル200MBまで
+- できないこと：パソコンの中のファイルを直接開く・直す（添付はできる）、OneDrive・SharePoint のファイルやフォルダの削除。暗号化されたファイルは権限しだい。1ファイル200MBまで
 - 公式には「英語に最適化」と書かれている
 - スキルは50件まで、カスタム指示は 20KB まで
+- プロジェクトは Cowork と Chat で共通（2026年12月）。作った人だけのもの
