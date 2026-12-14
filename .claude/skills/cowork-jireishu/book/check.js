@@ -4,7 +4,7 @@
      node .claude/skills/cowork-jireishu/book/check.js            … チェックだけ
      node .claude/skills/cowork-jireishu/book/check.js --shots /tmp/cw-shots   … ページごとの画像も保存
    見ること:
-     1. ページ数（30）と事例の数（20）
+     1. ページ数（10 ＋ 事例の数 ＋ 2ページの事例の数）と事例の数（20）
      2. A4 のページから文字や枠がはみ出していないか（下のページ番号の帯にも重ならないか）
      3. 見えている文字に URL・メールアドレス・電話番号・実在の社名らしきものがないか
      4. リンク先がページ内（#…）と PDF だけか
@@ -18,7 +18,8 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "../../../..");
 const content = JSON.parse(fs.readFileSync(path.join(__dirname, "content.json"), "utf8"));
 const FILE = path.join(ROOT, "pages", content.meta.dir || "", content.meta.html);
-const EXPECT_SHEETS = 30;
+// 前後のページ10枚 ＋ 事例20件 ＋ 見開き2ページにした事例（"more" がある事例）の2ページ目
+const EXPECT_SHEETS = 10 + content.cases.length + content.cases.filter((c) => c.more).length;
 const EXPECT_CASES = 20;
 const args = process.argv.slice(2);
 const shotsDir = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : null;

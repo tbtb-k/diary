@@ -61,12 +61,18 @@ def case_id(c):
 
 # ---------- 事例ページ ----------
 def render_case(c):
+    """事例のページ。content.json に "more" がある事例は、見開き2ページ（左：わかる／右：やってみる）にする。"""
     p = POWERS[c["power"]]
+    two = bool(c.get("more"))
     tags = "".join(f'<span class="tag">{esc(d)}</span>' for d in [c["dept_label"]])
     if c["ready"] == "admin":
         ready = f'<span class="ready admin">{icon("key")}管理者の設定が必要</span>'
     else:
         ready = f'<span class="ready today">{icon("check")}Cowork があればすぐ試せる</span>'
+    top = f"""<header class="c-top">
+    <span class="c-power"><span class="d">{icon(p['icon'])}</span><span class="k">POWER {p['id']}</span><b>{esc(p['name'])}</b></span>
+    <span class="c-tags">{tags}{ready}</span>
+  </header>"""
 
     def steps(lst):
         return "".join(f"<li>{icon('user')}{md(x)}</li>" for x in lst)
@@ -86,12 +92,30 @@ def render_case(c):
     outs = "".join(f"<li>{icon(o['icon'])}<span>{md(o['label'])}</span></li>" for o in c["outputs"])
     uses = "".join(f"<span>{esc(u)}</span>" for u in c["uses"])
     cautions = "".join(f"<li><span>{md(x)}</span></li>" for x in c["cautions"])
-    return f"""
-<section class="sheet case" id="{case_id(c)}" data-power="{c['power']}" data-depts="{esc(' '.join(c['depts']))}" aria-label="事例{c['no']:02d} {esc(c['title'])}">
-  <header class="c-top">
-    <span class="c-power"><span class="d">{icon(p['icon'])}</span><span class="k">POWER {p['id']}</span><b>{esc(p['name'])}</b></span>
-    <span class="c-tags">{tags}{ready}</span>
-  </header>
+    attrs = f'data-power="{c["power"]}" data-depts="{esc(" ".join(c["depts"]))}"'
+    prompt = f"""<div class="c-prompt">
+    <p class="lbl"><span>{icon('message')}そのまま使える頼み方</span><button class="copy" type="button">{icon('copy')}<span>コピー</span></button></p>
+    <blockquote>{md(c['prompt'])}</blockquote>
+    <p class="ph">{"黄色の部分を、自分の仕事に合わせて書きかえます。" if two else "○○・△△ などは、自分の仕事の内容に書きかえてください。"}</p>{render_variations(c) if two else ""}
+  </div>"""
+    next_box = f'<div class="c-box next"><p class="lbl">{icon("arrow")}もう一歩</p><p>{md(c["next"])}</p></div>'
+    if two:
+        middle = render_persona(c)
+        bottom = f"""<div class="c-bottom two">
+    <div class="c-box warn"><p class="lbl">{icon('alert')}ここに注意</p><ul>{cautions}</ul></div>
+    {next_box}
+  </div>"""
+    else:
+        middle = ""
+        bottom = f"""{prompt}
+  <div class="c-bottom">
+    <div class="c-box out"><p class="lbl">{icon('spark')}できあがるもの</p><ul>{outs}</ul></div>
+    <div class="c-box warn"><p class="lbl">{icon('alert')}ここに注意</p><ul>{cautions}</ul></div>
+    {next_box}
+  </div>"""
+    page_a = f"""
+<section class="sheet case{" two" if two else ""}" id="{case_id(c)}" {attrs} aria-label="事例{c['no']:02d} {esc(c['title'])}">
+  {top}
   <div class="c-head">
     <div class="c-no num">{c['no']:02d}</div>
     <div>
@@ -100,6 +124,7 @@ def render_case(c):
     </div>
   </div>
   <div class="c-scene"><div class="sx"><span class="q">こんな場面、ありませんか</span><p>{md(c['scene'])}</p></div>{illust.scene_svg(c['no'])}</div>
+  {middle}
   <div class="c-compare">
     <div class="cmp chat">
       <div class="cmp-h"><span class="who">Copilot Chat だと</span><span class="cnt"><i>あなたの作業</i><b>{len(ch['you'])}<small>つ</small></b></span></div>
@@ -119,17 +144,106 @@ def render_case(c):
     <p class="lbl"><span>{icon('route')}Cowork の動き</span><span class="uses"><i>使うもの</i>{uses}</span></p>
     <ol class="flow">{''.join(flow)}</ol>
   </div>
-  <div class="c-prompt">
-    <p class="lbl"><span>{icon('message')}そのまま使える頼み方</span><button class="copy" type="button">{icon('copy')}<span>コピー</span></button></p>
-    <blockquote>{md(c['prompt'])}</blockquote>
-    <p class="ph">○○・△△ などは、自分の仕事の内容に書きかえてください。</p>
+  {bottom}
+</section>"""
+    if not two:
+        return page_a
+    m = c["more"]
+    page_b = f"""
+<section class="sheet case-more" id="{case_id(c)}-2" {attrs} aria-label="事例{c['no']:02d} やってみる">
+  <div class="m-head">
+    <div class="m-no num">{c['no']:02d}</div>
+    <div><p class="m-eye">TRY IT ・ 事例{c['no']:02d}のつづき</p><h2 class="m-title">やってみる</h2><p class="m-sub">{md(c['title'])}</p></div>
   </div>
-  <div class="c-bottom">
-    <div class="c-box out"><p class="lbl">{icon('spark')}できあがるもの</p><ul>{outs}</ul></div>
-    <div class="c-box warn"><p class="lbl">{icon('alert')}ここに注意</p><ul>{cautions}</ul></div>
-    <div class="c-box next"><p class="lbl">{icon('arrow')}もう一歩</p><p>{md(c['next'])}</p></div>
+  <div class="m-grid">
+    <div class="m-talk">
+      <p class="lbl"><span>{icon('chat')}Cowork とのやりとり</span><span class="img-note">イメージ</span></p>
+      <ol class="talk">{render_dialogue(m['dialogue'])}</ol>
+      <p class="m-note">やりとりのイメージです。実際の画面やことばとはちがいます。</p>
+    </div>
+    <div class="m-sample">
+      <p class="lbl"><span>{icon('spark')}できあがりの見本</span></p>
+      {render_sample(m['sample'])}
+    </div>
+  </div>
+  {prompt}
+  <div class="m-bottom">
+    <div class="c-box prep"><p class="lbl">{icon('check')}準備するもの</p><ul>{''.join(f'<li><span>{md(x)}</span></li>' for x in m['prep'])}</ul></div>
+    <div class="c-box trbl"><p class="lbl">{icon('alert')}うまくいかないときは</p><dl>{''.join(f'<div><dt>{md(q)}</dt><dd>{md(a)}</dd></div>' for q, a in m['trouble'])}</dl></div>
   </div>
 </section>"""
+    return page_a + page_b
+
+
+def hm(minutes):
+    h, mm = divmod(minutes, 60)
+    return (f"{h}時間" if h else "") + (f"{mm}分" if mm else "")
+
+
+def render_persona(c):
+    m = c["more"]
+    ps, t = m["persona"], m["time"]
+    tb = sum(x for _, x in t["before"])
+    ta = sum(x for _, x in t["after"])
+
+    def row(cls, label, lst, total, width):
+        items = "".join(f"<li><span>{md(s)}</span><b>{x}分</b></li>" for s, x in lst)
+        return (f'<div class="tm-row {cls}"><p class="tm-h"><span>{label}</span><b>約{hm(total)}</b></p>'
+                f'<span class="tm-track"><span class="tm-bar" style="width:{width:.1f}%" title="{label}：約{hm(total)}"></span></span>'
+                f'<ul>{items}</ul></div>')
+
+    return f"""<div class="c-persona">
+    <div class="ps">{illust.avatar_svg()}<p class="ps-name">{esc(ps['name'])}の場合</p><p class="ps-role">{esc(ps['role'])}</p><p class="ps-note">{md(ps['note'])}</p></div>
+    <div class="tm">
+      <p class="lbl"><span>{icon('clock')}かかる時間</span><span class="img-note">目安</span></p>
+      {row("before", "いつもの手順", t["before"], tb, 100)}
+      {row("after", "Cowork に頼むと", t["after"], ta, max(ta / tb * 100, 4))}
+      <p class="tm-note">{md(t['note'])}</p>
+    </div>
+  </div>"""
+
+
+def render_dialogue(turns):
+    out = []
+    for t in turns:
+        if t["who"] == "you":
+            out.append(f'<li class="t-you"><p>{md(t["text"])}</p></li>')
+            continue
+        kind = t.get("kind", "say")
+        who = f'<span class="who">{icon("send")}Cowork</span>'
+        if kind == "status":
+            items = "".join(f"<li>{icon('check')}<span>{md(x)}</span></li>" for x in t["items"])
+            out.append(f'<li class="t-cw st">{who}<ul>{items}</ul></li>')
+        elif kind == "ask":
+            opts = "".join(f'<li class="{"on" if i == t.get("picked") else ""}"><i></i>{md(o)}</li>' for i, o in enumerate(t["options"]))
+            btns = "".join(f'<span class="b{" pri" if i == 0 else ""}">{esc(b)}</span>' for i, b in enumerate(t["buttons"]))
+            out.append(f'<li class="t-cw ask">{who}<p>{md(t["text"])}</p><ul class="opts">{opts}</ul><div class="btns">{btns}</div></li>')
+        elif kind == "approve":
+            btns = "".join(f'<span class="b{" pri" if i == 0 else ""}">{esc(b)}</span>' for i, b in enumerate(t["buttons"]))
+            out.append(f'<li class="t-cw ap">{who}<p>{md(t["text"])}</p><div class="pv">{icon("calendar")}<span>{md(t["preview"])}</span></div><div class="btns">{btns}</div></li>')
+        else:
+            out.append(f'<li class="t-cw">{who}<p>{md(t["text"])}</p></li>')
+    return "".join(out)
+
+
+def render_sample(s):
+    fields = "".join(f"<div><dt>{esc(k)}</dt><dd>{md(v)}</dd></div>" for k, v in s["fields"])
+    body = "".join(f"<li>{md(x)}</li>" for x in s["body"])
+    extra = "".join(f"<li><b>{esc(a)}</b><span>{md(b)}</span></li>" for a, b in s["extra"])
+    return f"""<div class="smp">
+        <p class="smp-k">{icon('calendar')}{esc(s['label'])}</p>
+        <dl>{fields}</dl>
+        <p class="smp-bt">{esc(s['body_title'])}</p><ol>{body}</ol>
+      </div>
+      <div class="smp2"><p class="smp-k">{icon('list')}{esc(s['extra_title'])}</p><ul>{extra}</ul></div>"""
+
+
+def render_variations(c):
+    vs = c["more"].get("variations") or []
+    if not vs:
+        return ""
+    cards = "".join(f'<div class="var"><span class="tag">{esc(v["dept"])}</span><p>{md(v["text"])}</p></div>' for v in vs)
+    return f'\n    <div class="vars"><p class="vl">{icon("route")}こんなふうにも頼めます</p><div class="var-g">{cards}</div></div>'
 
 
 # ---------- 自動で作る部分 ----------
@@ -235,7 +349,10 @@ def main():
     order_ids = []
     for _, t in front:
         order_ids.append(re.search(r'<section class="sheet[^"]*" id="([^"]+)"', t).group(1))
-    order_ids += [case_id(c) for c in CASES]
+    for c in CASES:
+        order_ids.append(case_id(c))
+        if c.get("more"):
+            order_ids.append(case_id(c) + "-2")
     for _, t in back:
         order_ids.append(re.search(r'<section class="sheet[^"]*" id="([^"]+)"', t).group(1))
     pages = {pid: i + 1 for i, pid in enumerate(order_ids)}

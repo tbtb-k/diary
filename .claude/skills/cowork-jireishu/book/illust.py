@@ -442,6 +442,11 @@ def s20():
     return out + qmark(102, 92, 7, W, "?")
 
 
+def avatar_svg():
+    """「Aさんの場合」の小さな人物。"""
+    return f'<svg class="ps-av" viewBox="-30 -22 60 60" aria-hidden="true">{ci(0, 6, 27, N1, None)}{person(0, -3, 0.95)}</svg>'
+
+
 SCENES = {i: globals()[f"s{i:02d}"] for i in range(1, 21)}
 
 
