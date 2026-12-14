@@ -35,7 +35,7 @@ META = C["meta"]
 POWERS = {p["id"]: p for p in C["powers"]}
 CASES = sorted(C["cases"], key=lambda c: c["no"])
 
-FRONT = ["00_cover.html", "01_intro.html", "02_powers.html", "03_toc.html"]
+FRONT = ["00_cover.html", "01_intro.html", "02_powers.html", "03_toc.html", "04_howto.html"]  # 事例が見開き（左が偶数ページ）で始まるよう、前のページは5枚
 BACK = ["90_hayami.html", "91_tips.html", "92_tools.html", "93_before.html", "94_worksheet.html", "95_glossary.html"]
 
 
@@ -181,33 +181,47 @@ def hm(minutes):
 
 
 def render_persona(c):
+    """左ページの「○○さんの場合・かかる時間」。人物は1行にして、時間の棒は横いっぱいに使う。"""
     m = c["more"]
     ps, t = m["persona"], m["time"]
     tb = sum(x for _, x in t["before"])
     ta = sum(x for _, x in t["after"])
 
-    def row(cls, label, lst, total, width):
+    per = f'（{esc(t["per"])}）' if t.get("per") else ""  # 「毎朝」「1件あたり」など
+
+    def row(cls, label, lst, total, width, note=""):
         items = "".join(f"<li><span>{md(s)}</span><b>{x}分</b></li>" for s, x in lst)
-        return (f'<div class="tm-row {cls}"><p class="tm-h"><span>{label}</span><b>約{hm(total)}</b></p>'
+        nt = f'<li class="tm-aside">{md(note)}</li>' if note else ""
+        return (f'<div class="tm-row {cls}"><span class="tm-l">{label}</span>'
                 f'<span class="tm-track"><span class="tm-bar" style="width:{width:.1f}%" title="{label}：約{hm(total)}"></span></span>'
-                f'<ul>{items}</ul></div>')
+                f'<b class="tm-t">約{hm(total)}</b><ul>{items}{nt}</ul></div>')
 
     return f"""<div class="c-persona">
-    <div class="ps">{illust.avatar_svg()}<p class="ps-name">{esc(ps['name'])}の場合</p><p class="ps-role">{esc(ps['role'])}</p><p class="ps-note">{md(ps['note'])}</p></div>
-    <div class="tm">
-      <p class="lbl"><span>{icon('clock')}かかる時間</span><span class="img-note">目安</span></p>
-      {row("before", "いつもの手順", t["before"], tb, 100)}
-      {row("after", "Cowork に頼むと", t["after"], ta, max(ta / tb * 100, 4))}
-      <p class="tm-note">{md(t['note'])}</p>
-    </div>
+    <div class="ps">{illust.avatar_svg()}<p class="ps-t"><b class="ps-name">{esc(ps['name'])}の場合</b><span class="ps-role">{esc(ps['role'])}</span><span class="ps-note">{md(ps['note'])}</span></p>
+      <p class="lbl"><span>{icon('clock')}かかる時間{per}</span><span class="img-note">目安（モデルケース）</span></p></div>
+    {row("before", "いつもの手順", t["before"], tb, 100)}
+    {row("after", "Cowork に頼むと", t["after"], ta, max(ta / tb * 100, 3), t.get("note", ""))}
   </div>"""
 
 
 def render_dialogue(turns):
+    """右ページの「Cowork とのやりとり」（イメージ）。
+    who: you（あなた）／cw（Cowork）／sys（「翌朝 8:30」のような時間の区切り）
+    cw の kind: say（ふつうの返事。buttons も付けられる）／status（進みぐあい）／ask（選択肢で質問）
+                approve（送る前の確認。preview と icon）／card（設定の確認カード。title・rows・buttons）"""
     out = []
+
+    def btns(lst):
+        if not lst:
+            return ""
+        return '<div class="btns">' + "".join(f'<span class="b{" pri" if i == 0 else ""}">{esc(b)}</span>' for i, b in enumerate(lst)) + "</div>"
+
     for t in turns:
         if t["who"] == "you":
             out.append(f'<li class="t-you"><p>{md(t["text"])}</p></li>')
+            continue
+        if t["who"] == "sys":
+            out.append(f'<li class="t-sys"><span>{md(t["text"])}</span></li>')
             continue
         kind = t.get("kind", "say")
         who = f'<span class="who">{icon("send")}Cowork</span>'
@@ -215,27 +229,52 @@ def render_dialogue(turns):
             items = "".join(f"<li>{icon('check')}<span>{md(x)}</span></li>" for x in t["items"])
             out.append(f'<li class="t-cw st">{who}<ul>{items}</ul></li>')
         elif kind == "ask":
-            opts = "".join(f'<li class="{"on" if i == t.get("picked") else ""}"><i></i>{md(o)}</li>' for i, o in enumerate(t["options"]))
-            btns = "".join(f'<span class="b{" pri" if i == 0 else ""}">{esc(b)}</span>' for i, b in enumerate(t["buttons"]))
-            out.append(f'<li class="t-cw ask">{who}<p>{md(t["text"])}</p><ul class="opts">{opts}</ul><div class="btns">{btns}</div></li>')
+            opts = "".join(f'<li class="{"on" if i == t.get("picked") else ""}"><i></i>{md(o)}</li>' for i, o in enumerate(t.get("options", [])))
+            opts = f'<ul class="opts">{opts}</ul>' if opts else ""
+            out.append(f'<li class="t-cw qa">{who}<p>{md(t["text"])}</p>{opts}{btns(t.get("buttons"))}</li>')
         elif kind == "approve":
-            btns = "".join(f'<span class="b{" pri" if i == 0 else ""}">{esc(b)}</span>' for i, b in enumerate(t["buttons"]))
-            out.append(f'<li class="t-cw ap">{who}<p>{md(t["text"])}</p><div class="pv">{icon("calendar")}<span>{md(t["preview"])}</span></div><div class="btns">{btns}</div></li>')
+            out.append(f'<li class="t-cw ap">{who}<p>{md(t["text"])}</p><div class="pv">{icon(t.get("icon", "calendar"))}<span>{md(t["preview"])}</span></div>{btns(t.get("buttons"))}</li>')
+        elif kind == "card":
+            rows = "".join(f"<div><dt>{esc(k)}</dt><dd>{md(v)}</dd></div>" for k, v in t["rows"])
+            text = f'<p>{md(t["text"])}</p>' if t.get("text") else ""
+            out.append(f'<li class="t-cw ap cd">{who}{text}<div class="cdb"><p class="cd-t">{icon(t.get("icon", "clock"))}{md(t["title"])}</p><dl>{rows}</dl></div>{btns(t.get("buttons"))}</li>')
         else:
-            out.append(f'<li class="t-cw">{who}<p>{md(t["text"])}</p></li>')
+            out.append(f'<li class="t-cw">{who}<p>{md(t["text"])}</p>{btns(t.get("buttons"))}</li>')
     return "".join(out)
 
 
 def render_sample(s):
-    fields = "".join(f"<div><dt>{esc(k)}</dt><dd>{md(v)}</dd></div>" for k, v in s["fields"])
-    body = "".join(f"<li>{md(x)}</li>" for x in s["body"])
-    extra = "".join(f"<li><b>{esc(a)}</b><span>{md(b)}</span></li>" for a, b in s["extra"])
-    return f"""<div class="smp">
-        <p class="smp-k">{icon('calendar')}{esc(s['label'])}</p>
-        <dl>{fields}</dl>
-        <p class="smp-bt">{esc(s['body_title'])}</p><ol>{body}</ol>
-      </div>
-      <div class="smp2"><p class="smp-k">{icon('list')}{esc(s['extra_title'])}</p><ul>{extra}</ul></div>"""
+    """右ページの「できあがりの見本」。label 以外はどれも省ける。
+    icon（見出しのアイコン）／fields（[項目, 中身] の表）／body_title と body（本文の行。numbered:false で番号なしの文章）
+    table（{"head": [...], "rows": [[...], ...]}）／note（小さな注記）
+    extra_title と extra（2つめの見本。extra_kind:"post" なら Teams の投稿のような文章、ふだんは [左, 右] の一覧）"""
+    parts = [f'<p class="smp-k">{icon(s.get("icon", "doc"))}{esc(s["label"])}</p>']
+    if s.get("fields"):
+        parts.append("<dl>" + "".join(f"<div><dt>{esc(k)}</dt><dd>{md(v)}</dd></div>" for k, v in s["fields"]) + "</dl>")
+    if s.get("body"):
+        if s.get("body_title"):
+            parts.append(f'<p class="smp-bt">{esc(s["body_title"])}</p>')
+        if s.get("numbered", True):
+            parts.append("<ol>" + "".join(f"<li>{md(x)}</li>" for x in s["body"]) + "</ol>")
+        else:
+            parts.append('<div class="smp-p">' + "".join(f"<p>{md(x)}</p>" for x in s["body"]) + "</div>")
+    if s.get("table"):
+        t = s["table"]
+        head = "".join(f"<th>{esc(h)}</th>" for h in t["head"])
+        rows = "".join("<tr>" + "".join(f"<td>{md(x)}</td>" for x in r) + "</tr>" for r in t["rows"])
+        parts.append(f'<table class="smp-tb"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>')
+    if s.get("note"):
+        parts.append(f'<p class="smp-n">{md(s["note"])}</p>')
+    out = '<div class="smp">' + "".join(parts) + "</div>"
+    if s.get("extra"):
+        ex_ic = icon(s.get("extra_icon", "list"))
+        if s.get("extra_kind") == "post":
+            body = "".join(f"<p>{md(x)}</p>" for x in s["extra"])
+            out += f'<div class="smp2 post"><p class="smp-k">{ex_ic}{esc(s["extra_title"])}</p><div class="pst">{body}</div></div>'
+        else:
+            items = "".join(f"<li><b>{esc(a)}</b><span>{md(b)}</span></li>" for a, b in s["extra"])
+            out += f'<div class="smp2"><p class="smp-k">{ex_ic}{esc(s["extra_title"])}</p><ul>{items}</ul></div>'
+    return out
 
 
 def render_variations(c):

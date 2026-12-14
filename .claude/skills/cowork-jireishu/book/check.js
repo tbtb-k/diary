@@ -18,8 +18,8 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "../../../..");
 const content = JSON.parse(fs.readFileSync(path.join(__dirname, "content.json"), "utf8"));
 const FILE = path.join(ROOT, "pages", content.meta.dir || "", content.meta.html);
-// 前後のページ10枚 ＋ 事例20件 ＋ 見開き2ページにした事例（"more" がある事例）の2ページ目
-const EXPECT_SHEETS = 10 + content.cases.length + content.cases.filter((c) => c.more).length;
+// 前後のページ11枚 ＋ 事例20件 ＋ 見開き2ページにした事例（"more" がある事例）の2ページ目
+const EXPECT_SHEETS = 11 + content.cases.length + content.cases.filter((c) => c.more).length;
 const EXPECT_CASES = 20;
 const args = process.argv.slice(2);
 const shotsDir = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : null;
