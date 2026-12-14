@@ -1,7 +1,7 @@
 /* Copilot Cowork 活用事例集 — 画面での動き（絞り込み・依頼文のコピー・印刷） */
 (function () {
   var state = { power: "all", dept: "all" };
-  var cases = Array.prototype.slice.call(document.querySelectorAll(".sheet.case"));
+  var cases = Array.prototype.slice.call(document.querySelectorAll(".sheet.case, .sheet.case-more"));
   var status = document.getElementById("filter-status");
   var count = document.getElementById("filter-count");
 
@@ -14,7 +14,7 @@
       var okD = state.dept === "all" || (" " + s.dataset.depts + " ").indexOf(" " + state.dept + " ") >= 0;
       var show = !filtering || (okP && okD);
       s.classList.toggle("hide", !show);
-      if (show) n++;
+      if (show && s.classList.contains("case")) n++;
     });
     if (count) count.textContent = n;
     document.querySelectorAll("[data-power-btn]").forEach(function (b) {
