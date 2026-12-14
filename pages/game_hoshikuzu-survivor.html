@@ -336,8 +336,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 43, date: '2026-12-14' };
+const GAME = { day: 44, date: '2026-12-15' };
 const PATCH_NOTES = [
+  { day: 44, date: '2026-12-15', title: 'ほしくずの一気吸いに、しめのキラッ✨',
+    items: ['マグネットなどで、ほしくずを20個以上いっきに吸いきると、最後に大きな光の輪と「ほしくず ×N！」が出て、キラキラッと鳴るよ', '40個以上なら金色になって、もっと派手になるよ'],
+    ask: 'マグネットを拾って、画面じゅうのほしくずを一気に吸ってみてね！ 気持ちよさを教えてね' },
   { day: 43, date: '2026-12-14', title: '強敵が宝箱を落とすよ🎁',
     items: ['2:30 と 3:45 に来るオレンジの強敵を倒すと、金色の宝箱が出るようになったよ', '宝箱に触れると「🎁 宝箱！」の画面になって、レベルアップとは別に、ボーナスの強化を1つもらえるよ', '宝箱は45秒で消えちゃうから、早めに拾ってね'],
     ask: '強敵を倒して宝箱を拾ってみてね！ もらった強化で、進化に近づけたか教えてね' },
@@ -425,9 +428,6 @@ const PATCH_NOTES = [
   { day: 15, date: '2026-11-16', title: 'オービットも「進化」するよ！',
     items: ['オービットをLv6にして、推進エンジンも持っていると「ギャラクシー」に進化！', '光の玉が6個に増えて、輪が広がり、敵をはじく勢いも強くなるよ'],
     ask: 'パルス以外のビルドでも、後半「強くなった！」って感じたか教えてね！' },
-  { day: 14, date: '2026-11-15', title: 'ちょっと軽くしたよ！',
-    items: ['光の粒やダメージ数字の後かたづけを軽くして、敵がいっぱいの場面でもカクつきにくくしたよ', 'スマホが重そうなときは、粒の数も自動で減らすようにしたよ'],
-    ask: '後半の敵だらけの場面で、動きがなめらかか感じてみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -543,7 +543,7 @@ function newGame(seed) {
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
     spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0, bossSpawns: 0,
     pendingLevels: 0, chestPending: 0, chests: 0, rerolls: 2, ending: 0, done: false, over: false, clear: false, slow: 0, freeze: 0,
-    hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, gemWin: 0, gemWinAt: -1, gemChordAt: -1, gemChords: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
+    hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, gemWin: 0, gemWinAt: -1, gemChordAt: -1, gemChords: 0, gulps: 0, gulpBest: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
     achGot: [], achT: 0, killBase: store.get('hs-killsum', 0) || 0,
   };
   calcStats();
@@ -616,6 +616,8 @@ function update(dt) {
   if (p.inv > 0) p.inv -= dt;
   if (g.st.regen) p.hp = Math.min(p.maxHp, p.hp + g.st.regen * dt);
   if (g.gemComboT > 0) { g.gemComboT -= dt; if (g.gemComboT <= 0) g.gemCombo = 0; }
+  // Day 44：一気吸い（0.12秒以内につづけて拾う）が20個以上で途切れたら、しめの大きなキラッ
+  if (g.gemWin >= GULP.need && g.t - g.gemWinAt > GEM_CHORD.gap) { gulpFinale(g.gemWin); g.gemWin = 0; }
 
   // 実績は遊んでいる最中にも0.5秒ごとに調べ、取れたらその場で知らせる（高速シミュレーション中は調べない）
   if (!simMode && (g.achT -= dt) <= 0) { g.achT = 0.5; checkAch(g); }
@@ -1100,6 +1102,19 @@ function collectXp(v) {
   while (g.xp >= g.xpNeed) { g.xp -= g.xpNeed; g.level++; g.xpNeed = xpNeed(g.level); g.pendingLevels++; }
 }
 const GEM_CHORD = { gap: 0.12, need: 6, every: 0.22 };
+// Day 44：一気吸いのしめ。20個以上で水色、40個以上で金色の大きな輪と「ほしくず ×N！」
+const GULP = { need: 20, gold: 40 };
+function gulpFinale(n) {
+  const g = G, p = g.player, gold = n >= GULP.gold, col = gold ? '#ffd84a' : '#3ef2ff';
+  g.gulps++; if (n > g.gulpBest) g.gulpBest = n;
+  Snd.play('gulp', gold ? 1 : 0); vib(gold ? 18 : 10);
+  if (!g.fxOn) return;
+  FX.rings.push({ x: p.x, y: p.y, r: 14, max: gold ? 150 : 110, t: 0, dur: 0.5, color: col });
+  FX.rings.push({ x: p.x, y: p.y, r: 8, max: gold ? 90 : 66, t: 0, dur: 0.36, color: '#ffffff' });
+  burst(p.x, p.y, col, gold ? 26 : 16, gold ? 240 : 190, 2.8);
+  burst(p.x, p.y, '#ffffff', 8, 160, 2);
+  FX.nums.push({ x: p.x, y: p.y - 62, text: 'ほしくず ×' + n + '！', color: col, life: 1.1, max: 1.1, big: gold ? 20 : 16 });
+}
 function dropItem(x, y, type) { G.items.push({ x, y, type, life: type === 'chest' ? CHEST.life : 30, dead: false }); }
 function stepItems(dt) {
   const g = G, p = g.player;
@@ -1284,6 +1299,7 @@ const Snd = {
         case 'kill': this.tone(440, 0.09, 'sine', 0.06, 110); break;
         case 'gem': this.tone(gemFreq(arg || 1), 0.08, 'sine', 0.045); break;
         case 'gemChord': { const f = gemFreq(Math.min(arg || 1, 8)) / 2; [1, 1.25, 1.5, 2].forEach((m, i) => this.tone(f * m, 0.26, i === 3 ? 'sine' : 'triangle', i === 3 ? 0.03 : 0.04, 0, i * 0.018)); break; }
+        case 'gulp': { const b = arg ? 1.122 : 1; [1568, 1976, 2349, 2637, 3136].forEach((f, i) => this.tone(f * b, 0.3 - i * 0.03, i % 2 ? 'sine' : 'triangle', 0.035, 0, i * 0.035)); this.tone(523 * b, 0.45, 'sine', 0.04, 0, 0.02); this.noise(0.25, 0.025, 7000, 0.12); break; }
         case 'chain': this.tone(gemFreq(16), 0.16, 'triangle', 0.05); this.tone(gemFreq(18), 0.2, 'sine', 0.035, 0, 0.05); break;
         case 'chest': [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.07, 0, i * 0.06)); this.noise(0.3, 0.05, 6000, 0.3); break;
         case 'level': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.09, 0, i * 0.07)); break;
@@ -2140,7 +2156,7 @@ window.__game = {
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
       arrows: arrowCount, arrowWeak, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
-      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
+      evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数
   sim(seconds, ctrl, chooser) {
@@ -2163,6 +2179,7 @@ window.__game = {
     addXp(n) { collectXp(n); },
     gemFreq(c) { return gemFreq(c); },
     trails() { return G.gems.filter(gm => gm.mag && gm.vx).length; },
+    gulpLabel() { const L = FX.nums.filter(x => /^ほしくず ×/.test(x.text)).pop(); return L ? { text: L.text, color: L.color } : null; },
     hurt(n) { G.player.inv = 0; hurt(n); },
     setTime(t) { G.t = t; G.nextRush = Math.ceil((t + 0.01) / 60) * 60; G.nextPack = PACK.at + Math.max(0, Math.ceil((t + 0.01 - PACK.at) / PACK.every)) * PACK.every; G.elites = G.elites.filter(x => x > t); },
     pack() { return bombPack().length; },

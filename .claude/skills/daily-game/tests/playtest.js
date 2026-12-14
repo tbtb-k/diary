@@ -515,6 +515,26 @@ let browser;
     await wait(500);
     const gchMag = await page.evaluate((c2) => window.__game.state().gemChords - c2, gch.c2);
     check('ほしくずを一気に吸うと和音が鳴る（ゆっくり拾うと鳴らない・6個目から・0.22秒に1回まで・マグネットでも鳴る）', gch.slow === 0 && gch.before6 === 0 && gch.at6 === 1 && gch.fast === 2 && gchMag >= 1, `ゆっくり=${gch.slow} 5個=${gch.before6} 6個=${gch.at6} 0.39秒で${gch.fast}回 吸い寄せ=${gchMag}回`);
+    // 一気吸いのしめ（Day 44）：0.12秒以内につづけて20個以上拾い、途切れたら1回だけ「ほしくず ×N！」と大きな輪。19個・ゆっくりでは出ない。40個以上は金色
+    const gulpRun = (n, gap) => page.evaluate(({ n, gap }) => {
+      const g = window.__game.world(), d = window.__game.debug;
+      g.gems.length = 0; g.gemWin = 0; g.gemWinAt = -1;
+      const u0 = g.gulps;
+      for (let i = 0; i < n; i++) { g.t += gap; d.addXp(0); }
+      return { u0, mid: g.gulps - u0 };
+    }, { n, gap });
+    const gulpRead = (u0) => page.evaluate((u0) => { const g = window.__game.world(), L = window.__game.debug.gulpLabel(); return { n: g.gulps - u0, best: g.gulpBest, text: L ? L.text : null, color: L ? L.color : null }; }, u0);
+    const gu19 = await gulpRun(19, 0.01); await wait(350); const r19 = await gulpRead(gu19.u0);
+    const guSlow = await gulpRun(30, 0.2); await wait(350); const rSlow = await gulpRead(guSlow.u0);
+    const gu25 = await gulpRun(25, 0.01); await wait(350); const r25 = await gulpRead(gu25.u0);
+    await wait(400);
+    const gu45 = await gulpRun(45, 0.01); await page.waitForFunction((u0) => window.__game.world().gulps > u0, gu45.u0, { timeout: 2000 }).catch(() => {}); await wait(80); const r45 = await gulpRead(gu45.u0);
+    await shot(page, '04l_gulp_gold_390');
+    await wait(600);
+    const r45b = await gulpRead(gu45.u0);
+    check('ほしくずを20個以上一気に吸いきると、しめに「ほしくず ×N！」が1回だけ出る（19個・ゆっくりでは出ない、40個以上は金色）（Day 44）',
+      r19.n === 0 && rSlow.n === 0 && gu25.mid === 0 && r25.n === 1 && r25.text === 'ほしくず ×25！' && r25.color === '#3ef2ff' && r45.n === 1 && r45.text === 'ほしくず ×45！' && r45.color === '#ffd84a' && r45b.n === 1 && r45.best >= 45,
+      JSON.stringify({ r19, rSlow, mid25: gu25.mid, r25, r45, after: r45b.n }));
     // ほしくずのコンボ数（Day 23）：4個までは出ず、5個つづけると自機の近くに「×5」、拾わずにいると消える
     const comboAt = (n) => page.evaluate((n) => { const g = window.__game.world(); g.gems.length = 0; g.gemCombo = n - 1; g.gemComboT = 0.6; window.__game.debug.addXp(0); }, n);
     await comboAt(4); await wait(60); const cb4 = (await page.evaluate(() => window.__game.state())).comboShown;
