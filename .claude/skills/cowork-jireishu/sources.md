@@ -11,7 +11,7 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
   whats-new use-cowork cowork-faq get-started cowork-access
 ```
 
-## 毎回見るページ（昼の回 ① 事実チェック）
+## 毎回見るページ（テーマの回 ① 事実チェック）
 
 | ページ名（base のうしろ） | 何を確かめるか | 最後に確かめた日（ページの ms.date） |
 |---|---|---|
