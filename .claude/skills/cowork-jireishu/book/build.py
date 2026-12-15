@@ -36,7 +36,7 @@ POWERS = {p["id"]: p for p in C["powers"]}
 CASES = sorted(C["cases"], key=lambda c: c["no"])
 
 FRONT = ["00_cover.html", "01_intro.html", "02_powers.html", "03_toc.html", "04_howto.html"]  # 事例が見開き（左が偶数ページ）で始まるよう、前のページは5枚
-BACK = ["90_hayami.html", "91_tips.html", "92_tools.html", "93_before.html", "94_worksheet.html", "95_glossary.html"]
+BACK = ["90_hayami.html", "91_tips.html", "92_tools.html", "93_before.html", "935_faq.html", "94_worksheet.html", "95_glossary.html"]
 
 
 def esc(s):
