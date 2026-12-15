@@ -772,7 +772,7 @@ let browser;
     });
     check('ボスが出ると、HPが30回復する（満タンのときは最大HPを超えない）', bh.boss && bh.healed === 30 && bh.low >= 68 && bh.low <= 70 && bh.full <= bh.max && bh.fullHealed === 0,
       `HP40 → ${bh.low}（回復 ${bh.healed}）／満タン → ${bh.full}/${bh.max}（回復 ${bh.fullHealed}）`);
-    // 強いビルドほどボスHPが上がる：Lv24 までは 5400 のまま、Lv25 から1レベルごとに +12%（Day 31）
+    // 強いビルドほどボスHPが上がる：Lv24 までは 5400 のまま、Lv25 から1レベルごとに +15%（Day 31 で 12%、Day 45 で 15%）
     const bhp = await page.evaluate(() => {
       const G = window.__game, out = {};
       for (const lv of [20, 24, 25, 36]) {
@@ -782,7 +782,7 @@ let browser;
       }
       return out;
     });
-    check('ボスHPは Lv24 までそのまま、Lv25 から1レベルごとに +12%', bhp[20] === 5400 && bhp[24] === 5400 && bhp[25] === 6048 && bhp[36] === 13176,
+    check('ボスHPは Lv24 までそのまま、Lv25 から1レベルごとに +15%', bhp[20] === 5400 && bhp[24] === 5400 && bhp[25] === 6210 && bhp[36] === 15120,
       `Lv20=${bhp[20]} Lv24=${bhp[24]} Lv25=${bhp[25]} Lv36=${bhp[36]}`);
     // ボス戦中もザコが1秒に3体ずつ出る（Day 38。強いビルドで画面がからっぽにならないように）
     const bsp = await page.evaluate(() => {
