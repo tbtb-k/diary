@@ -55,11 +55,11 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 ## 冊子に書いている主な事実（2026-12-14 時点）
 
 - Copilot Cowork は Microsoft 365 Copilot の機能。職場のアカウントで一般提供。使うには Microsoft 365 Copilot のライセンス、管理者が Cowork を使えるようにしていること、従量課金（使った分だけ）が有効なことが必要
-- 使える場所：ブラウザー、Windows・Mac のデスクトップアプリ、iPhone・Android のアプリ、Outlook・Teams
+- 使える場所：ブラウザー、Windows・Mac のデスクトップアプリ、iPhone・Android のアプリ（2026-12-16 に overview・FAQ で確認。Outlook・Teams の中から使えるとは書かれていないので、冊子の「どこで使える？」から外した）
 - メールの送信・会議の招待・Teams への投稿・受信トレイの整理（フォルダ・ルール）・予定の辞退などの大事な操作の前には、承認を求める
 - Word・Excel・PowerPoint・PDF を作る／OneDrive・SharePoint の既存ファイルを編集する。HTML のメールも作れる
 - 決まった時間に動く作業は1人25件まで。きっかけ（メール・Teams のチャネル・チャット・@メンション）で動く作業には、動きすぎを防ぐ上限がある。あなたの権限で動く
-- ブラウザー操作：管理者の許可と、操作してよいサイトの設定が必要。Microsoft Edge で開いた Web 版の Cowork だけ（デスクトップアプリ・スマホでは使えない）。サインインなどでは人に手を戻す
+- ブラウザー操作：管理者の許可が必要（操作できるサイトのしぼりこみ CopilotBrowserUseAllowList／BlockList は、できる設定で必須ではない。2026-12-16 admin-governance で確認）。Microsoft Edge で開いた Web 版の Cowork だけ（デスクトップアプリ・スマホでは使えない）。サインインなどでは人に手を戻す
 - できないこと：パソコンの中のファイルを直接開く・直す（添付はできる）、OneDrive・SharePoint のファイルやフォルダの削除。暗号化されたファイルは権限しだい。1ファイル200MBまで
 - 公式には「英語に最適化」と書かれている
 - スキルは50件まで、カスタム指示は 20KB まで
