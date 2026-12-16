@@ -15,19 +15,19 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 
 | ページ名（base のうしろ） | 何を確かめるか | 最後に確かめた日（ページの ms.date） |
 |---|---|---|
-| `whats-new` | 新しく GA になった機能・変更 | 2026-12-14（2026-12-11。12月：プロジェクトが Chat と共通に・ローカルのブラウザー操作の管理・Accounting プラグインが GA） |
-| `use-cowork` | できること・承認・止め方・時間で動く・きっかけで動く・使える場所 | 2026-12-14（2026-11-25。「/」で Chat の会話を引きつぐ・パソコンからファイルを添付できる、を確認） |
-| `cowork-faq` | Chat との違い・できないこと・費用の考え方 | 2026-12-14（2026-11-16。できないこと：パソコンの中のファイルを直接開く・直すことはできない＝添付はできる） |
-| `get-started` | 使い始める条件（ライセンス・管理者の設定・従量課金） | 2026-12-14（2026-09-14） |
-| `cowork-access` | 見られる範囲・権限 | 2026-12-14（2026-11-04） |
+| `whats-new` | 新しく GA になった機能・変更 | 2026-12-16（2026-12-14。12/11 からの追加は Mistral Large 4 モデル・考える深さの設定が残る、だけ。冊子はモデルを扱わないので変更なし） |
+| `use-cowork` | できること・承認・止め方・時間で動く・きっかけで動く・使える場所 | 2026-12-16（2026-11-25。変化なし。一時停止2種・再開・取り消し、ZIP は50ファイル・500MBまで、「聞かない」は横のパネルの Permissions で取り消せる、スキル50個、スマホでは自作スキル不可、を確認） |
+| `cowork-faq` | Chat との違い・できないこと・費用の考え方 | 2026-12-16（2026-11-16。変化なし。スマホでもプラグインは使える） |
+| `get-started` | 使い始める条件（ライセンス・管理者の設定・従量課金） | 2026-12-16（2026-09-14。変化なし） |
+| `cowork-access` | 見られる範囲・権限 | 2026-12-16（2026-11-04。変化なし） |
 
 ## Copilot Chat 側の機能（「Chat ではできない」と書く前に確かめる）
 
 | ページ | 何を確かめるか | 最後に確かめた日 |
 |---|---|---|
-| https://learn.microsoft.com/en-us/microsoft-365/copilot/scheduled-prompts | Chat の「スケジュールされたタスク」（旧：スケジュールされたプロンプト）。1人あたり有効10件・合計50件。答えはチャットに届く | 2026-12-14（ms.date 2026-11-03） |
+| https://learn.microsoft.com/en-us/microsoft-365/copilot/scheduled-prompts | Chat の「スケジュールされたタスク」（旧：スケジュールされたプロンプト）。1人あたり有効10件・合計50件。答えはチャットに届く。Power Automate を使った古い予定は 2027-01-25 で止まる（作り直しが必要。冊子の書き方には影響なし） | 2026-12-16（ms.date 2026-11-03） |
 | https://support.microsoft.com/en-us/microsoft-365-copilot/schedule-your-most-used-copilot-prompts | 同じく利用者向けの説明（作り方・結果の見方・Task Hub） | 2026-12-13 |
-| https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes | Microsoft 365 Copilot のリリースノート（GA のものだけ。2026-12-14 に 12/01 分まで確認：Chat のメール送信の GA・Chat のきっかけ機能は見当たらない）。「Additional Outlook triage actions in Copilot」（2026-09-23：メールの削除・移動・コピー・分類、フォルダと仕分けルールの作成。5通を超える操作やルールの変更は確認あり）、「Scheduling with Copilot chat in classic Outlook」（2026-08-25：空き探し・会議室・議題・招待の送信）、「Copilot Cowork supports local Microsoft Edge browser use」（2026-11-04） | 2026-12-13 |
+| https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes | Microsoft 365 Copilot のリリースノート（GA のものだけ。2026-12-16 に 12/15 分まで確認：Chat のメール送信の GA・Chat のきっかけ機能は見当たらない。12/15 分には「Outlook のスマホアプリで、声で Copilot に受信トレイの整理（フラグ・アーカイブ・削除・既読・返信の下書き）」「Cowork に Dynamics 365 Sales のプラグインが最初から入る」があるが、事例03の Chat 側の書き方〔要約・仕分けは Outlook の Copilot でもできる〕で足りる）。「Additional Outlook triage actions in Copilot」（2026-09-23：メールの削除・移動・コピー・分類、フォルダと仕分けルールの作成。5通を超える操作やルールの変更は確認あり）、「Scheduling with Copilot chat in classic Outlook」（2026-08-25：空き探し・会議室・議題・招待の送信）、「Copilot Cowork supports local Microsoft Edge browser use」（2026-11-04） | 2026-12-13 |
 | https://support.microsoft.com/en-au/office/create-and-view-outlook-rules-with-microsoft-365-copilot-e62a74d7-ead1-4926-997d-aadb4154f0e7 | Outlook の Copilot で仕分けルールを作る・見る・変える・消す（確認してから） | 2026-12-13 |
 | https://techcommunity.microsoft.com/blog/outlook/copilot-in-outlook-new-agentic-experiences-for-email-and-calendar/4499798 | Chat で会議の日程調整（「Available now in English」）、Outlook の Copilot が決まりに沿って出欠を返す（新しい Outlook で提供中）、Chat からメールを送る（3月時点は Frontier） | 2026-12-13 |
 | https://support.microsoft.com/en-au/topic/draft-and-send-email-using-microsoft-365-copilot-chat-b311f2f8-61ff-484f-9ecf-bda16471cea5 | Chat でメールを下書きして送る（このページは「Frontier の人だけ」と書いたまま。2026年11月の Microsoft Q&A では、Copilot アプリで「送信」ボタンが出る環境の報告あり）。冊子では「1件ずつなら送れる（会社の設定や時期による）」と書く | 2026-12-13 |
@@ -42,7 +42,7 @@ python3 .claude/skills/cowork-jireishu/book/fetch_learn.py https://learn.microso
 | `cowork-local-browser` | 画面を操作する（事例17〜20）・はじめる前に | 2026-12-14（2026-10-22。デスクトップアプリ・スマホは未対応のまま） |
 | `cowork-customize` | 道具（スキル・カスタム指示） | 2026-12-13（2026-11-25） |
 | `cowork-projects` | 道具（プロジェクト） | 2026-12-14（2026-10-27。Cowork と Chat で共通、作った人だけのもの、プロジェクトの指示が優先） |
-| `cowork-mobile` | 道具（スマホ）・はじめに（使える場所） | 2026-12-13（2026-09-11） |
+| `cowork-mobile` | 道具（スマホ）・はじめに（使える場所） | 2026-12-16（2026-09-11。スマホでできること：頼む・ファイルの添付・声での入力・承認・進み具合。スマホでできないのはローカルのブラウザー操作（表）。自作スキルは use-cowork に不可とある） |
 | `cowork-brand-templates` | 道具（会社のテンプレート） | 2026-12-13（2026-06-18） |
 | `cowork-plugins`・`cowork-available-plugins` | 道具（プラグイン） | 2026-12-13（2026-11-25・2026-12-07） |
 | `cowork-admin-governance` | はじめる前に（管理者の設定・上限） | 2026-12-13（2026-11-17） |
