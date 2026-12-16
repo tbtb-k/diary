@@ -81,6 +81,7 @@ let browser;
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'phone' });
     await wait(800);
     await shot(page, '01_title_390');
+    check('はじめての人のタイトルには★の声かけが出ない（Day 46）', await page.evaluate(() => document.getElementById('t-rate').hidden));
     await page.click('#b-start');
     check('はじめての「あそぶ」で遊び方が出る', await visible(page, 'how'));
     await shot(page, '02_how_390');
@@ -755,6 +756,34 @@ let browser;
     await wait(200);
     const fb = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb1').click(); window.open = o; return u; });
     check('「感想を送る」で GitHub の感想フォームが開く', fb.startsWith('https://github.com/tbtb-k/diary/issues/new?') && /title=/.test(fb));
+    // タイトルの★の声かけ（Day 46）：遊んだあとは出る。結果画面で付けた★を覚えていて、版が変わると「この前は★Nだったね」と聞く
+    const tr = async () => page.evaluate(() => {
+      const b = document.getElementById('t-rate'), r = b.getBoundingClientRect();
+      return { hidden: b.hidden, ask: b.classList.contains('ask'), q: document.getElementById('t-rate-q').textContent,
+        st: [...document.querySelectorAll('#t-stars button')].map(x => x.classList.contains('on') ? 1 : 0).join(''), w: r.width, right: r.right, vw: innerWidth };
+    });
+    const tr1 = await tr();
+    check('遊んだあとのタイトルに★の声かけが出て、きょう付けた★（結果画面の★4）が光っている', !tr1.hidden && !tr1.ask && tr1.st === '11110' && tr1.q.includes('★4') && tr1.right <= tr1.vw, `${tr1.st} / ${tr1.q}`);
+    await page.evaluate(() => localStorage.setItem('hs-rate', JSON.stringify({ day: 45, n: 3 })));
+    await page.reload(); await wait(500);
+    const tr2 = await tr();
+    await shot(page, '01b_title_rate_390');
+    const trTap = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; };
+      document.querySelector('#t-stars button[data-n="5"]').click(); window.open = o;
+      return { url: decodeURIComponent(u), saved: localStorage.getItem('hs-rate'), msg: document.getElementById('t-rate-msg').textContent }; });
+    const tr3 = await tr();
+    check('前の版で★を付けていたら「この前（Day 45）は★3だったね」と聞き、タップすると★入りの感想フォームが開いて覚えなおす',
+      !tr2.hidden && tr2.ask && tr2.st === '00000' && tr2.q.includes('Day 45') && tr2.q.includes('★3') && tr2.w > 200 && tr2.right <= tr2.vw &&
+      trTap.url.includes('ほしくずサバイバー ★5') && trTap.url.includes('★★★★★（5）') && JSON.parse(trTap.saved).n === 5 && trTap.msg.includes('★5') && tr3.st === '11111' && !tr3.ask,
+      `${tr2.q} → ${trTap.saved} / ${tr3.st}`);
+    await page.evaluate(() => localStorage.removeItem('hs-rate'));
+    await page.reload(); await wait(500);
+    const tr4 = await tr();
+    check('★をまだ付けたことがなければ「この前あそんでみて、どうだった？」', !tr4.hidden && tr4.ask && tr4.st === '00000' && tr4.q.includes('どうだった'), tr4.q);
+    await page.setViewportSize({ width: 360, height: 740 }); await wait(150);
+    const tr5 = await tr();
+    check('360px でも★の声かけがはみ出さない', tr5.right <= tr5.vw && tr5.w > 200, `${Math.round(tr5.right)} / ${tr5.vw}`);
+    await shot(page, '01c_title_rate_360');
     await ctx.close();
   }
 
