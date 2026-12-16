@@ -119,7 +119,7 @@ def render_case(c):
   <div class="c-head">
     <div class="c-no num">{c['no']:02d}</div>
     <div>
-      <h2 class="c-title">{md(c['title'])}</h2>
+      <h2 class="c-title"><span class="ol">{c['no']:02d}　</span>{md(c['title'])}</h2>
       <p class="c-lead">{md(c['lead'])}</p>
     </div>
   </div>
@@ -153,7 +153,7 @@ def render_case(c):
 <section class="sheet case-more" id="{case_id(c)}-2" {attrs} aria-label="事例{c['no']:02d} やってみる">
   <div class="m-head">
     <div class="m-no num">{c['no']:02d}</div>
-    <div><p class="m-eye">TRY IT ・ 事例{c['no']:02d}のつづき</p><h2 class="m-title">やってみる</h2><p class="m-sub">{md(c['title'])}</p></div>
+    <div><p class="m-eye">TRY IT ・ 事例{c['no']:02d}のつづき</p><h3 class="m-title">やってみる</h3><p class="m-sub">{md(c['title'])}</p></div>
   </div>
   <div class="m-grid">
     <div class="m-talk">
@@ -328,7 +328,7 @@ def render_toc(pages):
             for c in cs
         )
         out.append(
-            f'<div class="toc-grp"><h3><span class="d">{icon(p["icon"])}</span>力{p["id"]}　{esc(p["name"])}<small>{esc(p["sub"])}</small></h3>{items}</div>'
+            f'<div class="toc-grp"><h3><span class="d">{icon(p["icon"])}</span>力{p["id"]}　{esc(p["name"])}<span class="ol">　</span><small>{esc(p["sub"])}</small></h3>{items}</div>'
         )
     return "\n".join(out)
 
