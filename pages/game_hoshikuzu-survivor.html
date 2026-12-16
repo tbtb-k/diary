@@ -176,6 +176,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .stars button:active{transform:scale(.9)}
 .rate small{flex-basis:100%;margin:-2px 0 4px;font-size:11px;color:var(--yellow);text-align:center}
 .rate small:empty{display:none}
+/* タイトルの★の声かけ（Day 46） */
+.trate{margin-top:12px}
+.trate p{flex-basis:100%;margin-top:6px;white-space:normal;line-height:1.5}
+.trate p b{color:var(--yellow);font-weight:700}
+.trate.ask{border-color:rgba(255,216,74,.5);box-shadow:0 0 14px rgba(255,216,74,.16)}
 
 .hist{text-align:left;margin-top:16px;display:grid;gap:10px}
 /* 実績 */
@@ -235,6 +240,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
     <button class="btn primary" id="b-start">あそぶ</button>
     <div class="row"><button class="btn ghost" id="b-how">あそびかた</button><button class="btn ghost" id="b-snd">音：ON</button><button class="btn ghost" id="b-vib">振動：ON</button></div>
     <div class="best" id="best"></div>
+    <div class="rate trate" id="t-rate" hidden>
+      <p id="t-rate-q">この前あそんでみて、どうだった？</p>
+      <div class="stars" id="t-stars"><button data-n="1" aria-label="★1">★</button><button data-n="2" aria-label="★2">★</button><button data-n="3" aria-label="★3">★</button><button data-n="4" aria-label="★4">★</button><button data-n="5" aria-label="★5">★</button></div>
+      <small id="t-rate-msg"></small>
+    </div>
     <button class="linkbtn" id="b-ach" type="button"></button>
     <section class="panel" id="patch"></section>
     <button class="linkbtn" id="b-fb1">感想を送る（GitHub）</button>
@@ -336,8 +346,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 45, date: '2026-12-16' };
+const GAME = { day: 46, date: '2026-12-17' };
 const PATCH_NOTES = [
+  { day: 46, date: '2026-12-17', title: 'タイトルで「この前はどうだった？」',
+    items: ['1回でも遊んだら、タイトル画面のベスト記録の下に「この前はどうだった？」と★1〜5が出るよ', '★をタップすると、その数が入った感想フォームが開くよ。付けた★はおぼえておいて、次の版で「この前は★4だったね」と聞くね'],
+    ask: 'タイトルの★をタップして、きのうまでの版の感想を送ってみてね！ ひとことでもうれしいよ' },
   { day: 45, date: '2026-12-16', title: 'すごく強く育ったときのボスが、もうひとふんばり',
     items: ['Lv25をこえて育ったときのボスのHPを、1レベルごとに+12%→+15%にしたよ', 'Lv35をこえるような強いビルドでも、ボス戦が40秒そこそこであっけなく終わらず、ちゃんと手ごたえが残るよ（Lv24までのボスは今までどおり）'],
     ask: 'Lv30以上まで育ててボスに挑んで、ボス戦の長さがちょうどいいか（長すぎ・短すぎ）教えてね！' },
@@ -425,9 +438,6 @@ const PATCH_NOTES = [
   { day: 17, date: '2026-11-18', title: 'ボス戦を、決着がつきやすくしたよ！',
     items: ['ボスが出ているあいだは、自爆する敵「ドカン」が来なくなったよ', 'ボス戦が1分つづくと、ボスが弱ってひびが入るよ。そこからは攻撃がぐっと効くよ'],
     ask: 'ボス戦がむずかしすぎたり、長すぎたりしなかったか教えてね！' },
-  { day: 16, date: '2026-11-17', title: 'ほしくずが音楽になったよ！',
-    items: ['ほしくずをつづけて拾うと「ドレミソラ」の音階で音が上がっていくよ', '吸い寄せられるほしくずに、光のしっぽが付いたよ', '10個つづけて拾うたびに、キラッと光ってはじけるよ'],
-    ask: '音ONで、ほしくずをまとめて吸い込んだときの気持ちよさを感じてみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -2041,6 +2051,20 @@ function refreshTitle() {
   $('patch').innerHTML = `<h3>きょうの更新<span>DAY ${n.day} · ${n.date}</span></h3><p class="pt">${n.title}</p><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul>${n.ask ? `<p class="ask">試してほしいこと：${n.ask}</p>` : ''}${PATCH_NOTES.length > 1 ? '<button class="linkbtn" id="b-hist">これまでの更新を見る</button>' : ''}`;
   const hb = $('b-hist'); if (hb) hb.onclick = () => { renderHistory(); show('history'); };
   $('ver').textContent = `Day ${GAME.day}（${GAME.date}）・ 毎朝AIが少しずつ改良中`;
+  refreshTitleRate(runs);
+}
+/* タイトルの★の声かけ（Day 46）：1回でも遊んだら「この前はどうだった？」。前に付けた★は hs-rate に残し、「この前は★Nだったね」と聞く */
+function refreshTitleRate(runs) {
+  const box = $('t-rate'), rt = store.get('hs-rate', null), ok = rt && rt.n >= 1 && rt.n <= 5 && rt.day > 0;
+  box.hidden = !runs;
+  if (!runs) return;
+  const today = ok && rt.day === GAME.day;
+  box.classList.toggle('ask', !today);
+  $('t-rate-q').innerHTML = today ? `Day ${GAME.day} は <b>★${rt.n}</b> を付けてくれたね。ありがとう！`
+    : ok ? `この前（Day ${rt.day}）は <b>★${rt.n}</b> だったね。<br>きょうの Day ${GAME.day} はどう？`
+      : 'この前あそんでみて、どうだった？<br>★をタップすると感想が送れるよ';
+  setStarsIn('t-stars', today ? rt.n : 0);
+  $('t-rate-msg').textContent = '';
 }
 function renderHistory() {
   $('hist').innerHTML = PATCH_NOTES.map(n => `<section class="panel"><h3>${n.title}<span>DAY ${n.day} · ${n.date}</span></h3><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul></section>`).join('');
@@ -2065,13 +2089,19 @@ function feedbackURL(stars) {
 }
 function openFeedback() { window.open(feedbackURL(), '_blank', 'noopener'); }
 /* 結果画面の ★1〜5（Day 32）：タップした数だけ★が光り、★入りの感想フォームが開く */
-function setStars(n) {
-  document.querySelectorAll('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.n <= n));
-  $('rate-msg').textContent = n ? `★${n} ありがとう！ 開いた画面で「Submit」を押すと届くよ` : '';
-}
-document.querySelectorAll('#stars button').forEach(b => b.onclick = () => {
-  const n = +b.dataset.n; setStars(n); Snd.play('pick');
+function setStarsIn(id, n) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', +b.dataset.n <= n)); }
+const rateMsg = n => n ? `★${n} ありがとう！ 開いた画面で「Submit」を押すと届くよ` : '';
+function setStars(n) { setStarsIn('stars', n); $('rate-msg').textContent = rateMsg(n); }
+/* ★をタップしたら、どの版に何個付けたかを hs-rate に残す（Day 46。タイトルの声かけで使う） */
+function rateTap(id, msgId, n) {
+  setStarsIn(id, n); $(msgId).textContent = rateMsg(n); Snd.play('pick');
+  store.set('hs-rate', { day: GAME.day, n });
   window.open(feedbackURL(n), '_blank', 'noopener');
+}
+document.querySelectorAll('#stars button').forEach(b => b.onclick = () => rateTap('stars', 'rate-msg', +b.dataset.n));
+document.querySelectorAll('#t-stars button').forEach(b => b.onclick = () => {
+  rateTap('t-stars', 't-rate-msg', +b.dataset.n);
+  $('t-rate').classList.remove('ask');
 });
 
 $('b-start').onclick = () => {
