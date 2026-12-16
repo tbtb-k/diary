@@ -1,0 +1,71 @@
+# 出典と、対象ライセンスの判断（2026-12-16 確認）
+
+冊子には URL を載せない。ここに確認の記録を残す。
+
+## ライセンスの区分（冊子の2段表示の根拠）
+
+| 資料 | 要点 |
+|---|---|
+| Learn「Microsoft Copilot overview」（copilot/plan/copilot-overview、ms.date 2026-12-10） | Copilot Chat (Basic)＝対象の M365 プランに含まれる、Web に基づく回答。社内の情報は「アップロード・ファイルの選択・Outlook/Teams で開いている内容」だけ。エージェントは「指示＋公開 Web」のものは含まれ、それ以外は従量課金。M365 Copilot (Basic)＝アドオンなしで Word/Excel/PowerPoint/OneNote の中の Copilot。M365 Copilot (Premium)＝アドオン。Microsoft Graph・Work IQ、Copilot Search、Notebooks、Researcher、Analyst、仕事のデータを使うエージェント。3つとも EDP（企業データ保護）の対象。 |
+| Learn「Considerations for Copilot Chat admins」（microsoft-365/copilot/microsoft-365-copilot-chat-considerations） | 同上。Chat の Basic で使える入口：copilot.cloud.microsoft、Copilot アプリ（Web・デスクトップ・モバイル）、Edge の Copilot、Outlook と Teams の Copilot Chat。Word/Excel/PowerPoint の Copilot Chat エージェント。モデル選択：Auto／Quick response／Think deeper。Anthropic のモデルはライセンスのある環境だけ。 |
+| Learn サービス説明（office365 service descriptions / microsoft-365-copilot、ms.date 2026-12-11） | 注2（Premium のみ）：仕事のデータ、Notebooks、Researcher、Analyst、アプリ内の Edit with Copilot。注3：Create の AI 機能はライセンスが必要。注のないもの：Chat、Pages、Word/Excel/PowerPoint エージェント、プロンプトギャラリー、Edge、宣言型エージェント、Agent Builder。 |
+| 2026年4月15日の変更（報道：ghacks・Computerworld ほか。MC1253858/MC1253863 は現在リンク切れ） | 大きいテナントのライセンスなし利用者は Word などの Copilot が外れ Copilot Chat (Basic) に。冊子では人数の線引きは書かず「自分のラベルを確認」とだけ書く。 |
+
+## 機能ごとの判断
+
+記号：B＝Basic で利用可、B△＝一部利用可、P＝Premium のみ
+
+| No. | 機能 | 判断 | 根拠 |
+|---|---|---|---|
+| 1 | チャット | B | overview |
+| 2 | Web と社内情報の切り替え（Work IQ ボタン） | B△ | Work IQ は Premium。Basic は Web のみ（overview）。リリースノート 2026-08-25 |
+| 3 | ファイルの添付 | B | overview（upload a file） |
+| 4 | 出典の確認 | B | Web の出典は全員。社内の出典は Premium |
+| 5 | 再生成（Try Again / Switch Model） | B | リリースノート 2026-10-06（ライセンスの記載なし。Claude への切り替えは Premium） |
+| 6 | Vision（画面・カメラ） | P | リリースノート 2026-09-23、Microsoft Copilot ライセンスが必要 |
+| 7 | 会話の履歴 | B | リリースノート 2026-06-16（無限スクロール） |
+| 8 | メール・会議・ファイルの横断 | P | Microsoft Graph・Work IQ（overview） |
+| 9 | 「/」での指定 | B△ | サポート「Refer to specific files and more」：ライセンスなしはファイルだけ |
+| 10 | Teams チャネルに絞る | P | リリースノート 2026-03-10（Context IQ） |
+| 11 | 会議を話題・主催者で検索 | P | リリースノート 2026-09-23・2026-01-13 |
+| 12 | メールの添付ファイル一覧 | P | リリースノート 2026-07-29 |
+| 13 | Copilot Search | P | overview（Premium の一覧） |
+| 14 | Researcher | P | サービス説明 注2、サポート記事 |
+| 15 | 調査結果の書き出し形式 | P | リリースノート 2026-12-15（Researcher Output Formats） |
+| 16 | 下書き・推敲・翻訳 | B | Chat の基本 |
+| 17–19 | Word・Excel・PowerPoint の作成 | B | considerations（Copilot Chat agents for Word, Excel, PowerPoint）、サービス説明 注なし |
+| 20 | Pages | B | サービス説明 注なし。SharePoint のライセンスが必要 |
+| 21 | 出典のファイルを Chat で開く | P | リリースノート 2026-07-01（引用された社内ファイル。モバイル・Edge では不可） |
+| 22 | Outlook のメールを Chat で開く | P | リリースノート 2026-08-25（社内のメール） |
+| 23 | 画像の生成 | B | overview（公平な利用の上限あり） |
+| 24 | 画像の編集 | B△ | リリースノート 2026-03-24（Chat の画像エディター）。Create の AI 機能は Premium（サービス説明 注3） |
+| 25 | ブランドキット | P | リリースノート 2026-07-01（M365 Copilot ライセンスのある人）・2026-07-15 |
+| 26 | 回答の中に資料の画像 | P | リリースノート 2026-07-29（"Microsoft 365 Copilot licenses only"） |
+| 27 | App Blocks | B | MC1545695 |
+| 28 | HTML | B | Chat の基本（コードの出力） |
+| 29 | Analyst | P | サービス説明 注2 |
+| 30 | グラフ（コードインタープリター） | B | Copilot Chat の機能一覧（code interpreter） |
+| 31–33 | Notebooks（マインドマップ・Office ファイル作成） | P | サービス説明 注2、リリースノート 2026-07-01 |
+| 34 | Projects | P | Learn「Use projects in Copilot Cowork and Chat」（Applies to: Microsoft Copilot、Home タブ） |
+| 35 | スケジュールされたプロンプト | P | Learn scheduled-prompts（Microsoft Copilot ライセンス、Work IQ タブ） |
+| 36 | プロンプトギャラリー | B | サービス説明 注なし。会社のコレクション公開はリリースノート 2026-07-15 |
+| 37 | ライブラリ | B | リリースノート 2026-01-13（画像・Pages） |
+| 38 | 応答モード（Auto など） | B | considerations の Model selection |
+| 39 | Claude のモデル | P | considerations（Anthropic はライセンスのある環境だけ・管理者の許可）。リリースノート 2026-06-16 |
+| 40 | Skills | P | サポート「Create and edit skills」、MC1493223 |
+| 41 | エージェントの利用 | B△ | overview（Web のみのエージェントは含まれる、仕事のデータは従量課金） |
+| 42 | Agent Builder | B△ | 同上（指示＋公開 Web のエージェント） |
+| 43 | エージェントの共有 | B△ | 同上 |
+| 44 | エージェントの定期実行 | P | リリースノート 2026-07-01（Scheduled prompts for Agents）。No.35 と同じ扱い |
+| 45 | SharePoint リスト エージェント | P | リリースノート 2026-11-04。仕事のデータを使うエージェント |
+| 46 | Teams | B△ | overview（開いている内容は Basic）。会議の Copilot は Premium |
+| 47 | Outlook | B△ | 開いているメールは Basic。受信トレイの整理（2026-09-23）は「Chat with work data」で Premium |
+| 48 | Edge（アドレスバー・PDF・新しいタブ） | B | considerations、リリースノート 2026-03-10・2026-03-24・2026-11-04 |
+| 49 | Windows のスクリーンショット | B | リリースノート 2026-07-29（ライセンスの記載なし。画像の添付は Basic） |
+| 50 | スマートフォンで録音 | P | リリースノート 2026-12-15（"With a Microsoft 365 Copilot license"） |
+
+## 外したもの
+
+- 覚えておいてもらう機能（Memory）・カスタム指示：Learn「copilot-personalization-memory」に "personalization and memory are in preview"。→ Memory の代わりに No.4 出典の確認・No.49 スクリーンショット、カスタム指示の代わりに No.39 Claude のモデル。
+- 動画の作成：Clipchamp は管理者の有効化が必要、Video Hub 版は Frontier（MC1560920）。
+- Cowork・Copilot Code・Autopilot：従量課金。Cowork は別の冊子。

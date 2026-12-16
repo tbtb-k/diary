@@ -17,7 +17,6 @@
 ページの中で使える置きかえ: {{TITLE}} {{TITLE_PRE}} {{TITLE_NAME}} {{TITLE_JP}} {{SUBTITLE}} {{EYEBROW}}
   {{VERSION}} {{EDITION}} {{EDITION_EN}} {{ASOF}} {{UPDATED}} {{TOTAL}} {{COUNT}} {{CHAPTERS_COVER}} {{ICON:名前}}
 """
-import html
 import json
 import pathlib
 import re
@@ -25,32 +24,26 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE))
+from mocks import esc, md, icon, render_output  # noqa: E402
+
 ROOT = HERE.parents[3]
 C = json.loads((HERE / "content.json").read_text(encoding="utf-8"))
 META = C["meta"]
 CHAPTERS = {c["id"]: c for c in C["chapters"]}
 OUTLINE = {no: (ch, t) for no, ch, t in C["outline"]}
-FEATURES = sorted(C["features"], key=lambda f: f["no"])
+FEATURES = list(C.get("features", []))
+for _p in sorted((HERE / "features").glob("ch*.json")):
+    FEATURES += json.loads(_p.read_text(encoding="utf-8"))
+FEATURES.sort(key=lambda f: f["no"])
+BYNO = {f["no"]: f for f in FEATURES}
+# 目次などで使う題名は、機能ページがあればそのページの題名にそろえる
+OUTLINE = {no: (ch, BYNO[no]["title"] if no in BYNO else t) for no, (ch, t) in OUTLINE.items()}
+# 出力イメージの表示倍率（fit.js が書く。なければ等倍）
+FIT = json.loads((HERE / "fit.json").read_text(encoding="utf-8")) if (HERE / "fit.json").exists() else {}
 
-FRONT = ["00_cover.html"]
-BACK = []
-
-
-def esc(s):
-    return html.escape(str(s), quote=True)
-
-
-def md(s):
-    """文章の中の **太字** と [[マーカー]] を HTML にする（ほかはエスケープ）。"""
-    t = esc(s)
-    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
-    t = re.sub(r"\[\[(.+?)\]\]", r"<mark>\1</mark>", t)
-    t = re.sub(r"→ No\.(\d+)", lambda m: f'→ <a class="xref" href="#f-{int(m.group(1)):02d}">No.{int(m.group(1)):02d}</a>', t)
-    return t
-
-
-def icon(name, cls="ic"):
-    return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{esc(name)}"/></svg>'
+FRONT = ["00_cover.html", "01_intro.html", "02_license.html", "03_toc.html"]
+BACK = ["90_gyaku.html", "91_tips.html", "92_about.html"]
 
 
 def fid(no):
@@ -83,66 +76,6 @@ def render_where(f):
     return f'<div class="where"><p class="where-h">利用できる場所</p><ul>{items}</ul></div>'
 
 
-# ---------- 出力イメージ ----------
-def render_output(o):
-    kind = o["kind"]
-    if kind == "appblock":
-        return render_appblock(o)
-    if kind == "report":
-        return render_report(o)
-    sys.exit(f"知らない出力イメージの種類 {kind}")
-
-
-def render_appblock(o):
-    rows = "".join(
-        f'<div class="ab-in"><span class="k">{esc(k)}</span><span class="sl"><i style="width:{p}%"></i><b style="left:{p}%"></b></span>'
-        f'<span class="v num">{esc(v)}<small>{esc(u)}</small></span></div>'
-        for k, v, u, p in o["inputs"]
-    )
-    res = "".join(
-        f'<div class="ab-r"><span class="k">{esc(k)}</span><span class="bar"><i style="width:{p}%"></i></span><span class="v num">{esc(v)}<small>円</small></span></div>'
-        for k, v, p in o["results"]
-    )
-    tk, tv = o["total"]
-    return f"""<div class="ox ox-app">
-      <div class="ox-chat">
-        <div class="ox-you"><p>{md(o['ask'])}</p></div>
-        <div class="ox-cp"><p class="ox-who">{icon('spark')}Copilot</p><p>{md(o['reply'])}</p></div>
-      </div>
-      <div class="ab">
-        <p class="ab-t">{icon('app')}{esc(o['app_title'])}<span class="ab-tag">App Block</span></p>
-        <div class="ab-g">
-          <div class="ab-ins">{rows}</div>
-          <div class="ab-out">{res}<div class="ab-tot"><span>{esc(tk)}</span><b class="num">{esc(tv)}<small>円</small></b></div></div>
-        </div>
-      </div>
-      <p class="ox-note">{md(o['note'])}画面はイメージです。実際の表示とは異なります。</p>
-    </div>"""
-
-
-def render_report(o):
-    meta = "".join(f"<span>{esc(m)}</span>" for m in o["meta"])
-    secs = []
-    for i, (h, lines, cites) in enumerate(o["sections"]):
-        ln = "".join(f'<i style="width:{w}%"></i>' for w in [96, 88, 72, 90, 64][:lines])
-        ct = "".join(f'<sup class="num">{c}</sup>' for c in cites)
-        chart = ""
-        if i == 0 and o.get("chart"):
-            chart = '<div class="rp-chart">' + "".join(f'<span style="height:{v}%"></span>' for v in o["chart"]) + "</div>"
-        secs.append(f'<div class="rp-sec"><p class="rp-h">{esc(h)}{ct}</p><div class="rp-ln">{ln}</div>{chart}</div>')
-    ex = "".join(f'<span class="chip">{esc(e)}</span>' for e in o["exports"])
-    return f"""<div class="ox ox-rep">
-      <div class="rp">
-        <div class="rp-top"><p class="rp-k">{icon('doc')}Researcher のレポート</p><p class="rp-meta">{meta}</p></div>
-        <p class="rp-title">{esc(o['title'])}</p>
-        <div class="rp-body">{''.join(secs)}</div>
-        <div class="rp-src"><span class="lb">{icon('quote')}出典</span><span class="num">[1] 会議資料　[2] Web 記事　[3] メール　[4] Web 記事 …</span></div>
-      </div>
-      <div class="rp-ex"><p class="lb">{icon('download')}書き出しの形式</p><div class="chips">{ex}</div></div>
-      <p class="ox-note">{md(o['note'])}画面はイメージです。実際の表示とは異なります。</p>
-    </div>"""
-
-
 # ---------- 機能ページ ----------
 def render_feature(f):
     ch = CHAPTERS[f["chapter"]]
@@ -152,7 +85,7 @@ def render_feature(f):
     points = "".join(f"<li>{md(x)}</li>" for x in f["points"])
     cautions = "".join(f"<li>{md(x)}</li>" for x in f["cautions"])
     rel = "".join(
-        f'<a href="#{fid(n)}"><span class="num">No.{n:02d}</span>{esc(OUTLINE[n][1])}</a>' for n in f["related"]
+        f'<a href="#{fid(n)}"><span class="num">No.{n:02d}</span>{esc(BYNO[n]["name"] if n in BYNO else OUTLINE[n][1])}</a>' for n in f["related"]
     )
     tier_attr = "basic" if f["tier"] in ("basic", "basic-partial") else "premium"
     return f"""
@@ -175,19 +108,23 @@ def render_feature(f):
       {render_where(f)}
     </div>
   </div>
+  <i class="sp" aria-hidden="true"></i>
   <div class="f-two">
     <div class="f-box scene"><p class="lbl">{icon('user')}活用場面</p><ul>{scenes}</ul></div>
     <div class="f-box how"><p class="lbl">{icon('steps')}利用方法</p><ol>{steps}</ol></div>
   </div>
+  <i class="sp" aria-hidden="true"></i>
   <div class="f-prompt">
     <p class="lbl"><span>{icon('message')}プロンプト例</span><button class="copy" type="button">{icon('copy')}<span>コピー</span></button></p>
     <blockquote>{md(f['prompt'])}</blockquote>
     <p class="ph">黄色の部分を、業務の内容に合わせて書き換えてください。</p>
   </div>
-  <div class="f-out">
+  <i class="sp" aria-hidden="true"></i>
+  <div class="f-out" style="--z:{FIT.get(fid(f['no']), 1)}">
     <p class="lbl">{icon('spark')}出力イメージ</p>
     {render_output(f['output'])}
   </div>
+  <i class="sp" aria-hidden="true"></i>
   <div class="f-two f-notes">
     <div class="f-box tip"><p class="lbl">{icon('check')}ポイント</p><ul>{points}</ul></div>
     <div class="f-box warn"><p class="lbl">{icon('alert')}注意事項</p><ul>{cautions}</ul></div>
@@ -199,6 +136,38 @@ def render_feature(f):
 
 
 # ---------- 自動で作る部分 ----------
+TIER_CLS = {"basic": "on", "basic-partial": "part", "premium": "off"}
+TIER_TXT = {"basic": "Basic で利用可", "basic-partial": "一部利用可", "premium": "Premium のみ"}
+
+
+def mark(no):
+    tier = BYNO[no]["tier"]
+    return f'<i class="c {TIER_CLS[tier]}" title="{TIER_TXT[tier]}"></i>'
+
+
+def render_toc(pages):
+    out = []
+    for c in C["chapters"]:
+        rows = []
+        for no, ch, _ in C["outline"]:
+            if ch != c["id"]:
+                continue
+            f = BYNO[no]
+            rows.append(f'<li><a href="#{fid(no)}"><span class="no num">{no:02d}</span><span class="t">{esc(f["title"])}</span>'
+                        f'{mark(no)}<span class="pg num">{pages[fid(no)]:02d}</span></a></li>')
+        out.append(f'<div class="toc-ch"><p class="toc-h"><span class="d">{icon(c["icon"])}</span><span class="k num">{c["id"]:02d}</span>'
+                   f'<b>{esc(c["name"])}</b></p><ol>{"".join(rows)}</ol></div>')
+    return "\n".join(out)
+
+
+def fx(no):
+    f = BYNO[no]
+    return f'<a class="fx" href="#{fid(no)}">{mark(no)}<span class="num">No.{no:02d}</span>{esc(f["name"])}</a>'
+
+
+def sample_license(tier):
+    notes = {"basic-partial": "Basic で使える範囲の条件を、ここに記載します。"}
+    return render_license({"tier": tier, "tier_note": notes.get(tier)})
 def render_chapters_cover():
     out = []
     for c in C["chapters"]:
@@ -225,6 +194,7 @@ def topbar():
     <select class="tb-select" id="ch-select" aria-label="章で絞り込む"><option value="all">すべての章</option>{chs}</select>
   </div>
   <div class="tb-actions">
+    <a class="tb-btn primary" href="{esc(META['pdf'])}" download>{icon('download')}PDF</a>
     <button class="tb-btn ghost" type="button" id="print-btn">{icon('print')}印刷</button>
   </div>
 </nav>
@@ -242,16 +212,25 @@ def main():
 
     body = "\n".join([t for _, t in front] + [render_feature(f) for f in FEATURES] + [t for _, t in back])
     body = body.replace("{{CHAPTERS_COVER}}", render_chapters_cover())
+    body = body.replace("{{TOC}}", render_toc(pages))
+    counts = {k: sum(1 for f in FEATURES if f["tier"] == k) for k in TIER_CLS}
 
     def rep(m):
         key = m.group(1)
         if key.startswith("ICON:"):
             return icon(key[5:])
+        if key.startswith("P:"):
+            return f"{pages[key[2:]]:02d}"
+        if key.startswith("F:"):
+            return fx(int(key[2:]))
+        if key.startswith("LIC:"):
+            return sample_license(key[4:])
         vals = {
             "TITLE": META["title"], "TITLE_PRE": META["title_pre"], "TITLE_NAME": META["title_name"],
             "TITLE_JP": META["title_jp"], "SUBTITLE": META["subtitle"], "EYEBROW": META["eyebrow"],
             "VERSION": META["version"], "EDITION": META["edition"], "EDITION_EN": META["edition_en"],
             "ASOF": META["asof"], "UPDATED": META["updated"], "TOTAL": str(total), "COUNT": str(len(C["outline"])),
+            "N_B": str(counts["basic"]), "N_P": str(counts["basic-partial"]), "N_X": str(counts["premium"]),
         }
         if key in vals:
             return esc(vals[key])
@@ -283,7 +262,7 @@ def main():
     js = (HERE / "app.js").read_text(encoding="utf-8")
     svg = (HERE / "icons.svg").read_text(encoding="utf-8")
     desc = f"Microsoft Copilot の Chat で使える{len(C['outline'])}の機能を、対象ライセンス・活用場面・利用方法・プロンプト例とあわせて紹介するハンドブック。"
-    proto = '<p class="proto">試作版：表紙と機能ページ2件のみ</p>' if META.get("prototype") else ""
+    proto = '<p class="proto">試作版</p>' if META.get("prototype") else ""
     out = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>

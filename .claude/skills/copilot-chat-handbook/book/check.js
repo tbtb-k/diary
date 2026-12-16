@@ -18,10 +18,12 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "../../../..");
 const content = JSON.parse(fs.readFileSync(path.join(__dirname, "content.json"), "utf8"));
 const FILE = path.join(ROOT, "pages", content.meta.dir || "", content.meta.html);
-// 前後のページ（試作のあいだは表紙の1枚だけ。ページを足したら FRONT_BACK を直す） ＋ 機能ページ
-const FRONT_BACK = 1;
-const EXPECT_SHEETS = FRONT_BACK + content.features.length;
-const EXPECT_CASES = content.meta.prototype ? content.features.length : 50;
+// 前後のページ（pages/*.html の数） ＋ 機能ページ（features/ch*.json の合計＝50）
+const FRONT_BACK = fs.readdirSync(path.join(__dirname, "pages")).filter((f) => f.endsWith(".html")).length;
+const FEATURES = fs.readdirSync(path.join(__dirname, "features")).filter((f) => /^ch\d+\.json$/.test(f))
+  .flatMap((f) => JSON.parse(fs.readFileSync(path.join(__dirname, "features", f), "utf8")));
+const EXPECT_SHEETS = FRONT_BACK + FEATURES.length;
+const EXPECT_CASES = 50;
 const args = process.argv.slice(2);
 const shotsDir = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : null;
 
