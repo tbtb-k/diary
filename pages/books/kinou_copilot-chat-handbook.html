@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Copilot Chat 機能ハンドブック</title>
+<meta name="description" content="Microsoft Copilot の Chat で使える50の機能を、対象ライセンス・活用場面・利用方法・プロンプト例とあわせて紹介するハンドブック。">
+<meta name="generator" content="copilot-chat-handbook/build.py v0.1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Microsoft Copilot Chat 機能ハンドブック — スタイル
+   基調色：紺 #1b365d と 黄 #FFCD00（Copilot Cowork 活用事例集と同じ系統）。ほかは紺を薄めた色と、注意の赤茶だけ。
+   黄色の上の文字はかならず紺（白地に黄色の文字は読めないので使わない）。
+   体裁はかっちりめ：角丸は小さく、見出しは明朝的な飾りをせず、罫線と余白で区切る。 */
+:root{
+  --navy:#1b365d; --navy-900:#0f2240; --navy-800:#162d4f; --navy-600:#2c4b78; --navy-300:#9fb1c9;
+  --navy-150:#d5deea; --navy-100:#e7edf5; --navy-50:#f3f6fa;
+  --yellow:#FFCD00; --yellow-300:#ffdd4d; --yellow-150:#ffefa6; --yellow-100:#fff6cf; --yellow-50:#fffbea;
+  --ink:#1c2a40; --sub:#4f5f77; --faint:#7d8a9e; --rule:#d9e0ea; --paper:#ffffff; --canvas:#e6eaf1;
+  --alert:#a8432b; --alert-50:#fbefeb;
+  --f-jp:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  --f-head:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-num:"Outfit","Noto Sans JP",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--f-jp);font-size:12px;line-height:1.7;
+  font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+b,strong{font-weight:700}
+mark{background:linear-gradient(transparent 58%,var(--yellow-150) 58%);color:inherit;padding:0 .08em}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.14em}
+.num{font-family:var(--f-num);font-feature-settings:"tnum" 1}
+
+/* ───────── 画面の上のバー（印刷しない） ───────── */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(15,34,64,.96);backdrop-filter:blur(8px);color:#fff;
+  display:flex;align-items:center;gap:18px;padding:10px 22px;box-shadow:0 2px 14px rgba(15,34,64,.25)}
+.tb-brand{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:14px;white-space:nowrap;color:#fff;text-decoration:none}
+.tb-brand .mk{width:26px;height:26px;border-radius:7px;background:var(--yellow);color:var(--navy);display:grid;place-items:center}
+.tb-brand .mk .ic{width:16px;height:16px;stroke-width:2.2}
+.tb-brand .ver{font-family:var(--f-num);font-size:11px;font-weight:600;color:var(--navy-900);background:var(--yellow);border-radius:99px;padding:1px 8px}
+.tb-filters{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tb-filters::-webkit-scrollbar{display:none}
+.tb-lbl{font-size:11px;color:var(--navy-300);margin:0 2px 0 8px;white-space:nowrap}
+.chip-btn{appearance:none;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:inherit;font-size:12px;
+  border-radius:99px;padding:4px 11px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;line-height:1.4}
+.chip-btn .ic{width:13px;height:13px}
+.chip-btn:hover{border-color:var(--yellow)}
+.chip-btn[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--navy-900);font-weight:700}
+.tb-select{appearance:none;font:inherit;font-size:12px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px 26px 4px 12px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.tb-select option{color:var(--ink)}
+.tb-actions{display:flex;gap:8px}
+.tb-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:6px 14px;text-decoration:none;cursor:pointer;border:0;white-space:nowrap}
+.tb-btn .ic{width:14px;height:14px}
+.tb-btn.primary{background:var(--yellow);color:var(--navy-900)}
+.tb-btn.ghost{background:rgba(255,255,255,.1);color:#fff}
+.tb-btn:hover{filter:brightness(1.06)}
+.filter-status{display:none;max-width:210mm;margin:18px auto 0;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border-radius:12px;padding:10px 16px;
+  box-shadow:0 1px 2px rgba(15,34,64,.08);font-size:13px}
+.filter-status b{color:var(--navy);font-family:var(--f-num);font-size:16px}
+.filter-status button{font:inherit;font-size:12px;border:1px solid var(--navy-150);background:var(--navy-50);color:var(--navy);border-radius:99px;padding:4px 12px;cursor:pointer}
+body.filtering .filter-status{display:flex}
+body.filtering .sheet:not(.feat){display:none}
+.sheet.feat.hide{display:none}
+
+/* ───────── 紙（A4） ───────── */
+.book{padding:28px 0 60px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.sheet{position:relative;width:210mm;height:297mm;background:var(--paper);overflow:hidden;
+  padding:40px 46px 48px;display:flex;flex-direction:column;
+  box-shadow:0 1px 2px rgba(15,34,64,.06),0 22px 48px -26px rgba(15,34,64,.45)}
+.folio{position:absolute;left:46px;right:46px;bottom:18px;display:flex;justify-content:space-between;align-items:center;
+  font-size:9px;color:var(--faint);letter-spacing:.02em}
+.folio .pg{font-family:var(--f-num);font-weight:600;color:var(--navy);font-size:10px}
+.folio .pg span{color:var(--faint);font-weight:500}
+.lbl{font-family:var(--f-head);font-weight:700;font-size:11px;color:var(--navy);letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.lbl .ic{width:13px;height:13px}
+.eyebrow{font-family:var(--f-num);font-weight:600;font-size:10.5px;letter-spacing:.28em;color:var(--navy-600);text-transform:uppercase}
+.pg-title{font-family:var(--f-head);font-weight:900;font-size:30px;line-height:1.25;color:var(--navy);letter-spacing:.01em;margin-top:6px}
+.pg-title .y{background:linear-gradient(transparent 62%,var(--yellow) 62%)}
+.pg-lead{font-size:13px;line-height:1.85;color:var(--sub);margin-top:12px}
+.pg-head{padding-bottom:18px;border-bottom:2px solid var(--navy);margin-bottom:20px;position:relative}
+.pg-head::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:6px;background:var(--yellow)}
+.proto{max-width:210mm;margin:16px auto 0;font-size:12px;color:var(--alert);background:var(--alert-50);border:1px solid #efd2c8;border-radius:8px;padding:6px 14px}
+
+/* ───────── 表紙 ───────── */
+.cover{background:var(--navy);color:#fff;padding:0;overflow:hidden}
+.cover .cv-bg{position:absolute;inset:0;background:linear-gradient(160deg,#1f3d68 0%,#1b365d 48%,#11264a 100%)}
+.cover .cv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 25%,#000 75%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 25%,#000 75%,transparent 100%)}
+.cover .cv-band{position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--yellow)}
+.cover .cv-in{position:relative;z-index:2;height:100%;padding:46px 52px 40px 66px;display:flex;flex-direction:column}
+.cover .cv-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.18)}
+.cover .cv-top .eyebrow{color:var(--yellow)}
+.cover .cv-top .ed{font-family:var(--f-num);font-size:10.5px;letter-spacing:.2em;color:rgba(255,255,255,.7)}
+.cover .cv-title{margin-top:84px}
+.cover .cv-pre{font-family:var(--f-num);font-size:18px;font-weight:500;color:rgba(255,255,255,.75);letter-spacing:.08em}
+.cover .cv-name{font-family:var(--f-num);font-weight:700;font-size:70px;line-height:1.02;letter-spacing:-.01em;display:inline-block;margin-top:4px}
+.cover .cv-jp{font-family:var(--f-head);font-weight:900;font-size:58px;line-height:1.15;letter-spacing:.06em;margin-top:10px;display:inline-block;position:relative}
+.cover .cv-jp::after{content:"";position:absolute;left:2px;right:0;bottom:-10px;height:7px;background:var(--yellow)}
+.cover .cv-subt{font-family:var(--f-head);font-weight:700;font-size:24px;color:var(--yellow);margin-top:34px;letter-spacing:.08em}
+.cover .cv-sub{font-size:13px;line-height:1.95;color:rgba(255,255,255,.85);margin-top:14px;max-width:560px}
+.cover .cv-body{margin-top:40px;display:grid;grid-template-columns:300px 1fr;gap:34px;max-width:640px}
+.cover .cv-h{font-family:var(--f-num);font-size:10px;font-weight:600;letter-spacing:.24em;color:var(--yellow);padding-bottom:8px;border-bottom:1px solid rgba(255,205,0,.45);margin-bottom:8px}
+.cover .cv-lic .cv-h{font-family:var(--f-head);letter-spacing:.12em}
+.cover .cv-chs li{display:flex;align-items:baseline;gap:10px;font-size:12.5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.cover .cv-chs .n{font-weight:700;color:var(--yellow);font-size:12px;width:20px}
+.cover .cv-chs b{font-family:var(--f-head);font-weight:700;flex:1}
+.cover .cv-chs .r{font-size:10.5px;color:rgba(255,255,255,.6)}
+.cover .cv-lr{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.cover .cv-lr .dot{width:14px;height:14px;border-radius:3px;flex:none;margin-top:3px}
+.cover .cv-lr .dot.on{background:var(--yellow)}
+.cover .cv-lr .dot.pr{background:#fff}
+.cover .cv-lr p{display:flex;flex-direction:column;font-size:11px;line-height:1.5}
+.cover .cv-lr b{font-family:var(--f-num);font-size:12px;font-weight:600;color:#fff}
+.cover .cv-lr span{color:rgba(255,255,255,.66);font-size:10.5px}
+.cover .cv-lnote{font-size:10px;line-height:1.6;color:rgba(255,255,255,.6);margin-top:14px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.2)}
+.cover .cv-50{position:absolute;right:52px;bottom:118px;text-align:right;line-height:.8}
+.cover .cv-50 .num{font-weight:800;font-size:176px;color:var(--yellow);letter-spacing:-.04em}
+.cover .cv-50 small{display:block;font-family:var(--f-num);font-size:12px;font-weight:600;letter-spacing:.4em;color:var(--yellow);margin-top:10px}
+.cover .cv-foot{margin-top:auto;font-size:9.5px;line-height:1.75;color:rgba(255,255,255,.66);max-width:470px}
+.cover .cv-foot .v{display:inline-block;font-family:var(--f-num);font-weight:700;font-size:11px;color:var(--navy-900);background:var(--yellow);border-radius:3px;padding:1px 10px;margin-bottom:8px;letter-spacing:.04em}
+
+/* ───────── 機能ページ ───────── */
+.feat{padding:34px 44px 48px}
+.f-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:1px solid var(--rule)}
+.f-ch{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--navy)}
+.f-ch .d{width:24px;height:24px;border-radius:4px;background:var(--navy);color:var(--yellow);display:grid;place-items:center}
+.f-ch .d .ic{width:14px;height:14px}
+.f-ch .k{font-size:10px;font-weight:600;letter-spacing:.2em;color:var(--navy-600)}
+.f-ch b{font-family:var(--f-head);font-weight:700}
+.f-pos{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;color:var(--navy)}
+.f-pos .st{font-family:var(--f-jp);font-size:9.5px;font-weight:500;color:var(--sub);border:1px solid var(--rule);border-radius:3px;padding:0 7px;letter-spacing:0}
+.f-pos .of{color:var(--faint);font-weight:500}
+
+.f-head{display:grid;grid-template-columns:1fr 214px;gap:22px;margin-top:16px;align-items:start}
+.f-main{display:flex;gap:16px;align-items:flex-start}
+.f-no{font-weight:800;font-size:58px;line-height:.86;color:var(--navy);letter-spacing:-.03em;padding-right:14px;border-right:3px solid var(--yellow);flex:none}
+.f-tt{min-width:0}
+.f-name{font-family:var(--f-num);font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--navy-600);display:inline-block;background:var(--navy-50);border:1px solid var(--navy-100);border-radius:3px;padding:0 8px}
+.f-title{font-family:var(--f-head);font-weight:900;font-size:22px;line-height:1.38;color:var(--navy);margin-top:7px;letter-spacing:.01em;word-break:auto-phrase}
+.f-lead{font-size:12px;line-height:1.75;color:var(--sub);margin-top:8px}
+
+.lic{border:1.5px solid var(--navy);border-radius:4px;overflow:hidden}
+.lic-h{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff;font-family:var(--f-head);font-weight:700;font-size:10.5px;letter-spacing:.08em;padding:4px 10px}
+.lic-h .ic{width:12px;height:12px;color:var(--yellow)}
+.lic-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px solid var(--navy-150)}
+.lic-row:first-of-type{border-top:0}
+.lic-n{display:flex;flex-direction:column;font-family:var(--f-num);font-size:10.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+.lic-v{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.lic-v i{width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;display:inline-block}
+.lic-row.on .lic-v{color:var(--navy)}
+.lic-row.on .lic-v i{background:var(--navy)}
+.lic-row.on:first-of-type{background:var(--yellow-100)}
+.lic-row.part .lic-v{color:var(--navy)}
+.lic-row.part .lic-v i{background:linear-gradient(90deg,var(--navy) 50%,transparent 50%)}
+.lic-row.off{background:#f6f7f9}
+.lic-row.off .lic-n{color:var(--faint)}
+.lic-row.off .lic-v{color:var(--faint)}
+.lic-note{font-size:9.5px;line-height:1.5;color:var(--sub);padding:5px 10px;border-top:1px solid var(--navy-150)}
+.where{margin-top:8px}
+.where-h{font-size:9.5px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.where ul{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.where li{display:flex;align-items:center;gap:4px;font-size:10.5px;border:1px solid var(--rule);border-radius:3px;padding:1px 7px;color:var(--ink)}
+.where li .ic{width:12px;height:12px;color:var(--navy)}
+
+.f-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:13px}
+.f-box{border-top:2px solid var(--navy);padding-top:8px}
+.f-box .lbl{margin-bottom:6px}
+.scene li{display:block;font-size:11.5px;line-height:1.6;padding:4px 0;border-bottom:1px dotted var(--rule)}
+.scene li:last-child{border-bottom:0}
+.tag{display:inline-block;font-size:9.5px;font-weight:700;color:var(--navy);background:var(--navy-50);border:1px solid var(--navy-150);border-radius:3px;padding:0 6px;line-height:1.6;margin-right:6px;vertical-align:1px}
+.how ol{display:flex;flex-direction:column;gap:5px}
+.how li{display:flex;gap:9px;font-size:11.5px;line-height:1.6}
+.how .n{flex:none;width:19px;height:19px;border-radius:50%;background:var(--navy);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+
+.f-prompt{margin-top:12px;background:var(--navy-50);border:1px solid var(--navy-100);border-left:4px solid var(--navy);border-radius:4px;padding:9px 14px 9px}
+.f-prompt .lbl{justify-content:space-between}
+.f-prompt .lbl>span{display:flex;align-items:center;gap:6px}
+.f-prompt blockquote{font-size:12.5px;line-height:1.85;color:var(--ink);margin-top:5px}
+.f-prompt mark{background:var(--yellow-150);border-radius:2px;padding:0 .2em;font-weight:500}
+.f-prompt .ph{font-size:9.5px;color:var(--faint);margin-top:3px}
+.copy{appearance:none;border:1px solid var(--navy-150);background:#fff;color:var(--navy);font:inherit;font-size:10.5px;font-weight:700;border-radius:3px;padding:2px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.copy .ic{width:12px;height:12px}
+.copy.done{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.f-out{margin-top:11px}
+.f-out>.lbl{margin-bottom:7px}
+.ox{background:#eef2f7;border:1px solid var(--navy-100);border-radius:6px;padding:10px 14px 7px}
+.ox-note{font-size:9.5px;color:var(--faint);margin-top:5px;text-align:right}
+/* App Blocks の見本 */
+.ox-chat{display:flex;flex-direction:column;gap:7px}
+.ox-you{align-self:flex-end;max-width:78%;background:var(--navy);color:#fff;border-radius:8px 8px 2px 8px;padding:6px 11px;font-size:10.5px;line-height:1.6}
+.ox-cp{max-width:86%;background:#fff;border:1px solid var(--navy-100);border-radius:8px 8px 8px 2px;padding:6px 11px;font-size:10.5px;line-height:1.6}
+.ox-who{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:var(--navy-600)}
+.ox-who .ic{width:11px;height:11px}
+.ab{background:#fff;border:1px solid var(--navy-150);border-radius:6px;margin-top:8px;box-shadow:0 6px 16px -12px rgba(15,34,64,.45)}
+.ab-t{display:flex;align-items:center;gap:7px;font-family:var(--f-head);font-weight:700;font-size:12px;color:var(--navy);padding:7px 12px;border-bottom:1px solid var(--rule)}
+.ab-t .ic{width:14px;height:14px}
+.ab-tag{margin-left:auto;font-family:var(--f-num);font-size:9px;font-weight:600;letter-spacing:.06em;color:var(--navy-600);border:1px solid var(--navy-150);border-radius:3px;padding:0 6px}
+.ab-g{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:9px 12px 10px}
+.ab-ins{display:flex;flex-direction:column;gap:7px}
+.ab-in{display:grid;grid-template-columns:96px 1fr 78px;align-items:center;gap:8px;font-size:10.5px}
+.ab-in .k{color:var(--sub)}
+.ab-in .sl{position:relative;height:4px;background:var(--navy-100);border-radius:2px}
+.ab-in .sl i{position:absolute;left:0;top:0;bottom:0;background:var(--navy);border-radius:2px}
+.ab-in .sl b{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--navy);transform:translate(-50%,-50%)}
+.ab-in .v{text-align:right;font-weight:600;font-size:11.5px;color:var(--ink);border:1px solid var(--rule);border-radius:3px;padding:0 6px}
+.ab-in .v small,.ab-r .v small,.ab-tot small{font-size:9px;font-weight:500;color:var(--faint);margin-left:2px}
+.ab-out{border-left:1px solid var(--rule);padding-left:14px;display:flex;flex-direction:column;gap:6px}
+.ab-r{display:grid;grid-template-columns:44px 1fr 66px;align-items:center;gap:8px;font-size:10.5px}
+.ab-r .k{color:var(--sub)}
+.ab-r .bar{height:9px;background:var(--navy-50);border-radius:2px;overflow:hidden}
+.ab-r .bar i{display:block;height:100%;background:var(--navy-300)}
+.ab-r .v{text-align:right;font-weight:600}
+.ab-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;padding:5px 9px;background:var(--yellow-100);border:1px solid var(--yellow-150);border-radius:3px;font-size:11px;font-weight:700;color:var(--navy)}
+.ab-tot b{font-size:17px;font-weight:700;color:var(--navy)}
+/* Researcher の見本 */
+.ox-rep{display:grid;grid-template-columns:1fr 168px;gap:12px;align-items:start}
+.ox-rep .ox-note{grid-column:1 / -1;margin-top:0}
+.rp{background:#fff;border:1px solid var(--navy-150);border-radius:6px;padding:10px 14px 9px;box-shadow:0 6px 16px -12px rgba(15,34,64,.45)}
+.rp-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rp-k{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;color:var(--navy-600)}
+.rp-k .ic{width:12px;height:12px}
+.rp-meta{display:flex;gap:4px}
+.rp-meta span{font-size:9px;color:var(--sub);border:1px solid var(--rule);border-radius:3px;padding:0 5px}
+.rp-title{font-family:var(--f-head);font-weight:900;font-size:13.5px;color:var(--navy);margin-top:5px;padding-bottom:5px;border-bottom:2px solid var(--navy)}
+.rp-body{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:7px}
+.rp-h{font-size:10.5px;font-weight:700;color:var(--ink)}
+.rp-h sup{font-size:8px;color:var(--navy-600);margin-left:2px;font-weight:600}
+.rp-h sup::before{content:"["}.rp-h sup::after{content:"]"}
+.rp-ln{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.rp-ln i{display:block;height:4px;border-radius:2px;background:var(--navy-100)}
+.rp-chart{display:flex;align-items:flex-end;gap:5px;height:30px;margin-top:5px;padding-bottom:1px;border-bottom:1px solid var(--rule)}
+.rp-chart span{width:14px;background:var(--navy-300)}
+.rp-chart span:last-child{background:var(--navy)}
+.rp-src{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:6px;border-top:1px dotted var(--rule);font-size:9.5px;color:var(--sub)}
+.rp-src .lb{display:flex;align-items:center;gap:3px;font-weight:700;color:var(--navy)}
+.rp-src .lb .ic{width:11px;height:11px}
+.rp-ex{background:#fff;border:1px solid var(--navy-150);border-radius:6px;padding:9px 11px}
+.rp-ex .lb{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--navy)}
+.rp-ex .lb .ic{width:12px;height:12px}
+.rp-ex .chips{display:flex;flex-direction:column;gap:4px;margin-top:7px}
+.rp-ex .chip{font-size:10.5px;border:1px solid var(--rule);border-radius:3px;padding:2px 8px;color:var(--ink);background:var(--navy-50)}
+
+.f-notes .f-box ul{display:flex;flex-direction:column;gap:4px}
+.f-notes li{position:relative;padding-left:13px;font-size:11.5px;line-height:1.62}
+.f-notes .tip li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;background:var(--navy);border-radius:1px}
+.f-notes .warn{border-top-color:var(--alert)}
+.f-notes .warn .lbl{color:var(--alert)}
+.f-notes .warn li::before{content:"";position:absolute;left:1px;top:.62em;width:6px;height:6px;background:var(--alert);border-radius:50%}
+
+.f-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--rule)}
+.f-rel{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:10px}
+.f-rel .lb{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--navy);font-family:var(--f-head)}
+.f-rel .lb .ic{width:12px;height:12px}
+.f-rel a,.f-rel .nolink{color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:3px;padding:0 6px}
+.f-rel a .num,.f-rel .nolink .num{font-weight:700;color:var(--navy);margin-right:4px}
+.f-rel a:hover{border-color:var(--navy)}
+a.xref{color:var(--navy);font-weight:700;text-decoration:none;border-bottom:1px solid var(--navy-300)}
+
+/* ───────── スマホ・狭い画面 ───────── */
+@media screen and (max-width:860px){
+  .topbar{position:relative;flex-wrap:wrap;gap:8px;padding:8px 12px}
+  .f-top{flex-wrap:wrap;gap:6px}
+  .f-pos{flex-wrap:wrap;gap:6px}
+  .tb-filters{order:3;flex-basis:100%}
+  .book{padding:14px 0 40px;gap:14px}
+  .sheet{width:100%;height:auto;min-height:0;padding:22px 18px 46px;box-shadow:none}
+  .feat{padding:22px 18px 46px}
+  .f-head{grid-template-columns:1fr}
+  .f-main{flex-direction:column;gap:8px}
+  .f-no{font-size:42px;border-right:0;border-bottom:3px solid var(--yellow);padding:0 0 6px}
+  .f-two{grid-template-columns:1fr}
+  .ab-g{grid-template-columns:1fr}
+  .ab-out{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:8px}
+  .ox-rep{grid-template-columns:1fr}
+  .rp-body{grid-template-columns:1fr}
+  .cover{min-height:auto}
+  .cover .cv-in{padding:28px 20px 30px 30px}
+  .cover .cv-title{margin-top:40px}
+  .cover .cv-name{font-size:46px}
+  .cover .cv-jp{font-size:36px}
+  .cover .cv-body{grid-template-columns:1fr;gap:20px}
+  .cover .cv-50{display:none}
+  .cover .cv-foot{margin-top:28px}
+}
+
+/* ───────── 印刷・PDF ───────── */
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff}
+  .topbar,.filter-status,.proto,.copy,.no-print{display:none !important}
+  .book{padding:0;gap:0;display:block}
+  .sheet,.sheet.feat.hide,body.filtering .sheet:not(.feat){display:flex !important;box-shadow:none;margin:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.2 2.4L12.7 20 21 3z"/><path d="M10.2 12.9 15 8.4"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M8 5.5h7.5a3.25 3.25 0 0 1 0 6.5h-7a3.25 3.25 0 0 0 0 6.5H16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2.1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3.5 19 10l-6.2 1.9L10.4 18 5 3.5z"/><path d="m13 12.2 5 5"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.2"/><path d="M2.5 8.8h19"/><path d="M5.6 6.4h.01M8 6.4h.01M10.4 6.4h.01"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="m3.6 6.8 8.4 6.4 8.4-6.4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.8h8l4.2 4.2V21H6z"/><path d="M14 2.8V7h4.2M9 12h6.2M9 15.6h6.2M9 8.6h2.4"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.8"/><path d="M3.5 9.4h17M3.5 14.7h17M9.6 4v16"/></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2.8" y="4" width="18.4" height="12.6" rx="1.8"/><path d="M12 16.6V20M8.4 20.5h7.2"/><path d="M7 12.6l3.1-3.1 2.4 2.2 4.2-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3" height="7" rx=".6"/><rect x="10.5" y="6.5" width="3" height="11.5" rx=".6"/><rect x="15.5" y="13" width="3" height="5" rx=".6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4.8 4.8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3.2 2.8 14.8 0 18M12 3c-2.8 3.2-2.8 14.8 0 18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 4.5h11a2 2 0 0 1 2 2v6.4a2 2 0 0 1-2 2H9.2L5.6 17.8V14.9H4.5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M19.5 9h.4a1.6 1.6 0 0 1 1.6 1.6v5.2a1.6 1.6 0 0 1-1.6 1.6h-.9v2.4l-3-2.4h-3.2"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 4.5h14a2 2 0 0 1 2 2v8.2a2 2 0 0 1-2 2h-7.6L7 20v-3.3H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M7.5 9.2h9M7.5 12.4h5.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.2h11M9 12h11M9 17.8h11"/><path d="M4.2 6.2h.01M4.2 12h.01M4.2 17.8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7.8 12.3 2.9 2.9 5.5-6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.2a2 2 0 0 1 2-2h3.8l2.2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-meeting" viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3.1"/><path d="M3.4 19.5a5.6 5.6 0 0 1 11.2 0"/><circle cx="17.2" cy="9.4" r="2.3"/><path d="M15.8 14.3a4.6 4.6 0 0 1 5 4.6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.8" y="2.6" width="10.4" height="18.8" rx="2.2"/><path d="M10.8 18.4h2.4"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M3.8 5h16.4l-6.3 7.4v5.8l-3.8 1.9v-7.7z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 2.6 20h18.8z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path d="M19 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.6a7.6 7.6 0 0 1 15.2 0"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.2a1.2 1.2 0 0 0-1.2-1.2H5.2A1.2 1.2 0 0 0 4 5.2v9.1a1.2 1.2 0 0 0 1.2 1.2h3.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v11.4M7 10.4l5 5 5-5M4.5 20.2h15"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5"/><rect x="3" y="8.5" width="18" height="8.5" rx="1.8"/><path d="M7 14h10v6.5H7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8M14 8.6v6.8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.2"/><path d="m11 12 8.5-8.5M16.2 6.8l2.4 2.4M14 9l2 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.2 21 8l-9 4.8L3 8z"/><path d="m3 12.2 9 4.8 9-4.8M3 16.2l9 4.8 9-4.8"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.9-.9 1.6-1.9-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><path d="M7.5 11h.01M10 7.4h.01M14.2 7.4h.01M16.8 11h.01"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 17v4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a2.5 2.5 0 0 1 2 1 2.5 2.5 0 0 1 2-1h6v14h-6a2 2 0 0 0-2 1.5 2 2 0 0 0-2-1.5H4z"/><path d="M12 5.5V20"/></symbol>
+    <symbol id="i-yen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.6 7 3.4 5 3.4-5M12 12v5.5M9 12.6h6M9 15.2h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></symbol>
+    <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2M5.5 5.5c.6 3.4 3 6 6 7.4M10.5 5.5c-.7 3.6-3 6.3-6.5 7.8"/><path d="m12.5 20.5 3.8-9 3.8 9M13.8 17.6h5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 7H6.2A1.7 1.7 0 0 0 4.5 8.7v3.1c0 .9.8 1.7 1.7 1.7h3.3v-.1c0 2.3-1.2 3.6-3.3 4.1M19.5 7h-3.3a1.7 1.7 0 0 0-1.7 1.7v3.1c0 .9.8 1.7 1.7 1.7h3.3v-.1c0 2.3-1.2 3.6-3.3 4.1"/></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.4"/><path d="M3 8.6h18"/><path d="M7 13h4M7 16.2h7M15.5 12.4v4.4"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.4V4.5a1 1 0 0 1 1-1h7.9l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></symbol>
+    <symbol id="i-steps" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.2l1.2-.7V8M3.8 11.3c.4-.7 1.9-.8 1.9.3 0 .9-1.9 1.6-1.9 2.4h2M3.9 16.6c.5-.5 1.8-.4 1.8.4 0 .5-.4.8-.9.8.6 0 1 .3 1 .9 0 .9-1.5 1.1-2 .5"/></symbol>
+  </defs>
+</svg>
+
+<nav class="topbar" aria-label="冊子の操作">
+  <a class="tb-brand" href="#cover"><span class="mk"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>Microsoft Copilot Chat 機能ハンドブック<span class="ver">v0.1</span></a>
+  <div class="tb-filters" role="group" aria-label="機能の絞り込み">
+    <span class="tb-lbl">対象ライセンス</span>
+    <button class="chip-btn" type="button" data-tier-btn="all" aria-pressed="true">すべて</button>
+    <button class="chip-btn" type="button" data-tier-btn="basic" aria-pressed="false">Basic で利用可</button>
+    <button class="chip-btn" type="button" data-tier-btn="premium" aria-pressed="false">Premium のみ</button>
+    <span class="tb-lbl">章</span>
+    <select class="tb-select" id="ch-select" aria-label="章で絞り込む"><option value="all">すべての章</option><option value="1">第1章 基本の使い方</option><option value="2">第2章 情報の検索・調査</option><option value="3">第3章 文書・ファイルの作成</option><option value="4">第4章 ビジュアル表現</option><option value="5">第5章 データ分析</option><option value="6">第6章 情報の整理と定型化</option><option value="7">第7章 個人設定</option><option value="8">第8章 エージェント</option><option value="9">第9章 利用できる場所</option></select>
+  </div>
+  <div class="tb-actions">
+    <button class="tb-btn ghost" type="button" id="print-btn"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>印刷</button>
+  </div>
+</nav>
+<div class="filter-status" id="filter-status" role="status"><span>条件に合う機能 <b id="filter-count">0</b> 件</span><button type="button" id="filter-reset">すべてのページを表示</button></div>
+<p class="proto">試作版：表紙と機能ページ2件のみ</p>
+<main class="book">
+<section class="sheet cover" id="cover" aria-label="表紙">
+  <div class="cv-bg"></div>
+  <div class="cv-grid"></div>
+  <div class="cv-band"></div>
+  <div class="cv-in">
+    <div class="cv-top">
+      <span class="eyebrow">Feature Handbook</span>
+      <span class="ed">2026.12 EDITION</span>
+    </div>
+    <div class="cv-title">
+      <p class="cv-pre">Microsoft</p>
+      <h1><span class="cv-name">Copilot Chat</span><br><span class="cv-jp">機能ハンドブック</span></h1>
+      <p class="cv-subt">業務で使える50の機能</p>
+    </div>
+    <p class="cv-sub">Microsoft Copilot の Chat で使える主な機能を、9つの分野に分けて50件紹介します。<br>機能ごとに、対象ライセンス・活用場面・利用方法・プロンプト例を掲載しています。</p>
+    <div class="cv-body">
+      <div class="cv-chs">
+        <p class="cv-h">CONTENTS</p>
+        <ol>
+<li><span class="n num">01</span><b>基本の使い方</b><span class="r num">No.01–07</span></li>
+<li><span class="n num">02</span><b>情報の検索・調査</b><span class="r num">No.08–15</span></li>
+<li><span class="n num">03</span><b>文書・ファイルの作成</b><span class="r num">No.16–22</span></li>
+<li><span class="n num">04</span><b>ビジュアル表現</b><span class="r num">No.23–28</span></li>
+<li><span class="n num">05</span><b>データ分析</b><span class="r num">No.29–30</span></li>
+<li><span class="n num">06</span><b>情報の整理と定型化</b><span class="r num">No.31–37</span></li>
+<li><span class="n num">07</span><b>個人設定</b><span class="r num">No.38–40</span></li>
+<li><span class="n num">08</span><b>エージェント</b><span class="r num">No.41–45</span></li>
+<li><span class="n num">09</span><b>利用できる場所</b><span class="r num">No.46–50</span></li>
+        </ol>
+      </div>
+      <div class="cv-lic">
+        <p class="cv-h">対象ライセンスの表示</p>
+        <div class="cv-lr"><span class="dot on"></span><p><b>Copilot Chat (Basic)・M365 Copilot (Basic)</b><span>追加ライセンスなしで利用できる機能</span></p></div>
+        <div class="cv-lr"><span class="dot pr"></span><p><b>M365 Copilot (Premium)</b><span>Microsoft 365 Copilot ライセンスが必要な機能</span></p></div>
+        <p class="cv-lnote">自分の表示は、Copilot アプリのホーム画面下部、名前の下で確認できます。</p>
+      </div>
+    </div>
+    <div class="cv-50"><span class="num">50</span><small>FEATURES</small></div>
+    <div class="cv-foot">
+      <span class="v">v0.1 ・ 2026年12月版</span><br>
+      記載内容は2026年12月時点の一般提供（GA）の機能に基づきます。プレビュー中の機能は掲載していません。会社の設定や提供時期により、表示や利用可否が異なる場合があります。この冊子は Microsoft の公式資料ではありません。
+    </div>
+  </div>
+</section>
+
+
+<section class="sheet feat" id="f-14" data-chapter="2" data-tier="premium" aria-label="No.14 Researcher">
+  <header class="f-top">
+    <p class="f-ch"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span><span class="k num">CHAPTER 02</span><b>情報の検索・調査</b></p>
+    <p class="f-pos num"><span class="st">一般提供・2026年12月時点</span><span>No.14<span class="of"> / 50</span></span></p>
+  </header>
+  <div class="f-head">
+    <div class="f-main">
+      <div class="f-no num">14</div>
+      <div class="f-tt">
+        <p class="f-name">Researcher</p>
+        <h2 class="f-title">複数の情報源を調べ、出典つきのレポートにまとめる</h2>
+        <p class="f-lead">社内のファイル・メール・会議・チャットと Web の情報を横断して調べ、見出しと出典のついたレポートを作成するエージェントです。通常の Chat より時間をかけて、複雑なテーマを掘り下げます。</p>
+      </div>
+    </div>
+    <div class="f-side">
+      <div class="lic" aria-label="対象ライセンス">
+      <p class="lic-h"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>対象ライセンス</p>
+      <div class="lic-row off"><p class="lic-n"><span>Copilot Chat (Basic)</span><span>M365 Copilot (Basic)</span></p><p class="lic-v"><i></i>対象外</p></div>
+      <div class="lic-row on"><p class="lic-n"><span>M365 Copilot (Premium)</span></p><p class="lic-v"><i></i>利用可</p></div>
+      
+    </div>
+      <div class="where"><p class="where-h">利用できる場所</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Copilot アプリ</li></ul></div>
+    </div>
+  </div>
+  <div class="f-two">
+    <div class="f-box scene"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>活用場面</p><ul><li><span class="tag">企画・マーケティング</span><span>市場や競合の動向を、社内資料と Web の公開情報の両方から整理する</span></li><li><span class="tag">営業</span><span>訪問の前に、取引先に関する社内のやり取りと公開情報をまとめる</span></li><li><span class="tag">管理職</span><span>担当プロジェクトの経緯を、会議・メール・ファイルから振り返る</span></li></ul></div>
+    <div class="f-box how"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-steps"/></svg>利用方法</p><ol><li><span class="n num">1</span><span>チャット欄の「＋」から調査のメニューを選びます。エージェントの一覧から Researcher を選ぶこともできます。</span></li><li><span class="n num">2</span><span>調べたいテーマ、調べる範囲（社内・Web・両方）、まとめ方を入力します。</span></li><li><span class="n num">3</span><span>Researcher から確認の質問があれば回答します。そのまま進めるよう依頼することもできます。</span></li><li><span class="n num">4</span><span>完成したレポートの出典を確認し、必要に応じて編集・共有します。</span></li></ol></div>
+  </div>
+  <div class="f-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>プロンプト例</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote><mark>当社製品の競合動向</mark>について調査してください。対象は<mark>過去6か月</mark>の<mark>社内の会議資料・メールと Web の公開情報</mark>です。<mark>市場の動き・競合の新製品・当社への影響</mark>の見出しで整理し、最後に<mark>今後検討すべき事項</mark>を3点挙げてください。</blockquote>
+    <p class="ph">黄色の部分を、業務の内容に合わせて書き換えてください。</p>
+  </div>
+  <div class="f-out">
+    <p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>出力イメージ</p>
+    <div class="ox ox-rep">
+      <div class="rp">
+        <div class="rp-top"><p class="rp-k"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Researcher のレポート</p><p class="rp-meta"><span>出典 18件</span><span>社内 7件</span><span>Web 11件</span></p></div>
+        <p class="rp-title">当社製品の競合動向 調査レポート</p>
+        <div class="rp-body"><div class="rp-sec"><p class="rp-h">1. 市場の動き<sup class="num">1</sup><sup class="num">4</sup></p><div class="rp-ln"><i style="width:96%"></i><i style="width:88%"></i><i style="width:72%"></i></div><div class="rp-chart"><span style="height:42%"></span><span style="height:68%"></span><span style="height:55%"></span><span style="height:80%"></span></div></div><div class="rp-sec"><p class="rp-h">2. 競合の新製品<sup class="num">2</sup><sup class="num">6</sup></p><div class="rp-ln"><i style="width:96%"></i><i style="width:88%"></i><i style="width:72%"></i></div></div><div class="rp-sec"><p class="rp-h">3. 当社への影響<sup class="num">3</sup></p><div class="rp-ln"><i style="width:96%"></i><i style="width:88%"></i></div></div><div class="rp-sec"><p class="rp-h">4. 今後検討すべき事項</p><div class="rp-ln"><i style="width:96%"></i><i style="width:88%"></i><i style="width:72%"></i></div></div></div>
+        <div class="rp-src"><span class="lb"><svg class="ic" aria-hidden="true"><use href="#i-quote"/></svg>出典</span><span class="num">[1] 会議資料　[2] Web 記事　[3] メール　[4] Web 記事 …</span></div>
+      </div>
+      <div class="rp-ex"><p class="lb"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>書き出しの形式</p><div class="chips"><span class="chip">Word</span><span class="chip">PDF</span><span class="chip">PowerPoint</span><span class="chip">インフォグラフィック</span><span class="chip">音声の概要</span></div></div>
+      <p class="ox-note">レポートの内容・件数は見本です。画面はイメージです。実際の表示とは異なります。</p>
+    </div>
+  </div>
+  <div class="f-two f-notes">
+    <div class="f-box tip"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>ポイント</p><ul><li>調べる範囲（社内・Web・両方）と期間を指定すると、目的に合ったレポートになります。</li><li>確認の質問に具体的に回答すると、レポートの焦点が定まります。</li><li>完成したレポートは、PowerPoint・PDF などの形式で書き出せます（→ <span class="nolink xref">No.15</span>）。</li></ul></div>
+    <div class="f-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>注意事項</p><ul><li>通常の Chat より回答に時間がかかります。短い質問や要約には、通常の Chat が適しています。</li><li>参照されるのは、自分がアクセス権を持つファイル・メール・会議・チャットだけです。</li><li>共有する前に、出典を開いて内容を確認してください。</li></ul></div>
+  </div>
+  <div class="f-foot">
+    <p class="f-rel"><span class="lb"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>関連機能</span><span class="nolink"><span class="num">No.08</span>メール・会議・ファイルを横断して情報を探す</span><span class="nolink"><span class="num">No.15</span>調査結果をスライド・PDF・音声で受け取る</span><span class="nolink"><span class="num">No.38</span>モデルを選択する</span></p>
+  </div>
+<footer class="folio"><span>Microsoft Copilot Chat 機能ハンドブック</span><span>2026年12月版 ・ v0.1</span><span class="pg">02 <span>/ 3</span></span></footer></section>
+
+<section class="sheet feat" id="f-27" data-chapter="4" data-tier="basic" aria-label="No.27 App Blocks">
+  <header class="f-top">
+    <p class="f-ch"><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></span><span class="k num">CHAPTER 04</span><b>ビジュアル表現</b></p>
+    <p class="f-pos num"><span class="st">一般提供（2026年11月）・2026年12月時点</span><span>No.27<span class="of"> / 50</span></span></p>
+  </header>
+  <div class="f-head">
+    <div class="f-main">
+      <div class="f-no num">27</div>
+      <div class="f-tt">
+        <p class="f-name">App Blocks</p>
+        <h2 class="f-title">会話の中に、操作できるアプリを表示する</h2>
+        <p class="f-lead">依頼内容やデータをもとに、計算ツール・比較表・フォーム・ダッシュボードなどの小さなアプリを、Chat の回答の中に表示します。入力値を変えながら、その場で結果を確かめられます。</p>
+      </div>
+    </div>
+    <div class="f-side">
+      <div class="lic" aria-label="対象ライセンス">
+      <p class="lic-h"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>対象ライセンス</p>
+      <div class="lic-row on"><p class="lic-n"><span>Copilot Chat (Basic)</span><span>M365 Copilot (Basic)</span></p><p class="lic-v"><i></i>利用可</p></div>
+      <div class="lic-row on"><p class="lic-n"><span>M365 Copilot (Premium)</span></p><p class="lic-v"><i></i>利用可</p></div>
+      
+    </div>
+      <div class="where"><p class="where-h">利用できる場所</p><ul><li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Copilot アプリ</li></ul></div>
+    </div>
+  </div>
+  <div class="f-two">
+    <div class="f-box scene"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>活用場面</p><ul><li><span class="tag">営業</span><span>数量や値引き率を変えながら、見積金額を試算する</span></li><li><span class="tag">総務・人事</span><span>参加人数や会場費から、研修やイベントの費用の目安を確認する</span></li><li><span class="tag">企画</span><span>複数の案を条件ごとに比較し、判断の材料をそろえる</span></li></ul></div>
+    <div class="f-box how"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-steps"/></svg>利用方法</p><ol><li><span class="n num">1</span><span>Copilot アプリで Chat を開きます。</span></li><li><span class="n num">2</span><span>作りたいアプリの種類（計算ツール・比較表・チェックリストなど）と、入力する項目・表示したい結果を伝えます。</span></li><li><span class="n num">3</span><span>回答の中にアプリが表示されます。入力値を変えて、結果を確認します。</span></li><li><span class="n num">4</span><span>項目の追加や表示の変更が必要な場合は、続けて依頼して調整します。</span></li></ol></div>
+  </div>
+  <div class="f-prompt">
+    <p class="lbl"><span><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>プロンプト例</span><button class="copy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>コピー</span></button></p>
+    <blockquote><mark>出張費</mark>を試算できる計算ツールを作成してください。入力項目は<mark>宿泊数・人数・1泊あたりの宿泊費・1人あたりの往復交通費</mark>とし、<mark>合計金額と内訳</mark>を表示してください。</blockquote>
+    <p class="ph">黄色の部分を、業務の内容に合わせて書き換えてください。</p>
+  </div>
+  <div class="f-out">
+    <p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>出力イメージ</p>
+    <div class="ox ox-app">
+      <div class="ox-chat">
+        <div class="ox-you"><p>出張費を試算できる計算ツールを作成してください。入力項目は宿泊数・人数・宿泊費・往復交通費です。</p></div>
+        <div class="ox-cp"><p class="ox-who"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>Copilot</p><p>出張費の試算ツールを作成しました。数値を変更すると、合計と内訳が更新されます。</p></div>
+      </div>
+      <div class="ab">
+        <p class="ab-t"><svg class="ic" aria-hidden="true"><use href="#i-app"/></svg>出張費 試算ツール<span class="ab-tag">App Block</span></p>
+        <div class="ab-g">
+          <div class="ab-ins"><div class="ab-in"><span class="k">宿泊数</span><span class="sl"><i style="width:25%"></i><b style="left:25%"></b></span><span class="v num">2<small>泊</small></span></div><div class="ab-in"><span class="k">人数</span><span class="sl"><i style="width:30%"></i><b style="left:30%"></b></span><span class="v num">3<small>名</small></span></div><div class="ab-in"><span class="k">宿泊費（1泊）</span><span class="sl"><i style="width:45%"></i><b style="left:45%"></b></span><span class="v num">12,000<small>円</small></span></div><div class="ab-in"><span class="k">往復交通費（1人）</span><span class="sl"><i style="width:60%"></i><b style="left:60%"></b></span><span class="v num">28,000<small>円</small></span></div></div>
+          <div class="ab-out"><div class="ab-r"><span class="k">宿泊費</span><span class="bar"><i style="width:46%"></i></span><span class="v num">72,000<small>円</small></span></div><div class="ab-r"><span class="k">交通費</span><span class="bar"><i style="width:54%"></i></span><span class="v num">84,000<small>円</small></span></div><div class="ab-tot"><span>合計</span><b class="num">156,000<small>円</small></b></div></div>
+        </div>
+      </div>
+      <p class="ox-note">金額は見本です。画面はイメージです。実際の表示とは異なります。</p>
+    </div>
+  </div>
+  <div class="f-two f-notes">
+    <div class="f-box tip"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>ポイント</p><ul><li>アプリの種類（計算ツール・比較表・フォーム・予定表など）を具体的に指定すると、意図に近い形になります。</li><li>入力項目・計算方法・表示したい結果を箇条書きで伝えると、修正の手間が減ります。</li><li>Web から取得した最新の情報をもとに、アプリを表示させることもできます。</li></ul></div>
+    <div class="f-box warn"><p class="lbl"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>注意事項</p><ul><li>計算式や前提条件が正しいかを確認してから、業務に利用してください。</li><li>表示される結果は試算です。正式な金額は、社内の所定の方法で確認してください。</li><li>入力する情報は、社内の情報の取り扱いルールに従ってください。</li></ul></div>
+  </div>
+  <div class="f-foot">
+    <p class="f-rel"><span class="lb"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>関連機能</span><span class="nolink"><span class="num">No.28</span>HTML を作成する</span><span class="nolink"><span class="num">No.30</span>データからグラフを作成する</span><span class="nolink"><span class="num">No.20</span>Pages で内容をまとめ、共有する</span></p>
+  </div>
+<footer class="folio"><span>Microsoft Copilot Chat 機能ハンドブック</span><span>2026年12月版 ・ v0.1</span><span class="pg">03 <span>/ 3</span></span></footer></section>
+</main>
+<script>
+/* Microsoft Copilot Chat 機能ハンドブック — 画面での動き（ライセンス・章での絞り込み、プロンプトのコピー、印刷） */
+(function () {
+  var state = { tier: "all", ch: "all" };
+  var feats = Array.prototype.slice.call(document.querySelectorAll(".sheet.feat"));
+  var count = document.getElementById("filter-count");
+
+  function apply() {
+    var filtering = state.tier !== "all" || state.ch !== "all";
+    document.body.classList.toggle("filtering", filtering);
+    var n = 0;
+    feats.forEach(function (s) {
+      var okT = state.tier === "all" || s.dataset.tier === state.tier;
+      var okC = state.ch === "all" || s.dataset.chapter === state.ch;
+      var show = !filtering || (okT && okC);
+      s.classList.toggle("hide", !show);
+      if (show) n++;
+    });
+    if (count) count.textContent = n;
+    document.querySelectorAll("[data-tier-btn]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-tier-btn") === state.tier ? "true" : "false");
+    });
+    var sel = document.getElementById("ch-select");
+    if (sel && sel.value !== state.ch) sel.value = state.ch;
+    if (filtering) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-tier-btn]").forEach(function (b) {
+    b.addEventListener("click", function () { state.tier = b.getAttribute("data-tier-btn"); apply(); });
+  });
+  var sel = document.getElementById("ch-select");
+  if (sel) sel.addEventListener("change", function () { state.ch = sel.value; apply(); });
+  var reset = document.getElementById("filter-reset");
+  if (reset) reset.addEventListener("click", function () { state.tier = "all"; state.ch = "all"; apply(); });
+
+  // 目次などのリンクで、絞り込み中に隠れている機能へ飛ぶときは絞り込みを解く
+  document.querySelectorAll('a[href^="#f-"]').forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (document.body.classList.contains("filtering")) { state.tier = "all"; state.ch = "all"; apply(); }
+    });
+  });
+
+  // プロンプト例のコピー
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var q = btn.closest(".f-prompt").querySelector("blockquote");
+      var text = q ? q.innerText.trim() : "";
+      var done = function () {
+        var label = btn.querySelector("span");
+        var old = label.textContent;
+        btn.classList.add("done"); label.textContent = "コピーしました";
+        setTimeout(function () { btn.classList.remove("done"); label.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+  }
+
+  var pr = document.getElementById("print-btn");
+  if (pr) pr.addEventListener("click", function () { window.print(); });
+
+  // URL の #basic・#premium・#ch-3 で最初から絞り込めるように
+  var h = decodeURIComponent(location.hash || "");
+  if (h === "#basic" || h === "#premium") { state.tier = h.slice(1); apply(); }
+  var m = h.match(/^#ch-([1-9])$/);
+  if (m) { state.ch = m[1]; apply(); }
+})();
+
+</script>
+</body>
+</html>
