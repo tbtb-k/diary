@@ -346,8 +346,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 46, date: '2026-12-17' };
+const GAME = { day: 47, date: '2026-12-18' };
 const PATCH_NOTES = [
+  { day: 47, date: '2026-12-18', title: 'ボスの新しい技「回転ビーム」⚡',
+    items: ['ボスのHPが半分を切ると、ときどき止まって、2本の光線をぐるっと回してくるよ', '回る前に、通り道が赤くうっすら光るのが合図。ボスからはなれれば、よけられるよ（当たると14ダメージ）'],
+    ask: 'ボスを半分まで削って、回転ビームをよけてみてね！ よけやすさ・こわさを教えてね' },
   { day: 46, date: '2026-12-17', title: 'タイトルで「この前はどうだった？」',
     items: ['1回でも遊んだら、タイトル画面のベスト記録の下に「この前はどうだった？」と★1〜5が出るよ', '★をタップすると、その数が入った感想フォームが開くよ。付けた★はおぼえておいて、次の版で「この前は★4だったね」と聞くね'],
     ask: 'タイトルの★をタップして、きのうまでの版の感想を送ってみてね！ ひとことでもうれしいよ' },
@@ -435,9 +438,6 @@ const PATCH_NOTES = [
   { day: 18, date: '2026-11-19', title: '弱ったボスが、ひと目でわかるよ！',
     items: ['ボスが弱ると、上のHPバーが黄色く光って点滅するよ', 'バーに「弱ってる！×1.6」の印も出るから、ボスが画面の外にいても今がチャンスってわかるよ'],
     ask: 'ボス戦の後半、黄色いバーに気づけたか教えてね！' },
-  { day: 17, date: '2026-11-18', title: 'ボス戦を、決着がつきやすくしたよ！',
-    items: ['ボスが出ているあいだは、自爆する敵「ドカン」が来なくなったよ', 'ボス戦が1分つづくと、ボスが弱ってひびが入るよ。そこからは攻撃がぐっと効くよ'],
-    ask: 'ボス戦がむずかしすぎたり、長すぎたりしなかったか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -450,6 +450,8 @@ const BOSS_HEAL = 30; // ボスが出たときに回復するHP（Day 24）
 const BOSS_HP_PER_LV = 0.15; // Lv25 からの1レベルごとのボスHPの上がり方（Day 12 で 7%、Day 31 で 12%、Day 45 で 15%）
 const BOSS_SPAWN = 3.0; // ボス戦中に1秒あたりに出るザコの数（Day 38 で 1.0→3.0。強いビルドでボス戦の画面がからっぽにならないように）
 const BOSS_WEAK = { at: 60, mul: 1.6 }; // ボス戦が長引いたら、ボスが弱って受けるダメージが増える（Day 17）
+// ボスの回転ビーム（Day 47）：HPが半分を切ると、予告のあと2本の光線がぐるっと回る。予告(tele)→回す時間(dur)で sweep ラジアン回り、自機の少し先で止まる
+const BOSS_BEAM = { first: 2.5, every: 9, tele: 1.1, dur: 2.6, sweep: 1.9, past: 0.3, len: 330, w: 9, dmg: 14, hitGap: 0.8 };
 const VIEW_MIN = 400;     // 画面の短い辺に映る広さ（ゲーム内の長さ）
 const MAX_EN = 260;       // 同時に出る敵の上限
 const MAX_GEMS = 350;     // ほしくずの上限（超えたら既存のほしくずに合算）
@@ -551,7 +553,7 @@ function newGame(seed) {
     weapons: { pulse: 1 }, passives: {}, st: null,
     wt: { pulse: 0.3, nova: 2, chain: 1, orbitAng: 0 },
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
-    spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0, bossSpawns: 0,
+    spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0, bossSpawns: 0, beams: 0, beamHits: 0, beamSeen: false,
     pendingLevels: 0, chestPending: 0, chests: 0, rerolls: 2, ending: 0, done: false, over: false, clear: false, slow: 0, freeze: 0,
     hitT: 0, noHit: 0, gemRR: 0, gemCombo: 0, gemComboT: 0, gemComboAt: 0, gemChains: 0, gemWin: 0, gemWinAt: -1, gemChordAt: -1, gemChords: 0, gulps: 0, gulpBest: 0, comboBest: 0, comboPrev: store.get('hs-combo', 0) || 0, comboBeatAt: -1, spawnR: spawnRadius(), fxOn: true, god: false, trailT: 0,
     achGot: [], achT: 0, killBase: store.get('hs-killsum', 0) || 0,
@@ -700,6 +702,7 @@ function spawnBoss() {
   e.hp = e.maxHp = ET.boss.hp * (1 + Math.max(0, G.level - 24) * BOSS_HP_PER_LV);
   e.born = G.t; e.weak = false;
   e.mode = 'chase'; e.ringCd = 2.4; e.chargeCd = 6; e.ringOff = 0; e.modeT = 0; e.cx = 0; e.cy = 0;
+  e.beamCd = null; e.ba = 0; e.bdir = 1; e.bhitT = -9;
   G.boss = e;
   // ボス戦の前に、ひと息：HPを少し回復（Day 24。HPがへったままボス戦に入ると立て直せないため）
   const p = G.player, hv = Math.min(BOSS_HEAL, p.maxHp - p.hp);
@@ -772,11 +775,21 @@ function bossAI(e, dt, dx, dy, d) {
       Snd.play('ring');
     }
     e.chargeCd -= dt;
-    if (e.chargeCd <= 0 && d < 420) { e.mode = 'tele'; e.modeT = 0.85; e.cx = dx; e.cy = dy; }
+    if (enraged) { if (e.beamCd == null) e.beamCd = BOSS_BEAM.first; e.beamCd -= dt; }
+    if (enraged && e.beamCd <= 0 && d < BOSS_BEAM.len && !g.ending) beamStart(e, dx, dy);
+    else if (e.chargeCd <= 0 && d < 420) { e.mode = 'tele'; e.modeT = 0.85; e.cx = dx; e.cy = dy; }
+  } else if (e.mode === 'beamT') {
+    // 回転ビームの予告：ボスは止まり、光線の通り道がうっすら見える
+    e.modeT -= dt;
+    if (e.modeT <= 0) { e.mode = 'beam'; e.modeT = BOSS_BEAM.dur; g.beams++; Snd.play('beam'); shake(4); vib(30); }
+  } else if (e.mode === 'beam') {
+    e.ba += e.bdir * BOSS_BEAM.sweep / BOSS_BEAM.dur * dt; e.modeT -= dt;
+    if (!g.ending && G.player.inv <= 0 && g.t - e.bhitT >= BOSS_BEAM.hitGap && beamTouch(e)) { e.bhitT = g.t; g.beamHits++; hurt(BOSS_BEAM.dmg); }
+    if (e.modeT <= 0) { e.mode = 'chase'; e.beamCd = BOSS_BEAM.every; e.chargeCd = Math.max(e.chargeCd, 2.5); e.ringCd = Math.max(e.ringCd, 1.2); }
   } else if (e.mode === 'tele') {
     e.modeT -= dt;
     if (e.modeT <= 0) { e.mode = 'dash'; e.modeT = 0.75; Snd.play('dash'); shake(5); }
-  } else {
+  } else if (e.mode === 'dash') {
     e.x += e.cx * 390 * dt; e.y += e.cy * 390 * dt; e.modeT -= dt;
     if (e.modeT <= 0) { e.mode = 'chase'; e.chargeCd = enraged ? 4.5 : 6.5; }
   }
@@ -787,6 +800,22 @@ function bossAI(e, dt, dx, dy, d) {
     const ox = o.x - e.x, oy = o.y - e.y, rr = e.r + o.r, d2 = ox * ox + oy * oy;
     if (d2 < rr * rr && d2 > 0) { const dd = Math.sqrt(d2); o.x = e.x + ox / dd * rr; o.y = e.y + oy / dd * rr; }
   });
+}
+function beamStart(e, dx, dy) {
+  // 自機から 90°ほど手前から回しはじめ、自機の少し先（past）で止まる。回る向きは毎回ランダム
+  e.mode = 'beamT'; e.modeT = BOSS_BEAM.tele; e.bdir = rng() < 0.5 ? 1 : -1;
+  e.ba = Math.atan2(dy, dx) - e.bdir * (BOSS_BEAM.sweep - BOSS_BEAM.past);
+  Snd.play('beamT');
+  if (!G.beamSeen) { G.beamSeen = true; banner('回転ビーム！', '光の線が回ってくるよ。はなれてよけて！', '#ff3b5c', true); }
+}
+function beamTouch(e) {
+  // 2本の光線（ba と その反対）のどちらかに自機がふれているか
+  const p = G.player, rx = p.x - e.x, ry = p.y - e.y, w = BOSS_BEAM.w + p.r - 3;
+  for (let k = 0; k < 2; k++) {
+    const a = e.ba + k * Math.PI, ux = Math.cos(a), uy = Math.sin(a), t = rx * ux + ry * uy;
+    if (t > 0 && t < BOSS_BEAM.len && Math.abs(rx * uy - ry * ux) < w) return true;
+  }
+  return false;
 }
 function separate() {
   for (const e of G.enemies) {
@@ -1319,6 +1348,8 @@ const Snd = {
         case 'pick': this.tone(660, 0.14, 'sine', 0.08, 1320); break;
         case 'banner': this.tone(330, 0.25, 'triangle', 0.06, 660); break;
         case 'ring': this.tone(260, 0.2, 'square', 0.03, 520); break;
+        case 'beamT': [0, 0.22, 0.44].forEach(d => this.tone(980, 0.09, 'square', 0.028, 0, d)); break;
+        case 'beam': this.tone(82, 2.5, 'sawtooth', 0.05, 150); this.tone(1650, 0.5, 'sine', 0.03, 620); this.noise(0.45, 0.07, 1400); break;
         case 'dash': this.noise(0.4, 0.1, 300); this.tone(120, 0.35, 'sawtooth', 0.07, 50); break;
         case 'boss': this.tone(55, 1.4, 'sawtooth', 0.13, 40); this.noise(1.0, 0.1, 160); break;
         case 'big': this.noise(0.8, 0.2, 300); this.tone(90, 0.8, 'sine', 0.18, 30); break;
@@ -1538,6 +1569,43 @@ function drawSpr(s, x, y, rot) {
   else ctx.setTransform(1, 0, 0, 1, px, py);
   ctx.drawImage(s.c, -s.h, -s.h);
 }
+function drawBeam(b, now) {
+  const B = BOSS_BEAM, L = B.len;
+  ctx.setTransform(K, 0, 0, K, OX, OY);
+  ctx.save(); ctx.translate(b.x, b.y);
+  if (b.mode === 'beamT') {
+    const k = 1 - b.modeT / B.tele, a0 = b.ba, a1 = b.ba + b.bdir * B.sweep;
+    // これから光線が通る扇形（2つ）と、回りはじめの線（点滅）、回る向きの矢じり
+    ctx.fillStyle = '#ff3b5c'; ctx.globalAlpha = 0.07 + k * 0.08;
+    for (let j = 0; j < 2; j++) {
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, L, Math.min(a0, a1) + j * Math.PI, Math.max(a0, a1) + j * Math.PI); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 0.45 + Math.sin(now * 28) * 0.3; ctx.strokeStyle = '#ff3b5c'; ctx.lineWidth = 2.5; ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    for (let j = 0; j < 2; j++) { const a = a0 + j * Math.PI; ctx.moveTo(Math.cos(a) * b.r, Math.sin(a) * b.r); ctx.lineTo(Math.cos(a) * L, Math.sin(a) * L); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 0.85; ctx.fillStyle = '#ff9aa8';
+    for (let j = 0; j < 2; j++) {
+      for (let i = 1; i <= 2; i++) {
+        const a = a0 + j * Math.PI + b.bdir * 0.12 * i, R = L * (0.55 + i * 0.15), cx = Math.cos(a) * R, cy = Math.sin(a) * R, ta = a + b.bdir * Math.PI / 2, sz = 9;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(ta) * sz, cy + Math.sin(ta) * sz);
+        ctx.lineTo(cx + Math.cos(ta + 2.5) * sz, cy + Math.sin(ta + 2.5) * sz); ctx.lineTo(cx + Math.cos(ta - 2.5) * sz, cy + Math.sin(ta - 2.5) * sz); ctx.closePath(); ctx.fill();
+      }
+    }
+  } else {
+    // 本番の光線：外がわの赤い光と、白い芯。はじめの0.15秒でぐっと太くなる
+    const grow = clamp((B.dur - b.modeT) / 0.15, 0, 1), fade = clamp(b.modeT / 0.2, 0, 1), w = B.w * grow;
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    ctx.rotate(b.ba);
+    for (const [lw, col, al] of [[w * 3.2, '#ff3b5c', 0.22], [w * 2, '#ff3b5c', 0.55], [w * 0.8, '#fff0f3', 0.95]]) {
+      ctx.globalAlpha = al * fade * (0.9 + Math.sin(now * 40) * 0.1); ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(b.r * 0.6, 0); ctx.lineTo(L, 0); ctx.moveTo(-b.r * 0.6, 0); ctx.lineTo(-L, 0); ctx.stroke();
+    }
+    ctx.globalAlpha = 0.6 * fade; ctx.fillStyle = '#ffd0d8';
+    for (const sx of [L, -L]) { ctx.beginPath(); ctx.arc(sx, 0, w * 1.1, 0, TAU); ctx.fill(); }
+  }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 function render() {
   K = scale * dpr;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1636,6 +1704,8 @@ function drawWorld() {
     ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + b.cx * 300, b.y + b.cy * 300); ctx.stroke();
     ctx.globalAlpha = 1;
   }
+  // ボスの回転ビーム（Day 47）：予告は通り道をうっすら（扇形）、本番は太い光線
+  if (g.boss && !g.boss.dead && (g.boss.mode === 'beamT' || g.boss.mode === 'beam')) drawBeam(g.boss, now);
   // 敵
   for (const e of g.enemies) {
     if (e.dead || !inView(e.x, e.y)) continue;
@@ -2184,7 +2254,7 @@ window.__game = {
   state() {
     if (!G) return { scene };
     const p = G.player;
-    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
+    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
       arrows: arrowCount, arrowWeak, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },

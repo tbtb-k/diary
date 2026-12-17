@@ -654,9 +654,11 @@ let browser;
     await page.evaluate(() => { const G = window.__game.world(), B = G.boss; B.x = G.player.x + 80; B.y = G.player.y - 40; });
     await page.evaluate(() => { const B = window.__game.world().boss; B.hp = B.maxHp = 5400; });
     // ゲームオーバー → 結果 → もう1回
+    // ボス戦の場面でザコを倒してレベルアップの3択が開いていることがある（Day 42・47 に結果画面が出ずに止まった原因）。先に選んで遊びの画面へ戻す
+    for (let i = 0; i < 6 && (await page.evaluate(() => window.__game.scene)) === 'levelup'; i++) { await page.evaluate(() => { window.__game.world().pendingLevels = 1; }); await page.click('#choices .choice'); await wait(350); }
     await page.evaluate(() => { window.__game.debug.god(false); window.__game.debug.hurt(9999); });
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
-    check('HPが0になると結果画面が出る', await visible(page, 'result'));
+    check('HPが0になると結果画面が出る', await visible(page, 'result'), await page.evaluate(() => window.__game.scene));
     await wait(400);
     const bname = await page.evaluate(() => document.getElementById('res-bname').textContent);
     check('結果画面にビルド名が出る', /型$/.test(bname), bname);
@@ -830,6 +832,57 @@ let browser;
     await page.evaluate(() => { window.__game.start(7, false); window.__game.debug.give('nova', 3); window.__game.debug.setTime(299.85); window.__game.world().player.hp = 35; });
     await wait(450);
     await shot(page, '06a_bossheal_390');
+    await ctx.close();
+  }
+
+  // ---- 1c. ボスの回転ビーム（Day 47。HPが半分を切ると、予告のあと2本の光線が回る） ----
+  {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'beam', seenHow: true });
+    // 場面づくり：ボスを出して、自機の右 dist のところに置く（ボスは倒れないHP、輪の弾と突進はお休み）
+    const setup = (half, dist) => page.evaluate(([half, dist]) => {
+      const G = window.__game;
+      G.start(5, true); G.debug.setTime(299.5); G.sim(1.0, () => [0, 0]);
+      const W = G.world(), B = W.boss, p = W.player;
+      W.enemies = W.enemies.filter(e => e === B); W.ebullets.length = 0; p.hp = p.maxHp; p.inv = 0;
+      Object.assign(B, { maxHp: 1e6, hp: half ? 4e5 : 9e5, x: p.x + dist, y: p.y, mode: 'chase', ringCd: 99, chargeCd: 99, beamCd: half ? 0 : null, kx: 0, ky: 0 });
+      return { boss: !!B };
+    }, [half, dist]);
+    // HPが半分より多いうちは撃たない
+    await setup(false, 200);
+    const b0 = await page.evaluate(() => { const G = window.__game; G.debug.god(true); const s = G.sim(12, () => [0, 0]); G.debug.god(false); return s; });
+    check('ボスのHPが半分より多いうちは、回転ビームを撃たない', b0.beams === 0, `12秒で ${b0.beams}回`);
+    // 半分を切ると、まず予告（ボスが止まる）→ 1.1秒後に本番。動かないと当たる
+    await setup(true, 200);
+    const b1 = await page.evaluate(() => {
+      const G = window.__game, B = G.world().boss;
+      let s = G.sim(0.1, () => [0, 0]); const tele = s.bossMode, bx = B.x;
+      s = G.sim(0.9, () => [0, 0]); const still = s.bossMode === 'beamT' && Math.abs(B.x - bx) < 1 && s.beams === 0;
+      s = G.sim(0.3, () => [0, 0]); const fired = s.bossMode === 'beam' && s.beams === 1;
+      const hp0 = G.world().player.hp; s = G.sim(3.0, () => [0, 0]);
+      return { tele, still, fired, hits: s.beamHits, lost: Math.round(hp0 - s.hp), back: s.bossMode };
+    });
+    check('HPが半分を切ると、予告（ボスが止まる）のあと回転ビームを撃つ', b1.tele === 'beamT' && b1.still && b1.fired && b1.back === 'chase', `予告=${b1.tele} 止まる=${b1.still} 本番=${b1.fired} そのあと=${b1.back}`);
+    check('回転ビームは、動かずにいると当たる（1回 14）', b1.hits >= 1 && b1.lost >= 14, `当たり ${b1.hits}回／HP-${b1.lost}`);
+    // 予告を見てはなれれば、よけられる
+    await setup(true, 200);
+    const b2 = await page.evaluate(() => {
+      const G = window.__game, W = G.world();
+      const s = G.sim(4.5, g => { const B = g.boss, p = g.player, dx = p.x - B.x, dy = p.y - B.y, d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; });
+      return { beams: s.beams, hits: s.beamHits, d: Math.round(Math.hypot(W.player.x - W.boss.x, W.player.y - W.boss.y)) };
+    });
+    check('回転ビームは、予告を見てはなれればよけられる', b2.beams === 1 && b2.hits === 0, `撃った ${b2.beams}回／当たり ${b2.hits}回／きょり ${b2.d}`);
+    // 見た目（ふつうの時間の流れで）：予告の扇形と、本番の光線
+    await page.evaluate(() => { const G = window.__game; G.start(5, false); G.debug.god(true); G.debug.give('pulse', 3); G.debug.setTime(299.9); });
+    await page.waitForFunction(() => window.__game.world().boss, null, { timeout: 5000 });
+    await page.evaluate(() => { const W = window.__game.world(), B = W.boss, p = W.player; Object.assign(B, { maxHp: 1e6, hp: 4e5, x: p.x + 150, y: p.y - 60, mode: 'chase', ringCd: 99, chargeCd: 99, beamCd: 0 }); });
+    await page.waitForFunction(() => window.__game.state().bossMode === 'beamT', null, { timeout: 3000 }).catch(() => {});
+    await wait(450);
+    await shot(page, '06d_boss_beam_tele_390');
+    await page.waitForFunction(() => window.__game.state().bossMode === 'beam', null, { timeout: 3000 }).catch(() => {});
+    await wait(700);
+    const bm = await page.evaluate(() => window.__game.state().bossMode);
+    check('回転ビームの本番が画面に出る（スクリーンショット 06e）', bm === 'beam', bm);
+    await shot(page, '06e_boss_beam_390');
     await ctx.close();
   }
 
