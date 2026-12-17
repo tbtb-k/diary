@@ -43,7 +43,7 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 |---|---|---|---|
 | 1 | チャット | B | overview |
 | 2 | Web と社内情報の切り替え（Work IQ ボタン） | B△ | Work IQ は Premium。Basic は Web と、アップロード・選択したファイル（overview「upload a file, or select a file」）。リリースノート 2026-08-25 |
-| 3 | ファイルの添付 | B | overview（upload a file） |
+| 3 | ファイルの添付 | B | overview（upload a file）。保存先は Learn「Microsoft 365 Copilot のアーキテクチャ・データ保護と監査」（アップロードしたファイルは OneDrive の Microsoft Copilot Chat Files フォルダー） |
 | 4 | 出典の確認 | B | Web の出典は全員。社内の出典は Premium |
 | 5 | 再生成（Try Again / Switch Model） | B | リリースノート 2026-10-06（ライセンスの記載なし。Claude への切り替えは Premium） |
 | 6 | Vision（画面・カメラ） | P | リリースノート 2026-09-23、Microsoft Copilot ライセンスが必要 |
