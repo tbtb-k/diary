@@ -172,7 +172,7 @@ def k_slides(o):
             inner = '<ul>' + "".join(f"<li>{md(b)}</li>" for b in s["b"]) + "</ul>"
         if s.get("chart"):
             inner += '<div class="sl-ch">' + "".join(f'<span style="height:{v}%"></span>' for v in s["chart"]) + "</div>"
-        sl.append(f'<div class="sl"><p class="sl-t">{md(s["t"])}</p>{inner}<span class="sl-n num">{i + 1}</span></div>')
+        sl.append(f'<div class="sl"><p class="sl-t">{md(s["t"])}</p>{inner}<span class="sl-n num">{s.get("n", i + 1)}</span></div>')
     body = f'<div class="sl-row">{"".join(sl)}</div>'
     if o.get("layout") == "stack":
         return f'<div class="ox ox-stack">{chat_stack(o)}{win("slides", "PowerPoint", o.get("file"), body, "w-slides")}{note(o)}</div>'
