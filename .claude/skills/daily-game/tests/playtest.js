@@ -667,6 +667,21 @@ let browser;
     const achNew = await page.evaluate(() => [...document.querySelectorAll('#res-ach span')].map(x => x.textContent));
     const achHead = await page.evaluate(() => { const h = document.querySelector('#res-ach b'); return h ? h.textContent : ''; });
     check('5:00まで生きのびると、結果画面に「実績ゲット！」が出る', /実績ゲット/.test(achHead) && achNew.length >= 3 && achNew.some(t => /ブラックスターと対面/.test(t)), `${achHead} ${achNew.join(' / ')}`);
+    // 結果画面の「つぎのねらい」（Day 48）：まだの実績のうち いちばんゴールに近いものを1つだけ、進み具合のバーつきで出す
+    const aim = await page.evaluate(() => {
+      const G = window.__game, e = document.getElementById('res-aim'), r = e.getBoundingClientRect();
+      const out = { text: e.textContent, bar: !!e.querySelector('.pg i') && !!e.querySelector('.pv'), fits: r.width > 0 && r.left >= 0 && r.right <= innerWidth, known: G.ACH.some(a => e.textContent.includes(a.name)) };
+      const pr = { t: 150, kills: 200, lv: 12, nohit: 20, wpn: 2, chain: 1, link: 1, killsum: 640 };
+      const id = (have, p) => { const a = G.nextAim(have, p); return a ? a.id : null; };
+      out.pick = id({}, pr);                                   // min1 は済んでいるのと同じ（100%）→ いちばん近い min3（83%）
+      out.pick2 = id({ min3: 48 }, pr);                        // min3 を取ったら、次に近い kill1000（64%）
+      const all = {}; G.ACH.forEach(a => { all[a.id] = 1; }); out.none = id(all, pr);
+      out.zero = id({}, { t: 0, kills: 0, lv: 0, nohit: 0, wpn: 0, chain: 0, link: 0, killsum: 0 });
+      return out;
+    });
+    check('結果画面に、いちばん近い実績が「つぎのねらい」としてバーつきで1つ出る（全部取った・まだ0のときは出ない）',
+      /つぎのねらい/.test(aim.text) && aim.bar && aim.fits && aim.known && aim.pick === 'min3' && aim.pick2 === 'kill1000' && aim.none === null && aim.zero === null,
+      `${aim.text} / ${aim.pick}→${aim.pick2} 全部=${aim.none} 0=${aim.zero}`);
     await shot(page, '07_result_390');
     await page.click('#b-retry');
     await wait(300);
