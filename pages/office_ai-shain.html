@@ -487,10 +487,10 @@
     <div class="eyebrow">
       <span class="live"><i></i>TBTB WORKS · AI社員オフィス</span>
       <span id="today">—</span>
-      <span>エージェント 10 名</span>
+      <span>エージェント 11 名</span>
     </div>
     <h1>AI社員、<em>働いてます</em>。</h1>
-    <p class="lead"><b>10人のAIエージェント</b>が、決まった曜日に仕事をして納品します。エージェントをクリックすると<b>話しかけられます</b>。<a href="#how">くわしいしくみ →</a></p>
+    <p class="lead"><b>11人のAIエージェント</b>が、決まった曜日に仕事をして納品します。エージェントをクリックすると<b>話しかけられます</b>。<a href="#how">くわしいしくみ →</a></p>
   </section>
 
   <section class="stats" aria-label="いまの状況">
@@ -635,7 +635,7 @@
   <div class="lower">
     <section class="card feed">
       <h2>業務日報</h2>
-      <p class="note">エージェントが実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームの更新履歴、ゲーム棚から集めています。</p>
+      <p class="note">エージェントが実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームと地図の更新履歴、ゲーム棚から集めています。</p>
       <ol class="flist" id="feed"><li class="fmsg">読み込み中…</li></ol>
       <button class="btn ghost feed-more" type="button" id="feed-more" hidden aria-controls="feed" aria-expanded="false"></button>
     </section>
@@ -792,9 +792,17 @@ const STAFF = [
             month:"今月出した提案はこれだよ。", lastMonth:"先月出した提案はこれ！",
             all:"これまでに {n} 個提案したよ！", allNone:"まだ提案してないんだ。最初の提案は金曜の夜に出すね！",
             ordered:"OK！下のボタンで GitHub に送ってね。オフィス管理エージェントが {next} の見回りで受け取って、わたしに回してくれるよ。次の金曜の夜の提案で、そのお題を考えるね。" } },
+  { id:"map", name:"地図係エージェント", short:"地図係", initial:"地", role:"サイトの地図の星座分け", color:"#3f4a9c", hair:"#1b2040", seat:[5,10],
+    job:"毎週木曜の夜に、サイトに増えたページを読んで、トップページの「サイトの地図」の星座（テーマ）に分け、ひとことメモを書いています。ページの写真を撮ったり、似ているページを線で結んだりするのは GitHub Actions の担当で、わたしは「読んで分ける」ところだけをしています。",
+    days:[4], at:"21:23", win:10, skill:"site-map", inRepo:true, client:"visitors", since:"2026-12-19",
+    route:[ {at:"library", say:"新しいページを読みこみ中"}, {at:"window", say:"星座をながめて考え中"}, {at:"desk", say:"星座とメモを書きこみ中"} ], deliver:"outbox",
+    voice:"polite", hi:"こんばんは。地図係エージェントです。", quirk:"新しいページは、わたしが読むまで、いちばん似ている星座のそばに仮置きされているんですよ。",
+    match:/地図|星座|サイトマップ|site ?map|ひとことメモ/i,
+    lines:{ weekNone:"今週は、まだ新しいページを読んでいません。次は {next} に読みます。",
+            allNone:"最初の地図は 12/19 に、142 ページを読んで作りました。ここには、毎週木曜の夜に読んだ分が並びます。" } },
 ];
 /* 依頼の文から担当を決めるときに見る順番（似た言葉がかぶるものを先に） */
-const PICK_ORDER = ["party", "game", "digest", "jirei", "news", "column", "kaizen", "manager", "review", "research"];
+const PICK_ORDER = ["party", "game", "digest", "jirei", "news", "column", "kaizen", "map", "manager", "review", "research"];
 const BY_ID = Object.fromEntries(STAFF.map(s => [s.id, s]));
 STAFF.forEach((s, k) => s.idx = k);
 
@@ -810,6 +818,7 @@ const CLIENTS = [
   { id:"owner",    name:"オフィスの持ち主（あなた）", what:"片づけた依頼",       staff:"manager", unit:"件" },
   { id:"team",     name:"オフィスのなかま",      what:"公開前の校閲",             staff:"review", unit:"回" },
   { id:"ideas",    name:"このオフィス",          what:"改善の提案",               staff:"kaizen" },
+  { id:"visitors", name:"サイトに来た人",        what:"サイトの地図",             staff:"map" },
 ];
 
 /* シフト（月曜0:00からの分）を前もって計算。オフィス管理エージェントが調べた本当の時刻があれば、あとで計算しなおす */
@@ -1814,7 +1823,7 @@ function ticker(text, s){
 }
 
 /* =========================================================
-   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・ゲーム棚・オフィス管理エージェントの連絡帳）
+   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・地図係の更新履歴・ゲーム棚・オフィス管理エージェントの連絡帳）
    ========================================================= */
 let deliveries = [], loaded = false, loadFailed = false, weekCount = 0;
 /* office.json：オフィス管理エージェントが1日2回書きかえる連絡帳（依頼の一覧・前回の出勤の結果・日報） */
@@ -1868,6 +1877,13 @@ async function loadDeliveries(){
       for(const c of arr){
         const m = (c.commit?.message || "").match(/^Daily game Day (\d+):\s*([^\n]+)/);
         if(m) items.push({ staff:"game", title:`ほしくずサバイバー Day ${m[1]}`, note:m[2], url:"game_hoshikuzu-survivor.html", when:new Date(c.commit.committer.date) });
+      }
+    })());
+    jobs.push((async () => {
+      const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=.claude/skills/site-map&per_page=30`, 20);
+      for(const c of arr){
+        const m = (c.commit?.message || "").match(/^Site map: read (\d+) pages?/);
+        if(m && +m[1] > 0) items.push({ staff:"map", title:`サイトの地図 ${md(new Date(c.commit.committer.date))} 更新`, note:`${m[1]} ページを読んで星座分け`, url:"../#map", when:new Date(c.commit.committer.date) });
       }
     })());
     jobs.push((async () => {
