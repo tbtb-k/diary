@@ -355,8 +355,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 48, date: '2026-12-19' };
+const GAME = { day: 49, date: '2026-12-20' };
 const PATCH_NOTES = [
+  { day: 49, date: '2026-12-20', title: '画面の外の宝箱に、金色の矢印🎁',
+    items: ['強敵が落とした宝箱が画面の外にあるとき、ふちに小さな金色の矢印と箱のしるしが出るよ', '宝箱が消えそうになる（のこり5秒）と、矢印もチカチカするよ。見のがさずに拾いにいってね'],
+    ask: '2:30と3:45の強敵をたおしたら、矢印をたどって宝箱を拾いにいってみてね！' },
   { day: 48, date: '2026-12-19', title: '結果画面に「つぎのねらい」🎯',
     items: ['1回遊び終わると、結果画面に、まだ取ってない実績のうち いちばんゴールに近いものが1つ出るよ', '進み具合のバーつきで「2:30 / 3:00」のように、あとどれくらいかがわかるよ（7割をこえると黄色で「あと少し！」）'],
     ask: '結果画面の「つぎのねらい」を見て、次の1回でその実績を取りにいってみてね！' },
@@ -444,9 +447,6 @@ const PATCH_NOTES = [
   { day: 20, date: '2026-11-21', title: '実績が、取れたその場でわかるよ！',
     items: ['遊んでいる最中に実績が取れたら、画面の上に「🏅 実績ゲット！」って小さく出るよ（キラキラの音つき）', '終わったあとの結果画面にも、今までどおりまとめて出るよ'],
     ask: 'まだ取ってない実績をねらって、その場で出るお知らせがじゃまにならないか教えてね！' },
-  { day: 19, date: '2026-11-20', title: 'ドカンの爆発で「○体まきこみ！」',
-    items: ['自爆する敵「ドカン」の爆発で敵を2体以上たおすと、その場に「○体まきこみ！」って出るよ', '5体以上まきこむと、文字が大きな黄色になるよ'],
-    ask: 'ドカンを敵の群れのそばで爆発させて、何体まきこめるか試してみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -1860,34 +1860,54 @@ function drawGemCombo() {
   ctx.globalAlpha = 1; ctx.textAlign = 'center';
   comboShown = g.gemCombo;
 }
-// 強敵・ボスが画面の外にいるとき、来る方向を縁の矢印で知らせる
-let arrowCount = 0, arrowWeak = 0;
+// 画面の外にあるものを、ふちの矢印で知らせる（強敵・ボスは Day 5、宝箱は Day 49）
+let arrowCount = 0, arrowWeak = 0, arrowChest = 0;
+// 画面の中心から (dx, dy) の向きの、ふちの位置（上は HUD の下まで）。画面の中なら null
+function edgePos(dx, dy) {
+  if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) return null;
+  const mx = W / 2 - 24, my = H / 2 - 24, top = H / 2 - 84;
+  const k = Math.min(mx / Math.abs(dx || 1e-6), (dy < 0 ? top : my) / Math.abs(dy || 1e-6));
+  return { x: W / 2 + dx * k, y: H / 2 + dy * k, a: Math.atan2(dy, dx) };
+}
+// 矢じり1つ（原点が先の手前、+x が向き）。o で後ろへずらす
+function arrowHead(sz, o) {
+  ctx.beginPath(); ctx.moveTo(o + sz, 0); ctx.lineTo(o - sz * 0.7, sz * 0.75); ctx.lineTo(o - sz * 0.3, 0); ctx.lineTo(o - sz * 0.7, -sz * 0.75); ctx.closePath(); ctx.fill();
+}
 function drawArrows() {
-  arrowCount = 0; arrowWeak = 0;
+  arrowCount = 0; arrowWeak = 0; arrowChest = 0;
   if (G.over) return;
   const now = performance.now() / 1000;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (const e of G.enemies) {
     if (e.dead || (e.type !== 'elite' && e.type !== 'boss')) continue;
-    const dx = (e.x - cam.x) * scale, dy = (e.y - cam.y) * scale;
-    if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
+    const pos = edgePos((e.x - cam.x) * scale, (e.y - cam.y) * scale);
+    if (!pos) continue;
     arrowCount++;
-    const mx = W / 2 - 24, my = H / 2 - 24, top = H / 2 - 84;
-    const k = Math.min(mx / Math.abs(dx || 1e-6), (dy < 0 ? top : my) / Math.abs(dy || 1e-6));
-    const ax = W / 2 + dx * k, ay = H / 2 + dy * k, a = Math.atan2(dy, dx);
     // 弱ったボス（Day 17）の矢印は、HPバーと同じ黄色で大きく、2重にして速く脈打つ（Day 39）
     const boss = e.type === 'boss', weak = boss && e.weak;
     const col = weak ? '#ffd84a' : boss ? '#ff3b5c' : '#ff7a3d', sz = weak ? 19 : boss ? 15 : 12;
     if (weak) arrowWeak++;
-    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(pos.a);
     ctx.globalAlpha = weak ? 0.8 + Math.sin(now * 14) * 0.2 : 0.65 + Math.sin(now * 8) * 0.25;
     ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = weak ? 16 : 10;
-    ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.lineTo(-sz * 0.3, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.closePath(); ctx.fill();
-    if (weak) {
-      const o = -sz * 0.95;
-      ctx.globalAlpha *= 0.55;
-      ctx.beginPath(); ctx.moveTo(o + sz * 0.6, 0); ctx.lineTo(o - sz * 0.35, sz * 0.6); ctx.lineTo(o - sz * 0.05, 0); ctx.lineTo(o - sz * 0.35, -sz * 0.6); ctx.closePath(); ctx.fill();
-    }
+    arrowHead(sz, 0);
+    if (weak) { ctx.globalAlpha *= 0.55; arrowHead(sz * 0.8, -sz * 1.05); }
+    ctx.restore();
+  }
+  // 宝箱（Day 43）が画面の外にあるとき：小さな金色の矢印と、その内がわに小さな箱（消える前の5秒は点滅）
+  for (const it of G.items) {
+    if (it.dead || it.type !== 'chest') continue;
+    const pos = edgePos((it.x - cam.x) * scale, (it.y - cam.y) * scale);
+    if (!pos) continue;
+    arrowChest++;
+    const blink = it.life < 5 && Math.sin(now * 20) < 0;
+    ctx.save(); ctx.translate(pos.x, pos.y);
+    ctx.globalAlpha = blink ? 0.3 : 0.88 + Math.sin(now * 6) * 0.12;
+    ctx.fillStyle = '#ffd84a'; ctx.shadowColor = '#ffd84a'; ctx.shadowBlur = 10;
+    ctx.save(); ctx.rotate(pos.a); arrowHead(10, 0); ctx.restore();
+    const bx = -Math.cos(pos.a) * 20, by = -Math.sin(pos.a) * 20;
+    ctx.shadowBlur = 8; ctx.fillRect(bx - 7.5, by - 5, 15, 11);
+    ctx.fillStyle = '#7a4a00'; ctx.shadowBlur = 0; ctx.fillRect(bx - 7.5, by - 1.5, 15, 1.8); ctx.fillRect(bx - 1.2, by - 3, 2.4, 5);
     ctx.restore();
   }
   ctx.globalAlpha = 1; ctx.shadowBlur = 0;
@@ -2280,7 +2300,7 @@ window.__game = {
     if (!G) return { scene };
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
-      arrows: arrowCount, arrowWeak, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
+      arrows: arrowCount, arrowWeak, arrowChest, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数
