@@ -155,6 +155,20 @@ let browser;
     const ar2 = await page.evaluate(() => window.__game.state().arrows);
     check('近くに来た強敵の矢印は消える', ar2 === 0, `arrows=${ar2}`);
     await page.evaluate(() => { const g = window.__game.world(); g.enemies.filter(e => e.type === 'elite').forEach(e => { e.dead = true; }); window.__game.debug.god(false); });
+    // 宝箱が画面の外にあると、ふちに金色の矢印が出る（Day 49）。近くなら出ない。強敵・ボスの矢印の数には入らない
+    const ca = await page.evaluate(async () => { const g = window.__game.world(), p = g.player, d = window.__game.debug; d.god(true);
+      const nx = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      g.items = g.items.filter(o => o.type !== 'chest');
+      g.items.push({ x: p.x - 700, y: p.y + 300, type: 'chest', life: 40, dead: false }); await nx();
+      const far = window.__game.state();
+      const it = g.items.find(o => o.type === 'chest'); it.x = p.x + 80; it.y = p.y - 700; await nx();
+      const up = window.__game.state();
+      return { far: far.arrowChest, farA: far.arrows, up: up.arrowChest }; });
+    await shot(page, '04g_chest_arrow_390');
+    const ca2 = await page.evaluate(async () => { const g = window.__game.world(), p = g.player, it = g.items.find(o => o.type === 'chest');
+      it.x = p.x + 120; it.y = p.y + 40; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const s = window.__game.state(); g.items = g.items.filter(o => o.type !== 'chest'); window.__game.debug.god(false); return { near: s.arrowChest, scene: s.scene }; });
+    check('画面の外の宝箱に、ふちの金色の矢印が出る（近くなら出ない・強敵の矢印とは別に数える）（Day 49）', ca.far === 1 && ca.farA === 0 && ca.up === 1 && ca2.near === 0, JSON.stringify({ ca, ca2 }));
     // 分裂する敵：倒すと小さな2体に分かれる
     const sp = await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.god(true); d.spawn('splitter', 1); const ok = d.killOne('splitter'); return { ok, minis: g.enemies.filter(e => e.type === 'mini' && !e.dead).length }; });
     check('分裂する敵を倒すと小さな敵が2体出る', sp.ok && sp.minis === 2, `minis=${sp.minis}`);
