@@ -82,7 +82,7 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 43 | エージェントの共有 | B△ | 同上 |
 | 44 | エージェントの定期実行 | P | リリースノート 2026-07-01（Scheduled prompts for Agents）。No.35 と同じ扱い |
 | 45 | SharePoint リスト エージェント | P | リリースノート 2026-11-04。仕事のデータを使うエージェント |
-| 46 | Teams | B△ | overview（開いている内容は Basic）。会議の Copilot は Premium |
+| 46 | Teams | B△ | overview（開いている内容は Basic。M365 Copilot (Basic) の Teams：会議の要約・文字起こし・宿題の抽出〈30日以内〉、2026-12-19 確認）。会議中の質問など会議の内容を広く使う Copilot は Premium（Basic での可否は未確認のため「必要な場合がある」と表記） |
 | 47 | Outlook | B△ | 開いているメールは Basic。受信トレイの整理（2026-09-23）は「Chat with work data」で Premium |
 | 48 | Edge（アドレスバー・PDF・新しいタブ） | B | considerations、リリースノート 2026-03-10・2026-03-24・2026-11-04 |
 | 49 | Windows のスクリーンショット | B | リリースノート 2026-07-29（ライセンスの記載なし。画像の添付は Basic） |
