@@ -1,0 +1,88 @@
+# トップページの「Map」（サイトの地図）の材料 map.json と、一覧のサムネイル写真（thumbs/）を作り直す。
+#
+# いつ動くか：ページ（pages/ の直下の HTML）が main に push されたとき。
+#   - 地図のつながり（線）は、全ページぶん数秒で計算しなおす（AI は使わない）
+#   - サムネイルは「中身が変わったページ」と「新しいページ」だけ撮る。変わっていないページは撮らない
+#   - 同じ日に何度も push されても、実行は1本ずつ順番に進み、待っている分は最新の1本にまとまる
+# AI が書く「星座分け・ひとことメモ」は .claude/skills/site-map/notes.json（週1回の地図係が更新）。
+# それが push されたときも、ここが動いて map.json に反映する。
+name: Update site map and thumbnails
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pages/*.html"
+      - "pages/*.htm"
+      - "index.html"
+      - ".claude/skills/site-map/notes.json"
+      - ".github/scripts/site_map.py"
+      - ".github/scripts/thumbs.js"
+      - ".github/workflows/site-map.yml"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "サムネイルを全部撮り直す"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-map
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # いちばん新しい main で作業する（順番待ちのあいだに、前の実行が写真を足していることがあるため）。
+      # 書き込みの鍵は .git に残さない（写真を撮るときに開くページのプログラムから見えないように）
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Build map.json
+        run: python3 .github/scripts/site_map.py build
+
+      - name: Plan thumbnails
+        id: plan
+        run: node .github/scripts/thumbs.js --plan ${{ inputs.all && '--all' || '' }}
+
+      - name: Install browser and Japanese fonts
+        if: steps.plan.outputs.need != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Take thumbnails
+        if: steps.plan.outputs.need != '0'
+        env:
+          PLAYWRIGHT_PATH: ${{ runner.temp }}/pw/node_modules/playwright
+        run: node .github/scripts/thumbs.js ${{ inputs.all && '--all' || '' }}
+
+      - name: Commit if changed
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add map.json thumbs
+          if git diff --cached --quiet; then
+            echo "map.json・thumbs に変更はありません"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Update site map and thumbnails"
+          remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # ほかの push と重なったら、取り込んでからやり直す
+          for i in 1 2 3 4; do
+            if git push -q "$remote" HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+            git pull -q --rebase "$remote" main
+          done
+          exit 1

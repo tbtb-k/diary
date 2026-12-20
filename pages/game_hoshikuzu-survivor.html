@@ -197,15 +197,23 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .achs .all{margin:0;padding:12px;border-radius:14px;font-size:13.5px;font-weight:800;text-align:center;color:var(--yellow);background:rgba(255,216,74,.08);border:1px solid rgba(255,216,74,.45)}
 .achs li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--faint);font-size:13px;line-height:1.45;color:var(--dim)}
 .achs li b{display:block;font-size:14.5px;color:var(--ink)}
-.achs .pg{display:block;height:6px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
-.achs .pg i{display:block;height:100%;min-width:3px;border-radius:99px;background:var(--cyan);box-shadow:0 0 8px rgba(62,242,255,.6)}
-.achs .pg.near i{background:var(--yellow);box-shadow:0 0 8px rgba(255,216,74,.7)}
-.achs .pv{display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:800;color:var(--cyan)}
-.achs .pg.near+.pv{color:var(--yellow)}
+.achs .pg,.res-aim .pg{display:block;height:6px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.achs .pg i,.res-aim .pg i{display:block;height:100%;min-width:3px;border-radius:99px;background:var(--cyan);box-shadow:0 0 8px rgba(62,242,255,.6)}
+.achs .pg.near i,.res-aim .pg.near i{background:var(--yellow);box-shadow:0 0 8px rgba(255,216,74,.7)}
+.achs .pv,.res-aim .pv{display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:800;color:var(--cyan)}
+.achs .pg.near+.pv,.res-aim .pg.near+.pv{color:var(--yellow)}
 .achs li .md{font-size:22px;text-align:center;filter:grayscale(1) opacity(.35)}
 .achs li.got{border-color:rgba(255,216,74,.55);box-shadow:0 0 14px rgba(255,216,74,.18)}
 .achs li.got .md{filter:drop-shadow(0 0 6px rgba(255,216,74,.8))}
 .achs li.got b{color:var(--yellow)}
+/* Day 48：結果画面の「つぎのねらい」（いちばん近い実績を1つだけ） */
+.res-aim{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;margin:10px auto 0;max-width:340px;padding:8px 12px;border-radius:14px;text-align:left;font-size:12px;line-height:1.35;color:var(--dim);background:var(--panel);border:1px solid rgba(62,242,255,.35)}
+.res-aim:empty{display:none}
+.res-aim.near{border-color:rgba(255,216,74,.55);box-shadow:0 0 12px rgba(255,216,74,.18)}
+.res-aim .md{font-size:20px;text-align:center}
+.res-aim small{display:block;font-size:10.5px;font-weight:800;color:var(--cyan)}
+.res-aim.near small{color:var(--yellow)}
+.res-aim b{font-size:13.5px;color:var(--ink)}
 .ach-new{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .ach-new:empty{display:none}
 .ach-new b{flex-basis:100%;font-size:13px;color:var(--yellow);text-shadow:0 0 10px rgba(255,216,74,.6)}
@@ -326,6 +334,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
       <div class="stat"><b id="r-kills">0</b><span>倒した敵</span></div>
       <div class="stat"><b id="r-best">-</b><span>ベストスコア</span></div>
     </div>
+    <div class="res-aim" id="res-aim"></div>
     <div class="res-combo" id="r-combo"></div>
     <div class="build-name" id="res-bname"></div>
     <div class="build" id="res-build"></div>
@@ -346,8 +355,14 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 47, date: '2026-12-18' };
+const GAME = { day: 49, date: '2026-12-20' };
 const PATCH_NOTES = [
+  { day: 49, date: '2026-12-20', title: '画面の外の宝箱に、金色の矢印🎁',
+    items: ['強敵が落とした宝箱が画面の外にあるとき、ふちに小さな金色の矢印と箱のしるしが出るよ', '宝箱が消えそうになる（のこり5秒）と、矢印もチカチカするよ。見のがさずに拾いにいってね'],
+    ask: '2:30と3:45の強敵をたおしたら、矢印をたどって宝箱を拾いにいってみてね！' },
+  { day: 48, date: '2026-12-19', title: '結果画面に「つぎのねらい」🎯',
+    items: ['1回遊び終わると、結果画面に、まだ取ってない実績のうち いちばんゴールに近いものが1つ出るよ', '進み具合のバーつきで「2:30 / 3:00」のように、あとどれくらいかがわかるよ（7割をこえると黄色で「あと少し！」）'],
+    ask: '結果画面の「つぎのねらい」を見て、次の1回でその実績を取りにいってみてね！' },
   { day: 47, date: '2026-12-18', title: 'ボスの新しい技「回転ビーム」⚡',
     items: ['ボスのHPが半分を切ると、ときどき止まって、2本の光線をぐるっと回してくるよ', '回る前に、通り道が赤くうっすら光るのが合図。ボスからはなれれば、よけられるよ（当たると14ダメージ）'],
     ask: 'ボスを半分まで削って、回転ビームをよけてみてね！ よけやすさ・こわさを教えてね' },
@@ -432,12 +447,6 @@ const PATCH_NOTES = [
   { day: 20, date: '2026-11-21', title: '実績が、取れたその場でわかるよ！',
     items: ['遊んでいる最中に実績が取れたら、画面の上に「🏅 実績ゲット！」って小さく出るよ（キラキラの音つき）', '終わったあとの結果画面にも、今までどおりまとめて出るよ'],
     ask: 'まだ取ってない実績をねらって、その場で出るお知らせがじゃまにならないか教えてね！' },
-  { day: 19, date: '2026-11-20', title: 'ドカンの爆発で「○体まきこみ！」',
-    items: ['自爆する敵「ドカン」の爆発で敵を2体以上たおすと、その場に「○体まきこみ！」って出るよ', '5体以上まきこむと、文字が大きな黄色になるよ'],
-    ask: 'ドカンを敵の群れのそばで爆発させて、何体まきこめるか試してみてね！' },
-  { day: 18, date: '2026-11-19', title: '弱ったボスが、ひと目でわかるよ！',
-    items: ['ボスが弱ると、上のHPバーが黄色く光って点滅するよ', 'バーに「弱ってる！×1.6」の印も出るから、ボスが画面の外にいても今がチャンスってわかるよ'],
-    ask: 'ボス戦の後半、黄色いバーに気づけたか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -1851,34 +1860,54 @@ function drawGemCombo() {
   ctx.globalAlpha = 1; ctx.textAlign = 'center';
   comboShown = g.gemCombo;
 }
-// 強敵・ボスが画面の外にいるとき、来る方向を縁の矢印で知らせる
-let arrowCount = 0, arrowWeak = 0;
+// 画面の外にあるものを、ふちの矢印で知らせる（強敵・ボスは Day 5、宝箱は Day 49）
+let arrowCount = 0, arrowWeak = 0, arrowChest = 0;
+// 画面の中心から (dx, dy) の向きの、ふちの位置（上は HUD の下まで）。画面の中なら null
+function edgePos(dx, dy) {
+  if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) return null;
+  const mx = W / 2 - 24, my = H / 2 - 24, top = H / 2 - 84;
+  const k = Math.min(mx / Math.abs(dx || 1e-6), (dy < 0 ? top : my) / Math.abs(dy || 1e-6));
+  return { x: W / 2 + dx * k, y: H / 2 + dy * k, a: Math.atan2(dy, dx) };
+}
+// 矢じり1つ（原点が先の手前、+x が向き）。o で後ろへずらす
+function arrowHead(sz, o) {
+  ctx.beginPath(); ctx.moveTo(o + sz, 0); ctx.lineTo(o - sz * 0.7, sz * 0.75); ctx.lineTo(o - sz * 0.3, 0); ctx.lineTo(o - sz * 0.7, -sz * 0.75); ctx.closePath(); ctx.fill();
+}
 function drawArrows() {
-  arrowCount = 0; arrowWeak = 0;
+  arrowCount = 0; arrowWeak = 0; arrowChest = 0;
   if (G.over) return;
   const now = performance.now() / 1000;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (const e of G.enemies) {
     if (e.dead || (e.type !== 'elite' && e.type !== 'boss')) continue;
-    const dx = (e.x - cam.x) * scale, dy = (e.y - cam.y) * scale;
-    if (Math.abs(dx) < W / 2 - 6 && Math.abs(dy) < H / 2 - 6) continue;
+    const pos = edgePos((e.x - cam.x) * scale, (e.y - cam.y) * scale);
+    if (!pos) continue;
     arrowCount++;
-    const mx = W / 2 - 24, my = H / 2 - 24, top = H / 2 - 84;
-    const k = Math.min(mx / Math.abs(dx || 1e-6), (dy < 0 ? top : my) / Math.abs(dy || 1e-6));
-    const ax = W / 2 + dx * k, ay = H / 2 + dy * k, a = Math.atan2(dy, dx);
     // 弱ったボス（Day 17）の矢印は、HPバーと同じ黄色で大きく、2重にして速く脈打つ（Day 39）
     const boss = e.type === 'boss', weak = boss && e.weak;
     const col = weak ? '#ffd84a' : boss ? '#ff3b5c' : '#ff7a3d', sz = weak ? 19 : boss ? 15 : 12;
     if (weak) arrowWeak++;
-    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.save(); ctx.translate(pos.x, pos.y); ctx.rotate(pos.a);
     ctx.globalAlpha = weak ? 0.8 + Math.sin(now * 14) * 0.2 : 0.65 + Math.sin(now * 8) * 0.25;
     ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = weak ? 16 : 10;
-    ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.lineTo(-sz * 0.3, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.closePath(); ctx.fill();
-    if (weak) {
-      const o = -sz * 0.95;
-      ctx.globalAlpha *= 0.55;
-      ctx.beginPath(); ctx.moveTo(o + sz * 0.6, 0); ctx.lineTo(o - sz * 0.35, sz * 0.6); ctx.lineTo(o - sz * 0.05, 0); ctx.lineTo(o - sz * 0.35, -sz * 0.6); ctx.closePath(); ctx.fill();
-    }
+    arrowHead(sz, 0);
+    if (weak) { ctx.globalAlpha *= 0.55; arrowHead(sz * 0.8, -sz * 1.05); }
+    ctx.restore();
+  }
+  // 宝箱（Day 43）が画面の外にあるとき：小さな金色の矢印と、その内がわに小さな箱（消える前の5秒は点滅）
+  for (const it of G.items) {
+    if (it.dead || it.type !== 'chest') continue;
+    const pos = edgePos((it.x - cam.x) * scale, (it.y - cam.y) * scale);
+    if (!pos) continue;
+    arrowChest++;
+    const blink = it.life < 5 && Math.sin(now * 20) < 0;
+    ctx.save(); ctx.translate(pos.x, pos.y);
+    ctx.globalAlpha = blink ? 0.3 : 0.88 + Math.sin(now * 6) * 0.12;
+    ctx.fillStyle = '#ffd84a'; ctx.shadowColor = '#ffd84a'; ctx.shadowBlur = 10;
+    ctx.save(); ctx.rotate(pos.a); arrowHead(10, 0); ctx.restore();
+    const bx = -Math.cos(pos.a) * 20, by = -Math.sin(pos.a) * 20;
+    ctx.shadowBlur = 8; ctx.fillRect(bx - 7.5, by - 5, 15, 11);
+    ctx.fillStyle = '#7a4a00'; ctx.shadowBlur = 0; ctx.fillRect(bx - 7.5, by - 1.5, 15, 1.8); ctx.fillRect(bx - 1.2, by - 3, 2.4, 5);
     ctx.restore();
   }
   ctx.globalAlpha = 1; ctx.shadowBlur = 0;
@@ -2020,6 +2049,8 @@ function finish() {
   clearAchToast();
   $('res-ach').innerHTML = got.length ? `<b>🏅 実績ゲット！</b>${got.map(a => `<span>${a.icon} ${a.name}</span>`).join('')}` : '';
   if (got.length > g.achGot.length) setTimeout(() => Snd.play('level'), 500);
+  const prog = loadProg(), aim = nextAim(loadAch(), prog), ae = $('res-aim');
+  ae.innerHTML = aimHtml(aim, prog); ae.classList.toggle('near', !!ae.querySelector('.pg.near'));
   lastResult = Object.assign({ build: buildText(), bname: buildName() }, rec);
   const t = $('res-title');
   t.textContent = g.clear ? 'CLEAR!' : 'GAME OVER';
@@ -2075,6 +2106,20 @@ function progHtml(a, r) {
   if (!a.p) return '';
   const [v, goal, f] = a.p(r), fm = f || fmtNum, pct = Math.min(100, Math.floor(v / goal * 100));
   return `<span class="pg${pct >= 70 ? ' near' : ''}"><i style="width:${pct}%"></i></span><em class="pv">${fm(Math.min(v, goal))} / ${fm(goal)}${pct >= 70 ? ' あと少し！' : ''}</em>`;
+}
+// Day 48：結果画面に、まだの実績のうち いちばんゴールに近いものを1つだけ出す（進み具合が0のものは出さない）
+function nextAim(have, r) {
+  let best = null, bp = 0;
+  for (const a of ACH) {
+    if (have[a.id] || !a.p) continue;
+    const [v, goal] = a.p(r), pct = v / goal;
+    if (pct > bp && pct < 1) { best = a; bp = pct; }
+  }
+  return best;
+}
+function aimHtml(a, r) {
+  if (!a) return '';
+  return `<span class="md">${a.icon}</span><span><small>🎯 つぎのねらい・${a.name}</small><b>${a.d}</b>${progHtml(a, r)}</span>`;
 }
 function loadAch() { const a = store.get('hs-ach', {}); return a && typeof a === 'object' ? a : {}; }
 function unlockAch(g) {
@@ -2246,7 +2291,7 @@ function frame(ts) {
    テスト用の窓口（遊びには影響しない）
    ================================================================ */
 window.__game = {
-  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch, loadProg, saveProg,
+  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch, loadProg, saveProg, nextAim,
   get scene() { return scene; },
   world: () => G,
   start(seed = 1, holdIt = true) { startGame(seed); hold = holdIt; return true; },
@@ -2255,7 +2300,7 @@ window.__game = {
     if (!G) return { scene };
     const p = G.player;
     return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
-      arrows: arrowCount, arrowWeak, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
+      arrows: arrowCount, arrowWeak, arrowChest, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
   // 画面を描かずに高速で進める。ctrl(G) は [x, y] の移動入力を返す関数、chooser(ids, G) は選ぶ番号を返す関数

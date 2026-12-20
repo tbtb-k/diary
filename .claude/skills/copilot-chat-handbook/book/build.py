@@ -87,7 +87,7 @@ def render_feature(f):
     rel = "".join(
         f'<a href="#{fid(n)}"><span class="num">No.{n:02d}</span>{esc(BYNO[n]["name"] if n in BYNO else OUTLINE[n][1])}</a>' for n in f["related"]
     )
-    tier_attr = "basic" if f["tier"] in ("basic", "basic-partial") else "premium"
+    tier_attr = f["tier"]  # 絞り込みのボタン（3つのラベル）と同じ値
     return f"""
 <section class="sheet feat" id="{fid(f['no'])}" data-chapter="{ch['id']}" data-tier="{tier_attr}" aria-label="No.{f['no']:02d} {esc(f['name'])}">
   <header class="f-top">
@@ -189,6 +189,7 @@ def topbar():
     <span class="tb-lbl">対象ライセンス</span>
     <button class="chip-btn" type="button" data-tier-btn="all" aria-pressed="true">すべて</button>
     <button class="chip-btn" type="button" data-tier-btn="basic" aria-pressed="false">Basic で利用可</button>
+    <button class="chip-btn" type="button" data-tier-btn="basic-partial" aria-pressed="false">一部利用可</button>
     <button class="chip-btn" type="button" data-tier-btn="premium" aria-pressed="false">Premium のみ</button>
     <span class="tb-lbl">章</span>
     <select class="tb-select" id="ch-select" aria-label="章で絞り込む"><option value="all">すべての章</option>{chs}</select>

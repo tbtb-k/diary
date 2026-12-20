@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Agent Builder のスキルが Claude（Opus 5.5 など）だとうまく動かず、OpenAI の GPT だと動くという話について、Microsoft の公式情報を調べたメモ。公式ドキュメントには記載なし、Microsoft 公式 GitHub に利用者の不具合報告あり（未確認）。2026年12月20日調査。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>Agent Builderのスキルは Claude だと動かない？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --sunk:#ECEFF3;
+  --ink:#171C24; --muted:#59626F; --line:#D7DCE3;
+  --accent:#1F5FAE; --accent-soft:#E2ECF8;
+  --gpt:#0B6E64;    --gpt-soft:#DCF2EE;
+  --cl:#A64B12;     --cl-soft:#FCEADC;
+  --ok:#276F43;     --ok-soft:#E1F1E6;
+  --warn:#8A5700;   --warn-soft:#FAEED6;
+  --ng:#A3291F;     --ng-soft:#F8E2DF;
+  --info:#46525D;   --info-soft:#E6EBEE;
+  --hl:#FFF5D3;
+  --f-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1318; --surface:#171C23; --sunk:#1E252E;
+    --ink:#E6EAF0; --muted:#9DA7B4; --line:#2C3541;
+    --accent:#7DB2F0; --accent-soft:#16283D;
+    --gpt:#5CCDBF;    --gpt-soft:#0F2B28;
+    --cl:#F0A06A;     --cl-soft:#3A2416;
+    --ok:#74C795;     --ok-soft:#14301F;
+    --warn:#E5AE52;   --warn-soft:#382811;
+    --ng:#F19087;     --ng-soft:#3B1916;
+    --info:#B3C0CA;   --info-soft:#24313A;
+    --hl:#2C2914;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1318; --surface:#171C23; --sunk:#1E252E;
+  --ink:#E6EAF0; --muted:#9DA7B4; --line:#2C3541;
+  --accent:#7DB2F0; --accent-soft:#16283D;
+  --gpt:#5CCDBF;    --gpt-soft:#0F2B28;
+  --cl:#F0A06A;     --cl-soft:#3A2416;
+  --ok:#74C795;     --ok-soft:#14301F;
+  --warn:#E5AE52;   --warn-soft:#382811;
+  --ng:#F19087;     --ng-soft:#3B1916;
+  --info:#B3C0CA;   --info-soft:#24313A;
+  --hl:#2C2914;
+}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.85;-webkit-text-size-adjust:100%;overflow-x:hidden}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 72px}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+p{margin:.6em 0}
+.ref{font-size:.78em;color:var(--muted);white-space:nowrap}
+.ref a{color:inherit;text-decoration:none}
+.ref a:hover{color:var(--accent);text-decoration:underline}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--sunk);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+
+/* ヘッダー */
+.hero{padding:40px 0 18px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:700;margin:0 0 10px}
+.hero h1{font-family:var(--f-display);font-size:clamp(26px,5.6vw,38px);line-height:1.35;margin:0 0 14px}
+.hero h1 .nb{display:inline-block}
+.lead{font-size:16px;margin:0 0 16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);padding:12px 0 0;border-top:1px solid var(--line)}
+.meta b{color:var(--ink);margin-right:6px}
+
+/* 結論 */
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--r);padding:20px 20px 16px;margin:18px 0 10px}
+.verdict h2{margin:0 0 6px;font-size:14px;letter-spacing:.12em;color:var(--accent)}
+.verdict .big{font-family:var(--f-display);font-size:clamp(19px,3.8vw,23px);line-height:1.6;margin:4px 0 12px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.three .c{background:var(--sunk);border-radius:12px;padding:12px 14px}
+.three .c h3{font-size:15px;margin:6px 0 4px;line-height:1.5}
+.three .c p{font-size:14px;margin:0;line-height:1.7}
+.terms{margin:14px 0 0;padding:10px 14px;background:var(--hl);border-radius:10px;font-size:14px}
+.terms dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:2px 12px}
+.terms dt{font-weight:700}
+.terms dd{margin:0}
+
+/* セクション */
+section{margin:46px 0 0}
+section > h2{font-family:var(--f-display);font-size:clamp(21px,4.4vw,26px);line-height:1.45;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section > h2 .en{font-family:var(--f-body);font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.1em}
+h3{font-size:17px;line-height:1.55;margin:22px 0 6px}
+.note{font-size:14px;color:var(--muted);background:var(--sunk);border-radius:10px;padding:10px 14px;margin:12px 0}
+.note b{color:var(--ink)}
+
+/* ピル */
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.7}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.ng{background:var(--ng-soft);color:var(--ng)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 8px;margin-right:4px;white-space:nowrap}
+.tag.off{background:var(--accent-soft);color:var(--accent)}
+.tag.third{background:var(--warn-soft);color:var(--warn)}
+.tag.sure{background:var(--ok-soft);color:var(--ok)}
+.tag.guess{background:var(--info-soft);color:var(--info)}
+
+/* 図：GPT と Claude の比べ */
+figure{margin:18px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 12px}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+.ftitle{font-weight:700;font-size:15px;margin:0 0 12px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lane{border-radius:12px;padding:12px 14px;border:2px solid var(--line)}
+.lane.gpt{background:var(--gpt-soft);border-color:var(--gpt)}
+.lane.cl{background:var(--cl-soft);border-color:var(--cl)}
+.lane h4{margin:0 0 8px;font-size:15.5px}
+.lane.gpt h4{color:var(--gpt)}
+.lane.cl h4{color:var(--cl)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{background:var(--surface);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.6;display:flex;gap:8px;align-items:flex-start}
+.steps li .mk{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px}
+.steps li .mk.y{background:var(--ok-soft);color:var(--ok)}
+.steps li .mk.n{background:var(--ng-soft);color:var(--ng)}
+.steps li small{display:block;color:var(--muted);font-size:12px}
+
+/* 表 */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px;line-height:1.65}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead th{background:var(--sunk);font-size:13px;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.asked td{background:var(--hl)}
+tr.asked td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+td.j{white-space:nowrap}
+td.r{white-space:nowrap;font-size:13px;color:var(--muted)}
+td.r a{color:inherit}
+.grp td{background:var(--sunk);font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding:6px 12px}
+
+/* 代替手段 */
+.alts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.alt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.alt h3{margin:0 0 6px;font-size:16px}
+.alt p{font-size:14px;margin:4px 0;line-height:1.7}
+.alt .cost{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+
+/* 注意点 */
+.cautions{margin:8px 0;padding-left:1.3em}
+.cautions li{margin:8px 0}
+
+/* 根拠 */
+.src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.src li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.src .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.src .no{font-weight:700;color:var(--accent);flex:none}
+.src .tt{font-weight:700}
+.src .dt{font-size:13px;color:var(--muted);margin:4px 0 2px}
+.src p{font-size:14px;margin:4px 0;line-height:1.7}
+.src .url{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.src li.hot{border-color:var(--warn);border-width:2px}
+
+footer{margin:52px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer ul{margin:6px 0 0;padding-left:1.2em}
+
+@media (max-width:640px){
+  .three,.alts,.vs{grid-template-columns:1fr}
+  .terms dl{grid-template-columns:1fr}
+  .terms dt{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">調べもの ／ Microsoft 365 Copilot × Claude</p>
+  <h1>Agent Builder のスキルは、<span class="nb">Claude だと動かない？</span></h1>
+  <p class="lead">「Agent Builder でスキルを使うと、OpenAI のモデル（GPT）ならうまくいくのに、Claude Opus 5.5 など Anthropic のモデルだとうまくいかないらしい」という話について、Microsoft の公式情報があるかを調べました。</p>
+  <div class="meta">
+    <span><b>調査日</b>2026年12月20日</span>
+    <span><b>調査対象</b>Microsoft 365 Copilot の Agent Builder で作るエージェントの「スキル」と、モデル選択（GPT／Claude）</span>
+    <span><b>見た範囲</b>Microsoft Learn・Microsoft サポート・リリースノート・メッセージセンター・Microsoft 公式 GitHub</span>
+  </div>
+</header>
+
+<div class="verdict">
+  <h2>結論</h2>
+  <p class="big">Microsoft の公式ドキュメントには、「Claude だとスキルが動かない」という記載は<strong>見つかりませんでした</strong>。ただし、Microsoft 公式の GitHub に、利用者から<strong>まさに同じ症状の不具合報告</strong>（2026年12月16日）が出ています。</p>
+  <p>報告によると、Claude を選ぶと、スキルの手順書（SKILL.md）は読めるのに、スキルに入れた<strong>スクリプト（小さなプログラム）が作業場所に置かれず、実行できません</strong>。同じスキルでも GPT なら動きます <span class="ref"><a href="#s11">[11]</a></span>。</p>
+  <p>この報告に Microsoft の担当者はまだ答えていません。不具合として認められたのか、原因が何か、いつ直るのかは<strong>未確認</strong>です。</p>
+  <div class="three">
+    <div class="c">
+      <span class="pill ng">✕ 記載なし</span>
+      <h3>公式ドキュメント</h3>
+      <p>スキルの説明・既知の問題・リリースノートのどれにも、モデルによる違いは書かれていません <span class="ref">[1]〜[10]</span>。</p>
+    </div>
+    <div class="c">
+      <span class="pill warn">△ 報告のみ</span>
+      <h3>公式 GitHub の不具合報告</h3>
+      <p>利用者の報告と、AI による自動の一次回答だけ。Microsoft 社員の回答はまだありません <span class="ref">[11]</span>。</p>
+    </div>
+    <div class="c">
+      <span class="pill info">当面の対処</span>
+      <h3>スクリプトを使うスキルは GPT で</h3>
+      <p>自動回答が示した回避策です。手順書だけのスキルなら Claude でも動く可能性があります（未検証）。</p>
+    </div>
+  </div>
+  <div class="terms">
+    <dl>
+      <dt>スキル</dt><dd>エージェントに持たせる「手順書（SKILL.md）＋道具（参照ファイルやスクリプト）」のひとまとまり。</dd>
+      <dt>スクリプト</dt><dd>決まった処理（表の整形、グラフ作りなど）を毎回同じようにこなすための小さなプログラム。</dd>
+      <dt>サンドボックス</dt><dd>スクリプトを安全に動かすための、外から切り離された作業部屋。</dd>
+      <dt>モデル</dt><dd>エージェントの中で文章を考えている「頭脳」。GPT（OpenAI）と Claude（Anthropic）を選べる。</dd>
+    </dl>
+  </div>
+</div>
+
+<section id="what">
+  <h2>報告では何が起きているか <span class="en">WHAT HAPPENS</span></h2>
+  <p>不具合報告に書かれた再現手順を、ひと目でわかる形にしました。<strong>利用者が自分の環境で確かめた結果</strong>で、Microsoft が認めた内容ではない点に気をつけてください。</p>
+  <figure>
+    <p class="ftitle">同じスキル（手順書＋診断用スクリプト）を、モデルだけ変えて動かした結果</p>
+    <div class="vs">
+      <div class="lane gpt">
+        <h4>GPT を選んだとき</h4>
+        <ol class="steps">
+          <li><span class="mk y">○</span><span>手順書（SKILL.md）を読む</span></li>
+          <li><span class="mk y">○</span><span>スクリプトが作業部屋にある<small>報告では <code>/home/oai/skills/…</code> にスキル一式が置かれていた</small></span></li>
+          <li><span class="mk y">○</span><span>スクリプトを実行して結果を返す<small>既定の選択（GPT-6）で動いた。別の大きめのスキルは「GPT 6.2 Sol」を選んでも動いた</small></span></li>
+        </ol>
+      </div>
+      <div class="lane cl">
+        <h4>Claude Opus 5.5 を選んだとき</h4>
+        <ol class="steps">
+          <li><span class="mk y">○</span><span>手順書（SKILL.md）を読む<small><code>/mnt/skills/user/…</code> から読めた</small></span></li>
+          <li><span class="mk n">✕</span><span>スクリプトが作業部屋にない<small>ファイルを読む道具では見えるのに、スクリプトを動かす場所には置かれていない</small></span></li>
+          <li><span class="mk n">✕</span><span>スクリプトを実行できない<small>アップロードしたファイルは作業部屋にあるので、部屋そのものは動いている</small></span></li>
+        </ol>
+      </div>
+    </div>
+    <figcaption>出典：GitHub の不具合報告 <a href="#s11">[11]</a>（2026年12月16日投稿、18日に再確認）。報告者は「スキルのファイルは Claude の読み取り用の道具には渡っているが、作業部屋のファイル置き場には置かれていない」とまとめています。</figcaption>
+  </figure>
+  <div class="note"><b>ポイント</b>：困るのは「スクリプトを使うスキル」です。手順を文章で書いただけのスキルは、報告の範囲では Claude でも手順書まで読めています。ただし、手順書だけのスキルが Claude で問題なく動くかを確かめた公式・非公式の情報は見つかっていません。</div>
+</section>
+
+<section id="matrix">
+  <h2>確かめたことの一覧 <span class="en">MATRIX</span></h2>
+  <p>網かけの行が、今回の問いそのものです。「✕ 記載なし」は「公式に書かれていない＝未確認」という意味で、「絶対にない」と言い切るものではありません。</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>確かめたいこと</th><th>判定</th><th>わかったこと</th><th>根拠</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">問いへの答え</td></tr>
+        <tr class="asked">
+          <td>公式ドキュメントに「Agent Builder のスキルは Claude だと動かない」と書いてある？</td>
+          <td class="j"><span class="pill ng">✕ 記載なし</span></td>
+          <td>スキルの説明・Agent Builder の手順・Copilot Chat のスキル・Copilot Studio のスキル・既知の問題・リリースノートを確認。モデルによる違いや制限はどこにも書かれていません。</td>
+          <td class="r"><a href="#s1">[1]</a>〜<a href="#s8">[8]</a></td>
+        </tr>
+        <tr class="asked">
+          <td>Microsoft の公式の場所に、同じ症状の報告はある？</td>
+          <td class="j"><span class="pill warn">△ 利用者の報告</span></td>
+          <td>Microsoft 公式の GitHub（開発者向けツール Agents Toolkit の置き場）に、利用者が「Claude だとスキルのスクリプトが作業部屋にない（GPT では動く）」と報告。状態は「未対応（Backlog）」。</td>
+          <td class="r"><a href="#s11">[11]</a></td>
+        </tr>
+        <tr class="asked">
+          <td>Microsoft は不具合と認めた？ 直る予定は？</td>
+          <td class="j"><span class="pill ng">✕ 記載なし</span></td>
+          <td>付いている回答は AI による自動の一次回答だけ。「Copilot の実行環境側で起きているように見えるが、担当は未確定」「確認できた修正はない」という内容で、Microsoft 社員の回答はありません（12/20 閲覧時点）。</td>
+          <td class="r"><a href="#s11">[11]</a></td>
+        </tr>
+        <tr class="grp"><td colspan="4">報告に書かれた症状（利用者の検証）</td></tr>
+        <tr>
+          <td>Claude でも、スキルの手順書（SKILL.md）は読める？</td>
+          <td class="j"><span class="pill warn">△ 報告上は可</span></td>
+          <td>Claude Opus 5.5 で SKILL.md を読めたと報告されています。</td>
+          <td class="r"><a href="#s11">[11]</a></td>
+        </tr>
+        <tr>
+          <td>Claude でも、スキルのスクリプトは動く？</td>
+          <td class="j"><span class="pill ng">✕ 報告上は不可</span></td>
+          <td>スクリプトが作業部屋に置かれず、実行できない。GPT では同じスクリプトが動く。</td>
+          <td class="r"><a href="#s11">[11]</a></td>
+        </tr>
+        <tr class="grp"><td colspan="4">関係する公式の仕様</td></tr>
+        <tr>
+          <td>Agent Builder で、エージェントのモデルを Claude（または GPT）に決めておける？</td>
+          <td class="j"><span class="pill ng">✕ 記載なし</span></td>
+          <td>Agent Builder の「Model」欄で決められるのは、既定の応答モード（Auto／Quick response／Think deeper）だけ。使う人はモデル選択でいつでも切り替えられる、と書かれています。つまり<strong>同じエージェントでも、使う人がどのモデルを選ぶかで結果が変わり得ます</strong>。</td>
+          <td class="r"><a href="#s3">[3]</a></td>
+        </tr>
+        <tr>
+          <td>スキルのスクリプトに、もともと決まっている制限はある？</td>
+          <td class="j"><span class="pill ok">○ ある</span></td>
+          <td>ネットにつながらない（ブラウザー操作のときを除く）、パッケージを追加できない、認証つきの通信ができない、など。これはモデルに関係なく全員共通の制限です。</td>
+          <td class="r"><a href="#s1">[1]</a><a href="#s4">[4]</a></td>
+        </tr>
+        <tr>
+          <td>Claude を使うには管理者の許可が要る？</td>
+          <td class="j"><span class="pill ok">○ 要る</span></td>
+          <td>管理センターで Anthropic を許可した人だけが使えます。商用クラウドの多くのテナントでは既定でオン。</td>
+          <td class="r"><a href="#s9">[9]</a></td>
+        </tr>
+        <tr>
+          <td>公式の「既知の問題」に Claude 関連の項目はある？</td>
+          <td class="j"><span class="pill info">別の症状のみ</span></td>
+          <td>Copilot Studio で作り、Claude を使うよう設定したエージェントが、Claude を使う権限のない人に「Agent Blocked」と返す、という項目だけ。スキルの話ではありません。</td>
+          <td class="r"><a href="#s7">[7]</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="alt">
+  <h2>いまできる対処 <span class="en">WORKAROUNDS</span></h2>
+  <p>公式の回避策は出ていないので、報告と仕様から考えられる現実的な手を並べます。</p>
+  <div class="alts">
+    <div class="alt">
+      <h3>① スクリプトを使うスキルは GPT で動かす</h3>
+      <div class="cost"><span class="pill ok">難しさ：低</span><span class="pill ok">追加費用：なし</span></div>
+      <p>エージェントを使うとき、モデル選択で GPT 系を選びます。不具合報告への自動回答が示した回避策で、報告者も GPT では動いたと書いています。</p>
+      <p><span class="tag guess">注意</span>Agent Builder では作る人がモデルを固定できないため、使う人への一言の案内（「このエージェントは GPT で使ってください」など）が要ります。</p>
+    </div>
+    <div class="alt">
+      <h3>② スクリプトに頼らない作りにする</h3>
+      <div class="cost"><span class="pill warn">難しさ：中</span><span class="pill ok">追加費用：なし</span></div>
+      <p>手順書（SKILL.md）と参照ファイル（ひな形・定義など）だけでスキルを組み、処理はモデルに任せます。報告では Claude も手順書は読めているので、Claude でも使える見込みがあります。</p>
+      <p><span class="tag guess">未検証</span>毎回まったく同じ結果になる、というスクリプトの強みは弱まります。</p>
+    </div>
+    <div class="alt">
+      <h3>③ 報告を見守り、再現したら問い合わせる</h3>
+      <div class="cost"><span class="pill ok">難しさ：低</span><span class="pill ok">追加費用：なし</span></div>
+      <p>根拠 [11] の報告を GitHub でウォッチして、Microsoft の回答や修正を待ちます。自分のテナントでも再現するなら、管理者経由で Microsoft サポートに問い合わせると、正式な回答につながりやすくなります。</p>
+    </div>
+  </div>
+</section>
+
+<section id="caution">
+  <h2>説明するときの注意点 <span class="en">CAUTIONS</span></h2>
+  <ul class="cautions">
+    <li><strong>報告は Agent Builder そのものではありません。</strong>開発者向けツール（Agents Toolkit）で作ったエージェントを Copilot Chat で動かした結果です。Agent Builder で作ったエージェントも同じ「宣言型エージェント」として同じ Copilot の上で動き、自動回答も「Copilot の実行環境側の問題に見える」としているので、<span class="tag guess">推測</span>同じことが起きる可能性は高いと考えられますが、Agent Builder での再現報告は見つかっていません。</li>
+    <li><strong>「Claude だとスキルが全部ダメ」ではありません。</strong>報告で動かなかったのはスクリプトの部分です。手順書は読めています。</li>
+    <li><strong>Claude が選べない・「Agent Blocked」と出る、は別の原因です。</strong>その場合は、管理者が Anthropic を許可しているか（ユーザーやグループの割り当て）を先に確かめます <a href="#s7">[7]</a><a href="#s9">[9]</a>。</li>
+    <li><strong>スキルそのものが使えない条件もあります。</strong>情報バリア（Information Barriers）を使うテナントでは、利用者が自分のエージェントにスキルを追加できません <a href="#s1">[1]</a>。Copilot Chat で直接使うスキルは、Microsoft Copilot（Premium）の利用者だけが対象です <a href="#s4">[4]</a>。</li>
+    <li><strong>状況はすぐ変わります。</strong>このページは 2026年12月20日時点の情報です。Copilot の中身は予告なく更新されるので、説明の前に根拠 [11] の報告とリリースノート [8] を見直してください。</li>
+  </ul>
+</section>
+
+<section id="evidence">
+  <h2>根拠 <span class="en">EVIDENCE</span></h2>
+  <p>公式情報を一次ソースとして優先し、第三者の情報は区別して載せています。どのページも本文を開いて確認しました。日付は各ページのメタ情報（ms.date）と、ページ下の「最終更新」の表示です。</p>
+  <ol class="src">
+    <li id="s1">
+      <div class="hd"><span class="no">[1]</span><a class="tt" href="https://learn.microsoft.com/en-us/plugins/declarative-agent-skills">Skills in declarative agents</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-11-18 ／ 最終更新 2026-11-19</p>
+      <p>宣言型エージェントのスキルとは何か、Agent Builder と Agents Toolkit の上限（1エージェント8個まで、zip は50MBまで など）、スクリプトのサンドボックスの制限（ネット不可・パッケージ追加不可 など）、使えるパッケージの一覧を説明。<strong>モデル（GPT／Claude）による違いや制限の記載はありません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/plugins/declarative-agent-skills</p>
+    </li>
+    <li id="s2">
+      <div class="hd"><span class="no">[2]</span><a class="tt" href="https://learn.microsoft.com/en-us/plugins/agent-builder-add-skills">Add skills to your declarative agent in Agent Builder</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-11-16 ／ 最終更新 2026-11-16</p>
+      <p>Agent Builder でスキルを足す手順（言葉で説明して作らせる／zip をアップロードする）。前提条件や上限は書かれていますが、<strong>モデルに関する注意はありません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/plugins/agent-builder-add-skills</p>
+    </li>
+    <li id="s3">
+      <div class="hd"><span class="no">[3]</span><a class="tt" href="https://learn.microsoft.com/en-us/plugins/agent-builder-build-agents">Build agents with Agent Builder</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-11-16 ／ 最終更新 2026-11-16</p>
+      <p>「Model」欄では既定の応答モード（Auto／Quick response／Think deeper）を決められ、<strong>使う人はモデル選択でいつでも上書きできる</strong>と説明。GPT や Claude を名指しで選ぶ設定は書かれていません。</p>
+      <p class="url">https://learn.microsoft.com/en-us/plugins/agent-builder-build-agents</p>
+    </li>
+    <li id="s4">
+      <div class="hd"><span class="no">[4]</span><a class="tt" href="https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills">Build skills for Microsoft 365 Copilot Chat</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-12-15 ／ 最終更新 2026-12-15</p>
+      <p>Copilot Chat で直接使うスキルは一般提供（GA）で、Microsoft Copilot（Premium）の利用者のみ。スクリプトの制限や、使う場所ごとに動作を確かめる手順を説明。「Chat と Cowork で別々に確かめる」とはあるものの、<strong>モデル別の注意はありません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills</p>
+    </li>
+    <li id="s5">
+      <div class="hd"><span class="no">[5]</span><a class="tt" href="https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot">Create and edit skills with Copilot</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-12-17</p>
+      <p>利用者向けに、スキルの作り方・アップロードの仕方・使い方を説明するサポート記事。<strong>モデル別の注意はありません。</strong></p>
+      <p class="url">https://support.microsoft.com/en-us/microsoft-365-copilot/create-edit-skills-copilot</p>
+    </li>
+    <li id="s6">
+      <div class="hd"><span class="no">[6]</span><a class="tt" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-overview">Skills overview（Copilot Studio・Microsoft Copilot ハーネス）</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-11-13 ／ 最終更新の表示 2026-11-17</p>
+      <p>Copilot Studio のエージェントで使うスキルの説明。<strong>モデル別の制限の記載はありません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/skills-overview</p>
+    </li>
+    <li id="s7">
+      <div class="hd"><span class="no">[7]</span><a class="tt" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/known-issues">Known issues in Microsoft 365 Copilot extensibility</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-11-16 ／ 最終更新 2026-11-16</p>
+      <p>拡張機能の既知の問題の一覧。Claude に関係するのは「Copilot Studio で Claude（例：Sonnet 4.6）を使うエージェントが、Anthropic の利用を許可されていない人に Agent Blocked を返す」という項目だけで、回避策は「管理者が利用を許可する」か「既定の Microsoft のモデルに切り替える」。<strong>スキルと Claude の組み合わせの項目はありません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/known-issues</p>
+    </li>
+    <li id="s8">
+      <div class="hd"><span class="no">[8]</span><a class="tt" href="https://learn.microsoft.com/en-us/copilot/improve/release-notes">Microsoft 365 Copilot release notes</a><span class="tag off">公式</span></div>
+      <p class="dt">最終更新 2026-12-16（2026年12月15日リリース分まで）</p>
+      <p>Claude の追加（Copilot Chat・Word など）や Agent Builder の新機能は載っていますが、<strong>スキルを Claude で使うときの不具合・制限の記載はありません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/copilot/improve/release-notes</p>
+    </li>
+    <li id="s9">
+      <div class="hd"><span class="no">[9]</span><a class="tt" href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor">Claude models from Anthropic in Microsoft Online Services</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2026-12-11 ／ 最終更新 2026-12-12</p>
+      <p>Claude を使うには、管理センター（Copilot → 設定 → AI providers operating as Microsoft subprocessors → Anthropic）で許可が必要。商用クラウドの多くの顧客では既定でオン。「一部の機能は Claude が有効なときだけ使える」とも書かれています。</p>
+      <p class="url">https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor</p>
+    </li>
+    <li id="s10">
+      <div class="hd"><span class="no">[10]</span><a class="tt" href="https://mc.merill.net/message/MC1476977">MC1476977 Skills in Declarative Agents becoming generally available</a><span class="tag off">公式のお知らせ</span><span class="tag third">転載サイトで閲覧</span></div>
+      <p class="dt">公開 2026-09-22（メッセージセンター）</p>
+      <p>宣言型エージェントのスキルを、2026年9月中旬〜末に全世界で一般提供するというお知らせ。スクリプトは安全なサンドボックスで動くと説明。<strong>モデルに関する記載はありません。</strong>原文はメッセージセンター（管理者だけが見られる場所）にあり、ここでは公開の転載サイトで読みました。</p>
+      <p class="url">https://mc.merill.net/message/MC1476977</p>
+    </li>
+    <li id="s11" class="hot">
+      <div class="hd"><span class="no">[11]</span><a class="tt" href="https://github.com/OfficeDev/microsoft-365-agents-toolkit/issues/17033">Agent skill scripts not available in sandbox when declarative agent runs on Claude model (works on GPT)</a><span class="tag third">第三者（利用者の報告）</span><span class="tag off">Microsoft 公式リポジトリ上</span></div>
+      <p class="dt">投稿 2026-12-16 ／ 報告者の再確認 2026-12-18 ／ 2026-12-20 閲覧時点で未解決（Backlog・「needs attention」）</p>
+      <p>Microsoft の開発者向けツール「Agents Toolkit」の公式 GitHub に、利用者が出した不具合報告（Issue）。スクリプト入りのスキルを付けたエージェントを Copilot Chat（Web）で動かすと、<strong>Claude Opus 5.5 では SKILL.md は読めるのにスクリプトがサンドボックスに無く実行できない、GPT では動く</strong>、という内容。</p>
+      <p>付いている回答は、AI による自動の一次回答（「内容は不完全・誤りの可能性がある」と明記）だけで、「Copilot の実行環境側で起きているように見えるが、担当は未確定」「確認できた修正はない」「スクリプトが要る作業は GPT を使う」としています。<strong>Microsoft 社員による確認・原因・修正予定の回答はありません。</strong></p>
+      <p class="url">https://github.com/OfficeDev/microsoft-365-agents-toolkit/issues/17033</p>
+    </li>
+  </ol>
+  <p class="note">検索では、ほかに Power Platform のコミュニティ掲示板の投稿（「Agent Builder ではモデルを Claude に固定できないので、Copilot Studio にコピーして選ぶ」という趣旨）も見つかりましたが、この環境から本文を開けなかったため根拠には使っていません。同じ内容は公式の [3] で確認できます。</p>
+</section>
+
+<footer>
+  <p>調査日：2026年12月20日（このページの判定は、この日に読めた情報にもとづきます）</p>
+  <p>出典の日付</p>
+  <ul>
+    <li>[1] 2026-11-19 更新 ／ [2] 2026-11-16 ／ [3] 2026-11-16 ／ [4] 2026-12-15 ／ [5] 2026-12-17</li>
+    <li>[6] 2026-11-13（表示 2026-11-17）／ [7] 2026-11-16 ／ [8] 2026-12-16 更新 ／ [9] 2026-12-12 更新</li>
+    <li>[10] 2026-09-22 公開 ／ [11] 2026-12-16 投稿（2026-12-18 追記、2026-12-20 閲覧）</li>
+  </ul>
+</footer>
+
+</div>
+</body>
+</html>

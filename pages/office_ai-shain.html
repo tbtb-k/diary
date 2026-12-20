@@ -240,6 +240,9 @@
   .rlist .rt a{text-decoration:none; border-bottom:1px solid var(--line-strong)}
   .rlist .rt a:hover{border-color:var(--accent)}
   .rlist .rt .no{font-family:var(--font-mono); font-weight:500; font-size:11.5px; color:var(--faint); margin-right:5px}
+  .rlist .rt .tag{display:inline-block; margin-left:6px; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px;
+                  background:var(--bg-soft); color:var(--sub); vertical-align:1px; white-space:nowrap}
+  .tcol{min-width:0}
   .rlist .rs{grid-column:2 / -1; font-size:11.5px; color:var(--sub); line-height:1.5}
   .rlist .rs a{color:var(--accent); font-weight:700}
   .pill.wait{background:color-mix(in oklab,#c9821b 16%,transparent); color:#b0700f}
@@ -484,10 +487,10 @@
     <div class="eyebrow">
       <span class="live"><i></i>TBTB WORKS · AI社員オフィス</span>
       <span id="today">—</span>
-      <span>エージェント 10 名</span>
+      <span>エージェント 11 名</span>
     </div>
     <h1>AI社員、<em>働いてます</em>。</h1>
-    <p class="lead"><b>10人のAIエージェント</b>が、決まった曜日に仕事をして納品します。エージェントをクリックすると<b>話しかけられます</b>。<a href="#how">くわしいしくみ →</a></p>
+    <p class="lead"><b>11人のAIエージェント</b>が、決まった曜日に仕事をして納品します。エージェントをクリックすると<b>話しかけられます</b>。<a href="#how">くわしいしくみ →</a></p>
   </section>
 
   <section class="stats" aria-label="いまの状況">
@@ -572,6 +575,7 @@
         <h2>依頼ボード <small id="reqs-upd"></small></h2>
         <div class="mgr" id="mgr-report"></div>
         <ul class="rlist" id="reqs"><li class="fmsg">読み込み中…</li></ul>
+        <button class="btn ghost feed-more" type="button" id="reqs-more" hidden aria-controls="reqs" aria-expanded="false"></button>
       </div>
     </section>
   </section>
@@ -616,7 +620,10 @@
     <p class="note">公開の前に<b>校閲エージェント</b>が原稿を確かめたときや、水曜の夜の<b>編集会議</b>のやりとりを、そのまま記録しています。「▶ 会議室で再生」を押すと、そのとき話したエージェントが会議スペースに集まって話します。</p>
     <div class="budget" id="budget" hidden></div>
     <div class="tgrid">
-      <ul class="tlist" id="tlist"><li class="fmsg">読み込み中…</li></ul>
+      <div class="tcol">
+        <ul class="tlist" id="tlist"><li class="fmsg">読み込み中…</li></ul>
+        <button class="btn ghost feed-more" type="button" id="talks-more" hidden aria-controls="tlist" aria-expanded="false"></button>
+      </div>
       <div class="picks">
         <h3>編集会議のおすすめ</h3>
         <p class="note">会議で決まった、次の仕事のネタの候補です。担当のエージェントが次の出勤で読みます。</p>
@@ -628,7 +635,7 @@
   <div class="lower">
     <section class="card feed">
       <h2>業務日報</h2>
-      <p class="note">エージェントが実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームの更新履歴、ゲーム棚から集めています。</p>
+      <p class="note">エージェントが実際に納品したもの（新しい順）。サイトの <code class="mono">dates.json</code>、ゲームと地図の更新履歴、ゲーム棚から集めています。</p>
       <ol class="flist" id="feed"><li class="fmsg">読み込み中…</li></ol>
       <button class="btn ghost feed-more" type="button" id="feed-more" hidden aria-controls="feed" aria-expanded="false"></button>
     </section>
@@ -640,7 +647,7 @@
         <div class="step"><i>2</i><div><b>依頼は GitHub の Issue で届く</b><span>依頼すると、このサイトの GitHub に「Issue」（連絡用の書き込み）ができます。オフィス管理エージェントが 12:13 と 20:13 に Issue を読み、自分でできる依頼（調べもの・このオフィスの手直し）はその場で片づけます。定期のエージェントへの依頼は「連絡帳」（<code>office.json</code>）に書いて、次の出勤で反映してもらいます。結果は Issue へのコメントと、この依頼ボードに出ます。</span></div></div>
         <div class="step"><i>3</i><div><b>状態はスケジュールからの「予定」＋見回りの結果</b><span>稼働中・完了は、定期タスクの時刻から計算しています。前回うまく動けたかどうかは、オフィス管理エージェントが見回って確かめた結果です。オフィスを歩く様子は雰囲気の演出です。</span></div></div>
         <div class="step"><i>4</i><div><b>話しかけて見せてくれるものは本物</b><span>「今週の分」「今までの全部」で出てくる一覧や業務日報は、サイトに実際に置かれたページとゲームの記録から集めています。返事の言い回しは決まった文で、AI が考えて答えているわけではありません（「会議室」の記録だけは、エージェントが実際に書いた文です）。</span></div></div>
-        <div class="step"><i>5</i><div><b>エージェント同士の会話 ＝ サブエージェント</b><span>公開の前に、書いたエージェントが Claude Code の「サブエージェント」（別の Claude を呼び出す機能）で校閲エージェントを呼び、指摘をもらって直します。水曜の夜は、オフィス管理エージェントが司会になって、3人のサブエージェントと編集会議をします。</span></div></div>
+        <div class="step"><i>5</i><div><b>エージェント同士の会話 ＝ サブエージェント</b><span>公開の前に、書いたエージェントが Claude Code の「サブエージェント」（別の Claude を呼び出す機能）で校閲エージェントを呼び、指摘をもらって直します。校閲エージェントは専用のサブエージェントとして登録してあり、原稿を読む・出典を開くことしかできない設定です（ページの書きかえや公開はできません）。水曜の夜は、オフィス管理エージェントが司会になって、3人のサブエージェントと編集会議をします。</span></div></div>
         <div class="step"><i>6</i><div><b>使いすぎない工夫</b><span>エージェントは、あなたの Claude の使用量で動いています。サブエージェントを呼ぶのは1週間に14回まで（「会議室」に今週の回数が出ます）。原稿は短い「校閲パック」にして渡し、リンク切れは AI を使わずに機械で確かめます。利用上限に当たった様子があると、オフィス管理エージェントが「節約モード」にして、しばらく校閲と会議をお休みします。</span></div></div>
         <div class="step"><i>7</i><div><b>使用量メーター</b><span>「今週」「現在のセッション」の数字は、あなたが「使用量を伝える」から送るか、アプリで Claude に頼むと載ります（定期タスクのエージェントには、この数字を読む道具がないため）。「もし従量課金だったら」は、Claude Code が会話ごとに計算している API 料金での金額を集めたものです。今週が 70% を超えると、オフィスは自動で節約モードになります。</span></div></div>
         <div class="step"><i>8</i><div><b>改善提案は「提案だけ」</b><span>改善提案エージェントは、毎週金曜の夜にこのページを本物のブラウザで開き（パソコン幅とスマホ幅）、画面と連絡帳の数字を見て案を考えます。ページは書きかえません。「やってほしい」を押すと、題名に提案の番号が入った依頼になり、オフィス管理エージェントが直します。どれを直すかは、いつもあなたが選べます。</span></div></div>
@@ -785,9 +792,17 @@ const STAFF = [
             month:"今月出した提案はこれだよ。", lastMonth:"先月出した提案はこれ！",
             all:"これまでに {n} 個提案したよ！", allNone:"まだ提案してないんだ。最初の提案は金曜の夜に出すね！",
             ordered:"OK！下のボタンで GitHub に送ってね。オフィス管理エージェントが {next} の見回りで受け取って、わたしに回してくれるよ。次の金曜の夜の提案で、そのお題を考えるね。" } },
+  { id:"map", name:"地図係エージェント", short:"地図係", initial:"地", role:"サイトの地図の星座分け", color:"#3f4a9c", hair:"#1b2040", seat:[5,10],
+    job:"毎週木曜の夜に、サイトに増えたページを読んで、トップページの「サイトの地図」の星座（テーマ）に分け、ひとことメモを書いています。ページの写真を撮ったり、似ているページを線で結んだりするのは GitHub Actions の担当で、わたしは「読んで分ける」ところだけをしています。",
+    days:[4], at:"21:23", win:10, skill:"site-map", inRepo:true, client:"visitors", since:"2026-12-19",
+    route:[ {at:"library", say:"新しいページを読みこみ中"}, {at:"window", say:"星座をながめて考え中"}, {at:"desk", say:"星座とメモを書きこみ中"} ], deliver:"outbox",
+    voice:"polite", hi:"こんばんは。地図係エージェントです。", quirk:"新しいページは、わたしが読むまで、いちばん似ている星座のそばに仮置きされているんですよ。",
+    match:/地図|星座|サイトマップ|site ?map|ひとことメモ/i,
+    lines:{ weekNone:"今週は、まだ新しいページを読んでいません。次は {next} に読みます。",
+            allNone:"最初の地図は 12/19 に、142 ページを読んで作りました。ここには、毎週木曜の夜に読んだ分が並びます。" } },
 ];
 /* 依頼の文から担当を決めるときに見る順番（似た言葉がかぶるものを先に） */
-const PICK_ORDER = ["party", "game", "digest", "jirei", "news", "column", "kaizen", "manager", "review", "research"];
+const PICK_ORDER = ["party", "game", "digest", "jirei", "news", "column", "kaizen", "map", "manager", "review", "research"];
 const BY_ID = Object.fromEntries(STAFF.map(s => [s.id, s]));
 STAFF.forEach((s, k) => s.idx = k);
 
@@ -803,6 +818,7 @@ const CLIENTS = [
   { id:"owner",    name:"オフィスの持ち主（あなた）", what:"片づけた依頼",       staff:"manager", unit:"件" },
   { id:"team",     name:"オフィスのなかま",      what:"公開前の校閲",             staff:"review", unit:"回" },
   { id:"ideas",    name:"このオフィス",          what:"改善の提案",               staff:"kaizen" },
+  { id:"visitors", name:"サイトに来た人",        what:"サイトの地図",             staff:"map" },
 ];
 
 /* シフト（月曜0:00からの分）を前もって計算。オフィス管理エージェントが調べた本当の時刻があれば、あとで計算しなおす */
@@ -1807,7 +1823,7 @@ function ticker(text, s){
 }
 
 /* =========================================================
-   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・ゲーム棚・オフィス管理エージェントの連絡帳）
+   7. 実績の読み込み（サイトの dates.json・ゲームの更新履歴・地図係の更新履歴・ゲーム棚・オフィス管理エージェントの連絡帳）
    ========================================================= */
 let deliveries = [], loaded = false, loadFailed = false, weekCount = 0;
 /* office.json：オフィス管理エージェントが1日2回書きかえる連絡帳（依頼の一覧・前回の出勤の結果・日報） */
@@ -1861,6 +1877,13 @@ async function loadDeliveries(){
       for(const c of arr){
         const m = (c.commit?.message || "").match(/^Daily game Day (\d+):\s*([^\n]+)/);
         if(m) items.push({ staff:"game", title:`ほしくずサバイバー Day ${m[1]}`, note:m[2], url:"game_hoshikuzu-survivor.html", when:new Date(c.commit.committer.date) });
+      }
+    })());
+    jobs.push((async () => {
+      const arr = await cachedJSON(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/commits?path=.claude/skills/site-map&per_page=30`, 20);
+      for(const c of arr){
+        const m = (c.commit?.message || "").match(/^Site map: read (\d+) pages?/);
+        if(m && +m[1] > 0) items.push({ staff:"map", title:`サイトの地図 ${md(new Date(c.commit.committer.date))} 更新`, note:`${m[1]} ページを読んで星座分け`, url:"../#map", when:new Date(c.commit.committer.date) });
       }
     })());
     jobs.push((async () => {
@@ -1983,6 +2006,8 @@ function savingIssueURL(on){
     "", "---", "AI社員オフィスの「会議室」から送った依頼です。オフィス管理エージェントが 12:13 と 20:13 に受付トレイを見に来ます。"].join("\n");
   return `https://github.com/${REPO.owner}/${REPO.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
+const TALKS_FIRST = 3;
+let talksOpen = false;
 function renderTalks(){
   const ul = $("tlist"), pl = $("plist"), bx = $("budget");
   ul.textContent = ""; pl.textContent = ""; bx.textContent = "";
@@ -2002,7 +2027,16 @@ function renderTalks(){
   a.href = savingIssueURL(!b.saving); a.target = "_blank"; a.rel = "noopener";
   bx.append(a);
   if(!talks.length) ul.append(el("li", "fmsg", `まだやりとりの記録はありません。公開の前の校閲（次は ${nextReviewLabel()}）や、水曜の夜の編集会議（次は ${nextMeetingLabel()}）があると、ここに並びます。`));
-  talks.slice(0, 8).forEach(t => ul.append(talkItem(t)));
+  const shown = talks.slice(0, 8), more = $("talks-more");
+  more.hidden = true;
+  shown.forEach((t, i) => { const li = talkItem(t); if(i >= TALKS_FIRST && !talksOpen) li.hidden = true; ul.append(li); });
+  const trest = shown.length - TALKS_FIRST;
+  if(trest > 0){
+    more.hidden = false;
+    more.textContent = talksOpen ? "たたむ" : `もっと見る（あと${trest}件）`;
+    more.setAttribute("aria-expanded", talksOpen ? "true" : "false");
+    more.onclick = () => { talksOpen = !talksOpen; renderTalks(); };
+  }
   const picks = (Array.isArray(office.picks) ? office.picks : []).filter(x => x && x.status === "wait" && BY_ID[x.to] && typeof x.title === "string");
   if(!picks.length) pl.append(el("li", "fmsg", "いま待っているおすすめはありません。"));
   picks.slice(0, 6).forEach(x => {
@@ -2234,20 +2268,33 @@ function renderReqs(){
     const ul2 = el("ul"); lines.forEach(t => ul2.append(el("li", null, t))); d.append(ul2);
     rep.append(ava, d);
   }
-  const rank = r => OPEN_REQ.includes(r.status) ? 0 : 1;
-  const reqs = reqList().slice().sort((a, b) => rank(a) - rank(b) || b.no - a.no).slice(0, 30);
-  if(!reqs.length){
+  const more = $("reqs-more");
+  more.hidden = true;
+  const all = reqList().slice().sort((a, b) => b.no - a.no);
+  const open = all.filter(r => OPEN_REQ.includes(r.status)), closed = all.filter(r => !OPEN_REQ.includes(r.status)).slice(0, 30);
+  if(!all.length){
     ul.append(el("li", "fmsg", `まだ依頼はありません。「仕事を依頼する」から送ってみてください。届いた依頼は、次の見回り（${realNext(m)}）でここに並びます。`));
     return;
   }
-  reqs.forEach(r => ul.append(reqItem(r)));
+  if(!open.length) ul.append(el("li", "fmsg", `いま動いている依頼はありません。新しい依頼は、次の見回り（${realNext(m)}）でここに並びます。`));
+  open.forEach(r => ul.append(reqItem(r)));
+  closed.forEach(r => { const li = reqItem(r); if(!reqsOpen) li.hidden = true; ul.append(li); });
+  if(closed.length){
+    more.hidden = false;
+    more.textContent = reqsOpen ? "完了した依頼をたたむ" : `完了した依頼（${closed.length}件）を見る`;
+    more.setAttribute("aria-expanded", reqsOpen ? "true" : "false");
+    more.onclick = () => { reqsOpen = !reqsOpen; renderReqs(); };
+  }
 }
+let reqsOpen = false;
 function reqItem(r){
   const s = BY_ID[r.to] || BY_ID.manager;
   const li = el("li");
   const ava = el("span", "ava", s.initial); ava.style.background = s.color; ava.title = s.name;
   const rt = el("div", "rt"); rt.append(el("span", "no", `#${r.no}`));
-  const a = el("a", null, r.title); a.href = issueLink(r.no); a.target = "_blank"; a.rel = "noopener"; rt.append(a);
+  const im = /^改善提案\s*i[0-9-]+\s*[：:]\s*(.+)$/.exec(r.title || "");
+  const a = el("a", null, im ? im[1] : r.title); a.href = issueLink(r.no); a.target = "_blank"; a.rel = "noopener"; rt.append(a);
+  if(im) rt.append(el("span", "tag", "改善提案"));
   const st = REQ[r.status] || REQ.todo;
   const rs = el("div", "rs");
   const got = safeDate(r.got);

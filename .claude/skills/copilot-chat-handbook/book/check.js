@@ -181,6 +181,20 @@ const BANNED = ["Williams", "NFP", "Contoso", "Fabrikam", "Northwind"];
     if (c) await c.screenshot({ path: path.join(shotsDir, "mobile-feat.png") });
   }
 
+  // ---- 絞り込みのボタン：各ラベルの件数が、機能ページの tier の数と合うか ----
+  const want = {};
+  FEATURES.forEach((f) => { want[f.tier] = (want[f.tier] || 0) + 1; });
+  const fl = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  await fl.goto("file://" + FILE, { waitUntil: "networkidle" });
+  for (const t of ["basic", "basic-partial", "premium", "all"]) {
+    const btn = await fl.$(`[data-tier-btn="${t}"]`);
+    if (!btn) { errors.push(`絞り込みのボタン（${t}）がありません`); continue; }
+    await btn.click();
+    const n = await fl.evaluate(() => document.querySelectorAll(".sheet.feat:not(.hide)").length);
+    const exp = t === "all" ? EXPECT_CASES : (want[t] || 0);
+    if (n !== exp) errors.push(`絞り込み「${t}」で ${n} 件です（${exp} 件のはず）`);
+  }
+
   await browser.close();
   warns.forEach((w) => console.log("注意: " + w));
   if (errors.length) {
