@@ -145,6 +145,20 @@ let browser;
       cb0.items === 1 && cb0.chests === 0 && cb1.scene === 'levelup' && cb1.title.includes('宝箱') && cb1.sub.includes('宝箱') && cb1.gold && cb1.cards === 3 && cb1.pend === 1
       && cb2.scene === 'play' && cb2.chests === 1 && cb2.pend === 0 && cb2.items === 0 && cb2.level === cb0.level && cb2.ups === cb0.ups + 1
       && cb3.title === 'LEVEL UP' && !cb3.gold && cb3.sub.includes(`Lv ${cb3.lv} になった`), JSON.stringify({ cb0, cb1, cb2, cb3 }));
+    // 宝箱の実績（Day 50）：1つあけると「はじめての宝箱」がその場で取れる。「宝箱コンプ」は1回で2つ。進み具合は hs-prog の chest
+    await wait(700);
+    const ca50 = await page.evaluate(() => {
+      const G = window.__game, f = id => G.ACH.find(a => a.id === id), c1 = f('chest1'), c2 = f('chest2');
+      let have = {}; try { have = JSON.parse(localStorage.getItem('hs-ach') || '{}'); } catch (_) {}
+      const keep = localStorage.getItem('hs-prog');
+      G.saveProg(Object.assign({}, G.world(), { chests: 1 })); const pr = G.loadProg();
+      const pv = c2 && c2.p ? c2.p(pr) : null, aim = G.nextAim({}, { t: 0, kills: 0, lv: 0, nohit: 0, wpn: 0, chain: 0, link: 0, killsum: 0, chest: 1 });
+      if (keep === null) localStorage.removeItem('hs-prog'); else localStorage.setItem('hs-prog', keep);
+      return { exists: !!(c1 && c2), saved1: !!have.chest1, now1: G.world().achGot.some(a => a.id === 'chest1'), saved2: !!have.chest2,
+        ok2: !!c2 && c2.ok({ chests: 2 }) && !c2.ok({ chests: 1 }), ok1: !!c1 && !c1.ok({ chests: 0 }), prog: pv ? pv.slice(0, 2) : null, aim: aim ? aim.id : null, total: G.ACH.length };
+    });
+    check('宝箱をあけると実績「はじめての宝箱」がその場で取れて、「宝箱コンプ」は1回で2つ（進み具合 1 / 2 が「つぎのねらい」に出る）（Day 50）',
+      ca50.exists && ca50.saved1 && ca50.now1 && !ca50.saved2 && ca50.ok1 && ca50.ok2 && ca50.prog && ca50.prog[0] === 1 && ca50.prog[1] === 2 && ca50.aim === 'chest2' && ca50.total === 15, JSON.stringify(ca50));
     // 強敵・ボスが画面の外にいると、ふちに矢印が出る
     await page.evaluate(() => { const d = window.__game.debug; d.god(true); d.spawn('elite', 1); });
     await wait(250);

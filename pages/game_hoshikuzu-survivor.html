@@ -355,8 +355,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 49, date: '2026-12-20' };
+const GAME = { day: 50, date: '2026-12-21' };
 const PATCH_NOTES = [
+  { day: 50, date: '2026-12-21', title: '宝箱の実績が2つふえたよ🎁👑',
+    items: ['「はじめての宝箱」：強敵が落とした金色の宝箱を、はじめてあけるともらえるよ', '「宝箱コンプ」：1回のプレイで、2:30 と 3:45 の強敵の宝箱を2つともあけるともらえるよ（実績は全部で15こに）'],
+    ask: '2体の強敵をどちらもたおして、宝箱を2つとも拾って「宝箱コンプ」をねらってみてね！' },
   { day: 49, date: '2026-12-20', title: '画面の外の宝箱に、金色の矢印🎁',
     items: ['強敵が落とした宝箱が画面の外にあるとき、ふちに小さな金色の矢印と箱のしるしが出るよ', '宝箱が消えそうになる（のこり5秒）と、矢印もチカチカするよ。見のがさずに拾いにいってね'],
     ask: '2:30と3:45の強敵をたおしたら、矢印をたどって宝箱を拾いにいってみてね！' },
@@ -444,9 +447,6 @@ const PATCH_NOTES = [
   { day: 21, date: '2026-11-22', title: '光の粒を、もっと軽くしたよ！',
     items: ['敵をまとめて倒したときの光の粒を、色ごとにまとめて描くようにしたよ', '画面の外に飛んでいった粒は描かないから、敵だらけの後半でもカクつきにくいはず'],
     ask: '後半の敵だらけの場面で、前よりなめらかに動くか感じてみてね！' },
-  { day: 20, date: '2026-11-21', title: '実績が、取れたその場でわかるよ！',
-    items: ['遊んでいる最中に実績が取れたら、画面の上に「🏅 実績ゲット！」って小さく出るよ（キラキラの音つき）', '終わったあとの結果画面にも、今までどおりまとめて出るよ'],
-    ask: 'まだ取ってない実績をねらって、その場で出るお知らせがじゃまにならないか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -2090,16 +2090,19 @@ const ACH = [
   { id: 'chain5', icon: '💣', name: 'だいばくはつ', d: 'ドカンの爆発で5体まきこむ', ok: g => (g.chainBest || 0) >= 5, p: r => [r.chain, 5, v => v + '体'] },
   { id: 'link3', icon: '🔗', name: '誘爆リレー', d: 'ドカンを3つつなげて爆発させる', ok: g => (g.linkBest || 0) >= 3, p: r => [r.link, 3, v => v + 'つ'] },
   { id: 'noreroll', icon: '🎯', name: 'まよわず一直線', d: '3択を1回も引き直さずにクリアする', ok: g => g.clear && g.rerolls >= 2 },
+  // Day 50：宝箱（Day 43）の実績。強敵は 2:30 と 3:45 の2体なので、両方の宝箱を拾うと「宝箱コンプ」
+  { id: 'chest1', icon: '🎁', name: 'はじめての宝箱', d: '強敵が落とした宝箱をあける', ok: g => (g.chests || 0) >= 1 },
+  { id: 'chest2', icon: '👑', name: '宝箱コンプ', d: '1回で宝箱を2つあける（2:30 と 3:45 の強敵から）', ok: g => (g.chests || 0) >= 2, p: r => [r.chest, 2, v => v + 'つ'] },
 ];
 // Day 41：まだの実績に「あとどれくらい」を出すため、1回ごとの一番いい記録を hs-prog に残す（前の版の記録は hs-best から少しだけ補う）
 function loadProg() {
   const r = store.get('hs-prog', null), b = store.get('hs-best', null), o = r && typeof r === 'object' ? r : {}, n = v => Math.max(0, +v || 0);
   return { t: Math.max(n(o.t), b ? n(b.time) : 0), kills: Math.max(n(o.kills), b ? n(b.kills) : 0), lv: Math.max(n(o.lv), b ? n(b.level) : 0),
-    nohit: n(o.nohit), wpn: n(o.wpn), chain: n(o.chain), link: n(o.link), killsum: n(store.get('hs-killsum', 0)) };
+    nohit: n(o.nohit), wpn: n(o.wpn), chain: n(o.chain), link: n(o.link), chest: n(o.chest), killsum: n(store.get('hs-killsum', 0)) };
 }
 function saveProg(g) {
   const r = loadProg(), m = (k, v) => { r[k] = Math.max(r[k], Math.floor(v || 0)); };
-  m('t', g.t); m('kills', g.kills); m('lv', g.level); m('nohit', Math.max(g.noHit, g.t - g.hitT)); m('wpn', Object.keys(g.weapons).length); m('chain', g.chainBest); m('link', g.linkBest);
+  m('t', g.t); m('kills', g.kills); m('lv', g.level); m('nohit', Math.max(g.noHit, g.t - g.hitT)); m('wpn', Object.keys(g.weapons).length); m('chain', g.chainBest); m('link', g.linkBest); m('chest', g.chests);
   delete r.killsum; store.set('hs-prog', r);
 }
 function progHtml(a, r) {
