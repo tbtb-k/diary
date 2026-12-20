@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Weekly 2026/12/20号</title>
+<style>
+body{margin:0}
+/* layout: 760px single column newsletter; category color labels; dark-orange accent */
+:root{
+  --bg:#FBFAF9;
+  --surface:#FFFFFF;
+  --ink:#1C1917;
+  --ink-2:#57534E;
+  --ink-3:#857C75;
+  --line:#E7E2DE;
+  --accent:#C2410C;
+  --accent-ink:#9A3412;
+  --accent-soft:#FFF1E8;
+  --cat-copilot:#C2410C;
+  --cat-ms:#2F5D8C;
+  --cat-ind:#2E7560;
+  --cat-jp:#8C3B6A;
+  --ok:#1F7A45; --ok-bg:#E6F4EB;
+  --roll:#2563A8; --roll-bg:#E6EFFA;
+  --pre:#8A5A00; --pre-bg:#FBF0D9;
+  --dev:#5B5550; --dev-bg:#EFECEA;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141211; --surface:#1C1917; --ink:#F2EEEA; --ink-2:#C4BCB5; --ink-3:#958B84; --line:#302B28;
+    --accent:#F07A3A; --accent-ink:#F59A63; --accent-soft:#2A1A10;
+    --cat-copilot:#F07A3A; --cat-ms:#7FA7D6; --cat-ind:#6CC1A5; --cat-jp:#D98BB8;
+    --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+    --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141211; --surface:#1C1917; --ink:#F2EEEA; --ink-2:#C4BCB5; --ink-3:#958B84; --line:#302B28;
+  --accent:#F07A3A; --accent-ink:#F59A63; --accent-soft:#2A1A10;
+  --cat-copilot:#F07A3A; --cat-ms:#7FA7D6; --cat-ind:#6CC1A5; --cat-jp:#D98BB8;
+  --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+  --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px; margin-inline:auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+.mast{padding-block:40px 20px; border-bottom:5px solid var(--accent); position:relative}
+.mast::after{content:""; position:absolute; left:0; right:0; bottom:-11px; border-bottom:1px solid var(--accent)}
+.mast-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; letter-spacing:.08em; color:var(--ink-3)}
+.wordmark{font-family:var(--f-mark); font-weight:800; font-size:clamp(2.8rem,11vw,4.6rem); line-height:1; letter-spacing:-.035em; margin:18px 0 6px}
+.wordmark b{color:var(--accent); font-weight:800}
+.issue-row{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px}
+.issue{font-family:var(--f-head); font-weight:700; font-size:1.25rem; margin:0}
+.period{font-size:13px; color:var(--ink-2); margin:0}
+.lede{margin:10px 0 0; color:var(--ink-2); font-size:15px}
+
+.summary{margin-top:40px}
+.label{font-family:var(--f-head); font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--accent-ink); margin:0 0 10px}
+.summary ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.summary li{display:grid; grid-template-columns:22px 1fr; gap:8px; font-size:1.02rem; line-height:1.75; text-wrap:pretty}
+.summary li::before{content:""; width:10px; height:10px; margin-top:.62em; background:var(--accent); border-radius:1px; transform:rotate(45deg)}
+
+.toc{margin-top:36px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding-block:14px}
+.toc ol{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 24px}
+.toc a{display:flex; align-items:center; gap:10px; padding:5px 0; color:var(--ink); text-decoration:none; font-size:15px}
+.toc a:hover{color:var(--accent)}
+.toc .dot{width:9px; height:9px; border-radius:50%; background:var(--c, var(--ink-3)); flex:none}
+.toc .n{margin-left:auto; font-size:12px; color:var(--ink-3)}
+@media (max-width:560px){.toc ol{grid-template-columns:1fr}}
+
+.sec{margin-top:56px; scroll-margin-top:16px}
+.sec-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding-bottom:10px; border-bottom:2px solid var(--cat)}
+.sec-tag{font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--surface); background:var(--cat); padding:2px 8px; border-radius:3px}
+.sec-head h2{font-family:var(--f-head); font-size:1.35rem; line-height:1.4; margin:0; text-wrap:balance}
+.sec-head .count{margin-left:auto; font-size:12px; color:var(--ink-3)}
+.sec-note{font-size:14px; color:var(--ink-2); margin:12px 0 0}
+
+.item{padding-block:26px; border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:12px}
+.date{font-family:var(--f-mono); color:var(--ink-2); font-variant-numeric:tabular-nums}
+.st{display:inline-flex; align-items:center; gap:6px; padding:1px 9px; border-radius:999px; font-weight:700; font-size:11.5px; letter-spacing:.03em}
+.st::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+.st-ok{color:var(--ok); background:var(--ok-bg)}
+.st-roll{color:var(--roll); background:var(--roll-bg)}
+.st-pre{color:var(--pre); background:var(--pre-bg)}
+.st-dev{color:var(--dev); background:var(--dev-bg)}
+.st-note{color:var(--ink-2); background:transparent; border:1px solid var(--line)}
+.id{font-family:var(--f-mono); font-size:11px; color:var(--ink-3); border:1px solid var(--line); padding:0 6px; border-radius:3px}
+.item h3{font-family:var(--f-head); font-size:1.13rem; line-height:1.55; margin:8px 0 12px; text-wrap:balance}
+.rows{margin:0; display:grid; gap:10px}
+.rows > div{display:grid; grid-template-columns:9.6em minmax(0,1fr); gap:2px 16px}
+.rows dt{font-family:var(--f-head); font-size:12.5px; font-weight:700; color:var(--ink-3); padding-top:.2em; letter-spacing:.02em}
+.rows dd{margin:0; text-wrap:pretty; min-width:0}
+.rows dd ul{margin:0; padding-left:1.2em}
+.rows dd li{margin-block:3px}
+.rows .field{background:var(--accent-soft); border-radius:6px; padding:10px 12px; margin-top:2px}
+.rows .field dt{color:var(--accent-ink)}
+.src{margin:12px 0 0; font-size:12.5px; color:var(--ink-3); line-height:1.7}
+.src a{word-break:break-word}
+@media (max-width:560px){.rows > div{grid-template-columns:1fr}}
+
+.aside{margin-top:56px; border:1px dashed var(--ink-3); border-radius:8px; padding:18px 18px 8px; scroll-margin-top:16px}
+.aside h2{font-family:var(--f-head); font-size:1.1rem; margin:0 0 4px}
+.aside p.sec-note{margin:0 0 6px}
+.aside ul{list-style:none; margin:0; padding:0}
+.aside li{display:grid; grid-template-columns:4.2em minmax(0,1fr); gap:12px; padding-block:12px; border-top:1px solid var(--line); font-size:15px}
+.aside li:first-child{border-top:0}
+.aside .date{padding-top:.15em}
+.aside .src{margin-top:4px}
+
+.term{margin-top:56px; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:4px; padding:22px 22px 18px; scroll-margin-top:16px}
+.term .word{font-family:var(--f-head); font-size:1.5rem; font-weight:700; margin:0; line-height:1.4}
+.term .yomi{font-size:13px; color:var(--ink-3); margin:0 0 14px}
+.term h3{font-family:var(--f-head); font-size:13px; letter-spacing:.06em; color:var(--accent-ink); margin:16px 0 4px}
+.term p{margin:0}
+.term ul{margin:0; padding-left:1.2em}
+.term li{margin-block:4px}
+.say{margin-top:14px; padding:12px 14px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 6px 6px 0}
+
+.sched{list-style:none; margin:14px 0 0; padding:0}
+.sched li{display:grid; grid-template-columns:9.5em minmax(0,1fr); gap:4px 16px; padding-block:12px; border-bottom:1px solid var(--line)}
+.sched .when{font-family:var(--f-mono); font-size:13.5px; color:var(--accent-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.sched .what b{font-family:var(--f-head)}
+.sched .what small{display:block; color:var(--ink-3); font-size:12.5px}
+@media (max-width:560px){.sched li{grid-template-columns:1fr}}
+
+.sources ol{margin:14px 0 0; padding-left:1.8em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px; padding-left:4px}
+.sources li::marker{font-family:var(--f-mono); color:var(--ink-3)}
+.sources .pub{color:var(--ink-3)}
+.sources a{word-break:break-word}
+
+.back{display:inline-block; margin-top:14px; font-size:12.5px; color:var(--ink-3); text-decoration:none}
+.back:hover{color:var(--accent)}
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top mono"><span>No.13</span><span>READ ≈ 10 MIN</span></div>
+  <h1 class="wordmark"><b>AI</b> Weekly</h1>
+  <div class="issue-row">
+    <p class="issue">2026/12/20号</p>
+    <p class="period mono">対象期間 2026/12/13（日）– 12/19（土）</p>
+  </div>
+  <p class="lede">Copilotを中心に、AIの1週間を10分で。今週は「Copilotで選べるAIモデル」がぐっと増えた週でした。OpenAIのGPT-6.3 Astra、Mistral Large 4、Grokの提供範囲の拡大が続き、なかでもGrokは1/21に管理設定が既定でオンに切りかわります。Copilot Studioではエージェントの「トリガー」がGAになり、プラグインのしくみもWordとExcelでGAになりました。</p>
+</header>
+
+<section class="summary" aria-labelledby="sum-h">
+  <p class="label" id="sum-h">今週の3行まとめ</p>
+  <ul>
+    <li>Copilotで選べるモデルがさらに増えました。GPT-6.3 Astra（Cowork・Word・Excel・PowerPoint・Copilot Studio）、Mistral Large 4（CoworkのFrontier）、Grokの対象拡大です。<b>Grokの管理設定は2027/1/21に既定でオンになる</b>ので、使わせない組織はそれまでに「No users」を選びます（MC1595002）。</li>
+    <li>Copilot Studioのエージェントの「トリガー」が12/15にGAになりました（MC1595428）。プラグインのしくみ（プラグインレジストリ）もWord・ExcelでGA、Copilot Workspacesにもスキルとプラグインが来ます（MC1596389）。</li>
+    <li>業界では、AnthropicがAI研究へのClaudeの使い方に新しい制限を発表し、Googleは速くて安い「Gemini Helium」とサイバー防御専用の「Gemini Titanium」を出しました。国内では、Claudeを日本円で買えるパートナー経由の販売が始まりました。</li>
+  </ul>
+</section>
+
+<nav class="toc" aria-label="目次">
+  <ol>
+    <li><a href="#copilot" style="--c:var(--cat-copilot)"><span class="dot"></span>Copilot<span class="n mono">6件</span></a></li>
+    <li><a href="#ms" style="--c:var(--cat-ms)"><span class="dot"></span>Microsoft・GitHub<span class="n mono">3件</span></a></li>
+    <li><a href="#industry" style="--c:var(--cat-ind)"><span class="dot"></span>AI業界<span class="n mono">3件</span></a></li>
+    <li><a href="#japan" style="--c:var(--cat-jp)"><span class="dot"></span>国内<span class="n mono">2件</span></a></li>
+    <li><a href="#term"><span class="dot"></span>今週のかみ砕き用語</a></li>
+    <li><a href="#next"><span class="dot"></span>来週以降の注目予定</a></li>
+    <li><a href="#sources"><span class="dot"></span>出典一覧</a></li>
+  </ol>
+</nav>
+
+<!-- ============ COPILOT ============ -->
+<section class="sec" id="copilot" style="--cat:var(--cat-copilot)">
+  <header class="sec-head"><span class="sec-tag">Copilot</span><h2>M365 Copilot／Copilot Studio</h2><span class="count mono">6件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-16">2026/12/16</time><span class="st st-note">管理者の対応あり（1/21までに）</span><span class="id">MC1595002</span><span class="id">MC1595000</span></div>
+    <h3>GrokがFrontierの外へ。管理設定は2027/1/21に既定でオンに。CoworkではMistral Large 4も選べるように</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>Grokの対象拡大</b>：xAIのGrokモデルが、Frontier（先行プログラム）以外の組織でも使えるようになります。対象はCopilot Chat、Cowork、Word・Excel・PowerPoint、Copilot Studioです。</li>
+        <li><b>しくみ</b>：SpaceXSIという会社が、Microsoftの「サブプロセッサー」（Microsoftの委託先）としてGrokを動かします。M365管理センターに「SpaceXSI」の設定が12/15から出てきて、最初はオフ（だれも選ばれていない状態）です。</li>
+        <li><b>1/21の変更</b>：<b>2027/1/21に、まだ設定していない組織では「All users」（全員）が選ばれた状態に切りかわります</b>（MC1595002、12/16）。</li>
+        <li><b>Mistral Large 4</b>：フランスのMistral AIのモデルが、Frontierに入っている組織向けにCopilot Coworkで選べるようになります。既定はオフで、全体管理者がMistralの利用条件に同意してオンにします。12月下旬までに展開します（MC1595000、12/16）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>どちらも料金は使った分だけの従量課金（Copilotクレジット）で、ライセンスの料金には含まれません。<b>Grokは設定がオンになっても、従量課金の設定をしないと利用者は使えません</b>が、モデルの選択肢には灰色で表示されます。EU・EFTAの組織では、EUデータ境界に対応するまでオフのままです。Mistralは「独立した処理者」としてMistral自身の条件でデータを扱い、MicrosoftのProduct TermsとDPA（データ保護の契約）は当てはまりません。以前にGrokを別の設定でオンにしていた組織は、新しい設定を手で行う必要があります。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「どのAIモデルを社員に使わせるか」は、情報システム部門と法務で決めておきたいテーマです。年末年始をはさむので、1/21の前に「Grokを使わせるか、No usersにするか」を管理者と確かめておきましょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1595002" target="_blank" rel="noopener">MC1595002</a>／<a href="https://mc.merill.net/message/MC1595000" target="_blank" rel="noopener">MC1595000</a>（Message Center Archive）／<a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/available-today-mistral-large-4-and-more-grok-availability-in/ba-p/4582112" target="_blank" rel="noopener">Microsoft Copilot Blog（2026/12/15）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-17">2026/12/17</time><span class="st st-ok">提供開始（従量課金）</span><span class="id">GPT-6.3 Astra</span></div>
+    <h3>OpenAIの「GPT-6.3 Astra」がCopilotに。Cowork・Word・Excel・PowerPoint・Copilot Studioで選べるように</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>前号で紹介したOpenAIの新しい主力モデル「GPT-6.3 Astra」が、12/17からCopilotでも選べるようになりました。対象はCopilot Cowork、Word、Excel、PowerPoint、Copilot Studioで、条件を満たす利用者がモデルを選んで使えます。Copilot Chatには、Frontierを通じて順次広げるとしています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>こちらも従量課金です。どのモデルを、だれに使わせるか、いくらまで使えるかは、IT管理者がM365管理センターで決めます。地域や組織によって使えるようになる時期がちがうことがあります。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「新しいモデルが出たらすぐ使える」わけではなく、「管理者が許可した人が、使った分だけ払って使う」形がふつうになってきました。勉強会でモデルの切りかえを見せるときは、受講者の環境で選べるかを先に確かめておきましょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/available-today-openai-s-gpt-6-3-astra-in-microsoft-copilot/ba-p/4583376" target="_blank" rel="noopener">Microsoft Copilot Blog「Available today: OpenAI's GPT-6.3 Astra in Microsoft Copilot」（2026/12/17）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-16">2026/12/16</time><span class="st st-ok">GA（12/15）</span><span class="id">MC1595428</span></div>
+    <h3>Copilot Studio：エージェントの「トリガー」がGA。決まった時間や、メールの受信などをきっかけに自分で動き出す</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Copilot Studioで、エージェントに「トリガー」（動き出すきっかけ）を付ける機能が、2026/12/15に一般提供（GA）になりました。人が話しかけなくても、決まった時間に動いたり、つないだサービスで何かが起きたとき（新しいメールが届いた、SharePointに項目が増えた など）に動いたりできます。GAはMessage Center（MC1595428）での告知です。LearnのCopilot Studio「What's new」では、10月にプレビューとして載っていた機能です。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>くり返しの作業や、返事のし忘れを減らせます。一方で、Microsoftも「エージェントが自分から動くほど、権限・見守り・確認のしくみと、使う量（費用）の管理が大事になる」と書いています。管理者の作業は不要です。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「毎朝9時に、前日の問い合わせメールをまとめて担当者にTeamsで送る」のような例は、Power Automateに慣れた人にもイメージしやすいです。最初は、読むだけ・まとめるだけのエージェントから始めるのが安全です。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1595428" target="_blank" rel="noopener">Message Center Archive「MC1595428」（2026/12/16）</a>／<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/whats-new" target="_blank" rel="noopener">Microsoft Learn「What's new in Copilot Studio」</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-15">2026/12/15</time><span class="st st-ok">GA（PowerPointは12月中に展開）</span><span class="id">MC1596389</span><span class="id">MC1550540</span></div>
+    <h3>プラグインがWord・ExcelでGA。SharePointの「個人のスキル」、Copilot Workspacesのスキルとプラグインも</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>プラグインレジストリ</b>：組織で使うプラグイン（スキルとツールをまとめたもの）を1か所で承認・管理するしくみが、WordとExcelでGAになりました。PowerPointは12月末までに展開を終える予定です。一度承認すれば、Copilotアプリ、Cowork、Officeアプリで同じプラグインを使えます（12/15）。</li>
+        <li><b>SharePoint</b>：Copilot in SharePointでもプラグインが使えるようになりました。また、自分で作った「個人のスキル」をOneDriveにMarkdownのファイルとして保存し、どのサイトでも使い回せます（M365 Copilotのリリースノート、12/15）。</li>
+        <li><b>Copilot Workspaces（旧Copilot Notebooks）</b>：ワークスペースのチャットで「@」からスキルを呼び出したり、自分のスキルを作ったり、組織が許可したプラグインを使えたりするようになります。Frontierは12月下旬まで、GAは2027年1月中旬の予定です（MC1596389、12/16）。あわせて、ワークスペースの中でResearcher・Analyst・Designerを選ぶ方式はなくなり、頼んだ内容に合わせてCopilotが自動で使い分ける形に変わります（MC1550540、12/18更新、Frontierで12月から）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>プラグインやスキルを使っても、利用者が見られる範囲は広がりません。管理センターで止めているプラグインは、Workspacesでも使えません。ResearcherなどはCopilotアプリでは今までどおり単体で選べます。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「毎週の進捗報告を同じ形で作る」のような決まった作業は、スキルにしておくと便利です。勉強会では「よく使うプロンプトを、名前を付けて保存する感覚」と説明すると伝わりやすいです。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/your-plugins-available-across-all-apps/ba-p/4582076" target="_blank" rel="noopener">Microsoft Copilot Blog（2026/12/15）</a>／<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes" target="_blank" rel="noopener">M365 Copilotのリリースノート（12/15）</a>／<a href="https://mc.merill.net/message/MC1596389" target="_blank" rel="noopener">MC1596389</a>／<a href="https://mc.merill.net/message/MC1550540" target="_blank" rel="noopener">MC1550540</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-17">2026/12/17</time><span class="st st-pre">パブリックプレビュー</span><span class="id">MC1539004</span><span class="id">RM583238</span></div>
+    <h3>Work IQがエージェントの「読む力」を強化（プレビュー）。エージェントがCopilotのメモリーを読めるようにも</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>ファイルの中身をくわしく理解</b>：これまでCopilotアプリの中だけで使われていたWork IQ（社内のファイルやメールなどの文脈をAIに渡すしくみ）の文書理解の力が、Copilot Studioのエージェントと「Work IQ MCPサーバー」でパブリックプレビューになりました。表や画像、スキャンしたページもふくめてファイルの構造を読み取り、必要な部分だけを取り出します。Copilot Studioでは従量課金（Copilotクレジット）で使えます（Microsoft Copilot Blog、12/16〜17）。</li>
+        <li><b>メモリーをエージェントへ</b>：許可されたエージェントが、利用者のCopilotの「カスタム指示」「保存したメモリー」などを読み取り専用で使えるようになります。プレビューは12月中旬〜下旬、GAは2027年1月上旬〜下旬に延びました（MC1539004、12/16更新）。</li>
+        <li><b>Edgeの閲覧履歴（開発中）</b>：Edgeで見たページの内容を使って、Copilotの答えを個人に合わせる機能も予告されました。既定はオフで、管理者がEdgeのポリシーを有効にしたうえで、利用者が自分でオンにします（RM583238、12/17）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>どれも利用者が見られる範囲のデータだけを使います。メモリーの読み取りは、管理センターの「Agents ＞ Tools ＞ Registry ＞ Work IQ MCP ＞ Policies」で止められ、<b>既定ではオン</b>です。利用者が個人設定でメモリーをオフにしていれば、その部分は渡りません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「自作のエージェントだと、PDFの表をうまく読んでくれない」という声には、このプレビューが答えになるかもしれません。本番で使う前に、検証用の環境で試してもらうのがよいでしょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/now-available-work-iq-context-enhancements-for-agents/ba-p/4583052" target="_blank" rel="noopener">Microsoft Copilot Blog「Work IQ context enhancements for agents」</a>／<a href="https://mc.merill.net/message/MC1539004" target="_blank" rel="noopener">MC1539004</a>／<a href="https://mc.merill.net/message/RM583238" target="_blank" rel="noopener">RM583238</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-18">2026/12/18</time><span class="st st-dev">予定の変更・予告</span><span class="id">MC1584662</span><span class="id">MC1562269</span><span class="id">MC1596388</span></div>
+    <h3>年明けに動く予定いろいろ：Researcherのレポート表示の変更は1月に、Outlookモバイルに「会議の準備」カード、FrontierはTeamsやOutlookのプレビューにも</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>Researcher</b>：レポートを別の画面で開く方式と「Convert to」の書き出しボタンがなくなり、会話の中でそのまま読んで「…」メニューの「Export to」から書き出す形に変わります。展開は12月中旬から<b>2027年1月に延びました</b>（MC1584662、12/18更新）。12/15のリリースノートでは、PowerPoint・PDF・インフォグラフィック・音声の概要への書き出しも紹介されています。</li>
+        <li><b>Outlookモバイル・Mac</b>：会議の招待メールの上にCopilotのカードが出て、タップすると関連するメールや資料から3〜4点の要点をまとめてくれます。2027年1月中旬から展開します（MC1596388、12/16）。</li>
+        <li><b>CopilotデスクトップアプリとEdgeの同期</b>：パスワードや閲覧履歴などを、本人が選んだ場合に同期できる機能は、2027年1月中旬〜2月末に延びました（MC1562269、12/18更新）。</li>
+        <li><b>Frontierの範囲が広がる</b>：Frontierが、Copilotだけでなく新しいOutlook for Windows、OneDrive、SharePoint、Teamsのパブリックプレビュー機能もまとめて受け取れるプログラムになりました。参加は任意で、管理者が登録します（リリースノート、12/15）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>Researcherのレポートの作り方そのものは変わりません。手順書やマニュアルに「Convert to」の画面を載せている場合は、1月以降に差しかえが必要です。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>Frontierに参加している客先では、TeamsやOutlookにもプレビュー機能が届くようになるので、「見たことのないボタンが出た」という問い合わせが増えるかもしれません。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1584662" target="_blank" rel="noopener">MC1584662</a>／<a href="https://mc.merill.net/message/MC1596388" target="_blank" rel="noopener">MC1596388</a>／<a href="https://mc.merill.net/message/MC1562269" target="_blank" rel="noopener">MC1562269</a>（Message Center Archive）／<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes" target="_blank" rel="noopener">M365 Copilotのリリースノート（12/15）</a></p>
+  </article>
+</section>
+
+<!-- ============ MS ============ -->
+<section class="sec" id="ms" style="--cat:var(--cat-ms)">
+  <header class="sec-head"><span class="sec-tag">MS · GitHub</span><h2>その他のMicrosoft AI／GitHub Copilot</h2><span class="count mono">3件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-16">2026/12/16</time><span class="st st-roll">展開中（一部プレビュー）</span><span class="id">Agent 365</span></div>
+    <h3>Agent 365、他社のAIエージェントも1か所で見える化。Salesforce・Google・OpenAI・Anthropicなど11のプラットフォーム</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Microsoft Agent 365の「Connected Platforms」で、他社のプラットフォームで動くエージェントを、Microsoftのエージェントと同じ一覧（エージェントのレジストリ）にまとめて表示できるようになります。管理者がM365管理センターでプラットフォームをつなぐと、エージェントが同期されます。エージェント自体は元の場所で動き続け、作り直しは不要です。ブログでは、Salesforce Agentforce、Amazon AgentCore、Google Vertex AI、Anthropic Claude Managed Agents、OpenAI、SAP、ServiceNow、UiPathなど11のプラットフォームが挙げられています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>エージェントの動きの記録（アクティビティの監視）はプレビューで、どこまで見えるかはプラットフォームによってちがいます。Entra Agent IDの対応は12月中に展開を終える見込みです。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://techcommunity.microsoft.com/t5/agent-365-blog/how-microsoft-agent-365-brings-third-party-agents-into-view/ba-p/4583016" target="_blank" rel="noopener">Agent 365 Blog（Microsoft Tech Community、2026/12/16）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-18">2026/12/18</time><span class="st st-dev">2027/2/1から展開</span><span class="id">MC1598761</span></div>
+    <h3>Power Apps Premiumの「自動割り当て」が、Copilot Managed Runtimeで動くアプリにも</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Copilot Managed Runtime（CopilotやCopilot Codeで作ったアプリを動かす実行環境）で動くアプリを開いたとき、Power Apps Premiumのライセンスを自動で割り当てる「自動割り当て（auto-claim）ポリシー」が使えるようになります。2027/2/1から展開し、数週間後に全世界でGAになります。利用料金のポリシーでカバーされている人は、これまでどおりCopilotクレジットを使いますが、手元のライセンスを優先して割り当てる新しい設定も加わります。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>自動割り当てポリシーをオンにしている環境だけが対象で、オフなら何も変わりません。アプリを作る側には影響しません。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1598761" target="_blank" rel="noopener">Message Center Archive「MC1598761」（2026/12/18）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-16">2026/12/16</time><span class="st st-ok">一般提供</span><span class="id">GitHub Copilot</span></div>
+    <h3>GitHub Copilotに、Moonshot AIのコーディング向けモデル「Kimi K3.1 Pro」</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>GitHub Copilotで、Moonshot AIのオープンウェイトのモデル「Kimi K3.1 Pro」が選べるようになりました。何段階にも分かれたコーディング作業向けのモデルで、GitHubはFireworks AIの上で動かしています。対象は従量課金のCopilotのプラン（Pro、Pro+、Max、Business、Enterprise）で、VS Code、Visual Studio、JetBrains、Copilot CLI、github.comなどで使えます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>Copilot BusinessとEnterpriseでは<b>既定でオフ</b>で、管理者がCopilotのポリシー設定でオンにします。GitHubも、使う前に自社のセキュリティやデータの決まりに合うかを確かめるようすすめています。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://ai.watch.impress.co.jp/docs/news/2165416.html" target="_blank" rel="noopener">AI Watch「GitHub、Copilotにコーディング向け「Kimi K3.1 Pro」を追加」（2026/12/16）</a></p>
+  </article>
+</section>
+
+<!-- ============ INDUSTRY ============ -->
+<section class="sec" id="industry" style="--cat:var(--cat-ind)">
+  <header class="sec-head"><span class="sec-tag">Industry</span><h2>主要AI企業・モデルの動き</h2><span class="count mono">3件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-18">2026/12/18</time><span class="st st-note">発表</span><span class="id">Anthropic</span></div>
+    <h3>Anthropic、AI研究へのClaudeの使い方に新しい制限。次のOpusからは大規模言語モデルの事前学習の手伝いを止める</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Anthropicが、AIの研究にClaudeを使うときの安全策を広げると発表しました。次のOpusモデルからは、大規模言語モデルの事前学習（データ、トークナイザー、モデルの構造、学習の方法など）を手伝う作業を止め、その場合は以前のClaudeのモデルで答えるようにします。不正検知やおすすめ機能など、ふつうの機械学習の仕事は対象外です。Claude Fable 5.2からは、公開するモデルがAI研究で伸びすぎないよう、学習のしかたも変えているとしています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>6月に、利用者に知らせずに答えを弱めるやり方をとったのはまちがいだったと認め、今は切りかえを見える形にしていると説明しています。あわせて、すべての最先端のAI企業に同じルールを当てはめる法律を支持しています。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">Anthropic「Expanding our safeguards on AI research」（2026/12/18）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-18">2026/12/18</time><span class="st st-ok">提供開始</span><span class="id">Gemini Helium</span></div>
+    <h3>Google、速くて安い「Gemini Helium」。新しいGeminiエージェントの標準のモデルにも</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Googleが、大量の処理や、小さなエージェントを並べて動かす使い方に向けたモデル「Gemini Helium」を出しました。前のモデル「Gemini Hydrogen」より速く安く、出力のトークン（文字の単位）は4割以上少なくても同じくらいの賢さだとしています。Gemini API、Google AI Studio、Gemini for business、Geminiアプリで使え、新しいGeminiエージェントの標準のモデルにもなります。料金は入力100万トークンあたり1.5ドル、出力7.5ドルです。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>性能の数字はGoogle自身のテストや外部のランキングによるものです。どのモデルも「速さ・安さ」と「賢さ」の使い分けが進んでいます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" rel="noopener">Google「Introducing Gemini Helium」（2026/12/18）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-16">2026/12/16</time><span class="st st-pre">限定提供</span><span class="id">Gemini Titanium</span></div>
+    <h3>Google、サイバー防御専用のモデル「Gemini Titanium」。審査を通った防御側の組織だけに</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Googleが、脆弱性を見つけて、試して、直すといったセキュリティの防御作業に特化したモデル「Gemini Titanium」を発表しました。使えるのは、新しく作った審査の厳しい枠に入った、重要インフラの事業者や同盟国の政府、許可を受けたセキュリティ研究の会社などに限られます。CrowdStrike、Palo Alto Networks、Zscalerなどがすでに試しています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>前号のOpenAIのGPT-6.3 Astraでもサイバー分野のリスクが話題になりました。強力な攻撃にも使える力を、だれにどう渡すかを各社が工夫している流れです。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" target="_blank" rel="noopener">Google「Gemini Titanium」（2026/12/16）</a></p>
+  </article>
+</section>
+
+<!-- ============ JAPAN ============ -->
+<section class="sec" id="japan" style="--cat:var(--cat-jp)">
+  <header class="sec-head"><span class="sec-tag">Japan</span><h2>国内の導入事例・制度・イベント</h2><span class="count mono">2件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-15">2026/12/15</time><span class="st st-ok">開始</span><span class="id">Claude Partner Network</span></div>
+    <h3>Claudeを国内のパートナー企業から日本円で導入できるように。クラスメソッド、NEC、野村総合研究所など5社</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Anthropicが、認定パートナーを通じてClaudeを販売する「再販プログラム」を始めました。これまでの直接契約やAmazon Bedrock、Microsoft Foundry経由に加えて、パートナーから自国の通貨で、ひとつの契約と請求書で買えるようになります。最初のパートナー9社のうち、国内はクラスメソッド、KDDIアイレット、NEC、野村総合研究所、サーバーワークスの5社です。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>記事によると、国内でClaudeを仕事で使う人は2025年10月からの約1年で約10倍に増えたとのことです。Microsoft 365 CopilotやCopilot StudioでもClaudeのモデルが選べるので、「どこから買って、どこで使うか」の選択肢が増えています。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.watch.impress.co.jp/docs/news/2164692.html" target="_blank" rel="noopener">Impress Watch「Claudeをパートナー企業から日本円で導入可能に」（2026/12/15）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-14">2026/12/14</time><span class="st st-note">事例</span><span class="id">NEC</span></div>
+    <h3>NEC、200体を超える「AI社員」を人が見守るセンター「AIOC」を稼働。週40時間の報告づくりが0.5時間に</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>NECが、社内で働くAI社員（AIエージェント）を人が管理・監督する「AIOC」を動かし始めました。AI社員は約4か月で17体から237体に増え、9月からの成果物は約7,800件です。営業の週次の進捗報告は約40時間から0.5時間に減ったとしています。AI社員1体ずつにIDを付けて、受付から引退までをダッシュボードで追い、暴走したときは現場の人が緊急停止できるようにしています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>単位を1,000倍まちがえるようなミスもあったと正直に書かれていて、セルフレビューや事実確認のエージェントで品質を保っているそうです。今年度末までに約1,000体に増やす計画です。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>エージェントが増えてくると「だれが作った、何をする、いつやめる」の管理が必要になります。Agent 365やCopilot Studioの管理機能を紹介するときの、身近な例として使えます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://ai.watch.impress.co.jp/docs/news/2164602.html" target="_blank" rel="noopener">AI Watch「NEC、200体超のAI社員を人が統治する「AIOC」を稼働」（2026/12/14）</a></p>
+  </article>
+</section>
+
+<!-- ============ TERM ============ -->
+<section class="term" id="term" aria-labelledby="term-h">
+  <p class="label">今週のかみ砕き用語</p>
+  <p class="word" id="term-h">サブプロセッサー（subprocessor）</p>
+  <p class="yomi">「委託先」のこと。今週のGrokとMistralの話で、データの扱いを決める大事な言葉として出てきました</p>
+
+  <h3>ひとことで</h3>
+  <p>Microsoftがサービスを動かすために、仕事の一部をまかせている外部の会社です。</p>
+
+  <h3>たとえるなら</h3>
+  <p>引っ越し会社が、荷物の一部を下請けの運送会社に運ばせるようなものです。下請けでも、お客さんとの約束は元の引っ越し会社の契約どおりに守られます。</p>
+
+  <h3>押さえておきたいこと</h3>
+  <ul>
+    <li>サブプロセッサーとして動くモデル（今週のGrok）は、Microsoftの契約（Product TermsやDPA）の範囲でデータが扱われます。</li>
+    <li>反対に「独立した処理者」として動くモデル（今週のMistral）は、そのモデルの会社自身の条件でデータを扱い、Microsoftの契約は当てはまりません。</li>
+    <li>どちらの形かで、管理者がオンにするときに確かめる書類が変わります。M365管理センターでモデルをオンにする前に、法務やセキュリティの担当と確認するのが安全です。</li>
+  </ul>
+
+  <div class="say"><b>勉強会での言い方：</b>「同じCopilotの中のモデルでも、Microsoftの約束で守られるものと、モデルの会社の約束で守られるものがあります。前者がサブプロセッサーです。」</div>
+</section>
+
+<!-- ============ NEXT ============ -->
+<section class="sec" id="next" style="--cat:var(--accent)">
+  <header class="sec-head"><span class="sec-tag">Upcoming</span><h2>来週以降の注目予定</h2></header>
+  <ol class="sched">
+    <li><span class="when">12月下旬</span><span class="what"><b>Copilot WorkspacesのスキルとプラグインがFrontierで展開完了、Mistral Large 4（Cowork・Frontier）の展開完了、PowerPointのプラグインGA</b><small>MC1596389・MC1595000（今号）。</small></span></li>
+    <li><span class="when">12月中</span><span class="what"><b>Work IQのメモリーをエージェントへ（プレビュー）、Agent 365のEntra Agent ID対応の展開完了</b><small>MC1539004・Agent 365 Blog（今号）。</small></span></li>
+    <li><span class="when">12/31（木）</span><span class="what"><b>App Builderとvibe.powerapps.comが終了</b><small>MC1505609（前号で紹介）。</small></span></li>
+    <li><span class="when">2027年1月</span><span class="what"><b>Researcherのレポート表示の変更、Work IQのメモリーGA（上旬〜）、Copilot WorkspacesのスキルとプラグインGA（中旬）、Outlookモバイルの会議準備カード（中旬〜）、CopilotアプリとEdgeの同期（中旬〜）</b><small>MC1584662・MC1539004・MC1596389・MC1596388・MC1562269（今号）。</small></span></li>
+    <li><span class="when">2027/1/21（木）</span><span class="what"><b>Grok（SpaceXSI）の設定が既定でオンに。Coworkのブラウザ操作GAも同じ日から</b><small>MC1595002（今号）／MC1585902（前号で紹介）。</small></span></li>
+    <li><span class="when">2027/1/25（月）</span><span class="what"><b>Power Platform版のスケジュールされたプロンプトが終了</b><small>MC1550533（前号で紹介）。</small></span></li>
+    <li><span class="when">2027/2/1〜</span><span class="what"><b>Copilot Managed RuntimeのアプリにPower Apps Premiumの自動割り当て</b><small>MC1598761（今号）。EdgeのページをCopilotの答えに使う機能（RM583238）も2月の予定。</small></span></li>
+  </ol>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="sec sources" id="sources" style="--cat:var(--ink-3)">
+  <header class="sec-head"><span class="sec-tag">Sources</span><h2>出典一覧</h2></header>
+  <ol>
+    <li><a href="https://mc.merill.net/message/MC1595002" target="_blank" rel="noopener">MC1595002 Microsoft Copilot: Expanded availability of Grok models through SpaceXSI as a Microsoft subprocessor</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/16</span></li>
+    <li><a href="https://mc.merill.net/message/MC1595000" target="_blank" rel="noopener">MC1595000 Microsoft Copilot: Mistral Large rolling out through Copilot Cowork (Frontier)</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/16</span></li>
+    <li><a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/available-today-mistral-large-4-and-more-grok-availability-in/ba-p/4582112" target="_blank" rel="noopener">Available today: Mistral Large 4 and more Grok availability in Microsoft Copilot</a> <span class="pub">— Microsoft Copilot Blog, 2026/12/15</span></li>
+    <li><a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/available-today-openai-s-gpt-6-3-astra-in-microsoft-copilot/ba-p/4583376" target="_blank" rel="noopener">Available today: OpenAI's GPT-6.3 Astra in Microsoft Copilot</a> <span class="pub">— Microsoft Copilot Blog, 2026/12/17</span></li>
+    <li><a href="https://mc.merill.net/message/MC1595428" target="_blank" rel="noopener">MC1595428 Agent Triggers in Copilot Studio</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/16</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/whats-new" target="_blank" rel="noopener">What's new in Microsoft Copilot Studio</a> <span class="pub">— Microsoft Learn, 2026/12/16更新</span></li>
+    <li><a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/your-plugins-available-across-all-apps/ba-p/4582076" target="_blank" rel="noopener">Your plugins, available across all apps</a> <span class="pub">— Microsoft Copilot Blog, 2026/12/15</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes" target="_blank" rel="noopener">Microsoft 365 Copilot release notes（December 15, 2026）</a> <span class="pub">— Microsoft Learn, 2026/12/15</span></li>
+    <li><a href="https://mc.merill.net/message/MC1596389" target="_blank" rel="noopener">MC1596389 Microsoft 365 Copilot Workspaces: Skills and plugins</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/16</span></li>
+    <li><a href="https://mc.merill.net/message/MC1550540" target="_blank" rel="noopener">MC1550540 Microsoft 365 Copilot: Copilot Workspaces is replacing standalone agent selection with agentic chat</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/12（12/18更新）</span></li>
+    <li><a href="https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/now-available-work-iq-context-enhancements-for-agents/ba-p/4583052" target="_blank" rel="noopener">Now available: Work IQ context enhancements for agents</a> <span class="pub">— Microsoft Copilot Blog, 2026/12/16（12/17表示）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1539004" target="_blank" rel="noopener">MC1539004 Work IQ expands memory capabilities to agents</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/05（12/16更新）</span></li>
+    <li><a href="https://mc.merill.net/message/RM583238" target="_blank" rel="noopener">RM583238 Microsoft Edge: Personalize Microsoft 365 Copilot responses with Edge browsing data</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/17</span></li>
+    <li><a href="https://mc.merill.net/message/MC1584662" target="_blank" rel="noopener">MC1584662 Microsoft 365 Copilot: Updates to reading and exporting Researcher reports</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/08（12/18更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1596388" target="_blank" rel="noopener">MC1596388 Microsoft Outlook for mobile and Mac: Prepare for meetings with Copilot from invitations</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/16</span></li>
+    <li><a href="https://mc.merill.net/message/MC1562269" target="_blank" rel="noopener">MC1562269 Sync between Copilot desktop app and Microsoft Edge</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/20（12/18更新）</span></li>
+    <li><a href="https://techcommunity.microsoft.com/t5/agent-365-blog/how-microsoft-agent-365-brings-third-party-agents-into-view/ba-p/4583016" target="_blank" rel="noopener">How Microsoft Agent 365 brings third-party agents into view</a> <span class="pub">— Agent 365 Blog（Microsoft Tech Community）, 2026/12/16</span></li>
+    <li><a href="https://mc.merill.net/message/MC1598761" target="_blank" rel="noopener">MC1598761 Power Platform - Auto-claim policy for Power Apps Premium will apply to apps running on Copilot Managed Runtime</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/18</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2165416.html" target="_blank" rel="noopener">GitHub、Copilotにコーディング向け「Kimi K3.1 Pro」を追加</a> <span class="pub">— AI Watch, 2026/12/16</span></li>
+    <li><a href="https://www.anthropic.com/news/expanding-safeguards-ai-research" target="_blank" rel="noopener">Expanding our safeguards on AI research</a> <span class="pub">— Anthropic, 2026/12/18</span></li>
+    <li><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" target="_blank" rel="noopener">Introducing Gemini Helium</a> <span class="pub">— Google, 2026/12/18</span></li>
+    <li><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/" target="_blank" rel="noopener">Gemini Titanium（Googleのブログ）</a> <span class="pub">— Google, 2026/12/16</span></li>
+    <li><a href="https://www.watch.impress.co.jp/docs/news/2164692.html" target="_blank" rel="noopener">Claudeをパートナー企業から日本円で導入可能に アンソロピック新プログラム</a> <span class="pub">— Impress Watch, 2026/12/15</span></li>
+    <li><a href="https://ai.watch.impress.co.jp/docs/news/2164602.html" target="_blank" rel="noopener">NEC、200体超のAI社員を人が統治する「AIOC」を稼働</a> <span class="pub">— AI Watch, 2026/12/14</span></li>
+  </ol>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<footer class="foot">
+  AI Weekly No.13｜公開情報をもとに要約しています。機能の提供時期や内容は変わることがあるため、使う前に出典を確認してください。
+</footer>
+
+</div>
+</body>
+</html>

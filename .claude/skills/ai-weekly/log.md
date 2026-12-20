@@ -21,6 +21,8 @@
 
 | 12 | 2026/12/16号 | 12/09–12/15 | `pages/report_20261216.html` | Copilot Code の GA 展開開始（MC1587361）、Cowork のブラウザ操作が既定でオン（MC1585902）、利用状況レポートの数え方変更、予約プロンプト終了が 1/25 に。GPT-6.3 Astra、Gemini エージェント。本文 約11,500字（出典含む）。校閲2回 |
 
+| 13 | 2026/12/20号 | 12/13–12/19 | `pages/report_20261220.html` | 日曜に実行（PR クローズのトリガー）。前号と期間が 12/13–15 で重なるため重複を除外。Grok の SpaceXSI 設定が 1/21 に既定オン（MC1595002）、GPT-6.3 Astra・Mistral Large 4 が Copilot に、Copilot Studio のトリガー GA（MC1595428）、プラグインレジストリ GA。本文 約11,300字（出典含む）。校閲1回（要修正なし） |
+
 <!-- 新しい号はこの上に1行ずつ足す（例：| 08 | 2026/11/18号 | 11/11–11/17 | `pages/report_20261118.html` | Ignite 週 | ） -->
 
 ## 続けて追いかける話題
@@ -45,7 +47,10 @@
 - 12/15〜21 利用状況レポートの「ライセンスあり」の数え方変更（MC1593018、ダッシュボードは 1/15 まで）
 - 12/15〜 Cowork のブラウザ操作が既定でオン（Frontier）→ GA 2027/1/21〜（MC1585902）。Edge の Skills Recorder プレビュー 12月・GA 2027/3（RM582978）
 - 2027/1中旬〜 Teams の電話参加者への Copilot の明示的な同意（MC1593027）。SharePoint の HTML レポート既定デザインとモデル選択の GA（RM583106・RM582729、2027/1）
-- OpenAI GPT-6.3 Astra が Copilot／Foundry で使えるようになるか
+- 2027/1/21 Grok（SpaceXSI サブプロセッサー設定）が未設定の組織で既定オン（MC1595002）。Mistral Large 4 の Cowork（Frontier）展開完了と GA 時期（MC1595000）
+- Copilot Workspaces のスキルとプラグイン（MC1596389、GA 2027/1中旬）、Researcher/Analyst/Designer の選択廃止（MC1550540、GA 時期未定）、Researcher のレポート表示変更（MC1584662、2027/1）
+- Work IQ のメモリーをエージェントへ（MC1539004、GA 2027/1）、Work IQ の文書理解（プレビュー）の GA、Edge の閲覧データで Copilot を個人に合わせる（RM583238、2027/2）
+- 2027/2/1〜 Copilot Managed Runtime のアプリに Power Apps Premium の自動割り当て（MC1598761）。Outlook モバイルの会議準備カード（MC1596388、1月中旬〜）、Copilot アプリと Edge の同期（MC1562269、1月中旬〜2月末）
 - 2027/2 Teams ワークフローに Copilot（RM582104）、2027/3 Agent 365 の他社エージェントの見守り GA（MC1480873）
 
 ## 実行メモ
@@ -58,3 +63,4 @@
 - 2026-12-02：`github.blog/changelog/` が `blog.github.com` へリダイレクトされるようになり、`blog.github.com` は許可リスト外（CONNECT 403）で GitHub Changelog を読めなかった → 許可リストに `blog.github.com` の追加が必要。`www.pbs.org`・`www.axios.com`・`neowin.net` も許可リスト外。Kesslernity W49 は 404。M365 Copilot の Learn リリースノートと Copilot Studio の Learn「What's new」は11月中旬から未更新。mc.merill.net のロードマップ項目は `/message/RMxxxxxx` で読める（`/roadmap/` は 404）。
 - 2026-12-09：`blog.github.com`（GitHub Changelog のリダイレクト先）は今週も許可リスト外（接続できず）で GitHub Copilot の話題は載せられなかった。`news.mynavi.jp` も許可リスト外（DNS 解決できず）。`www.microsoft.com` の Copilot ブログ（wp-json）は読めず。Kesslernity W50 は 404。Anthropic のニュースページ・AI Watch・Impress Watch は読めた。依頼（office.json の news 宛て）はなし。
 - 2026-12-16：`blog.github.com`（GitHub Changelog）は今週も許可リスト外で読めず、GitHub Copilot の話題は載せられなかった。`9to5mac.com` も許可リスト外、`www.thurrott.com` は DNS 解決できず。`www.microsoft.com/en-us/microsoft-365/blog/` は 403。Kesslernity W50・W51 は 404。Copilot Studio の Learn「What's new」は 12/3 に11月分が更新されていた。依頼（office.json の news 宛て）はなし。
+- 2026-12-20：日曜（PR #19 のクローズで起動）に実行。対象期間 12/13–12/19 は前号（12/09–12/15）と3日重なったので、前号の見出しと照合して重複を除いた。`blog.github.com`（GitHub Changelog）は今週も許可リスト外で読めず、GitHub の話題は AI Watch の記事で確認。Kesslernity W51 は今回は読めた（手がかりとして使用）。`blog.google` の記事は読めた。Copilot Studio の Learn「What's new」は 12/16 更新だが12月分の節はまだない。依頼（office.json の news 宛て）はなし。
