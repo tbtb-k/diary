@@ -77,11 +77,11 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 38 | 応答モード（Auto など） | B | considerations の Model selection（Auto・Quick response・Think deeper、新しいモデルに合わせて更新。2026-12-20 確認） |
 | 39 | Claude のモデル | P | considerations（Anthropic はライセンスのある環境だけ・管理者の許可）。リリースノート 2026-06-16 |
 | 40 | Skills | P | サポート「Create and edit skills with Copilot」（2026-12-20 確認："available only to users with Microsoft Copilot (Premium)"、Agents & Skills を開く権限が必要、自動での利用はスキルごとにオン・オフ、SKILL.md／ZIP のアップロード）、MC1493223 |
-| 41 | エージェントの利用 | B△ | overview（「Access to agents that use web data」は含まれる、「Pay-as-you-go work data agents」） |
-| 42 | Agent Builder | B△ | 同上（指示＋公開 Web のエージェント） |
-| 43 | エージェントの共有 | B△ | 同上 |
-| 44 | エージェントの定期実行 | P | リリースノート 2026-07-01（Scheduled prompts for Agents）。No.35 と同じ扱い |
-| 45 | SharePoint リスト エージェント | P | リリースノート 2026-11-04。仕事のデータを使うエージェント |
+| 41 | エージェントの利用 | B△ | overview（「Access to agents that use web data」は含まれる、「Pay-as-you-go work data agents」）。2026-12-21 再確認 |
+| 42 | Agent Builder | B△ | 同上（指示＋公開 Web のエージェント）。Learn「Agent Builder overview」（ms.date 2026-11-12：作成できる場所は microsoft365.com/chat・office.com/chat・Teams のデスクトップと Web、モバイルは不可、外部サービスの操作は不可）。2026-12-21 確認 |
+| 43 | エージェントの共有 | B△ | 同上。Learn「Share and manage agents built in Agent Builder」（ms.date 2026-11-12：Share の画面、Can chat／Can edit、グループは Can chat のみ、組織全体の共有は管理者の設定、組織のカタログへの公開は管理者の承認、共有しても SharePoint の資料の権限は付かない、必要なライセンスがないと使えない）。2026-12-21 確認 |
+| 44 | エージェントの定期実行 | P | リリースノート 2026-07-01（Scheduled prompts for Agents。Try this：エージェントを選び、スケジュールの操作で頻度を設定）。No.35 と同じ扱い（scheduled-prompts：Work IQ のタブのみ）。2026-12-21 再確認 |
+| 45 | SharePoint リスト エージェント | P | リリースノート 2026-11-04（[Web]。Try this：作りたいリストを説明→提案された列を確認→作成して修正）。仕事のデータを使うエージェント。2026-12-21 再確認 |
 | 46 | Teams | B△ | overview（開いている内容は Basic。M365 Copilot (Basic) の Teams：会議の要約・文字起こし・宿題の抽出〈30日以内〉、2026-12-19 確認）。会議中の質問など会議の内容を広く使う Copilot は Premium（Basic での可否は未確認のため「必要な場合がある」と表記） |
 | 47 | Outlook | B△ | 開いているメールは Basic（overview「work with open content」）。M365 Copilot (Basic) の Outlook：下書き・スレッドの要約・コーチング（overview、2026-12-19 確認）。受信トレイの整理（2026-09-23）は「Chat with work data」で Premium。Voice catch-up（2026-12-15、Outlook モバイル）はライセンスの記載なし |
 | 48 | Edge（アドレスバー・PDF・新しいタブ） | B | considerations、リリースノート 2026-03-10・2026-03-24・2026-11-04 |
