@@ -31,6 +31,7 @@ AI社員オフィス（https://tbtb-k.github.io/diary/pages/office_ai-shain.html
 | `.claude/skills/office-manager/talks/` | エージェント同士のやりとりの記録（1回1ファイル）。校閲したエージェントや会議の司会が `office.py talk-save` で増やし、`office.py collect` で連絡帳に集める |
 | `.claude/skills/office-manager/meeting.md` | 編集会議の進め方と、会議に呼ぶサブエージェント（ニュース・コラム素材・事例リサーチ）の役 |
 | `.claude/skills/reviewer/SKILL.md` | 校閲エージェントの手順と、オフィス全体の「使用量を節約するきまり」 |
+| `.claude/agents/reviewer.md` | 校閲エージェント本人の設定（使える道具は読む・探す・出典を開くだけ、モデル、考える深さ）と仕事の中身。`subagent_type: reviewer` で呼ぶと自動で読み込まれる |
 | `.claude/skills/office-kaizen/` | 改善提案エージェントの手順書（`SKILL.md`）と記録帳（`log.md`）。提案は連絡帳の `ideas` に入り、オフィスの「改善提案ボード」に出る |
 | `.claude/skills/site-map/` | 地図係エージェントの手順書（`SKILL.md`）・星座とメモの帳面（`notes.json`）・記録帳（`log.md`）。トップページの地図のデータ（`map.json`）とページの写真（`thumbs/`）は GitHub Actions が作る |
 | `.claude/skills/office-manager/usage.md` | 持ち主とアプリで話している会話から、使用量と「もし従量課金だったら」の料金をオフィスに載せる手順（定期実行では使わない） |
