@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年代別 年収偏差値チェッカー</title>
+<meta name="description" content="年代（5歳刻み）と年収を入れると、同じ年代の中での偏差値と「上位何%」かを計算するツール。国税庁「民間給与実態統計調査」の平均と、賃金構造基本統計調査をもとにした分布の推計を使います。入力した年収はこの画面の中だけで計算され、どこにも送られません。">
+<!-- このページは外へ何も送らない・読み込まない（入力した年収はこの画面の中だけで計算する） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<script>
+  /* 一覧ページ（Learning Shelf）で選んだライト／ダークを引き継ぐ（読むだけ。年収はどこにも保存しない） */
+  try{ const t = localStorage.getItem("ls-theme"); if(t === "light" || t === "dark") document.documentElement.dataset.theme = t; }catch(_){}
+</script>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0}
+
+:root{
+  /* Layout: 戻りリンク → 見出し → 入力（年代ボタン・年収） → 結果3つ → 分布グラフ → ほかの年代との比較 → 早見表 → 計算のしかた・注意・出典 */
+  --bg:#F4F3EF; --surface:#FFFFFF; --sunk:#EFEDE7; --ink:#1B1E24; --sub:#575D68; --faint:#7D838D;
+  --line:#DEDAD2; --grid:#E8E5DE;
+  --accent:#2F5DA8; --accent-ink:#FFFFFF; --accent-soft:#E3EAF6;
+  --s1:#257DE0; --s1-wash:rgba(37,125,224,.10);
+  --you:#E25D1A; --you-wash:rgba(226,93,26,.16);
+  --bar-muted:#C9C5BC;
+  --err:#B3261E; --err-soft:#FBE7E5;
+  --tip-bg:#1B1E24; --tip-ink:#FFFFFF; --tip-sub:#C3C7CE;
+  --f-body:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(27,30,36,.05),0 10px 28px -18px rgba(27,30,36,.30);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111317; --surface:#191C22; --sunk:#20242B; --ink:#E8EAEE; --sub:#A3AAB5; --faint:#7C838E;
+    --line:#2E333C; --grid:#262A32;
+    --accent:#8DB0F2; --accent-ink:#0F1420; --accent-soft:#1D2A44;
+    --s1:#338CED; --s1-wash:rgba(51,140,237,.13);
+    --you:#E76624; --you-wash:rgba(231,102,36,.20);
+    --bar-muted:#3F4550;
+    --err:#F2938A; --err-soft:#3C1A17;
+    --tip-bg:#E8EAEE; --tip-ink:#111317; --tip-sub:#4A505A;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -18px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111317; --surface:#191C22; --sunk:#20242B; --ink:#E8EAEE; --sub:#A3AAB5; --faint:#7C838E;
+  --line:#2E333C; --grid:#262A32;
+  --accent:#8DB0F2; --accent-ink:#0F1420; --accent-soft:#1D2A44;
+  --s1:#338CED; --s1-wash:rgba(51,140,237,.13);
+  --you:#E76624; --you-wash:rgba(231,102,36,.20);
+  --bar-muted:#3F4550;
+  --err:#F2938A; --err-soft:#3C1A17;
+  --tip-bg:#E8EAEE; --tip-ink:#111317; --tip-sub:#4A505A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -18px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.page{max-width:780px;margin:0 auto;padding:20px 16px 64px;display:grid;gap:20px}
+.page > *{min-width:0}
+.home{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--sub);text-decoration:none}
+.home:hover{color:var(--accent);text-decoration:underline}
+
+header h1{margin:2px 0 8px;font-size:clamp(24px,6.2vw,34px);line-height:1.3;letter-spacing:.01em}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.lead{margin:0;color:var(--sub)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px}
+.card > h2{margin:0 0 4px;font-size:19px;line-height:1.45}
+.card > .desc{margin:0 0 14px;font-size:14px;color:var(--sub)}
+.sec-label{display:block;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--sub)}
+
+/* ── 年代ボタン ── */
+.ages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+@media (min-width:700px){ .ages{grid-template-columns:repeat(8,minmax(0,1fr))} }
+.age-btn{min-height:48px;padding:6px 2px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);
+  font:inherit;font-size:15px;font-weight:700;line-height:1.2;cursor:pointer;touch-action:manipulation}
+.age-btn small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.age-btn:hover{border-color:var(--accent)}
+.age-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.age-btn[aria-pressed="true"] small{color:var(--accent-ink);opacity:.85}
+
+/* ── 年収の入力 ── */
+.income-row{display:flex;align-items:stretch;gap:8px;max-width:420px}
+.step-btn{flex:0 0 auto;min-width:64px;min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);
+  font:inherit;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.step-btn:hover{border-color:var(--accent)}
+.field{flex:1 1 auto;min-width:0;display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 12px}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field input{flex:1 1 auto;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font-family:var(--f-num);font-size:28px;font-weight:700;
+  padding:6px 0;text-align:right;outline:none}
+.field .unit{flex:0 0 auto;margin-left:6px;font-size:15px;font-weight:700;color:var(--sub)}
+.field[data-invalid="true"]{border-color:var(--err)}
+.note{margin:8px 0 0;font-size:12.5px;color:var(--faint)}
+.error{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--err-soft);color:var(--err);font-size:14px;font-weight:700}
+.error[hidden]{display:none}
+
+/* ── 結果 ── */
+.results{display:grid;gap:10px}
+@media (min-width:640px){ .results{grid-template-columns:1.15fr 1fr 1fr} }
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;
+  display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .t-label{font-size:13.5px;font-weight:700;color:var(--sub)}
+.tile .t-value{font-family:var(--f-num);font-weight:700;line-height:1.1;letter-spacing:-.01em;overflow-wrap:anywhere}
+.tile .t-value .u{font-size:.5em;font-weight:700;margin:0 .12em;letter-spacing:0;white-space:nowrap}
+.tile.hero .t-value{font-size:clamp(48px,13vw,60px)}
+.tile .t-value.mid{font-size:clamp(30px,8vw,38px)}
+.tile .t-sub{font-size:12.5px;color:var(--faint)}
+.hint{margin:0;padding:10px 14px;border-radius:10px;background:var(--accent-soft);font-size:14px}
+.hint[hidden]{display:none}
+.is-stale .tile .t-value,.is-stale #cmp-card{opacity:.4}
+
+/* ── 分布グラフ ── */
+.chart-wrap{position:relative}
+.plot{width:100%;height:252px}
+.plot svg{display:block;width:100%;height:100%;overflow:visible;touch-action:pan-y}
+.plot svg:focus{outline:none}
+.plot svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.axis{stroke:var(--line);stroke-width:1}
+.gridline{stroke:var(--grid);stroke-width:1}
+.tick{fill:var(--sub);font-size:11.5px;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.area{fill:var(--s1-wash)}
+.you-area{fill:var(--you-wash)}
+.curve{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ref{stroke:var(--sub);stroke-width:1.5;stroke-dasharray:6 4}
+.you-line{stroke:var(--you);stroke-width:2.5;stroke-linecap:round}
+.you-dot{fill:var(--you);stroke:var(--surface);stroke-width:2}
+.lbl{font-size:12.5px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.lbl.ref-lbl{fill:var(--sub);font-weight:500}
+.cross{stroke:var(--sub);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:var(--sub)}
+.legend li{display:inline-flex;align-items:center;gap:6px}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--s1)}
+.key.you{border-top:2.5px solid var(--you)}
+.key.ref{border-top:1.5px dashed var(--sub)}
+.key.sw{width:14px;height:10px;border:0;border-radius:2px;background:var(--you-wash);box-shadow:inset 0 0 0 1px var(--you)}
+.cap{margin:8px 0 0;font-size:12.5px;color:var(--faint)}
+
+.tip{position:absolute;top:0;left:0;z-index:5;pointer-events:none;background:var(--tip-bg);color:var(--tip-ink);border-radius:8px;padding:7px 10px;
+  font-size:12.5px;line-height:1.45;white-space:nowrap;box-shadow:0 6px 18px -8px rgba(0,0,0,.45)}
+.tip[hidden]{display:none}
+.tip strong{display:block;font-size:15px}
+.tip span{color:var(--tip-sub)}
+
+/* ── ほかの年代（横棒） ── */
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) 3.6em;column-gap:10px;align-items:center;position:relative}
+.bars .grid-layer{grid-column:2;grid-row:1 / -1;align-self:stretch;position:relative;pointer-events:none}
+.bars .grid-layer i{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--grid)}
+.bars .grid-layer i.base{border-left:1.5px dashed var(--sub)}
+.bar-row{display:contents}
+.bar-row > *{cursor:pointer}
+.b-label{grid-column:1;font-size:13.5px;color:var(--sub);padding:6px 0;white-space:nowrap}
+.b-track{grid-column:2;position:relative;height:36px;border-radius:6px}
+.b-fill{position:absolute;top:9px;height:18px;background:var(--bar-muted)}
+.b-fill.pos{border-radius:0 4px 4px 0}
+.b-fill.neg{border-radius:4px 0 0 4px}
+.b-fill.clip.pos{border-radius:0;-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+.b-fill.clip.neg{border-radius:0;-webkit-mask:linear-gradient(270deg,#000 80%,transparent);mask:linear-gradient(270deg,#000 80%,transparent)}
+.b-val{grid-column:3;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;text-align:right}
+.bar-row.sel .b-fill{background:var(--s1)}
+.bar-row.sel .b-label{color:var(--ink);font-weight:700}
+.bar-row:hover .b-track,.bar-row:focus-within .b-track{background:var(--sunk)}
+.b-track:focus{outline:none}
+.b-track:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.b-axis{grid-column:2;position:relative;height:20px}
+.b-axis span{position:absolute;top:2px;transform:translateX(-50%);font-size:11.5px;color:var(--sub);font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+details.tbl{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.tbl summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--accent);min-height:32px;display:flex;align-items:center}
+
+/* ── 表 ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--sub);font-weight:700;border-bottom:1.5px solid var(--line)}
+td,tbody th{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+tbody th{font-weight:500;color:var(--ink);font-size:15px}
+tr.here th,tr.here td{background:var(--accent-soft);font-weight:700}
+tr.here > :first-child{box-shadow:inset 3px 0 0 var(--you)}
+
+/* ── 文章 ── */
+.prose h2{margin:0 0 10px;font-size:19px}
+.prose p{margin:0 0 10px}
+.prose ul{margin:0;padding-left:1.3em}
+.prose li{margin:0 0 8px}
+.prose li:last-child{margin-bottom:0}
+.prose .small{font-size:13.5px;color:var(--sub)}
+.formula{margin:8px 0 12px;padding:10px 14px;border-radius:10px;background:var(--sunk);font-size:14.5px;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--faint);text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion: no-preference){
+  .b-fill{transition:left .25s ease,width .25s ease}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="home" href="../index.html">← 一覧へ</a>
+
+  <header>
+    <p class="eyebrow">ツール</p>
+    <h1>年代別 年収偏差値チェッカー</h1>
+    <p class="lead">年代と年収（額面・ボーナス込み）を入れると、同じ年代の中での偏差値と「上位何%」かを計算します。入力した年収はこの画面の中だけで計算され、どこにも送られません。</p>
+  </header>
+
+  <noscript><p class="card">このツールは JavaScript で計算します。JavaScript をオンにしてご利用ください。</p></noscript>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h" class="sr-only">入力</h2>
+    <span class="sec-label" id="age-label">年代</span>
+    <div class="ages" id="ages" role="group" aria-labelledby="age-label"></div>
+
+    <label class="sec-label" for="income">年収（万円・額面・ボーナス込み）</label>
+    <div class="income-row">
+      <button class="step-btn" type="button" id="minus" aria-label="10万円へらす">−10</button>
+      <div class="field" id="field">
+        <input id="income" type="text" inputmode="decimal" autocomplete="off" value="450" aria-describedby="income-note income-err">
+        <span class="unit">万円</span>
+      </div>
+      <button class="step-btn" type="button" id="plus" aria-label="10万円ふやす">＋10</button>
+    </div>
+    <p class="note" id="income-note">初期値は例です。50〜5000（万円）の範囲で入力できます。</p>
+    <p class="error" id="income-err" role="alert" hidden></p>
+  </section>
+
+  <section class="results" id="results" aria-label="計算結果">
+    <div class="tile hero">
+      <span class="t-label">偏差値</span>
+      <span class="t-value" id="r-hensachi">—</span>
+      <span class="t-sub" id="r-hensachi-sub">平均が50</span>
+    </div>
+    <div class="tile">
+      <span class="t-label">この年代の中で</span>
+      <span class="t-value mid" id="r-top">—</span>
+      <span class="t-sub" id="r-top-sub">同じ年代で、この年収以上の人の割合</span>
+    </div>
+    <div class="tile">
+      <span class="t-label" id="r-diff-label">平均との差</span>
+      <span class="t-value mid" id="r-diff">—</span>
+      <span class="t-sub" id="r-diff-sub">　</span>
+    </div>
+  </section>
+  <p class="hint" id="hint" hidden>平均から大きく離れているため、偏差値は極端な値になりやすいです。順位は「上位◯%」のほうを目安にしてください。</p>
+  <p class="sr-only" aria-live="polite" id="live"></p>
+
+  <section class="card chart-card" aria-labelledby="dist-h">
+    <h2 id="dist-h">25〜29歳の年収の分布（推計）</h2>
+    <p class="desc">山が高いところほど、その年収の人が多いことを表します。グラフに指を置く（マウスを乗せる）と、その年収の位置がわかります。</p>
+    <div class="chart-wrap">
+      <div class="plot" id="dist"></div>
+      <div class="tip" id="dist-tip" hidden></div>
+    </div>
+    <ul class="legend" aria-hidden="true">
+      <li><span class="key"></span>年収の分布（推計）</li>
+      <li><span class="key ref"></span>平均</li>
+      <li><span class="key you"></span>入力した年収</li>
+      <li><span class="key sw"></span>入力した年収より上の人</li>
+    </ul>
+    <p class="cap">曲線は、公表されている分布の目安（上位10%・25%・50%などの値）から推計した形（対数正規分布）で、実際の人数を数えたものではありません。数字は下の早見表でも確かめられます。</p>
+  </section>
+
+  <section class="card chart-card" id="cmp-card" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">同じ年収を、ほかの年代で見ると</h2>
+    <p class="desc" id="cmp-desc">年収450万円の偏差値を、年代ごとに並べています。点線が偏差値50（その年代の平均）。行を押すと、その年代に切り替わります。</p>
+    <div class="chart-wrap">
+      <div class="bars" id="bars"></div>
+      <div class="tip" id="bar-tip" hidden></div>
+    </div>
+    <details class="tbl">
+      <summary>表で見る</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">年代</th><th scope="col">平均</th><th scope="col">偏差値</th><th scope="col">上位</th></tr></thead>
+          <tbody id="cmp-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="hy-h">
+    <h2 id="hy-h">早見表（25〜29歳）</h2>
+    <p class="desc" id="hy-desc">年収ごとの偏差値と上位%です。入力した年収が入る行に色を付けています。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">年収</th><th scope="col">偏差値</th><th scope="col">上位</th></tr></thead>
+        <tbody id="hy-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card prose" aria-labelledby="how-h">
+    <h2 id="how-h">計算のしかた</h2>
+    <p>年代ごとの<strong>平均</strong>は、国税庁「令和7年分 民間給与実態統計調査」の年齢階層別の平均給与を使っています。</p>
+    <p>年代ごとの<strong>散らばり</strong>（どのくらいの人がどの年収にいるか）は、公的統計に年収の分布の表がないため、厚生労働省「令和6年 賃金構造基本統計調査」を連合「連合・賃金レポート2025」がまとめた、年齢別の所定内給与（月給）の分布の形を、年収に当てはめて推計しています。</p>
+    <div class="formula">偏差値 ＝ 50 ＋ 10 ×（年収 − 平均）÷ 標準偏差</div>
+    <p>「上位◯%」は、年収を上位10%・25%・50%・75%・90%の位置（推計）と照らし合わせて、その年収以上の人がどのくらいいるかを計算しています。</p>
+  </section>
+
+  <section class="card prose" aria-labelledby="care-h">
+    <h2 id="care-h">気をつけたいこと</h2>
+    <ul>
+      <li>あくまで<strong>推計値</strong>です。ボーナス・残業代・管理職手当の差は入りきっていないので、年収が高いほど、実際の順位は少し下になりがちです。</li>
+      <li>年収は、高い側に裾が長い分布です。そのため、偏差値より<strong>「上位◯%」のほうが実感に近い</strong>数字になります。</li>
+      <li>男女・業種・企業規模は、すべて合計した数字です。</li>
+      <li>20〜24歳は、学生のアルバイトなども平均に含まれるため、ずれが大きめです。19歳以下と60歳以上は、分布のデータがないので対象外です。</li>
+      <li>入力した年収は、この画面の中だけで計算され、どこにも送られません（保存もしません）。</li>
+    </ul>
+  </section>
+
+  <section class="card prose" aria-labelledby="src-h">
+    <h2 id="src-h">出典</h2>
+    <ul>
+      <li>国税庁「令和7年分 民間給与実態統計調査」<br><a href="https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2025/minkan.htm" target="_blank" rel="noopener noreferrer">https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2025/minkan.htm</a></li>
+      <li>連合「連合・賃金レポート2025」（厚生労働省「令和6年 賃金構造基本統計調査」をもとに集計）<br><a href="https://jtuc-rengo.or.jp/activity/roudou/shuntou/2026/wage_report/wage_report.pdf" target="_blank" rel="noopener noreferrer">https://jtuc-rengo.or.jp/activity/roudou/shuntou/2026/wage_report/wage_report.pdf</a></li>
+    </ul>
+  </section>
+
+  <footer>2026年12月20日 作成 ・ 数値は上の出典をもとにした推計です</footer>
+</div>
+
+<script>
+"use strict";
+/* ───────── データ（単位：万円。D1/Q1/ME/Q3/D9 は年収に換算した 10/25/50/75/90 パーセンタイル） ───────── */
+const AGES = [
+  { key:"20-24", label:"20〜24歳", mean:280.2, sd:51.0,  q:[217.0,244.0,275.9,308.4,346.5], sig:0.180531, mu:5.615323 },
+  { key:"25-29", label:"25〜29歳", mean:425.0, sd:93.2,  q:[308.6,356.8,409.4,467.0,544.5], sig:0.216777, mu:6.013968 },
+  { key:"30-34", label:"30〜34歳", mean:461.9, sd:130.0, q:[308.0,364.3,432.6,517.6,632.2], sig:0.276179, mu:6.079214 },
+  { key:"35-39", label:"35〜39歳", mean:502.7, sd:166.1, q:[311.1,377.0,461.6,571.2,717.0], sig:0.321933, mu:6.145927 },
+  { key:"40-44", label:"40〜44歳", mean:531.2, sd:201.9, q:[309.0,379.9,481.5,617.2,796.5], sig:0.367353, mu:6.191086 },
+  { key:"45-49", label:"45〜49歳", mean:549.8, sd:228.8, q:[302.4,379.0,487.8,645.4,845.1], sig:0.399593, mu:6.209720 },
+  { key:"50-54", label:"50〜54歳", mean:567.6, sd:254.8, q:[300.7,377.8,502.4,677.6,898.8], sig:0.428516, mu:6.235874 },
+  { key:"55-59", label:"55〜59歳", mean:573.1, sd:278.2, q:[288.0,364.9,501.3,690.4,928.1], sig:0.460010, mu:6.230041 },
+];
+const ZQ = [-1.2815516, -0.6744898, 0, 0.6744898, 1.2815516];
+const MIN_INCOME = 50, MAX_INCOME = 5000;
+
+/* ───────── 計算 ───────── */
+function zOf(a, y){
+  const x = Math.log(y), L = a.q.map(Math.log);
+  if(x < L[0]) return ZQ[0] + (x - L[0]) / a.sig;
+  if(x > L[4]) return ZQ[4] + (x - L[4]) / a.sig;
+  for(let i = 0; i < 4; i++){
+    if(x <= L[i+1]) return ZQ[i] + (x - L[i]) / (L[i+1] - L[i]) * (ZQ[i+1] - ZQ[i]);
+  }
+  return ZQ[4];
+}
+/* 1 − Φ(z)。erfc は Abramowitz–Stegun 7.1.26（誤差 1.5e-7 以下） */
+function erfc(x){
+  const z = Math.abs(x), t = 1 / (1 + 0.3275911 * z);
+  const y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z);
+  return x >= 0 ? y : 2 - y;
+}
+const upperTail = z => 0.5 * erfc(z / Math.SQRT2);
+const hensachi = (a, y) => 50 + 10 * (y - a.mean) / a.sd;
+const topPct = (a, y) => upperTail(zOf(a, y)) * 100;
+const lnPdf = (a, x) => Math.exp(-((Math.log(x) - a.mu) ** 2) / (2 * a.sig * a.sig)) / (x * a.sig * Math.sqrt(2 * Math.PI));
+
+/* ───────── 表示用の整形 ───────── */
+function fmtH(h){
+  const s = (Math.round(h * 10) / 10).toFixed(1);
+  return s === "-0.0" ? "0.0" : s;
+}
+/* 上位%：10%未満は小数1桁、それ以外は整数（四捨五入）。0.1%未満は「上位0.1%未満」 */
+function topParts(p){
+  if(p < 0.1) return { pre:"上位", num:"0.1", post:"%未満" };
+  const r1 = Math.round(p * 10) / 10;
+  if(r1 < 10) return { pre:"上位", num:r1.toFixed(1), post:"%" };
+  const r0 = Math.round(p);
+  if(r0 >= 100){
+    /* ほぼ全員が上にいるときは「下位」で言いかえる（上位100%と出さないため） */
+    const lower = 100 - p;
+    return lower < 0.1 ? { pre:"下位", num:"0.1", post:"%未満" } : { pre:"下位", num:lower.toFixed(1), post:"%" };
+  }
+  return { pre:"上位", num:String(r0), post:"%" };
+}
+const fmtTop = p => { const t = topParts(p); return t.pre + t.num + t.post; };
+const fmtMan = v => Math.round(v).toLocaleString("ja-JP") + "万円";
+function diffNum(d){
+  const r = Math.round(d);
+  if(r === 0) return "±0";
+  return (r > 0 ? "+" : "−") + Math.abs(r).toLocaleString("ja-JP");
+}
+function parseIncome(raw){
+  const s = String(raw)
+    .replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[,，、\s]/g, "").replace(/万円?$/, "");
+  if(s === "") return { err:"年収を入力してください。" };
+  if(!/^\d+(\.\d+)?$/.test(s)) return { err:"数字で入力してください（例：450）。" };
+  const v = Number(s);
+  if(v < MIN_INCOME || v > MAX_INCOME) return { err:`${MIN_INCOME}〜${MAX_INCOME}（万円）の範囲で入力してください。` };
+  return { v };
+}
+
+/* ───────── 状態と部品 ───────── */
+const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+const state = { age: AGES[1], income: 450, valid: true };
+function svgEl(tag, attrs, cls){
+  const e = document.createElementNS(SVGNS, tag);
+  if(cls) e.setAttribute("class", cls);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+/* 年代ボタン */
+const ageBtns = AGES.map(a => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "age-btn"; b.dataset.key = a.key;
+  const [from, to] = a.key.split("-");
+  b.append(document.createTextNode(`${from}〜${to}`));
+  const sm = document.createElement("small"); sm.textContent = "歳"; b.append(sm);
+  b.setAttribute("aria-label", a.label);
+  b.addEventListener("click", () => setAge(a));
+  $("ages").append(b);
+  return b;
+});
+function setAge(a){
+  state.age = a;
+  ageBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === a.key)));
+  render();
+}
+
+/* 年収の入力 */
+const input = $("income");
+function readInput(){
+  const r = parseIncome(input.value);
+  const err = $("income-err");
+  if(r.err){
+    state.valid = false;
+    err.textContent = r.err; err.hidden = false;
+    $("field").dataset.invalid = "true"; input.setAttribute("aria-invalid", "true");
+  }else{
+    state.valid = true; state.income = r.v;
+    err.hidden = true; err.textContent = "";
+    $("field").dataset.invalid = "false"; input.removeAttribute("aria-invalid");
+  }
+  render();
+}
+input.addEventListener("input", readInput);
+function step(delta){
+  const r = parseIncome(input.value);
+  const base = r.err ? state.income : r.v;
+  const next = Math.min(MAX_INCOME, Math.max(MIN_INCOME, Math.round((base + delta) * 10) / 10));
+  input.value = String(next);
+  readInput();
+}
+$("minus").addEventListener("click", () => step(-10));
+$("plus").addEventListener("click", () => step(10));
+
+/* ───────── 描画 ───────── */
+function render(){
+  const a = state.age, y = state.income;
+  $("dist-h").textContent = `${a.label}の年収の分布（推計）`;
+  $("hy-h").textContent = `早見表（${a.label}）`;
+  document.body.classList.toggle("is-stale", !state.valid);
+
+  if(!state.valid){
+    $("r-hensachi").textContent = "—";
+    $("r-top").textContent = "—";
+    $("r-diff").textContent = "—";
+    $("r-diff-label").textContent = `平均${fmtMan(a.mean)}との差`;
+    $("hint").hidden = true;
+    $("live").textContent = "";
+    renderDist(a, null);
+    renderHayami(a, null);
+    return;
+  }
+
+  const h = hensachi(a, y), p = topPct(a, y), t = topParts(p);
+  $("r-hensachi").textContent = fmtH(h);
+  const top = $("r-top"); top.textContent = "";
+  const u1 = document.createElement("span"); u1.className = "u"; u1.textContent = t.pre;
+  const u2 = document.createElement("span"); u2.className = "u"; u2.textContent = t.post;
+  top.append(u1, document.createTextNode(t.num), u2);
+  $("r-top-sub").textContent = t.pre === "下位" ? "同じ年代で、この年収より下の人の割合" : "同じ年代で、この年収以上の人の割合";
+  $("r-diff-label").textContent = `平均${fmtMan(a.mean)}との差`;
+  const dEl = $("r-diff"); dEl.textContent = diffNum(y - a.mean);
+  const u3 = document.createElement("span"); u3.className = "u"; u3.textContent = "万円"; dEl.append(u3);
+  $("r-diff-sub").textContent = `${a.label}の平均 ${a.mean.toFixed(1)}万円`;
+  $("hint").hidden = !(h > 80 || h < 20);
+  $("live").textContent = `${a.label}、年収${fmtMan(y)}：偏差値${fmtH(h)}、${fmtTop(p)}`;
+
+  renderDist(a, y);
+  renderBars(y);
+  renderHayami(a, y);
+}
+
+/* 分布グラフ（SVG） */
+const dist = { lo:0, hi:1, w:0, h:252, padL:14, padR:14, padT:46, padB:40, a:null, y:null, cross:null };
+function niceStep(span, target){
+  const c = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+  for(const s of c) if(span / s <= target) return s;
+  return 5000;
+}
+function renderDist(a, y){
+  const box = $("dist");
+  const w = Math.max(280, box.clientWidth), H = dist.h;
+  dist.w = w; dist.a = a; dist.y = y; dist.crossV = null;
+  let lo = Math.exp(a.mu - 2.6 * a.sig), hi = Math.exp(a.mu + 2.6 * a.sig);
+  const hasY = y != null;
+  lo = Math.min(lo, a.mean * 0.9, hasY ? y * 0.9 : Infinity);
+  if(hasY && y * 1.1 > hi) hi = Math.min(y * 1.1, Math.exp(a.mu + 4.5 * a.sig));
+  const tickStep = niceStep(hi - lo, w < 480 ? 4 : 7);
+  lo = Math.max(0, Math.floor(lo / tickStep) * tickStep);
+  dist.lo = lo; dist.hi = hi;
+  const { padL, padR, padT, padB } = dist;
+  const pw = w - padL - padR, ph = H - padT - padB, base = padT + ph;
+  const X = v => padL + (v - lo) / (hi - lo) * pw;
+  const mode = Math.exp(a.mu - a.sig * a.sig);
+  const ymax = lnPdf(a, Math.min(Math.max(mode, lo + 1e-6), hi)) * 1.05;
+  const Y = d => base - d / ymax * ph;
+
+  const svg = svgEl("svg", { width:w, height:H, viewBox:`0 0 ${w} ${H}`, tabindex:"0", role:"img",
+    "aria-label":`${a.label}の年収の分布の推計グラフ。平均は${fmtMan(a.mean)}` + (hasY ? `、入力した年収は${fmtMan(y)}で${fmtTop(topPct(a, y))}` : "") + "。左右の矢印キーで位置を動かせます。" });
+
+  // 目盛りと縦の補助線
+  for(let v = Math.ceil(lo / tickStep) * tickStep; v <= hi + 1e-9; v += tickStep){
+    const x = X(v);
+    svg.append(svgEl("line", { x1:x, x2:x, y1:padT - 6, y2:base }, "gridline"));
+    const tx = svgEl("text", { x, y:base + 18, "text-anchor":"middle" }, "tick");
+    tx.textContent = v.toLocaleString("ja-JP");
+    svg.append(tx);
+  }
+  const unit = svgEl("text", { x:w - padR, y:H - 2, "text-anchor":"end" }, "tick");
+  unit.textContent = "（万円）";
+
+  // 曲線
+  const N = 180, pts = [];
+  for(let i = 0; i <= N; i++){
+    const v = lo + (hi - lo) * i / N;
+    pts.push([X(v), v > 0 ? Y(lnPdf(a, v)) : base]);
+  }
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  // 入力した年収より上の部分
+  const onChart = hasY && y <= hi;
+  const leftPts = onChart ? pts.filter(p => p[0] <= X(y)) : pts;
+  const edge = onChart ? [[X(y), Y(lnPdf(a, y))]] : [];
+  const areaPts = leftPts.concat(edge);
+  const areaEnd = onChart ? X(y) : X(hi);
+  svg.append(svgEl("path", { d: areaPts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") + `L${areaEnd.toFixed(1)} ${base}L${X(lo).toFixed(1)} ${base}Z` }, "area"));
+  if(onChart){
+    const seg = [];
+    const n2 = 120;
+    for(let i = 0; i <= n2; i++){
+      const v = y + (hi - y) * i / n2;
+      seg.push([X(v), Y(lnPdf(a, v))]);
+    }
+    const d = `M${X(y).toFixed(1)} ${base}` + seg.map(p => "L" + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") + `L${X(hi).toFixed(1)} ${base}Z`;
+    svg.append(svgEl("path", { d }, "you-area"));
+  }
+  svg.append(svgEl("path", { d:line }, "curve"));
+  svg.append(svgEl("line", { x1:padL, x2:w - padR, y1:base, y2:base }, "axis"));
+  svg.append(unit);
+
+  // 平均（点線）
+  const mx = X(a.mean);
+  svg.append(svgEl("line", { x1:mx, x2:mx, y1:padT - 6, y2:base }, "ref"));
+
+  // 入力した年収（太い線）
+  if(onChart){
+    const yx = X(y);
+    svg.append(svgEl("line", { x1:yx, x2:yx, y1:20, y2:base }, "you-line"));
+    svg.append(svgEl("circle", { cx:yx, cy:Y(lnPdf(a, y)), r:5 }, "you-dot"));
+  }
+
+  // 十字線（ホバー用）
+  const cross = svgEl("line", { x1:0, x2:0, y1:padT - 6, y2:base, visibility:"hidden" }, "cross");
+  svg.append(cross);
+  dist.cross = cross;
+
+  // ラベル（あとで幅を測って、はみ出さないように位置を直す）
+  const labels = [];
+  const refLbl = svgEl("text", { x:mx, y:32, "text-anchor":"middle" }, "lbl ref-lbl");
+  refLbl.textContent = `平均 ${fmtMan(a.mean)}`;
+  svg.append(refLbl); labels.push(refLbl);
+  if(hasY){
+    const youLbl = svgEl("text", { x: onChart ? X(y) : w - padR, y:13, "text-anchor":"middle" }, "lbl");
+    youLbl.textContent = onChart ? `あなた ${fmtMan(y)}` : `あなた ${fmtMan(y)} →`;
+    svg.append(youLbl); labels.push(youLbl);
+  }
+
+  box.replaceChildren(svg);
+  for(const t of labels){
+    const len = t.getComputedTextLength ? t.getComputedTextLength() : 80;
+    const cx = Number(t.getAttribute("x"));
+    t.setAttribute("x", Math.min(Math.max(cx, len / 2 + 2), w - len / 2 - 2));
+  }
+
+  // ホバー・キーボード
+  const tip = $("dist-tip");
+  const show = v => {
+    const x = X(v);
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+    tip.textContent = "";
+    const st = document.createElement("strong"); st.textContent = fmtTop(topPct(a, v));
+    const sp = document.createElement("span"); sp.textContent = `年収 ${fmtMan(v)} ・ 偏差値 ${fmtH(hensachi(a, v))}`;
+    tip.append(st, sp);
+    tip.hidden = false;
+    const tw = tip.offsetWidth;
+    let left = x + 12;
+    if(left + tw > w) left = x - tw - 12;
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = (padT - 4) + "px";
+    dist.crossV = v;
+  };
+  const hide = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; };
+  const snap = hi - lo > 800 ? 10 : 5;
+  const valueAt = clientX => {
+    const r = svg.getBoundingClientRect();
+    const v = lo + (clientX - r.left - padL) / pw * (hi - lo);
+    return Math.min(hi, Math.max(Math.max(lo, MIN_INCOME), Math.round(v / snap) * snap));
+  };
+  svg.addEventListener("pointermove", e => show(valueAt(e.clientX)));
+  svg.addEventListener("pointerdown", e => show(valueAt(e.clientX)));
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("focus", () => show(Math.min(hi, Math.round((hasY ? y : a.mean) / snap) * snap)));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => {
+    if(e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Escape") return;
+    e.preventDefault();
+    if(e.key === "Escape"){ hide(); return; }
+    const cur = dist.crossV ?? (hasY ? y : a.mean);
+    const nv = Math.min(hi, Math.max(Math.max(lo, MIN_INCOME), cur + (e.key === "ArrowRight" ? 10 : -10)));
+    show(nv);
+  });
+}
+
+/* ほかの年代（横棒・HTML） */
+function renderBars(y){
+  $("cmp-desc").textContent = `年収${fmtMan(y)}の偏差値を、年代ごとに並べています。点線が偏差値50（その年代の平均）。行を押すと、その年代に切り替わります。`;
+  const vals = AGES.map(a => ({ a, h:hensachi(a, y), p:topPct(a, y) }));
+  const hs = vals.map(v => v.h);
+  let lo = Math.min(40, Math.floor((Math.min(...hs) - 3) / 10) * 10);
+  let hi = Math.max(60, Math.ceil((Math.max(...hs) + 3) / 10) * 10);
+  lo = Math.max(0, lo); hi = Math.min(100, hi);
+  if(lo >= 50) lo = 40;
+  if(hi <= 50) hi = 60;
+  const P = v => (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * 100;
+  const bars = $("bars"); bars.textContent = "";
+  const grid = document.createElement("div"); grid.className = "grid-layer";
+  const tickStep = (hi - lo) > 60 ? 20 : 10;
+  const ticks = [];
+  for(let v = Math.ceil(lo / tickStep) * tickStep; v <= hi; v += tickStep) ticks.push(v);
+  if(!ticks.includes(50)) ticks.push(50);
+  ticks.sort((m, n) => m - n);
+  for(const v of ticks){
+    const i = document.createElement("i");
+    if(v === 50) i.className = "base";
+    i.style.left = P(v) + "%";
+    grid.append(i);
+  }
+  bars.append(grid);
+
+  const tip = $("bar-tip");
+  const wrap = bars.parentElement;
+  vals.forEach((v, idx) => {
+    const row = document.createElement("div");
+    row.className = "bar-row" + (v.a === state.age ? " sel" : "");
+    const lab = document.createElement("div"); lab.className = "b-label"; lab.textContent = v.a.label;
+    lab.style.gridRow = String(idx + 1);
+    const track = document.createElement("div"); track.className = "b-track"; track.tabIndex = 0;
+    track.style.gridRow = String(idx + 1);
+    track.setAttribute("role", "button");
+    track.setAttribute("aria-label", `${v.a.label}：偏差値${fmtH(v.h)}、${fmtTop(v.p)}。押すとこの年代に切り替え`);
+    const fill = document.createElement("div");
+    const x0 = P(50), x1 = P(v.h), clip = v.h > hi || v.h < lo;
+    fill.className = "b-fill " + (v.h >= 50 ? "pos" : "neg") + (clip ? " clip" : "");
+    fill.style.left = Math.min(x0, x1) + "%";
+    fill.style.width = Math.max(Math.abs(x1 - x0), 0.6) + "%";
+    track.append(fill);
+    const val = document.createElement("div"); val.className = "b-val"; val.textContent = fmtH(v.h);
+    val.style.gridRow = String(idx + 1);
+    row.append(lab, track, val);
+    bars.append(row);
+
+    const showTip = () => {
+      tip.textContent = "";
+      const st = document.createElement("strong"); st.textContent = `偏差値 ${fmtH(v.h)} ・ ${fmtTop(v.p)}`;
+      const sp = document.createElement("span"); sp.textContent = `${v.a.label}（平均 ${fmtMan(v.a.mean)}）`;
+      tip.append(st, sp);
+      tip.hidden = false;
+      const wr = wrap.getBoundingClientRect(), tr = track.getBoundingClientRect();
+      const tw = tip.offsetWidth;
+      let left = tr.left - wr.left + tr.width * P(v.h) / 100 - tw / 2;
+      left = Math.max(0, Math.min(left, wr.width - tw));
+      tip.style.left = left + "px";
+      tip.style.top = (tr.top - wr.top - tip.offsetHeight - 4) + "px";
+    };
+    const hideTip = () => { tip.hidden = true; };
+    const pick = () => { hideTip(); setAge(v.a); };
+    for(const el of [lab, track, val]){
+      el.addEventListener("pointerenter", showTip);
+      el.addEventListener("pointerleave", hideTip);
+      el.addEventListener("click", pick);
+    }
+    track.addEventListener("focus", showTip);
+    track.addEventListener("blur", hideTip);
+    track.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); } });
+  });
+
+  const ax = document.createElement("div"); ax.className = "b-axis";
+  ax.style.gridRow = String(AGES.length + 1);
+  for(const v of ticks){
+    const s = document.createElement("span"); s.style.left = P(v) + "%"; s.textContent = String(v);
+    ax.append(s);
+  }
+  bars.append(ax);
+  grid.style.gridRow = `1 / ${AGES.length + 1}`;
+
+  // 表で見る
+  const body = $("cmp-body"); body.textContent = "";
+  for(const v of vals){
+    const tr = document.createElement("tr");
+    if(v.a === state.age) tr.className = "here";
+    for(const txt of [v.a.label, fmtMan(v.a.mean), fmtH(v.h), fmtTop(v.p)]){
+      const td = document.createElement("td"); td.textContent = txt; tr.append(td);
+    }
+    body.append(tr);
+  }
+}
+
+/* 早見表 */
+function renderHayami(a, y){
+  const me = a.q[2];
+  const stepW = me < 300 ? 25 : me < 450 ? 50 : 100;
+  const start = Math.floor(a.q[0] / stepW) * stepW;
+  const body = $("hy-body"); body.textContent = "";
+  for(let i = 0; i < 9; i++){
+    const v = start + stepW * i;
+    const tr = document.createElement("tr");
+    if(y != null && y >= v && y < v + stepW) tr.className = "here";
+    const cells = [fmtMan(v), fmtH(hensachi(a, v)), fmtTop(topPct(a, v))];
+    cells.forEach((txt, j) => {
+      const td = document.createElement(j === 0 ? "th" : "td");
+      if(j === 0) td.scope = "row";
+      td.textContent = txt; tr.append(td);
+    });
+    body.append(tr);
+  }
+}
+
+/* 画面幅が変わったら分布グラフを描き直す */
+let rw = 0;
+new ResizeObserver(() => {
+  const w = $("dist").clientWidth;
+  if(w !== rw){ rw = w; renderDist(state.age, state.valid ? state.income : null); }
+}).observe($("dist"));
+
+setAge(state.age);
+</script>
+</body>
+</html>
