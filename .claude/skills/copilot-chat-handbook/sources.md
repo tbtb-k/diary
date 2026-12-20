@@ -72,11 +72,11 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 31–33 | Notebooks（マインドマップ・Office ファイル作成） | P | サービス説明 注2、リリースノート 2026-07-01。参照にメール・会議・Web リンクを追加できる、検索結果の「…」から追加、アプリ版は軽量で OneNote が全機能（リリースノート、2026-12-20 確認） |
 | 34 | Projects | P | Learn「Use projects in Copilot Cowork and Chat」（copilot/cowork/cowork-projects、ms.date 2026-10-27。Applies to: Microsoft Copilot、Home タブ、Projects の横の「+」で作成、作成者だけが見られる、資料の一覧にあってもすべての会話で使われるとは限らない。2026-12-20 確認） |
 | 35 | スケジュールされたプロンプト | P | Learn scheduled-prompts（Microsoft Copilot ライセンス、Work IQ タブ、1人あたり有効10件・合計50件、旧方式は 2027-01-25 終了。2026-12-20 確認） |
-| 36 | プロンプトギャラリー | B | サービス説明 注なし。会社のコレクション公開はリリースノート 2026-07-15 |
-| 37 | ライブラリ | B | リリースノート 2026-01-13（画像・Pages） |
-| 38 | 応答モード（Auto など） | B | considerations の Model selection |
+| 36 | プロンプトギャラリー | B | サービス説明 注なし。会社のコレクション公開はリリースノート 2026-07-15（管理センターで作成・テナント全体に公開）。considerations にも Copilot Prompt Gallery の記載（2026-12-20 確認） |
+| 37 | ライブラリ | B | リリースノート 2026-01-13（画像・Pages、Android・Windows・iOS・Mac・Web。Try this：種類で絞り込み・Teams やメールで共有）（2026-12-20 確認） |
+| 38 | 応答モード（Auto など） | B | considerations の Model selection（Auto・Quick response・Think deeper、新しいモデルに合わせて更新。2026-12-20 確認） |
 | 39 | Claude のモデル | P | considerations（Anthropic はライセンスのある環境だけ・管理者の許可）。リリースノート 2026-06-16 |
-| 40 | Skills | P | サポート「Create and edit skills」、MC1493223 |
+| 40 | Skills | P | サポート「Create and edit skills with Copilot」（2026-12-20 確認："available only to users with Microsoft Copilot (Premium)"、Agents & Skills を開く権限が必要、自動での利用はスキルごとにオン・オフ、SKILL.md／ZIP のアップロード）、MC1493223 |
 | 41 | エージェントの利用 | B△ | overview（「Access to agents that use web data」は含まれる、「Pay-as-you-go work data agents」） |
 | 42 | Agent Builder | B△ | 同上（指示＋公開 Web のエージェント） |
 | 43 | エージェントの共有 | B△ | 同上 |
