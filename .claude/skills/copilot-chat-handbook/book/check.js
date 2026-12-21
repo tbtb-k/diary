@@ -10,6 +10,7 @@
      4. リンク先がページ内（#…）と PDF だけか
      5. 白っぽい背景の上に黄色の文字がないか
      6. スマホ幅（390px）で横にはみ出さないか
+     7. 逆引き（#gyaku）に、すべての機能ページが載っているか（載っていなければ注意）
    1つでも NG があれば終了コード 1。 */
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -48,6 +49,13 @@ const BANNED = ["Williams", "NFP", "Contoso", "Fabrikam", "Northwind"];
     out.sheets = sheets.length;
     out.cases = document.querySelectorAll(".sheet.feat").length;
     document.querySelectorAll(".sheet.feat").forEach((f) => { if (!f.querySelector(".lic .lic-row")) out.errors.push(`#${f.id}: 対象ライセンスの表示がありません`); });
+    // 逆引き（#gyaku）から、すべての機能ページへ行けるか
+    const gy = document.getElementById("gyaku");
+    if (gy) {
+      const linked = new Set([...gy.querySelectorAll('a[href^="#f-"]')].map((a) => a.getAttribute("href").slice(1)));
+      const miss = [...document.querySelectorAll(".sheet.feat")].map((f) => f.id).filter((id) => !linked.has(id));
+      if (miss.length) out.warns.push(`逆引きに載っていない機能：${miss.join("・")}`);
+    }
     const FOLIO_SPACE = 34; // 下の帯（ページ番号）の分だけ空けておく
     sheets.forEach((s, i) => {
       const r = s.getBoundingClientRect();
