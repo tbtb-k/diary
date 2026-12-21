@@ -83,10 +83,10 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 44 | エージェントの定期実行 | P | リリースノート 2026-07-01（Scheduled prompts for Agents。Try this：エージェントを選び、スケジュールの操作で頻度を設定）。No.35 と同じ扱い（scheduled-prompts：Work IQ のタブのみ）。2026-12-21 再確認 |
 | 45 | SharePoint リスト エージェント | P | リリースノート 2026-11-04（[Web]。Try this：作りたいリストを説明→提案された列を確認→作成して修正）。仕事のデータを使うエージェント。2026-12-21 再確認 |
 | 46 | Teams | B△ | overview（開いている内容は Basic。M365 Copilot (Basic) の Teams：会議の要約・文字起こし・宿題の抽出〈30日以内〉、2026-12-19 確認）。会議中の質問など会議の内容を広く使う Copilot は Premium（Basic での可否は未確認のため「必要な場合がある」と表記） |
-| 47 | Outlook | B△ | 開いているメールは Basic（overview「work with open content」）。M365 Copilot (Basic) の Outlook：下書き・スレッドの要約・コーチング（overview、2026-12-19 確認）。受信トレイの整理（2026-09-23）は「Chat with work data」で Premium。Voice catch-up（2026-12-15、Outlook モバイル）はライセンスの記載なし |
+| 47 | Outlook | B△ | 開いているメールは Basic（overview「work with open content」）。M365 Copilot (Basic) の Outlook：下書き・スレッドの要約・コーチング（overview、2026-12-19 確認）。受信トレイの整理（2026-09-23）は「Chat with work data」で Premium。Voice catch-up（2026-12-15、Outlook モバイル：未読の要約・フラグ・ピン留め・アーカイブ・削除・既読・返信の下書き）はライセンスの記載なし（2026-12-21 再確認）。冊子はポイントに機能だけ記載 |
 | 48 | Edge（アドレスバー・PDF・新しいタブ） | B | considerations、リリースノート 2026-03-10・2026-03-24・2026-11-04 |
 | 49 | Windows のスクリーンショット | B | リリースノート 2026-07-29（ライセンスの記載なし。画像の添付は Basic） |
-| 50 | スマートフォンで録音 | P | リリースノート 2026-12-15（"With a Microsoft 365 Copilot license"、＋メニューか音声入力ボタンの長押し、最大120分、OneDrive for Business に保存）。CarPlay はリリースノートの Copilot app の項（iOS） |
+| 50 | スマートフォンで録音 | P | 2026-12-21 再確認。リリースノート 2026-12-15（"With a Microsoft 365 Copilot license"、＋メニューか音声入力ボタンの長押し、最大120分、OneDrive for Business に保存）。CarPlay はリリースノートの Copilot app の項（iOS） |
 
 ## 外したもの
 
