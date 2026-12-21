@@ -77,7 +77,7 @@ let browser;
   const report = { file: path.relative(process.cwd(), FILE), date: new Date().toISOString(), sims: [], perf: null };
 
   // ---- 1. スマホ（390×844）で、実際の画面操作どおりに通す ----
-  {
+  const phone = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'phone' });
     await wait(800);
     await shot(page, '01_title_390');
@@ -830,10 +830,10 @@ let browser;
     check('360px でも★の声かけがはみ出さない', tr5.right <= tr5.vw && tr5.w > 200, `${Math.round(tr5.right)} / ${tr5.vw}`);
     await shot(page, '01c_title_rate_360');
     await ctx.close();
-  }
+  };
 
   // ---- 1b. ボスが出たときの回復（Day 24。ほかのチェックの流れを乱さないよう別のページで） ----
-  {
+  const bossHeal = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'bossheal', seenHow: true });
     // ボスが出ると、HPが30回復する（満タンなら回復なし・最大HPは超えない）（Day 24）
     const bh = await page.evaluate(() => {
@@ -876,10 +876,10 @@ let browser;
     await wait(450);
     await shot(page, '06a_bossheal_390');
     await ctx.close();
-  }
+  };
 
   // ---- 1c. ボスの回転ビーム（Day 47。HPが半分を切ると、予告のあと2本の光線が回る） ----
-  {
+  const beam = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'beam', seenHow: true });
     // 場面づくり：ボスを出して、自機の右 dist のところに置く（ボスは倒れないHP、輪の弾と突進はお休み）
     const setup = (half, dist) => page.evaluate(([half, dist]) => {
@@ -927,34 +927,76 @@ let browser;
     check('回転ビームの本番が画面に出る（スクリーンショット 06e）', bm === 'beam', bm);
     await shot(page, '06e_boss_beam_390');
     await ctx.close();
-  }
+  };
+
+  // ---- 1d. BGM（Day 51）：時間で楽器がふえ、ボス戦で曲が変わる。3択ではこもった小さな音、一時停止・曲OFF・音OFF では止まる ----
+  const bgm = async () => {
+    const { ctx, page } = await open({ width: 360, height: 640 }, { mobile: true, tag: 'bgm', dpr: 1, seenHow: true });
+    const st = () => page.evaluate(() => window.__game.debug.bgm());
+    const until = (f, arg) => page.waitForFunction(f, arg, { timeout: 8000 }).then(() => true, () => false);
+    const mode = m => until(x => { const b = window.__game.debug.bgm(); return b.mode === x && (x !== 'off' || b.gain < 0.01); }, m);
+    const quiet = async () => { const a = (await st()).notes; await wait(500); return (await st()).notes === a; };
+    const t0 = await st();
+    await page.click('#b-start');
+    await page.evaluate(() => window.__game.debug.god(true));
+    const played = await until(() => { const b = window.__game.debug.bgm(); return b.mode === 'play' && b.notes > 3 && b.gain > 0.3; });
+    check('「あそぶ」でBGMが鳴りはじめる（タイトルでは鳴らない）', t0.notes === 0 && played, JSON.stringify(await st()));
+    const seen = [];
+    for (const [t, want] of [[61, 1], [151, 2], [241, 3], [299.9, 4]]) {
+      await page.evaluate(t => { const g = window.__game.world(); g.enemies.length = 0; g.gems.length = 0; window.__game.debug.setTime(t); }, t);
+      seen.push([want, await until(w => { const G = window.__game; if (G.scene === 'levelup') { const c = document.querySelector('#choices .choice'); if (c) c.click(); } return G.debug.bgm().stage === w; }, want)]);
+    }
+    check('BGMは 1:00・2:30・4:00 で楽器がふえ、ボス戦で曲が変わる', seen.every(x => x[1]), JSON.stringify(seen));
+    await until(() => { const c = document.querySelector('#choices .choice'); if (window.__game.scene === 'levelup' && c) c.click(); return window.__game.scene === 'play'; });
+    await page.evaluate(() => window.__game.debug.openLevel(['pulse', 'power', 'armor']));
+    const soft = await until(() => { const b = window.__game.debug.bgm(); return b.mode === 'soft' && b.gain > 0.2 && b.gain < 0.4; });
+    await wait(450);
+    await page.evaluate(() => { const g = window.__game.world(); g.enemies.length = 0; g.gems.length = 0; g.pendingLevels = 1; });
+    await page.click('#choices .choice');
+    const back = await mode('play');
+    await page.evaluate(() => document.getElementById('b-pause').click());
+    const pOff = await mode('off') && await quiet();
+    check('3択のあいだは小さくなり、選ぶともどる。一時停止で止まる', soft && back && pOff, JSON.stringify({ soft, back, pOff }));
+    await shot(page, '15b_pause_360');
+    const fit = await page.evaluate(() => [...document.querySelectorAll('#pause .btn')].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && b.scrollWidth <= b.clientWidth; }));
+    await page.click('#b-bgm'); await page.click('#b-resume');
+    const off = await quiet() && await page.evaluate(() => ({ t: document.getElementById('b-bgm').textContent, bgm: localStorage.getItem('hs-bgm'), snd: window.__game.debug.snd.Snd.on }));
+    await page.evaluate(() => document.getElementById('b-bgm').click());
+    const again = await mode('play');
+    await page.evaluate(() => document.getElementById('b-snd2').click());
+    const sndOff = await mode('off') && await quiet();
+    check('一時停止の「曲」で曲だけ止められて、設定が残る。音OFFでも止まる', fit && off && off.t === '曲：OFF' && off.bgm === 'false' && off.snd === true && again && sndOff, JSON.stringify({ fit, off, again, sndOff }));
+    await ctx.close();
+  };
 
   // ---- 2. 小さいスマホ（360×640）とパソコン（1280×720）の見た目 ----
-  for (const vp of [{ width: 360, height: 640, mobile: true, tag: '360' }, { width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 }]) {
-    const { ctx, page } = await open({ width: vp.width, height: vp.height }, { mobile: vp.mobile, tag: vp.tag, dpr: vp.dpr, seenHow: true });
-    await wait(500);
-    await shot(page, `11_title_${vp.tag}`);
-    await page.evaluate(() => { window.__game.start(7, false); window.__game.debug.god(true); window.__game.debug.give('orbit', 3); window.__game.debug.give('chain', 2); window.__game.debug.spawn('drifter', 40); window.__game.debug.gems(60); });
-    await wait(1500);
-    await shot(page, `12_play_${vp.tag}`);
-    await page.evaluate(() => window.__game.debug.addXp(30));
-    await wait(700);
-    await shot(page, `13_levelup_${vp.tag}`);
-    await page.evaluate(() => { window.__game.world().pendingLevels = 1; });
-    await wait(450);
-    await page.click('#choices .choice');
-    await page.evaluate(() => { window.__game.debug.god(false); window.__game.debug.hurt(9999); });
-    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
-    await wait(400);
-    await shot(page, `14_result_${vp.tag}`);
-    // 横はみ出しの確認
-    const overflow = await page.evaluate(() => [...document.querySelectorAll('.screen:not([hidden]) *')].filter(n => { const r = n.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(n => n.className || n.tagName).slice(0, 5));
-    check(`${vp.tag}: 画面の横に文字や部品がはみ出していない`, overflow.length === 0, overflow.join(', '));
-    await ctx.close();
-  }
+  const looks = async () => {
+    for (const vp of [{ width: 360, height: 640, mobile: true, tag: '360' }, { width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 }]) {
+      const { ctx, page } = await open({ width: vp.width, height: vp.height }, { mobile: vp.mobile, tag: vp.tag, dpr: vp.dpr, seenHow: true });
+      await wait(500);
+      await shot(page, `11_title_${vp.tag}`);
+      await page.evaluate(() => { window.__game.start(7, false); window.__game.debug.god(true); window.__game.debug.give('orbit', 3); window.__game.debug.give('chain', 2); window.__game.debug.spawn('drifter', 40); window.__game.debug.gems(60); });
+      await wait(1500);
+      await shot(page, `12_play_${vp.tag}`);
+      await page.evaluate(() => window.__game.debug.addXp(30));
+      await wait(700);
+      await shot(page, `13_levelup_${vp.tag}`);
+      await page.evaluate(() => { window.__game.world().pendingLevels = 1; });
+      await wait(450);
+      await page.click('#choices .choice');
+      await page.evaluate(() => { window.__game.debug.god(false); window.__game.debug.hurt(9999); });
+      await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+      await wait(400);
+      await shot(page, `14_result_${vp.tag}`);
+      // 横はみ出しの確認
+      const overflow = await page.evaluate(() => [...document.querySelectorAll('.screen:not([hidden]) *')].filter(n => { const r = n.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(n => n.className || n.tagName).slice(0, 5));
+      check(`${vp.tag}: 画面の横に文字や部品がはみ出していない`, overflow.length === 0, overflow.join(', '));
+      await ctx.close();
+    }
+  };
 
   // ---- 3. バランス（自動操作で何秒生き延びるか） ----
-  {
+  const balance = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'sim', dpr: 1, seenHow: true });
     for (const bot of ['idle', 'smart']) {
       for (const seed of SEEDS) {
@@ -979,7 +1021,23 @@ let browser;
     check('ボス戦の長さが 40〜90 秒（自動操作でクリアした回）', bossLen.every(x => x >= 40 && x <= 90), bossLen.map(x => x + 's').join(' / '));
     check('自動操作なら平均2分半以上もつ（理不尽に難しくない）', report.balance.smartAvg >= 150, `平均 ${report.balance.smartAvg}s`);
 
-    // ---- 4. 重さ（敵が上限まで出た場面で描画） ----
+    await ctx.close();
+  };
+
+  // ---- 5. localStorage が使えない環境でも最後まで遊べる ----
+  const noStorage = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'nostorage', dpr: 1, noStorage: true });
+    await page.click('#b-start');
+    await page.click('#b-how-ok');
+    await page.evaluate(() => window.__game.debug.hurt(9999));
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    check('保存できない環境でも結果画面まで進む', await visible(page, 'result'));
+    await ctx.close();
+  };
+
+  // ---- 4. 重さ（敵が上限まで出た場面で描画） ----
+  const heavy = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'heavy', dpr: 1, seenHow: true });
     await page.evaluate(() => { window.__game.start(9, false); window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
     const perf = await page.evaluate(() => new Promise(res => {
       const ts = []; let last = performance.now();
@@ -991,18 +1049,11 @@ let browser;
     console.log(`   重さ：1フレームの中央値 ${report.perf.medianFrameMs}ms / 95% ${report.perf.p95FrameMs}ms（敵 ${report.perf.enemies}体、ヘッドレス環境なので目安）`);
     await shot(page, '21_heavy_390');
     await ctx.close();
-  }
+  };
 
-  // ---- 5. localStorage が使えない環境でも最後まで遊べる ----
-  {
-    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'nostorage', dpr: 1, noStorage: true });
-    await page.click('#b-start');
-    await page.click('#b-how-ok');
-    await page.evaluate(() => window.__game.debug.hurt(9999));
-    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
-    check('保存できない環境でも結果画面まで進む', await visible(page, 'result'));
-    await ctx.close();
-  }
+  // それぞれ別のページなので同時に走らせる（Day 51）。重さだけは、ほかの影響を受けないよう最後に1つで計る
+  await Promise.all([phone(), (async () => { await bossHeal(); await beam(); await looks(); })(), (async () => { await balance(); await noStorage(); await bgm(); })()]);
+  await heavy();
 
   await browser.close();
   const size = fs.statSync(FILE).size;
