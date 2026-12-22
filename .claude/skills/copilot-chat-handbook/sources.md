@@ -47,11 +47,11 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 3 | ファイルの添付 | B | overview（upload a file）。保存先は Learn「Microsoft 365 Copilot のアーキテクチャ・データ保護と監査」（アップロードしたファイルは OneDrive の Microsoft Copilot Chat Files フォルダー） |
 | 4 | 出典の確認 | B | Web の出典は全員。社内の出典は Premium |
 | 5 | 再生成（Try Again / Switch Model） | B | リリースノート 2026-10-06（ライセンスの記載なし。Claude への切り替えは Premium） |
-| 6 | Vision（画面・カメラ） | P | リリースノート 2026-09-23、Microsoft Copilot ライセンスが必要 |
-| 7 | 会話の履歴 | B | リリースノート 2026-06-16（無限スクロール） |
+| 6 | Vision（画面・カメラ） | P | リリースノート 2026-09-23。サポート「Get started with vision」（get-started-vision-microsoft-365-copilot、06/28/2026）・「Use vision」（use-vision-microsoft-365-copilot、06/26/2026）：仕事用アカウントは Microsoft Copilot ライセンスが必要、音声での会話中だけ、画面全体かウィンドウを選ぶ、クリック・入力はしない、会話は再開できない。2026-12-22 確認 |
+| 7 | 会話の履歴 | B | サポート「How Microsoft Copilot Chat history works」（how-microsoft-365-copilot-chat-history-works、09/28/2026：無料の Copilot Chat も対象、左側の Chats の一覧、「…」から名前の変更・削除）、リリースノート 2026-06-16（無限スクロール）。2026-12-22 確認 |
 | 8 | メール・会議・ファイルの横断 | P | Microsoft Graph・Work IQ（overview） |
-| 9 | 「/」での指定 | B△ | サポート「Refer to specific files and more」：ライセンスなしはファイルだけ |
-| 10 | Teams チャネルに絞る | P | リリースノート 2026-03-10（Context IQ） |
+| 9 | 「/」での指定 | B△ | サポート「Refer to specific files and more」（refer-to-specific-files-and-more-in-microsoft-365-copilot、07/08/2026）：ライセンスなしはファイルだけ。ライセンスがあっても Work IQ がオフのときはファイルだけ。2026-12-22 確認 |
+| 10 | Teams チャネルに絞る | P | リリースノート 2026-03-10（Context IQ）。No.9 と同じサポート記事（Channels のタブ、プライベート・共有チャネルも対象、Work IQ がオンのとき）。2026-12-22 確認 |
 | 11 | 会議を話題・主催者で検索 | P | リリースノート 2026-09-23・2026-01-13 |
 | 12 | メールの添付ファイル一覧 | P | リリースノート 2026-07-29 |
 | 13 | Copilot Search | P | overview（Premium の一覧） |
