@@ -74,6 +74,29 @@ const PDF = path.join(ROOT, "pages", content.meta.dir || "", content.meta.pdf);
     if (loaded < faces.length) console.log(`注意: 印刷用のフォントが ${loaded}/${faces.length} しか読めませんでした`);
   }
   await page.evaluate(() => document.fonts.ready);
+  // しおり用：章の名前を見出し（h2）に、機能の題名をその下の見出し（h3）にして、題名の前に番号を入れる（番号は見えない大きさ。PDF だけ）
+  await page.evaluate(() => {
+    let ch = null;
+    document.querySelectorAll(".sheet.feat").forEach((s) => {
+      const t = s.querySelector("h2.f-title");
+      const h3 = document.createElement("h3");
+      h3.className = t.className;
+      h3.style.position = "relative";
+      const no = document.createElement("span");
+      no.textContent = `No.${s.id.replace("f-", "")} `;
+      no.style.cssText = "position:absolute;left:0;top:0;font-size:1px;line-height:1;color:transparent;white-space:pre";
+      h3.append(no, ...t.childNodes);
+      t.replaceWith(h3);
+      if (s.dataset.chapter !== ch) {
+        ch = s.dataset.chapter;
+        const b = s.querySelector(".f-ch b");
+        const h2 = document.createElement("h2");
+        h2.style.cssText = "font:inherit;margin:0;padding:0;color:inherit;letter-spacing:inherit";
+        b.replaceWith(h2);
+        h2.append(b);
+      }
+    });
+  });
   // 使う文字をすべて読みこませてから印刷する
   await page.waitForTimeout(800);
   const sheets = await page.evaluate(() => document.querySelectorAll(".sheet").length);
