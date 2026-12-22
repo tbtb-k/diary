@@ -28,6 +28,8 @@ description: 毎朝1回、学習記録サイト（tbtb-k/diary）のゲーム「
 | `.claude/skills/daily-game/backlog.md` | ネタ帳（曜日のテーマごと） |
 | `.claude/skills/daily-game/changelog.md` | 毎日の記録とテストの数字 |
 | `.claude/skills/daily-game/tests/playtest.js` | 自動テスト（画面操作・スクリーンショット・ボットでのバランス確認） |
+| `.claude/skills/daily-game/tests/compare.js` | バランスくらべ（合否なし。「ふつうの人」役のボットで、強化ごと・前の版との差を24シードほどで比べる。水曜のバランス調整や、強化を足した日に使う） |
+| `.claude/skills/daily-game/tests/bots.js` | ボットの中身（playtest.js と compare.js で共用） |
 
 ## 手順
 

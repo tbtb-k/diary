@@ -354,8 +354,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 51, date: '2026-12-22' };
+const GAME = { day: 52, date: '2026-12-23' };
 const PATCH_NOTES = [
+  { day: 52, date: '2026-12-23', title: '「装甲」が、ほんとに硬くなったよ🛡️',
+    items: ['強化の「装甲」を取ると、受けるダメージが1段ごとに8%へるよ（5段で40%！）。最大HPがふえるのは今までどおり', '装甲がダメージをへらすと、自機のまわりに六角の盾がピカッと光るよ'],
+    ask: 'いつもとちがう「装甲」多めの育て方で、敵の群れにどこまでたえられるか試してみてね！' },
   { day: 51, date: '2026-12-22', title: 'BGMがついたよ🎵',
     items: ['遊んでいるあいだ、宇宙っぽい曲が流れるよ。1:00・2:30・4:00 と進むたびに楽器がふえて、もりあがっていくよ', 'ボスが出ると、速くてこわい曲に変わるよ', '曲だけ止めたいときは、一時停止の「曲：ON」をタップしてね（効果音はそのまま）'],
     ask: '音をONにして、ボス戦まで曲のもりあがりを聴いてみてね！ 大きすぎ・小さすぎも教えてね' },
@@ -443,9 +446,6 @@ const PATCH_NOTES = [
   { day: 23, date: '2026-11-24', title: 'ほしくずのコンボが見えるよ！',
     items: ['ほしくずを5個つづけて拾うと、自機の右上に「×5」みたいにコンボ数が出るよ', '拾うたびに数字がぴょこっとはねて、10・20・30…のときは黄色く大きくなるよ', '少しのあいだ拾わないと、すっと消えてコンボはおしまい'],
     ask: '引力フィールドやMAGNETで一気に吸って、コンボをどこまでのばせるか試してみてね！' },
-  { day: 22, date: '2026-11-23', title: '「進化」のヒントがカードに出るよ！',
-    items: ['パルスやオービットを持っていると、強化カードに「⚡ あと何をそろえれば進化するか」が出るよ', '選ぶと進化するカードは、黄色く光ってお知らせするよ'],
-    ask: '黄色く光るカードを見つけて、進化させてみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -457,6 +457,7 @@ const BOSS_AT = 300;      // ボスが出る時間（秒）
 const BOSS_HEAL = 30; // ボスが出たときに回復するHP（Day 24）
 const BOSS_HP_PER_LV = 0.15; // Lv25 からの1レベルごとのボスHPの上がり方（Day 12 で 7%、Day 31 で 12%、Day 45 で 15%）
 const BOSS_SPAWN = 3.0; // ボス戦中に1秒あたりに出るザコの数（Day 38 で 1.0→3.0。強いビルドでボス戦の画面がからっぽにならないように）
+const ARMOR_CUT = 0.08; // 装甲1段ごとに、受けるダメージがへる割合（Day 52。5段で40%）
 const BOSS_WEAK = { at: 60, mul: 1.6 }; // ボス戦が長引いたら、ボスが弱って受けるダメージが増える（Day 17）
 // ボスの回転ビーム（Day 47）：HPが半分を切ると、予告のあと2本の光線がぐるっと回る。予告(tele)→回す時間(dur)で sweep ラジアン回り、自機の少し先で止まる
 const BOSS_BEAM = { first: 2.5, every: 9, tele: 1.1, dur: 2.6, sweep: 1.9, past: 0.3, len: 330, w: 9, dmg: 14, hitGap: 0.8 };
@@ -514,7 +515,7 @@ const UPG = {
   power: { kind: 'p', name: '出力アップ', color: '#ff9a6b', max: 5, d: 'すべての攻撃のダメージ+12%' },
   cool: { kind: 'p', name: '冷却ユニット', color: '#8be9ff', max: 5, d: '攻撃の間隔が8%短くなる' },
   thrust: { kind: 'p', name: '推進エンジン', color: '#9cf3ff', max: 5, d: '移動の速さ+10%' },
-  armor: { kind: 'p', name: '装甲', color: '#ff9ad6', max: 5, d: '最大HP+20、HPも20回復' },
+  armor: { kind: 'p', name: '装甲', color: '#ff9ad6', max: 5, d: '受けるダメージが8%へる<br>最大HP+20、HPも20回復' },
   magnet: { kind: 'p', name: '引力フィールド', color: '#7fffd0', max: 5, d: 'ほしくずを引き寄せる範囲+35%' },
   regen: { kind: 'p', name: 'ナノリペア', color: '#5dff9b', max: 5, d: 'HPが少しずつ回復する（毎秒+0.6）' },
 };
@@ -576,6 +577,7 @@ function calcStats() {
     speed: 1 + 0.1 * (p.thrust || 0),
     magnetR: 80 * (1 + 0.35 * (p.magnet || 0)),
     regen: 0.6 * (p.regen || 0),
+    guard: 1 - ARMOR_CUT * (p.armor || 0), // 受けるダメージの倍率
   };
   G.player.maxHp = 100 + 20 * (p.armor || 0);
   G.player.hp = Math.min(G.player.hp, G.player.maxHp);
@@ -1192,6 +1194,7 @@ function hurt(dmg) {
   const g = G, p = g.player;
   if (g.god || g.ending) return;
   g.noHit = Math.max(g.noHit, g.t - g.hitT); g.hitT = g.t; // ノーダメージの最長時間（実績用）
+  dmg *= g.st.guard; // 装甲でへらす（Day 52）
   p.hp -= dmg; p.inv = 0.45;
   if (g.fxOn) { FX.hurt = 1; addNum(p.x, p.y - 18, dmg, '#ff4fb0', '-'); }
   shake(6); Snd.play('hurt'); vib(35);
@@ -1839,6 +1842,15 @@ function drawWorld() {
     ctx.setTransform(K, 0, 0, K, OX, OY);
     ctx.globalAlpha = 0.06; ctx.strokeStyle = '#3ef2ff'; ctx.lineWidth = 1; ctx.setLineDash([4, 6]);
     ctx.beginPath(); ctx.arc(p.x, p.y, g.st.magnetR, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // 装甲がダメージをへらした瞬間、六角の盾が光って広がる（Day 52。段が高いほど太い）
+    const sk = (g.t - g.hitT) / 0.35;
+    guardShown = g.st.guard < 1 && g.hitT > 0 && sk < 1;
+    if (guardShown) {
+      ctx.save(); ctx.translate(p.x, p.y); shapePath(ctx, 'hex', 22 + 8 * sk);
+      ctx.globalAlpha = 0.18 * (1 - sk); ctx.fillStyle = '#ff9ad6'; ctx.fill();
+      ctx.globalAlpha = 1 - sk; ctx.strokeStyle = '#ffd0ec'; ctx.lineWidth = 1.5 + 0.5 * g.passives.armor; ctx.stroke();
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
   }
   // 雷
   ctx.setTransform(K, 0, 0, K, OX, OY);
@@ -1889,6 +1901,7 @@ function drawWorld() {
   drawArrows();
 }
 // 世界の x を、画面の左右の端から m だけ内がわに収める（Day 28：文字が端で切れないように。数字・まきこみ・コンボで共通）
+let guardShown = false;         // 直前のフレームで、装甲の盾を描いたか（テスト用）
 let numOut = 0;                 // 直前のフレームで、ダメージ数字が画面の外にはみ出した最大の幅（px。テスト用）
 function screenX(x, m) { const hw = Math.max(0, W / 2 / scale - m); return clamp(x, cam.x - hw, cam.x + hw); }
 // ほしくずのコンボ数（Day 23）：5個つづけて拾うと自機の右上に「×N」。拾うたびにぴょこっとふくらみ、10の倍数は黄色く大きく
@@ -2363,7 +2376,7 @@ window.__game = {
   state() {
     if (!G) return { scene };
     const p = G.player;
-    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
+    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, guard: G.st.guard, guardShown, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
       arrows: arrowCount, arrowWeak, arrowChest, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
