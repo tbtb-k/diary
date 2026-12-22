@@ -313,8 +313,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
     <div class="build" id="pause-build"></div>
     <div class="stack">
       <button class="btn primary" id="b-resume">つづける</button>
-      <button class="btn ghost" id="b-snd2">音：ON</button>
-      <button class="btn ghost" id="b-vib2">振動：ON</button>
+      <div class="row"><button class="btn ghost" id="b-snd2">音：ON</button><button class="btn ghost" id="b-bgm">曲：ON</button><button class="btn ghost" id="b-vib2">振動：ON</button></div>
       <button class="btn ghost" id="b-quit">タイトルにもどる</button>
     </div>
   </div>
@@ -355,8 +354,14 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 49, date: '2026-12-20' };
+const GAME = { day: 51, date: '2026-12-22' };
 const PATCH_NOTES = [
+  { day: 51, date: '2026-12-22', title: 'BGMがついたよ🎵',
+    items: ['遊んでいるあいだ、宇宙っぽい曲が流れるよ。1:00・2:30・4:00 と進むたびに楽器がふえて、もりあがっていくよ', 'ボスが出ると、速くてこわい曲に変わるよ', '曲だけ止めたいときは、一時停止の「曲：ON」をタップしてね（効果音はそのまま）'],
+    ask: '音をONにして、ボス戦まで曲のもりあがりを聴いてみてね！ 大きすぎ・小さすぎも教えてね' },
+  { day: 50, date: '2026-12-21', title: '宝箱の実績が2つふえたよ🎁👑',
+    items: ['「はじめての宝箱」：強敵が落とした金色の宝箱を、はじめてあけるともらえるよ', '「宝箱コンプ」：1回のプレイで、2:30 と 3:45 の強敵の宝箱を2つともあけるともらえるよ（実績は全部で15こに）'],
+    ask: '2体の強敵をどちらもたおして、宝箱を2つとも拾って「宝箱コンプ」をねらってみてね！' },
   { day: 49, date: '2026-12-20', title: '画面の外の宝箱に、金色の矢印🎁',
     items: ['強敵が落とした宝箱が画面の外にあるとき、ふちに小さな金色の矢印と箱のしるしが出るよ', '宝箱が消えそうになる（のこり5秒）と、矢印もチカチカするよ。見のがさずに拾いにいってね'],
     ask: '2:30と3:45の強敵をたおしたら、矢印をたどって宝箱を拾いにいってみてね！' },
@@ -441,12 +446,6 @@ const PATCH_NOTES = [
   { day: 22, date: '2026-11-23', title: '「進化」のヒントがカードに出るよ！',
     items: ['パルスやオービットを持っていると、強化カードに「⚡ あと何をそろえれば進化するか」が出るよ', '選ぶと進化するカードは、黄色く光ってお知らせするよ'],
     ask: '黄色く光るカードを見つけて、進化させてみてね！' },
-  { day: 21, date: '2026-11-22', title: '光の粒を、もっと軽くしたよ！',
-    items: ['敵をまとめて倒したときの光の粒を、色ごとにまとめて描くようにしたよ', '画面の外に飛んでいった粒は描かないから、敵だらけの後半でもカクつきにくいはず'],
-    ask: '後半の敵だらけの場面で、前よりなめらかに動くか感じてみてね！' },
-  { day: 20, date: '2026-11-21', title: '実績が、取れたその場でわかるよ！',
-    items: ['遊んでいる最中に実績が取れたら、画面の上に「🏅 実績ゲット！」って小さく出るよ（キラキラの音つき）', '終わったあとの結果画面にも、今までどおりまとめて出るよ'],
-    ask: 'まだ取ってない実績をねらって、その場で出るお知らせがじゃまにならないか教えてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -1314,26 +1313,26 @@ addEventListener('contextmenu', e => e.preventDefault());
 const Snd = {
   ctx: null, out: null, nbuf: null, on: store.get('hs-sound', true), last: {},
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); /* iPhone は電話などのあと 'interrupted' になる */ return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       this.ctx = new AC(); this.out = this.ctx.createGain(); this.out.gain.value = 0.55;
       const comp = this.ctx.createDynamicsCompressor(); this.out.connect(comp); comp.connect(this.ctx.destination);
     } catch (_) { this.ctx = null; }
   },
-  tone(f, dur, type, vol, f2, when) {
+  tone(f, dur, type, vol, f2, when, to) {
     const c = this.ctx, t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + 0.03);
+    o.connect(g); g.connect(to || this.out); o.start(t); o.stop(t + dur + 0.03);
   },
-  noise(dur, vol, freq, when) {
+  noise(dur, vol, freq, when, to) {
     const c = this.ctx;
     if (!this.nbuf) { const len = c.sampleRate * 0.6 | 0; this.nbuf = c.createBuffer(1, len, c.sampleRate); const d = this.nbuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
     const t = c.currentTime + (when || 0), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     s.buffer = this.nbuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.out); s.start(t); s.stop(t + dur + 0.03);
+    s.connect(f); f.connect(g); g.connect(to || this.out); s.start(t); s.stop(t + dur + 0.03);
   },
   play(name, arg) {
     if (!this.on || !this.ctx || simMode) return;
@@ -1379,6 +1378,65 @@ const PENTA = [0, 2, 4, 7, 9];
 function gemFreq(c) {
   const i = Math.min(Math.max(1, c), 11) - 1;
   return 659.25 * Math.pow(2, (PENTA[i % 5] + 12 * Math.floor(i / 5)) / 12);
+}
+/* ---- BGM（Day 51）：4小節のくり返しを、少し先まで予約しながら鳴らす。時間とともに楽器がふえ、ボス戦で曲が変わる。
+   コードはホ長調の仲間（C#m→A→E→B）なので、ほしくずの音階（gemFreq）とぶつからない ---- */
+const BGM = {
+  vol: 0.7, ahead: 0.2, from: [60, 150, 240],  // 楽器がふえる時間（秒）
+  bpm: [108, 108, 108, 108, 132],              // 段階ごとの速さ（4 = ボス戦）
+  song: [[4, 3], [0, 4], [7, 4], [2, 4]],      // [ラ(110Hz)からの半音, 3度の半音]
+  boss: [[4, 3], [0, 4], [4, 3], [-1, 3]],
+  arp: [0, 1, 2, 3, 2, 1, 2, 3],
+};
+const Bgm = {
+  on: store.get('hs-bgm', true) !== false, bus: null, lp: null, step: 0, next: 0, stage: 0, mode: 'off', notes: 0,
+  want() {
+    if (!this.on || !Snd.on || !G || G.ending || G.done) return 'off';
+    return scene === 'play' ? 'play' : scene === 'levelup' ? 'soft' : 'off'; // えらんでいる間は、こもった小さな音に
+  },
+  stageNow() { return G.boss ? 4 : BGM.from.filter(t => G.t >= t).length; },
+  reset() { this.step = 0; this.next = 0; this.stage = 0; },
+  tick() {
+    const c = Snd.ctx; if (!c) return;
+    try {
+      if (!this.bus) {
+        this.bus = c.createGain(); this.bus.gain.value = 0; this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 6000;
+        this.bus.connect(this.lp); this.lp.connect(Snd.out);
+      }
+      const m = this.want(), now = c.currentTime;
+      if (m !== this.mode) {
+        this.mode = m;
+        this.bus.gain.setTargetAtTime(m === 'play' ? BGM.vol : m === 'soft' ? BGM.vol * 0.55 : 0, now, m === 'off' ? 0.12 : 0.06);
+        this.lp.frequency.setTargetAtTime(m === 'soft' ? 700 : 6000, now, 0.08);
+      }
+      if (m === 'off' || c.state !== 'running') return;
+      if (this.next < now) this.next = now + 0.03; // はじめ・一時停止のあと・処理落ちのあとは、今から鳴らしなおす
+      while (this.next < now + BGM.ahead) {
+        if (this.step % 16 === 0) { // 楽器や曲が変わるのは小節の頭だけ
+          const st = this.stageNow(); if ((st === 4) !== (this.stage === 4)) this.step = 0; this.stage = st;
+        }
+        const len = 15 / BGM.bpm[this.stage];
+        this.playStep(this.step, this.stage, this.next - now, len);
+        this.next += len; this.step = (this.step + 1) % 64;
+      }
+    } catch (_) { }
+  },
+  playStep(n, st, when, len) {
+    const boss = st === 4, [root, third] = (boss ? BGM.boss : BGM.song)[n >> 4], k = n % 16, bar = len * 16;
+    const hz = (semi, oct) => 110 * Math.pow(2, (root + semi) / 12 + oct);
+    const tone = (f, d, type, v, f2) => { Snd.tone(f, d, type, v, f2, when, this.bus); this.notes++; };
+    const noise = (d, v, f) => { Snd.noise(d, v, f, when, this.bus); this.notes++; };
+    if (k === 0) [0, third, 7].forEach(x => tone(hz(x, 1), bar * 0.98, 'triangle', 0.035));                       // 和音
+    if (boss ? k % 2 === 0 : k === 0 || k === 6 || k === 10) tone(hz(boss && k % 8 === 6 ? 12 : 0, 0), len * (boss ? 1.6 : 3), 'sawtooth', 0.045); // ベース
+    if (st >= 1 && (st >= 3 || k % 2 === 0)) tone(hz([0, third, 7, 12][BGM.arp[(st >= 3 ? k : k >> 1) % 8]], 2), len * 1.8, st >= 3 ? 'square' : 'triangle', st >= 3 ? 0.012 : 0.028); // きらきらの分散和音
+    if (st >= 2 && k % 4 === 0) tone(140, 0.16, 'sine', 0.11, 45);                                               // キック
+    if (st >= 2 && k % 4 === 2) noise(0.05, 0.03, 8000);                                                         // ハイハット
+    if (st >= 3 && k % 8 === 4) noise(0.14, 0.05, 1900);                                                         // スネア
+  },
+};
+function setBgm(on, save) {
+  Bgm.on = on; $('b-bgm').textContent = '曲：' + (on ? 'ON' : 'OFF');
+  if (save) { store.set('hs-bgm', on); Snd.play('click'); }
 }
 function setSound(on, save) {
   Snd.on = on;
@@ -1956,7 +2014,7 @@ function startGame(seed) {
   cam.x = 0; cam.y = 0; acc = 0; hold = false;
   input.active = false; input.dx = input.dy = 0;
   scene = 'play'; show(null); el.hud.hidden = false; el.bossbar.hidden = true;
-  Snd.init(); Snd.play('start');
+  Snd.init(); Bgm.reset(); Snd.play('start');
   banner('START', '5:00 まで生き延びろ！', '#3ef2ff');
   showHint();
 }
@@ -2090,16 +2148,19 @@ const ACH = [
   { id: 'chain5', icon: '💣', name: 'だいばくはつ', d: 'ドカンの爆発で5体まきこむ', ok: g => (g.chainBest || 0) >= 5, p: r => [r.chain, 5, v => v + '体'] },
   { id: 'link3', icon: '🔗', name: '誘爆リレー', d: 'ドカンを3つつなげて爆発させる', ok: g => (g.linkBest || 0) >= 3, p: r => [r.link, 3, v => v + 'つ'] },
   { id: 'noreroll', icon: '🎯', name: 'まよわず一直線', d: '3択を1回も引き直さずにクリアする', ok: g => g.clear && g.rerolls >= 2 },
+  // Day 50：宝箱（Day 43）の実績。強敵は 2:30 と 3:45 の2体なので、両方の宝箱を拾うと「宝箱コンプ」
+  { id: 'chest1', icon: '🎁', name: 'はじめての宝箱', d: '強敵が落とした宝箱をあける', ok: g => (g.chests || 0) >= 1 },
+  { id: 'chest2', icon: '👑', name: '宝箱コンプ', d: '1回で宝箱を2つあける（2:30 と 3:45 の強敵から）', ok: g => (g.chests || 0) >= 2, p: r => [r.chest, 2, v => v + 'つ'] },
 ];
 // Day 41：まだの実績に「あとどれくらい」を出すため、1回ごとの一番いい記録を hs-prog に残す（前の版の記録は hs-best から少しだけ補う）
 function loadProg() {
   const r = store.get('hs-prog', null), b = store.get('hs-best', null), o = r && typeof r === 'object' ? r : {}, n = v => Math.max(0, +v || 0);
   return { t: Math.max(n(o.t), b ? n(b.time) : 0), kills: Math.max(n(o.kills), b ? n(b.kills) : 0), lv: Math.max(n(o.lv), b ? n(b.level) : 0),
-    nohit: n(o.nohit), wpn: n(o.wpn), chain: n(o.chain), link: n(o.link), killsum: n(store.get('hs-killsum', 0)) };
+    nohit: n(o.nohit), wpn: n(o.wpn), chain: n(o.chain), link: n(o.link), chest: n(o.chest), killsum: n(store.get('hs-killsum', 0)) };
 }
 function saveProg(g) {
   const r = loadProg(), m = (k, v) => { r[k] = Math.max(r[k], Math.floor(v || 0)); };
-  m('t', g.t); m('kills', g.kills); m('lv', g.level); m('nohit', Math.max(g.noHit, g.t - g.hitT)); m('wpn', Object.keys(g.weapons).length); m('chain', g.chainBest); m('link', g.linkBest);
+  m('t', g.t); m('kills', g.kills); m('lv', g.level); m('nohit', Math.max(g.noHit, g.t - g.hitT)); m('wpn', Object.keys(g.weapons).length); m('chain', g.chainBest); m('link', g.linkBest); m('chest', g.chests);
   delete r.killsum; store.set('hs-prog', r);
 }
 function progHtml(a, r) {
@@ -2236,6 +2297,8 @@ function setVib(on, save) {
 }
 $('b-vib').onclick = $('b-vib2').onclick = () => setVib(!vibOn, true);
 setVib(vibOn);
+$('b-bgm').onclick = () => setBgm(!Bgm.on, true);
+setBgm(Bgm.on);
 $('b-pause').onclick = pauseGame;
 $('b-resume').onclick = resumeGame;
 $('b-quit').onclick = toTitle;
@@ -2283,6 +2346,7 @@ function frame(ts) {
     const f = Math.min(1, dt * 8);
     cam.x += (G.player.x - cam.x) * f; cam.y += (G.player.y - cam.y) * f;
   } else { cam.x += dt * 14; cam.y -= dt * 8; }
+  Bgm.tick();
   render();
   if (G && scene !== 'title' && scene !== 'result') updateHud();
 }
@@ -2321,6 +2385,8 @@ window.__game = {
     return this.state();
   },
   debug: {
+    bgm() { return { on: Bgm.on, mode: Bgm.mode, stage: Bgm.stage, notes: Bgm.notes, gain: Bgm.bus ? +Bgm.bus.gain.value.toFixed(3) : 0, ctx: Snd.ctx ? Snd.ctx.state : null }; },
+    snd: { Snd, Bgm, BGM },
     addXp(n) { collectXp(n); },
     gemFreq(c) { return gemFreq(c); },
     trails() { return G.gems.filter(gm => gm.mag && gm.vx).length; },

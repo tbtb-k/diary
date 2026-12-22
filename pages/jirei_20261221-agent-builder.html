@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Agent Builder の活用事例（参天製薬）。2026年12月21日作成。公開情報（MONOist）をもとにまとめています。">
+<title>営業の教育チームが医師役のAIを自分で作り、すきま時間に面談練習できるようにしました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Agent Builder</span>2026年12月21日／製薬（参天製薬）・営業の面談練習</p>
+
+  <h1>営業の教育チームが医師役のAIを自分で作り、すきま時間に面談練習できるようにしました</h1>
+
+  <div class="lead">
+    <p>目薬などの眼科の薬で知られる参天製薬では、MR（医薬情報担当者：医師に薬の情報を届ける営業職）が面談の練習をする時間を確保しにくくなっていました。</p>
+    <p>そこで営業部門の教育チームが、Microsoft 365 Copilot の Agent Builder を使って、医師の役をする AI エージェント「フィールドコーチ」を自分たちで作りました。</p>
+    <p>2026年5月に発売した新製品で約300人の MR に配ったところ、アンケートに答えた MR の約7割が「満足」と答えたと、参天製薬が説明しています。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>新しい商品の説明を、お客様の前で初めて話すのは緊張します。本当は先輩や上司に相手役をしてもらって練習したいのに、おたがいの予定が合わず、結局ぶっつけ本番になってしまう。そんな経験はないでしょうか。</p>
+  <p>出典によると、参天製薬の MR も同じ悩みを抱えていました。医師の働き方改革で面談の機会は限られる一方、新製品が増えて準備の負担は大きくなっていました。上司や同僚と向き合って行うロールプレイ（役を決めた練習）の時間を取ることも課題でした。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>使ったのは Agent Builder（エージェント ビルダー：Microsoft 365 Copilot の中で、ふだんのことばで指示を書くだけで、専用の AI アシスタント＝エージェントを作れる機能）です。参天製薬は、プログラミングをせずに作るこの形を「宣言型 AI エージェント」と呼び、現場の担当者が自分で作れる環境を2026年の初めに整えました。</p>
+  <p>フィールドコーチは、営業部門の教育チームが、DX 開発推進室の技術的な支えを受けながら作りました。AI が答えるときに参照するのは、社内の製品情報、厚生労働省の文書、製薬協のプロモーションコード（製薬業界が定めた、薬の宣伝や説明のしかたのルール）などに絞っています。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="医師役のAIで面談を練習する流れ">
+      <li><div class="box">教育チームが<br>Agent Builder で作る</div></li>
+      <li><div class="box">参照する資料を<br>しぼる</div></li>
+      <li><div class="box">MR が音声で<br>話しかける</div></li>
+      <li><div class="box">医師役の AI が<br>応答する</div></li>
+    </ol>
+    <figcaption>フィールドコーチで面談を練習する流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>営業部門の教育チームが、Agent Builder で医師役のエージェントを作ります。DX 開発推進室が技術面で支えます。</li>
+    <li>参照先を、社内の製品情報や厚生労働省の文書、製薬協のプロモーションコードなどに限ります。薬の提案や医療上の判断はしない設計にしました。</li>
+    <li>MR はタブレットから音声入力で話しかけます。すると、医師役の AI が応答します。</li>
+    <li>2026年5月に発売した新製品にあわせて、約300人の MR に配りました。</li>
+  </ol>
+  <p>DX 開発推進室の担当者は、人との練習をすべて置きかえるのではなく、1人のすきま時間でも声を出して練習できるしくみだと説明しています（意訳）。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>面談の練習は、上司や同僚と向き合うロールプレイが中心でした。時間を合わせるのが難しく、新製品が増えるほど準備の負担が重くなっていました。</p></div>
+    <div class="after"><h3>いま</h3><p>MR は、1人のすきま時間にタブレットへ話しかけて練習できます。約300人に配ったところ、アンケートで約7割が満足と答えました。</p></div>
+  </div>
+  <p>約300人・約7割は、参天製薬が2026年11月のメディア向け説明会で示し、MONOist が報じた数字です。練習時間がどれだけ減ったか、といったフィールドコーチ単体の数字は公表されていません。</p>
+  <p>会社全体では、2026年11月時点で約4,000個のエージェントが作られ、その95％以上が Agent Builder で作る宣言型でした。過去1か月に使われたエージェントは約700個です。2026年9月の利用者調査では、生成 AI によって1人1日61分の時間が生まれたという結果も出ています（いずれも参天製薬の公表値で、Copilot 全体の数字です）。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>「相手役がいれば練習できるのに」という場面を1つ選びます。商談、電話の一次対応、面接官の役などが候補です。</li>
+    <li>相手役に読ませてよい資料（商品の説明資料、社内ルールなど）を1〜3個だけ選び、それ以外は参照させないと決めます。</li>
+    <li>Agent Builder で「あなたは○○の役です。△△の資料の範囲だけで答えてください」と指示を書き、自分で数回練習してから、少人数のチームで試します。</li>
+  </ol>
+  <p>準備するもの：Microsoft 365 Copilot の Agent Builder が使える環境と、参照させてよい資料です。使える機能や共有できる範囲は、ライセンスや会社の設定で変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>AI に任せる範囲を、最初にはっきり決めています</strong>
+    <p>出典によると、フィールドコーチは参照先を決めた資料に限り、薬の提案や医療上の判断はしない設計です。担当者は、AI だけに任せず、人が内容を理解して医師に伝えることで、人の価値が高まると話しています（意訳）。会社全体でも、宣言型のエージェントは Microsoft 365 の今のセキュリティの範囲内に限り、外部のデータベースにはつながない決まりにしています。使われなくなったエージェントを消すなどのルールづくりも進めています。</p>
+  </div>
+  <p>社内で真似するときは、エージェントに読ませる資料に、見せてはいけない情報が混ざっていないかを先に確かめてください。AI はもっともらしい間違い（ハルシネーション）を答えることがあります。練習用であっても、お客様に伝える内容は、必ず正式な資料で確かめてから使ってください。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、現場の教育チームが、自分たちの困りごとに合わせて「練習相手」を作ったことです。答えを出す AI ではなく、相手役をする AI として使うと、人の練習の時間を補えます。この考え方は、営業だけでなく、窓口の対応や新人研修、会議での説明の練習などにも広げられます。</p>
+  <p>自分の職場に置き換えると、「先輩に相手役を頼みたいけれど、忙しそうで頼みにくい」場面が、最初の候補になりそうです。読ませる資料を絞った相手役のエージェントを1つ作り、すきま時間に声に出して練習するところから始めてみてください。</p>
+
+  <footer>
+    <p>出典：MONOist「参天製薬がCopilot導入1年で4000のAIエージェントを生んだ「現場主導」の仕組み」（2026年11月30日公開、全2ページ）<br>
+    <a href="https://monoist.itmedia.co.jp/mn/articles/2611/30/news033.html">https://monoist.itmedia.co.jp/mn/articles/2611/30/news033.html</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月21日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>
