@@ -1,4 +1,4 @@
-# 出典と、対象ライセンスの判断（2026-12-16 確認・2026-12-17 再確認・2026-12-19・2026-12-22 再確認）
+# 出典と、対象ライセンスの判断（2026-12-16 確認・2026-12-17 再確認・2026-12-19・2026-12-22・12-23 再確認）
 
 冊子には URL を載せない。ここに確認の記録を残す。
 
@@ -52,11 +52,11 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 8 | メール・会議・ファイルの横断 | P | Microsoft Graph・Work IQ（overview） |
 | 9 | 「/」での指定 | B△ | サポート「Refer to specific files and more」（refer-to-specific-files-and-more-in-microsoft-365-copilot、07/08/2026）：ライセンスなしはファイルだけ。ライセンスがあっても Work IQ がオフのときはファイルだけ。2026-12-22 確認 |
 | 10 | Teams チャネルに絞る | P | リリースノート 2026-03-10（Context IQ）。No.9 と同じサポート記事（Channels のタブ、プライベート・共有チャネルも対象、Work IQ がオンのとき）。2026-12-22 確認 |
-| 11 | 会議を話題・主催者で検索 | P | リリースノート 2026-09-23・2026-01-13 |
-| 12 | メールの添付ファイル一覧 | P | リリースノート 2026-07-29 |
-| 13 | Copilot Search | P | overview（Premium の一覧） |
-| 14 | Researcher | P | サービス説明 注2、Learn researcher-agent（「find Researcher under Agents in Chat」）、リリースノート「add the Researcher agent to your prompt」 |
-| 15 | 調査結果の書き出し形式 | P | リリースノート 2026-12-15（Researcher Output Formats） |
+| 11 | 会議を話題・主催者で検索 | P | リリースノート 2026-09-23（話題・キーワード。[Android, Windows, iOS, Mac] で Web の記載なし、文字起こしは直近2か月）・2026-01-13（主催者。[Windows]）。仕事のデータを使うので Work IQ のオンが前提（overview）。2026-12-23 確認 |
+| 12 | メールの添付ファイル一覧 | P | リリースノート 2026-07-29（[Android, Windows, iOS, Mac, Web]、「messages you sent or received」）。Work IQ のオンが前提（overview）。2026-12-23 確認 |
+| 13 | Copilot Search | P | overview。Learn「Microsoft Copilot Search」（microsoft-365/copilot/microsoft-365-copilot-search、更新 2026-11-10：対象は Microsoft Copilot のライセンス、デスクトップ・Web・モバイル、文章での検索に対応）と FAQ（copilot/manage/copilot-search-faq、更新 2026-12-08：Copilot Chat には含まれない。ライセンスがない人は従来の Microsoft Search）。入口はサポート「Get started with Search」（get-started-with-search-in-the-microsoft-365-copilot-app、10/13/2026：ナビゲーションの「検索」、種類で絞り込み）。2026-12-23 確認 |
+| 14 | Researcher | P | サービス説明 注2、Learn researcher-agent（「find Researcher under Agents in Chat」）、リリースノート「add the Researcher agent to your prompt」。サポート「Get started with Researcher」（get-started-with-researcher-in-microsoft-365-copilot、11/09/2026：Copilot のアドオンが必要、入口は入力欄の「+」→ Insights → Research a topic、または Agents → More agents & plugins、管理者が無効にしている場合あり）、Learn「Researcher FAQ」（microsoft-365/copilot/faq-researcher、更新 2026-11-04：iOS・Android 対応、1人あたり月25回まで、複雑な調査は10〜45分）。FAQ には PowerPoint・PDF の出力が「まもなく」と残るなど古い部分があるので、冊子には回数の数字を書かず「上限があります」とだけ記載。2026-12-23 確認 |
+| 15 | 調査結果の書き出し形式 | P | リリースノート 2026-12-15（Researcher Output Formats、[Web]。Try this：レポートを作成 → 書き出しの選択肢から形式を選ぶ。文章で依頼して書き出せるかは記載なし）。2026-12-23 確認 |
 | 16 | 下書き・推敲・翻訳 | B | Chat の基本 |
 | 17–19 | Word・Excel・PowerPoint の作成 | P | **2026-12-22 に B から変更**。Learn「Get started with Word, Excel, and PowerPoint Agents」（microsoft-365/copilot/wordexcelppt-agents、ms.date 2026-12-09："available only to users with a paid Microsoft 365 Copilot license"・"aren't available to Copilot Chat users"、管理者が Anthropic のモデルを有効にしていることが必須、OneDrive に保存）。サポート「Get started with Word, Excel, and PowerPoint Agents」も同じ（Tools または Agents のメニューから選ぶ）。サービス説明に注がないことは Basic の根拠にしない |
 | 20 | Pages | B | サポート「FAQ about Copilot Pages」（09/25/2026：SharePoint または OneDrive の保存領域があれば、ライセンスなしでも可）、Learn「Requirements for Copilot Pages and Copilot Notebooks」（microsoft-365/loop/cpcn-requirements）。2026-12-22 確認 |
