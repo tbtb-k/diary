@@ -16,40 +16,8 @@ const shots = [];
 const check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'OK ' : 'NG '} ${name}${detail ? ' … ' + detail : ''}`); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// ---- 自動操作（ページの中で動く） ----
-// smart: 敵と敵の弾から離れつつ、安全なときはほしくずを拾いに行く
-const BOTS = `
-window.__bots = {
-  idle: () => [0, 0],
-  smart(G) {
-    const p = G.player; let fx = 0, fy = 0, threat = 0;
-    for (const e of G.enemies) {
-      if (e.dead) continue;
-      const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy, R = 150 + e.r * 2;
-      if (d2 < R * R) {
-        const d = Math.sqrt(d2) || 1, w = (R - d) / R, m = e.type === 'boss' ? 4 : e.type === 'elite' ? 2 : 1;
-        fx += dx / d * w * w * m; fy += dy / d * w * w * m; threat += w * m;
-      }
-    }
-    for (const b of G.ebullets) {
-      const dx = p.x - b.x, dy = p.y - b.y, d2 = dx * dx + dy * dy;
-      if (d2 < 100 * 100) { const d = Math.sqrt(d2) || 1, w = (100 - d) / 100; fx += dx / d * w * 3; fy += dy / d * w * 3; }
-    }
-    let best = null, bd = 1e12;
-    for (const g of G.gems) { const dx = g.x - p.x, dy = g.y - p.y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = g; } }
-    for (const it of G.items) { const dx = it.x - p.x, dy = it.y - p.y, d2 = (dx * dx + dy * dy) * 0.5; if (d2 < bd) { bd = d2; best = it; } }
-    if (best && bd < 320 * 320) { const d = Math.sqrt((best.x - p.x) ** 2 + (best.y - p.y) ** 2) || 1, w = threat < 0.6 ? 0.8 : 0.25; fx += (best.x - p.x) / d * w; fy += (best.y - p.y) / d * w; }
-    const t = G.t * 0.3; fx += Math.cos(t) * 0.12; fy += Math.sin(t) * 0.12;
-    const l = Math.hypot(fx, fy); return l > 0.05 ? [fx / l, fy / l] : [0, 0];
-  },
-  // 選び方：まだ持っていない武器 → 持っている武器 → 補助、の順
-  choose(ids, G) {
-    const order = ['pulse', 'chain', 'nova', 'orbit', 'power', 'cool', 'armor', 'regen', 'thrust', 'magnet', 'heal', 'bonus'];
-    let bi = 0, bs = 1e9;
-    ids.forEach((id, i) => { const s = order.indexOf(id); if (s < bs) { bs = s; bi = i; } });
-    return bi;
-  },
-};`;
+// 自動操作のボット（ページの中で動く）は bots.js に。比較用の compare.js と共用
+const { BOTS } = require('./bots.js');
 
 async function open(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 2, isMobile: !!opts.mobile, hasTouch: !!opts.mobile });
@@ -69,6 +37,8 @@ async function shot(page, name) {
   await page.screenshot({ path: f });
   shots.push(f);
 }
+// ゲームが少なくとも1フレーム描くまで待つ（重いときに、描く前の画面を読んでしまわないように。Day 52）
+const drawn = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 const visible = (page, id) => page.evaluate(i => !document.getElementById(i).hidden, id);
 
 let browser;
@@ -190,6 +160,7 @@ let browser;
     // 自爆する敵「ドカン」（Day 12）：近づくと点滅して爆発し、まわりの敵と自機にダメージ。爆発の前に倒せば爆発しない
     const bm = await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      d.give('armor', 0); // 装甲でへらされないように（Day 52）
       d.give('regen', 0); // ナノリペアの回復でダメージが18未満に見えないように（Day 17）
       g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
       d.spawn('bomber', 1); const b = g.enemies[g.enemies.length - 1]; b.x = p.x + 50; b.y = p.y; b.hp = 1e6; // 自機の武器に先に倒されないように（爆発のしくみだけを見る）
@@ -229,7 +200,7 @@ let browser;
     // ドカンの誘爆（Day 26）：爆発の輪の中のドカンは少しおくれて爆発し、つながった爆発で自機に当たるのは1回だけ
     const lk = await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
-      d.give('regen', 0); d.god(false); p.hp = p.maxHp;
+      d.give('regen', 0); d.give('armor', 0); d.god(false); p.hp = p.maxHp;
       g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
       const put = (type, x, y, hp) => { d.spawn(type, 1); const e = g.enemies[g.enemies.length - 1]; e.x = p.x + x; e.y = p.y + y; e.spd = 0; e.kb = 0; if (hp) e.hp = hp; return e; };
       const b1 = put('bomber', 50, 0, 1e6), b2 = put('bomber', 50, 62, 1e6), b3 = put('bomber', 105, 120, 1e6); // b1・b2 は自機に届く、b3 は届かない
@@ -391,234 +362,8 @@ let browser;
     await page.click('#b-vib2'); // ONにもどす
     check('振動ボタンでONにもどせる', /ON/.test(await page.textContent('#b-vib2')));
     await page.click('#b-resume');
-    // 進化の手がかり（Day 22）：カードに「あと何で進化するか」、選ぶと進化するカードは黄色く光る
-    const eh = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world(); d.god(true);
-      d.give('pulse', 5); d.give('cool', 0);
-      const a = d.openLevel(['pulse', 'cool', 'armor']);
-      d.give('cool', 1);
-      const b = d.openLevel(['pulse', 'power', 'armor']);
-      d.give('pulse', 6); d.give('cool', 0);
-      const c = d.openLevel(['cool', 'power', 'armor']);
-      return { a, b, c };
-    });
-    await wait(500);
-    await shot(page, '04d_evohint_390');
-    const ehBox = await page.evaluate(() => { const r = document.querySelector('#choices .choice.evo-now'), e = r && r.querySelector('.evo'); if (!e) return null; const rb = r.getBoundingClientRect(), re = e.getBoundingClientRect(); return { ok: re.right <= rb.right + 0.5 && re.bottom <= rb.bottom + 0.5 && rb.right <= innerWidth }; });
-    await page.click('#choices .choice:nth-child(3)'); await wait(200);
-    check('カードに進化の手がかりが出て、選ぶと進化するカードは光る',
-      /冷却ユニット/.test(eh.a[0].t) && !eh.a[0].now && /進化に必要/.test(eh.a[1].t) && !eh.a[1].now && eh.a[2].t === '' &&
-      /これで/.test(eh.b[0].t) && eh.b[0].now && !eh.b[1].now && eh.c[0].now && /パルスストーム/.test(eh.c[0].t) &&
-      ehBox && ehBox.ok && (await page.evaluate(() => window.__game.scene)) === 'play',
-      `${eh.a[0].t} / ${eh.a[1].t} / ${eh.b[0].t} / ${eh.c[0].t}`);
-    await page.evaluate(() => { const d = window.__game.debug; d.give('cool', 0); d.give('pulse', 1); });
-    // 進化：パルスLv6＋冷却ユニットで「パルスストーム」
-    const ev0 = await page.evaluate(() => { const d = window.__game.debug; d.god(true); d.give('pulse', 6); return window.__game.state().evolved; });
-    const ev1 = await page.evaluate(() => { const d = window.__game.debug; d.give('cool', 1); return window.__game.state().evolved; });
-    check('パルスLv6＋冷却ユニットで進化する（冷却なしでは進化しない）', ev0 === false && ev1 === true);
-    // 出したての敵は射程（380）の外にいるので、自機の近くに置いてから数える（Day 11：待ち時間しだいでNGになることがあった）
-    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.spawn('drifter', 3); g.enemies.filter(e => !e.dead).slice(-3).forEach((e, i) => { e.x = g.player.x + 160 + i * 20; e.y = g.player.y - 60; }); });
-    let eb = 0;
-    for (let i = 0; i < 12 && eb < 4; i++) { await wait(150); eb = await page.evaluate(() => window.__game.world().bullets.filter(b => b.evo).length); }
-    check('進化後は金色の弾が出る', eb >= 4);
-    await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { e.dead = true; }); });
-    // 進化：オービットLv6＋推進エンジンで「ギャラクシー」（Day 15）。玉が4→6個、輪の上の敵に当たる
-    const oe = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world();
-      const th = g.passives.thrust || 0; d.give('thrust', 0); d.give('orbit', 6); const s0 = window.__game.state();
-      // 前の場面で推進エンジンを選んでいることがあるので、いったん0にしてから確かめる
-      d.give('thrust', Math.max(1, th)); const s1 = window.__game.state();
-      return { e0: s0.orbEvolved, n0: s0.orbs, e1: s1.orbEvolved, n1: s1.orbs, other: s1.evolved };
-    });
-    check('オービットLv6＋推進エンジンで進化する（推進なしでは進化しない）', oe.e0 === false && oe.e1 === true && oe.n0 === 4 && oe.n1 === 6 && oe.other === true, `玉 ${oe.n0} → ${oe.n1}`);
-    // 輪の上に硬い敵を置き、進化した玉が当たるかを数える（他の武器で倒れないよう、HPを大きくする）
-    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + 54 * 1.3 * 1.15; e.y = g.player.y; e.speed = 0; e.kx = e.ky = 0; window.__orbE = e; });
-    await wait(700);
-    await shot(page, '04c_galaxy_390');
-    const oh = await page.evaluate(() => { const e = window.__orbE; const hit = e.hp < e.maxHp; e.dead = true; return hit; });
-    check('進化したオービットの玉が、広がった輪の上の敵に当たる', oh);
-    // 進化：ノヴァLv6＋出力アップで「スーパーノヴァ」（Day 29）。輪が1.15倍に広がり、0.3秒あとに1.3倍の金色の輪がもう一度広がる
-    const ne0 = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world();
-      window.__keepW = Object.assign({}, g.weapons); window.__keepPow = g.passives.power || 0;
-      d.give('power', 0); d.give('nova', 6); const s0 = window.__game.state();
-      d.give('power', Math.max(1, window.__keepPow)); const s1 = window.__game.state();
-      // ほかの武器を止めて、ノヴァだけで当たるかを数える。1つ目の輪の外・2つ目の輪の内がわに動かない硬い敵を置く
-      ['pulse', 'orbit', 'chain'].forEach(w => { delete g.weapons[w]; });
-      g.enemies.forEach(e => { e.dead = true; });
-      d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1];
-      e.hp = e.maxHp = 1e6; e.x = g.player.x + s1.novaR + e.r + 12; e.y = g.player.y; e.spd = 0; e.speed = 0; e.kb = 0; e.kx = e.ky = 0; window.__novaE = e;
-      g.novaEcho = null; g.wt.nova = 0.05; window.__echo0 = g.novaEchoes || 0;
-      return { e0: s0.novaEvolved, r0: s0.novaR, e1: s1.novaEvolved, r1: s1.novaR, other: s1.evolved && s1.orbEvolved };
-    });
-    check('ノヴァLv6＋出力アップで進化する（出力なしでは進化しない）・輪が広がる', ne0.e0 === false && ne0.e1 === true && ne0.r1 > ne0.r0 && ne0.other === true, `輪 ${ne0.r0} → ${ne0.r1}`);
-    let ne1 = { echoes: 0, hit: false };
-    for (let i = 0; i < 10 && !(ne1.echoes > 0 && ne1.hit); i++) {
-      await wait(120);
-      ne1 = await page.evaluate(() => { const g = window.__game.world(), e = window.__novaE; e.x = g.player.x + window.__game.state().novaR + e.r + 12; e.y = g.player.y; return { echoes: (g.novaEchoes || 0) - window.__echo0, hit: e.hp < e.maxHp }; });
-      if (i === 2) await shot(page, '04g_supernova_390');
-    }
-    check('スーパーノヴァの2つ目の金色の輪が、1つ目の輪の外の敵に当たる', ne1.echoes >= 1 && ne1.hit, `2つ目の輪 ${ne1.echoes}回`);
-    // 武器は持っていた形に正確に戻す（give(w, 0) だと持ち物に0の武器が残り、実績「ぜんぶのせ」が取れてしまう）
-    await page.evaluate(() => { const g = window.__game.world(); window.__novaE.dead = true; g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('power', window.__keepPow); g.novaEcho = null; });
-    // 進化：スパークLv6＋引力フィールドで「ギガボルト」（Day 36）。跳ぶ距離 125→165、3本目の金色の雷はザコ専用（ボスに落ちず、ボスへも跳ねない）
-    const se0 = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world();
-      window.__keepW = Object.assign({}, g.weapons); window.__keepMag = g.passives.magnet || 0;
-      // 雷のテストの間はレベルアップ画面を出さない（止まると雷が落ちない）
-      window.__keepXp = [g.xp, g.xpNeed, g.pendingLevels]; g.xpNeed = 1e9;
-      d.give('magnet', 0); d.give('chain', 6); const s0 = window.__game.state();
-      d.give('magnet', Math.max(1, window.__keepMag)); const s1 = window.__game.state();
-      return { e0: s0.sparkEvolved, e1: s1.sparkEvolved, scene: window.__game.scene };
-    });
-    check('スパークLv6＋引力フィールドで進化する（引力なしでは進化しない）', se0.e0 === false && se0.e1 === true, `場面=${se0.scene}`);
-    // ほかの武器を止め、動かない硬い敵を4体（雷の届く 290px の中、左右に 150px 間隔）置いて、3本の雷が全部に届き、金色の3本目も落ちるかを数える
-    const sh = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world();
-      ['pulse', 'orbit', 'nova'].forEach(w => { delete g.weapons[w]; });
-      g.enemies.forEach(e => { e.dead = true; });
-      const es = [];
-      for (let i = 0; i < 4; i++) { d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + (i % 2 ? -1 : 1) * (60 + (i >> 1) * 150); e.y = g.player.y - 40; e.spd = 0; e.speed = 0; e.kb = 0; e.kx = e.ky = 0; es.push(e); }
-      window.__sparkE = es; window.__giga0 = g.gigaBolts || 0; g.wt.chain = 0.05;
-      return true;
-    });
-    let gb = { all: false, giga: 0 };
-    for (let i = 0; i < 10 && !(gb.all && gb.giga > 0); i++) {
-      await wait(120);
-      gb = await page.evaluate(() => { const g = window.__game.world(); window.__sparkE.forEach((e, i) => { e.x = g.player.x + (i % 2 ? -1 : 1) * (60 + (i >> 1) * 150); e.y = g.player.y - 40; }); return { all: window.__sparkE.every(e => e.hp < e.maxHp), giga: (g.gigaBolts || 0) - window.__giga0 }; });
-      if (i === 0) await shot(page, '04j_gigabolt_390');
-    }
-    check('ギガボルトは雷が3本になり、金色の3本目の雷も落ちる（まわりの4体ぜんぶに当たる）', gb.all && gb.giga >= 1, `金色の雷 ${gb.giga}本`);
-    // 3本目の金色の雷はボスに落ちない：近くにボス（の形の動かない敵）しかいないとき、雷は落ちても金色の雷は0本
-    await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world();
-      window.__sparkE.forEach(e => { e.dead = true; }); g.enemies.forEach(e => { e.dead = true; });
-      d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1];
-      Object.assign(e, { type: 'boss', hp: 1e6, maxHp: 1e6, x: g.player.x + 80, y: g.player.y - 40, spd: 0, speed: 0, kb: 0, kx: 0, ky: 0, mode: 'chase', ringCd: 99, chargeCd: 99, born: g.t, weak: false, rot: 0, spin: 0 });
-      window.__fakeBoss = e; window.__giga0 = g.gigaBolts || 0; g.wt.chain = 0.05;
-    });
-    let sb = { hit: false, giga: 0 };
-    for (let i = 0; i < 8; i++) {
-      await wait(150);
-      sb = await page.evaluate(() => { const g = window.__game.world(), b = window.__fakeBoss; g.enemies.forEach(o => { if (o !== b) o.dead = true; }); b.x = g.player.x + 80; b.y = g.player.y - 40; return { hit: b.hp < b.maxHp, giga: (g.gigaBolts || 0) - window.__giga0 }; });
-    }
-    check('ギガボルトの金色の3本目の雷は、ボスには落ちない（ふつうの雷は落ちる）', sb.hit && sb.giga === 0, `金色の雷 ${sb.giga}本`);
-    await page.evaluate(() => { window.__fakeBoss.dead = true; });
-    await page.evaluate(() => { const g = window.__game.world(); g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('magnet', window.__keepMag); [g.xp, g.xpNeed, g.pendingLevels] = window.__keepXp; });
-    // ほしくずをひろう範囲（Day 11：72→80）
-    // 前の場面で引力フィールドを選んでいることがあるので、いったん0にしてから確かめる（Day 18）
-    const mr = await page.evaluate(() => { const g = window.__game.world(), m = g.passives.magnet || 0; window.__game.debug.give('magnet', 0); const r = g.st.magnetR; window.__game.debug.give('magnet', m); return r; });
-    check('ほしくずをひろう範囲が 80 ある（引力フィールドなし）', Math.abs(mr - 80) < 0.01, `magnetR=${mr}`);
-    // ほしくずの音階と光の尾（Day 16）：つづけて拾うほど音が上がり（2オクターブで頭打ち）、10個ごとにキラッ、吸い寄せ中は尾が出る
-    const gs = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world();
-      const f = []; for (let c = 1; c <= 14; c++) f.push(d.gemFreq(c));
-      const up = f.slice(0, 11).every((v, i) => i === 0 || v > f[i - 1]), cap = f[10] === f[13], oct2 = Math.abs(f[10] / f[0] - 4) < 0.01;
-      g.gemCombo = 0; g.gemComboT = 0; const ch0 = g.gemChains;
-      for (let i = 0; i < 20; i++) d.addXp(0);
-      const chains = g.gemChains - ch0;
-      g.gems.length = 0; // 経験値0のほしくずで尾だけ確かめる（レベルアップ画面を出さない）
-      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = 50 + (i % 4) * 7; g.gems.push({ x: g.player.x + Math.cos(a) * r, y: g.player.y + Math.sin(a) * r, v: 0, mag: false, ms: 0, dead: false }); }
-      return { up, cap, oct2, chains, lo: Math.round(f[0]), hi: Math.round(f[10]) };
-    });
-    await wait(60);
-    const trails = await page.evaluate(() => window.__game.debug.trails());
-    await shot(page, '04d_gemtrail_390');
-    check('ほしくずをつづけて拾うと音が上がり、10個ごとにキラッ、吸い寄せ中は光の尾が出る', gs.up && gs.cap && gs.oct2 && gs.chains === 2 && trails >= 10, `${gs.lo}Hz→${gs.hi}Hz 頭打ち=${gs.cap} キラッ=${gs.chains}回 尾=${trails}本`);
-    // ほしくずの一気吸いの和音（Day 37）：ゆっくり拾うと1つずつの音、0.12秒以内に6個以上つづけて拾うと和音（0.22秒に1回まで）。マグネットで吸っても鳴る
-    const gch = await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world(), t0 = g.t, c0 = g.gemChords;
-      g.gemWin = 0; g.gemWinAt = -1; g.gemChordAt = -1;
-      for (let i = 0; i < 10; i++) { g.t += 0.2; d.addXp(0); }
-      const slow = g.gemChords - c0;
-      g.t += 1; const c1 = g.gemChords, w5 = [];
-      for (let i = 0; i < 5; i++) { g.t += 0.01; d.addXp(0); } w5.push(g.gemChords - c1);
-      d.addXp(0); const at6 = g.gemChords - c1;
-      for (let i = 0; i < 34; i++) { g.t += 0.01; d.addXp(0); }
-      const fast = g.gemChords - c1;
-      g.t = t0; g.gemCombo = 0; g.gemComboT = 0; g.gemWin = 0; g.gemWinAt = -1; g.gemChordAt = -1;
-      g.gems.length = 0; const c2 = g.gemChords;
-      for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = 70 + (i % 5) * 6; g.gems.push({ x: g.player.x + Math.cos(a) * r, y: g.player.y + Math.sin(a) * r, v: 0, mag: true, ms: 0, dead: false }); }
-      return { slow, before6: w5[0], at6, fast, c2 };
-    });
-    await wait(500);
-    const gchMag = await page.evaluate((c2) => window.__game.state().gemChords - c2, gch.c2);
-    check('ほしくずを一気に吸うと和音が鳴る（ゆっくり拾うと鳴らない・6個目から・0.22秒に1回まで・マグネットでも鳴る）', gch.slow === 0 && gch.before6 === 0 && gch.at6 === 1 && gch.fast === 2 && gchMag >= 1, `ゆっくり=${gch.slow} 5個=${gch.before6} 6個=${gch.at6} 0.39秒で${gch.fast}回 吸い寄せ=${gchMag}回`);
-    // 一気吸いのしめ（Day 44）：0.12秒以内につづけて20個以上拾い、途切れたら1回だけ「ほしくず ×N！」と大きな輪。19個・ゆっくりでは出ない。40個以上は金色
-    const gulpRun = (n, gap) => page.evaluate(({ n, gap }) => {
-      const g = window.__game.world(), d = window.__game.debug;
-      g.gems.length = 0; g.gemWin = 0; g.gemWinAt = -1;
-      const u0 = g.gulps;
-      for (let i = 0; i < n; i++) { g.t += gap; d.addXp(0); }
-      return { u0, mid: g.gulps - u0 };
-    }, { n, gap });
-    const gulpRead = (u0) => page.evaluate((u0) => { const g = window.__game.world(), L = window.__game.debug.gulpLabel(); return { n: g.gulps - u0, best: g.gulpBest, text: L ? L.text : null, color: L ? L.color : null }; }, u0);
-    const gu19 = await gulpRun(19, 0.01); await wait(350); const r19 = await gulpRead(gu19.u0);
-    const guSlow = await gulpRun(30, 0.2); await wait(350); const rSlow = await gulpRead(guSlow.u0);
-    const gu25 = await gulpRun(25, 0.01); await wait(350); const r25 = await gulpRead(gu25.u0);
-    await wait(400);
-    const gu45 = await gulpRun(45, 0.01); await page.waitForFunction((u0) => window.__game.world().gulps > u0, gu45.u0, { timeout: 2000 }).catch(() => {}); await wait(80); const r45 = await gulpRead(gu45.u0);
-    await shot(page, '04l_gulp_gold_390');
-    await wait(600);
-    const r45b = await gulpRead(gu45.u0);
-    check('ほしくずを20個以上一気に吸いきると、しめに「ほしくず ×N！」が1回だけ出る（19個・ゆっくりでは出ない、40個以上は金色）（Day 44）',
-      r19.n === 0 && rSlow.n === 0 && gu25.mid === 0 && r25.n === 1 && r25.text === 'ほしくず ×25！' && r25.color === '#3ef2ff' && r45.n === 1 && r45.text === 'ほしくず ×45！' && r45.color === '#ffd84a' && r45b.n === 1 && r45.best >= 45,
-      JSON.stringify({ r19, rSlow, mid25: gu25.mid, r25, r45, after: r45b.n }));
-    // ほしくずのコンボ数（Day 23）：4個までは出ず、5個つづけると自機の近くに「×5」、拾わずにいると消える
-    const comboAt = (n) => page.evaluate((n) => { const g = window.__game.world(); g.gems.length = 0; g.gemCombo = n - 1; g.gemComboT = 0.6; window.__game.debug.addXp(0); }, n);
-    await comboAt(4); await wait(60); const cb4 = (await page.evaluate(() => window.__game.state())).comboShown;
-    await comboAt(5); await wait(60); const cb5 = (await page.evaluate(() => window.__game.state())).comboShown;
-    await comboAt(20); await wait(40); const cb20 = (await page.evaluate(() => window.__game.state())).comboShown;
-    await shot(page, '04e_gemcombo_390');
-    await wait(900); const cbOff = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, combo: s.gemCombo }; });
-    check('ほしくずを5個つづけて拾うと「×5」が出て、拾わずにいると消える（4個までは出ない）', cb4 === 0 && cb5 === 5 && cb20 === 20 && cbOff.shown === 0 && cbOff.combo === 0, `4個=${cb4} 5個=${cb5} 20個=${cb20} 0.9秒後=${cbOff.shown}`);
-    // コンボの自己ベスト（Day 30）：これまでの最高（ここでは25）に並んでも出ず、超えた瞬間に「BEST!」。最大コンボはそのプレイで覚える
-    await page.evaluate(() => { const g = window.__game.world(); g.comboPrev = 25; g.comboBeatAt = -1; });
-    await comboAt(25); await wait(60); const bb25 = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, best: s.comboBestShown }; });
-    await comboAt(26); await wait(60); const bb26 = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, best: s.comboBestShown, max: s.comboBest }; });
-    await shot(page, '04h_combobest_390');
-    await wait(900); const bbOff = (await page.evaluate(() => window.__game.state())).comboBestShown;
-    check('コンボがこれまでの最高を超えた瞬間に「BEST!」が出る（並んだだけでは出ない）', bb25.shown === 25 && !bb25.best && bb26.shown === 26 && bb26.best && bb26.max >= 26 && !bbOff, `25個=${bb25.best} 26個=${bb26.best} 最大=${bb26.max} 消えた後=${bbOff}`);
-    // ダメージ数字の段（Day 25）：小さいダメージは白11px、15以上はうす黄色13px、30以上は黄色16px。自機が受けるダメージ（ピンク）は変わらない
-    const nt = await page.evaluate(() => {
-      const d = window.__game.debug; d.god(false); d.fxArrays()[1].length = 0;
-      d.hurt(5); const own = d.fxArrays()[1][d.fxArrays()[1].length - 1];
-      d.god(true);
-      const lo = d.hitOne(8), mid = d.hitOne(20), hi = d.hitOne(45);
-      const pick = n => n ? { c: n.color, sz: n.sz, t: n.tier } : null;
-      return { lo: pick(lo), mid: pick(mid), hi: pick(hi), own: own ? { c: own.color, t: own.tier, text: own.text } : null };
-    });
-    await wait(50); await shot(page, '04f_dmgnum_390');
-    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.god(false); g.player.hp = g.player.maxHp; g.enemies.forEach(e => { if (e.hp > 1e5) e.dead = true; }); });
-    check('ダメージの数字が威力で3段に変わる（大きいほど黄色く大きい。自機のダメージはピンクのまま）',
-      nt.lo && nt.mid && nt.hi && nt.own && nt.lo.c === '#ffffff' && nt.mid.c === '#fff0a0' && nt.hi.c === '#ffd84a' && nt.lo.sz < nt.mid.sz && nt.mid.sz < nt.hi.sz && nt.own.c === '#ff4fb0' && !nt.own.t,
-      JSON.stringify(nt));
-    // ダメージの数字は画面の端で切れない（Day 28：字の幅の半分だけ内がわに寄せる）
-    const ne = await page.evaluate(() => window.__game.debug.edgeNums());
-    await wait(60);
-    const no = await page.evaluate(() => window.__game.state().numOut);
-    await shot(page, '04f_edgenum_390');
-    check('ダメージの数字は画面の左右の端で切れない（端ぎりぎり・画面の外の敵でも内がわに寄る）', ne === 3 && no <= 0.5, `数字 ${ne} 個／はみ出し ${no}px`);
-    await page.evaluate(() => window.__game.debug.stepFx(1.5));
-    // 粒の上限と後かたづけ（Day 14：画質が下がると上限も下がる／配列を作り直さない）
-    const fx = await page.evaluate(() => {
-      const d = window.__game.debug, before = d.fxArrays();
-      const full = d.burst(2000), cap1 = window.__game.state().partMax;
-      d.setQuality(0.5); d.stepFx(1.5);
-      const low = d.burst(2000), cap2 = window.__game.state().partMax;
-      const left = d.stepFx(1.5);
-      d.setQuality(1);
-      const same = d.fxArrays().every((a, i) => a === before[i]);
-      return { full, cap1, low, cap2, left, same };
-    });
-    check('光の粒は上限を超えず、画質が下がると上限も下がり、時間で消える', fx.full <= fx.cap1 && fx.cap1 === 700 && fx.low <= fx.cap2 && fx.cap2 === 350 && fx.left < 20 && fx.same, `上限 ${fx.full}/${fx.cap1} → ${fx.low}/${fx.cap2}、1.5秒後 ${fx.left}、配列そのまま=${fx.same}`);
-    // 粒は色と明るさごとにまとめて塗る（Day 21：700粒でも塗る回数はひとけた〜数十回）
-    await page.evaluate(() => window.__game.debug.burst(2000));
-    await wait(80);
-    const pb = await page.evaluate(() => { const s = window.__game.state(); return { parts: s.parts, calls: s.partCalls }; });
-    await shot(page, '04e_parts_390');
-    check('光の粒は色と明るさごとにまとめて塗られる（たくさんあっても塗る回数が少ない）', pb.parts >= 400 && pb.calls >= 1 && pb.calls <= 40, `粒 ${pb.parts} 個 → 塗った回数 ${pb.calls}`);
-    await page.evaluate(() => window.__game.debug.stepFx(1.5));
+    // 結果画面の「自己ベスト」用に、ほしくずの長いコンボを1回つくっておく（コンボの出方そのものは evoGems で確かめる）
+    await page.evaluate(() => { const g = window.__game.world(); g.gemCombo = 113; g.gemComboT = 0.6; window.__game.debug.addXp(0); });
     // ボス
     await page.evaluate(() => { window.__game.debug.god(true); window.__game.debug.give('nova', 3); window.__game.debug.setTime(299); });
     await page.waitForFunction(() => window.__game.state().boss !== null, null, { timeout: 5000 }).catch(() => {});
@@ -833,6 +578,274 @@ let browser;
   };
 
   // ---- 1b. ボスが出たときの回復（Day 24。ほかのチェックの流れを乱さないよう別のページで） ----
+  // ---- 1b. 進化・ほしくず・数字・粒（Day 52 で phone から分けた。前後の場面とつながりがないので、別ページで同時に走らせる） ----
+  const evoGems = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'evoGems', seenHow: true });
+    await page.evaluate(() => { window.__game.start(5, false); window.__game.debug.god(true); });
+    await wait(300);
+    // 進化の手がかり（Day 22）：カードに「あと何で進化するか」、選ぶと進化するカードは黄色く光る
+    const eh = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(); d.god(true);
+      d.give('pulse', 5); d.give('cool', 0);
+      const a = d.openLevel(['pulse', 'cool', 'armor']);
+      d.give('cool', 1);
+      const b = d.openLevel(['pulse', 'power', 'armor']);
+      d.give('pulse', 6); d.give('cool', 0);
+      const c = d.openLevel(['cool', 'power', 'armor']);
+      return { a, b, c };
+    });
+    await wait(500);
+    await shot(page, '04d_evohint_390');
+    const ehBox = await page.evaluate(() => { const r = document.querySelector('#choices .choice.evo-now'), e = r && r.querySelector('.evo'); if (!e) return null; const rb = r.getBoundingClientRect(), re = e.getBoundingClientRect(); return { ok: re.right <= rb.right + 0.5 && re.bottom <= rb.bottom + 0.5 && rb.right <= innerWidth }; });
+    await page.click('#choices .choice:nth-child(3)'); await wait(200);
+    check('カードに進化の手がかりが出て、選ぶと進化するカードは光る',
+      /冷却ユニット/.test(eh.a[0].t) && !eh.a[0].now && /進化に必要/.test(eh.a[1].t) && !eh.a[1].now && eh.a[2].t === '' &&
+      /これで/.test(eh.b[0].t) && eh.b[0].now && !eh.b[1].now && eh.c[0].now && /パルスストーム/.test(eh.c[0].t) &&
+      ehBox && ehBox.ok && (await page.evaluate(() => window.__game.scene)) === 'play',
+      `${eh.a[0].t} / ${eh.a[1].t} / ${eh.b[0].t} / ${eh.c[0].t}`);
+    await page.evaluate(() => { const d = window.__game.debug; d.give('cool', 0); d.give('pulse', 1); });
+    // 進化：パルスLv6＋冷却ユニットで「パルスストーム」
+    const ev0 = await page.evaluate(() => { const d = window.__game.debug; d.god(true); d.give('pulse', 6); return window.__game.state().evolved; });
+    const ev1 = await page.evaluate(() => { const d = window.__game.debug; d.give('cool', 1); return window.__game.state().evolved; });
+    check('パルスLv6＋冷却ユニットで進化する（冷却なしでは進化しない）', ev0 === false && ev1 === true);
+    // 出したての敵は射程（380）の外にいるので、自機の近くに置いてから数える（Day 11：待ち時間しだいでNGになることがあった）
+    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.spawn('drifter', 3); g.enemies.filter(e => !e.dead).slice(-3).forEach((e, i) => { e.x = g.player.x + 160 + i * 20; e.y = g.player.y - 60; }); });
+    let eb = 0;
+    for (let i = 0; i < 12 && eb < 4; i++) { await wait(150); eb = await page.evaluate(() => window.__game.world().bullets.filter(b => b.evo).length); }
+    check('進化後は金色の弾が出る', eb >= 4);
+    await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { e.dead = true; }); });
+    // 進化：オービットLv6＋推進エンジンで「ギャラクシー」（Day 15）。玉が4→6個、輪の上の敵に当たる
+    const oe = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      const th = g.passives.thrust || 0; d.give('thrust', 0); d.give('orbit', 6); const s0 = window.__game.state();
+      // 前の場面で推進エンジンを選んでいることがあるので、いったん0にしてから確かめる
+      d.give('thrust', Math.max(1, th)); const s1 = window.__game.state();
+      return { e0: s0.orbEvolved, n0: s0.orbs, e1: s1.orbEvolved, n1: s1.orbs, other: s1.evolved };
+    });
+    check('オービットLv6＋推進エンジンで進化する（推進なしでは進化しない）', oe.e0 === false && oe.e1 === true && oe.n0 === 4 && oe.n1 === 6 && oe.other === true, `玉 ${oe.n0} → ${oe.n1}`);
+    // 輪の上に硬い敵を置き、進化した玉が当たるかを数える（他の武器で倒れないよう、HPを大きくする）
+    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + 54 * 1.3 * 1.15; e.y = g.player.y; e.speed = 0; e.kx = e.ky = 0; window.__orbE = e; });
+    await wait(700);
+    await shot(page, '04c_galaxy_390');
+    const oh = await page.evaluate(() => { const e = window.__orbE; const hit = e.hp < e.maxHp; e.dead = true; return hit; });
+    check('進化したオービットの玉が、広がった輪の上の敵に当たる', oh);
+    // 進化：ノヴァLv6＋出力アップで「スーパーノヴァ」（Day 29）。輪が1.15倍に広がり、0.3秒あとに1.3倍の金色の輪がもう一度広がる
+    const ne0 = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      window.__keepW = Object.assign({}, g.weapons); window.__keepPow = g.passives.power || 0;
+      d.give('power', 0); d.give('nova', 6); const s0 = window.__game.state();
+      d.give('power', Math.max(1, window.__keepPow)); const s1 = window.__game.state();
+      // ほかの武器を止めて、ノヴァだけで当たるかを数える。1つ目の輪の外・2つ目の輪の内がわに動かない硬い敵を置く
+      ['pulse', 'orbit', 'chain'].forEach(w => { delete g.weapons[w]; });
+      g.enemies.forEach(e => { e.dead = true; });
+      d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1];
+      e.hp = e.maxHp = 1e6; e.x = g.player.x + s1.novaR + e.r + 12; e.y = g.player.y; e.spd = 0; e.speed = 0; e.kb = 0; e.kx = e.ky = 0; window.__novaE = e;
+      g.novaEcho = null; g.wt.nova = 0.05; window.__echo0 = g.novaEchoes || 0;
+      return { e0: s0.novaEvolved, r0: s0.novaR, e1: s1.novaEvolved, r1: s1.novaR, other: s1.evolved && s1.orbEvolved };
+    });
+    check('ノヴァLv6＋出力アップで進化する（出力なしでは進化しない）・輪が広がる', ne0.e0 === false && ne0.e1 === true && ne0.r1 > ne0.r0 && ne0.other === true, `輪 ${ne0.r0} → ${ne0.r1}`);
+    let ne1 = { echoes: 0, hit: false };
+    for (let i = 0; i < 10 && !(ne1.echoes > 0 && ne1.hit); i++) {
+      await wait(120);
+      ne1 = await page.evaluate(() => { const g = window.__game.world(), e = window.__novaE; e.x = g.player.x + window.__game.state().novaR + e.r + 12; e.y = g.player.y; return { echoes: (g.novaEchoes || 0) - window.__echo0, hit: e.hp < e.maxHp }; });
+      if (i === 2) await shot(page, '04g_supernova_390');
+    }
+    check('スーパーノヴァの2つ目の金色の輪が、1つ目の輪の外の敵に当たる', ne1.echoes >= 1 && ne1.hit, `2つ目の輪 ${ne1.echoes}回`);
+    // 武器は持っていた形に正確に戻す（give(w, 0) だと持ち物に0の武器が残り、実績「ぜんぶのせ」が取れてしまう）
+    await page.evaluate(() => { const g = window.__game.world(); window.__novaE.dead = true; g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('power', window.__keepPow); g.novaEcho = null; });
+    // 進化：スパークLv6＋引力フィールドで「ギガボルト」（Day 36）。跳ぶ距離 125→165、3本目の金色の雷はザコ専用（ボスに落ちず、ボスへも跳ねない）
+    const se0 = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      window.__keepW = Object.assign({}, g.weapons); window.__keepMag = g.passives.magnet || 0;
+      // 雷のテストの間はレベルアップ画面を出さない（止まると雷が落ちない）
+      window.__keepXp = [g.xp, g.xpNeed, g.pendingLevels]; g.xpNeed = 1e9;
+      d.give('magnet', 0); d.give('chain', 6); const s0 = window.__game.state();
+      d.give('magnet', Math.max(1, window.__keepMag)); const s1 = window.__game.state();
+      return { e0: s0.sparkEvolved, e1: s1.sparkEvolved, scene: window.__game.scene };
+    });
+    check('スパークLv6＋引力フィールドで進化する（引力なしでは進化しない）', se0.e0 === false && se0.e1 === true, `場面=${se0.scene}`);
+    // ほかの武器を止め、動かない硬い敵を4体（雷の届く 290px の中、左右に 150px 間隔）置いて、3本の雷が全部に届き、金色の3本目も落ちるかを数える
+    const sh = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      ['pulse', 'orbit', 'nova'].forEach(w => { delete g.weapons[w]; });
+      g.enemies.forEach(e => { e.dead = true; });
+      const es = [];
+      for (let i = 0; i < 4; i++) { d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + (i % 2 ? -1 : 1) * (60 + (i >> 1) * 150); e.y = g.player.y - 40; e.spd = 0; e.speed = 0; e.kb = 0; e.kx = e.ky = 0; es.push(e); }
+      window.__sparkE = es; window.__giga0 = g.gigaBolts || 0; g.wt.chain = 0.05;
+      return true;
+    });
+    let gb = { all: false, giga: 0 };
+    for (let i = 0; i < 10 && !(gb.all && gb.giga > 0); i++) {
+      await wait(120);
+      gb = await page.evaluate(() => { const g = window.__game.world(); window.__sparkE.forEach((e, i) => { e.x = g.player.x + (i % 2 ? -1 : 1) * (60 + (i >> 1) * 150); e.y = g.player.y - 40; }); return { all: window.__sparkE.every(e => e.hp < e.maxHp), giga: (g.gigaBolts || 0) - window.__giga0 }; });
+      if (i === 0) await shot(page, '04j_gigabolt_390');
+    }
+    check('ギガボルトは雷が3本になり、金色の3本目の雷も落ちる（まわりの4体ぜんぶに当たる）', gb.all && gb.giga >= 1, `金色の雷 ${gb.giga}本`);
+    // 3本目の金色の雷はボスに落ちない：近くにボス（の形の動かない敵）しかいないとき、雷は落ちても金色の雷は0本
+    await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      window.__sparkE.forEach(e => { e.dead = true; }); g.enemies.forEach(e => { e.dead = true; });
+      d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1];
+      Object.assign(e, { type: 'boss', hp: 1e6, maxHp: 1e6, x: g.player.x + 80, y: g.player.y - 40, spd: 0, speed: 0, kb: 0, kx: 0, ky: 0, mode: 'chase', ringCd: 99, chargeCd: 99, born: g.t, weak: false, rot: 0, spin: 0 });
+      window.__fakeBoss = e; window.__giga0 = g.gigaBolts || 0; g.wt.chain = 0.05;
+    });
+    let sb = { hit: false, giga: 0 };
+    for (let i = 0; i < 8; i++) {
+      await wait(150);
+      sb = await page.evaluate(() => { const g = window.__game.world(), b = window.__fakeBoss; g.enemies.forEach(o => { if (o !== b) o.dead = true; }); b.x = g.player.x + 80; b.y = g.player.y - 40; return { hit: b.hp < b.maxHp, giga: (g.gigaBolts || 0) - window.__giga0 }; });
+    }
+    check('ギガボルトの金色の3本目の雷は、ボスには落ちない（ふつうの雷は落ちる）', sb.hit && sb.giga === 0, `金色の雷 ${sb.giga}本`);
+    await page.evaluate(() => { window.__fakeBoss.dead = true; });
+    await page.evaluate(() => { const g = window.__game.world(); g.weapons = Object.assign({}, window.__keepW); window.__game.debug.give('magnet', window.__keepMag); [g.xp, g.xpNeed, g.pendingLevels] = window.__keepXp; });
+    // ほしくずをひろう範囲（Day 11：72→80）
+    // 前の場面で引力フィールドを選んでいることがあるので、いったん0にしてから確かめる（Day 18）
+    const mr = await page.evaluate(() => { const g = window.__game.world(), m = g.passives.magnet || 0; window.__game.debug.give('magnet', 0); const r = g.st.magnetR; window.__game.debug.give('magnet', m); return r; });
+    check('ほしくずをひろう範囲が 80 ある（引力フィールドなし）', Math.abs(mr - 80) < 0.01, `magnetR=${mr}`);
+    // ほしくずの音階と光の尾（Day 16）：つづけて拾うほど音が上がり（2オクターブで頭打ち）、10個ごとにキラッ、吸い寄せ中は尾が出る
+    const gs = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world();
+      const f = []; for (let c = 1; c <= 14; c++) f.push(d.gemFreq(c));
+      const up = f.slice(0, 11).every((v, i) => i === 0 || v > f[i - 1]), cap = f[10] === f[13], oct2 = Math.abs(f[10] / f[0] - 4) < 0.01;
+      g.gemCombo = 0; g.gemComboT = 0; const ch0 = g.gemChains;
+      for (let i = 0; i < 20; i++) d.addXp(0);
+      const chains = g.gemChains - ch0;
+      g.gems.length = 0; // 経験値0のほしくずで尾だけ確かめる（レベルアップ画面を出さない）
+      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = 50 + (i % 4) * 7; g.gems.push({ x: g.player.x + Math.cos(a) * r, y: g.player.y + Math.sin(a) * r, v: 0, mag: false, ms: 0, dead: false }); }
+      return { up, cap, oct2, chains, lo: Math.round(f[0]), hi: Math.round(f[10]) };
+    });
+    await wait(60);
+    const trails = await page.evaluate(() => window.__game.debug.trails());
+    await shot(page, '04d_gemtrail_390');
+    check('ほしくずをつづけて拾うと音が上がり、10個ごとにキラッ、吸い寄せ中は光の尾が出る', gs.up && gs.cap && gs.oct2 && gs.chains === 2 && trails >= 10, `${gs.lo}Hz→${gs.hi}Hz 頭打ち=${gs.cap} キラッ=${gs.chains}回 尾=${trails}本`);
+    // ほしくずの一気吸いの和音（Day 37）：ゆっくり拾うと1つずつの音、0.12秒以内に6個以上つづけて拾うと和音（0.22秒に1回まで）。マグネットで吸っても鳴る
+    const gch = await page.evaluate(() => {
+      const d = window.__game.debug, g = window.__game.world(), t0 = g.t, c0 = g.gemChords;
+      g.gemWin = 0; g.gemWinAt = -1; g.gemChordAt = -1;
+      for (let i = 0; i < 10; i++) { g.t += 0.2; d.addXp(0); }
+      const slow = g.gemChords - c0;
+      g.t += 1; const c1 = g.gemChords, w5 = [];
+      for (let i = 0; i < 5; i++) { g.t += 0.01; d.addXp(0); } w5.push(g.gemChords - c1);
+      d.addXp(0); const at6 = g.gemChords - c1;
+      for (let i = 0; i < 34; i++) { g.t += 0.01; d.addXp(0); }
+      const fast = g.gemChords - c1;
+      g.t = t0; g.gemCombo = 0; g.gemComboT = 0; g.gemWin = 0; g.gemWinAt = -1; g.gemChordAt = -1;
+      g.gems.length = 0; const c2 = g.gemChords;
+      for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, r = 70 + (i % 5) * 6; g.gems.push({ x: g.player.x + Math.cos(a) * r, y: g.player.y + Math.sin(a) * r, v: 0, mag: true, ms: 0, dead: false }); }
+      return { slow, before6: w5[0], at6, fast, c2 };
+    });
+    await wait(500);
+    const gchMag = await page.evaluate((c2) => window.__game.state().gemChords - c2, gch.c2);
+    check('ほしくずを一気に吸うと和音が鳴る（ゆっくり拾うと鳴らない・6個目から・0.22秒に1回まで・マグネットでも鳴る）', gch.slow === 0 && gch.before6 === 0 && gch.at6 === 1 && gch.fast === 2 && gchMag >= 1, `ゆっくり=${gch.slow} 5個=${gch.before6} 6個=${gch.at6} 0.39秒で${gch.fast}回 吸い寄せ=${gchMag}回`);
+    // 一気吸いのしめ（Day 44）：0.12秒以内につづけて20個以上拾い、途切れたら1回だけ「ほしくず ×N！」と大きな輪。19個・ゆっくりでは出ない。40個以上は金色
+    const gulpRun = (n, gap) => page.evaluate(({ n, gap }) => {
+      const g = window.__game.world(), d = window.__game.debug;
+      g.gems.length = 0; g.gemWin = 0; g.gemWinAt = -1;
+      const u0 = g.gulps;
+      for (let i = 0; i < n; i++) { g.t += gap; d.addXp(0); }
+      return { u0, mid: g.gulps - u0 };
+    }, { n, gap });
+    const gulpRead = (u0) => page.evaluate((u0) => { const g = window.__game.world(), L = window.__game.debug.gulpLabel(); return { n: g.gulps - u0, best: g.gulpBest, text: L ? L.text : null, color: L ? L.color : null }; }, u0);
+    const gu19 = await gulpRun(19, 0.01); await wait(350); const r19 = await gulpRead(gu19.u0);
+    const guSlow = await gulpRun(30, 0.2); await wait(350); const rSlow = await gulpRead(guSlow.u0);
+    const gu25 = await gulpRun(25, 0.01); await wait(350); const r25 = await gulpRead(gu25.u0);
+    await wait(400);
+    const gu45 = await gulpRun(45, 0.01); await page.waitForFunction((u0) => window.__game.world().gulps > u0, gu45.u0, { timeout: 2000 }).catch(() => {}); await wait(80); const r45 = await gulpRead(gu45.u0);
+    await shot(page, '04l_gulp_gold_390');
+    await wait(600);
+    const r45b = await gulpRead(gu45.u0);
+    check('ほしくずを20個以上一気に吸いきると、しめに「ほしくず ×N！」が1回だけ出る（19個・ゆっくりでは出ない、40個以上は金色）（Day 44）',
+      r19.n === 0 && rSlow.n === 0 && gu25.mid === 0 && r25.n === 1 && r25.text === 'ほしくず ×25！' && r25.color === '#3ef2ff' && r45.n === 1 && r45.text === 'ほしくず ×45！' && r45.color === '#ffd84a' && r45b.n === 1 && r45.best >= 45,
+      JSON.stringify({ r19, rSlow, mid25: gu25.mid, r25, r45, after: r45b.n }));
+    // ほしくずのコンボ数（Day 23）：4個までは出ず、5個つづけると自機の近くに「×5」、拾わずにいると消える
+    const comboAt = (n) => page.evaluate((n) => { const g = window.__game.world(); g.gems.length = 0; g.gemCombo = n - 1; g.gemComboT = 0.6; window.__game.debug.addXp(0); }, n);
+    await comboAt(4); await wait(60); await drawn(page); const cb4 = (await page.evaluate(() => window.__game.state())).comboShown;
+    await comboAt(5); await wait(60); await drawn(page); const cb5 = (await page.evaluate(() => window.__game.state())).comboShown;
+    await comboAt(20); await wait(40); await drawn(page); const cb20 = (await page.evaluate(() => window.__game.state())).comboShown;
+    await shot(page, '04e_gemcombo_390');
+    await wait(900); const cbOff = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, combo: s.gemCombo }; });
+    check('ほしくずを5個つづけて拾うと「×5」が出て、拾わずにいると消える（4個までは出ない）', cb4 === 0 && cb5 === 5 && cb20 === 20 && cbOff.shown === 0 && cbOff.combo === 0, `4個=${cb4} 5個=${cb5} 20個=${cb20} 0.9秒後=${cbOff.shown}`);
+    // コンボの自己ベスト（Day 30）：これまでの最高（ここでは25）に並んでも出ず、超えた瞬間に「BEST!」。最大コンボはそのプレイで覚える
+    await page.evaluate(() => { const g = window.__game.world(); g.comboPrev = 25; g.comboBeatAt = -1; });
+    await comboAt(25); await wait(60); await drawn(page); const bb25 = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, best: s.comboBestShown }; });
+    await comboAt(26); await wait(60); await drawn(page); const bb26 = await page.evaluate(() => { const s = window.__game.state(); return { shown: s.comboShown, best: s.comboBestShown, max: s.comboBest }; });
+    await shot(page, '04h_combobest_390');
+    await wait(900); const bbOff = (await page.evaluate(() => window.__game.state())).comboBestShown;
+    check('コンボがこれまでの最高を超えた瞬間に「BEST!」が出る（並んだだけでは出ない）', bb25.shown === 25 && !bb25.best && bb26.shown === 26 && bb26.best && bb26.max >= 26 && !bbOff, `25個=${bb25.best} 26個=${bb26.best} 最大=${bb26.max} 消えた後=${bbOff}`);
+    // ダメージ数字の段（Day 25）：小さいダメージは白11px、15以上はうす黄色13px、30以上は黄色16px。自機が受けるダメージ（ピンク）は変わらない
+    const nt = await page.evaluate(() => {
+      const d = window.__game.debug; d.god(false); d.fxArrays()[1].length = 0;
+      d.hurt(5); const own = d.fxArrays()[1][d.fxArrays()[1].length - 1];
+      d.god(true);
+      const lo = d.hitOne(8), mid = d.hitOne(20), hi = d.hitOne(45);
+      const pick = n => n ? { c: n.color, sz: n.sz, t: n.tier } : null;
+      return { lo: pick(lo), mid: pick(mid), hi: pick(hi), own: own ? { c: own.color, t: own.tier, text: own.text } : null };
+    });
+    await wait(50); await shot(page, '04f_dmgnum_390');
+    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.god(false); g.player.hp = g.player.maxHp; g.enemies.forEach(e => { if (e.hp > 1e5) e.dead = true; }); });
+    check('ダメージの数字が威力で3段に変わる（大きいほど黄色く大きい。自機のダメージはピンクのまま）',
+      nt.lo && nt.mid && nt.hi && nt.own && nt.lo.c === '#ffffff' && nt.mid.c === '#fff0a0' && nt.hi.c === '#ffd84a' && nt.lo.sz < nt.mid.sz && nt.mid.sz < nt.hi.sz && nt.own.c === '#ff4fb0' && !nt.own.t,
+      JSON.stringify(nt));
+    // ダメージの数字は画面の端で切れない（Day 28：字の幅の半分だけ内がわに寄せる）
+    const ne = await page.evaluate(() => window.__game.debug.edgeNums());
+    await wait(60); await drawn(page);
+    const no = await page.evaluate(() => window.__game.state().numOut);
+    await shot(page, '04f_edgenum_390');
+    check('ダメージの数字は画面の左右の端で切れない（端ぎりぎり・画面の外の敵でも内がわに寄る）', ne === 3 && no <= 0.5, `数字 ${ne} 個／はみ出し ${no}px`);
+    await page.evaluate(() => window.__game.debug.stepFx(1.5));
+    // 粒の上限と後かたづけ（Day 14：画質が下がると上限も下がる／配列を作り直さない）
+    const fx = await page.evaluate(() => {
+      const d = window.__game.debug, before = d.fxArrays();
+      const full = d.burst(2000), cap1 = window.__game.state().partMax;
+      d.setQuality(0.5); d.stepFx(1.5);
+      const low = d.burst(2000), cap2 = window.__game.state().partMax;
+      const left = d.stepFx(1.5);
+      d.setQuality(1);
+      const same = d.fxArrays().every((a, i) => a === before[i]);
+      return { full, cap1, low, cap2, left, same };
+    });
+    check('光の粒は上限を超えず、画質が下がると上限も下がり、時間で消える', fx.full <= fx.cap1 && fx.cap1 === 700 && fx.low <= fx.cap2 && fx.cap2 === 350 && fx.left < 20 && fx.same, `上限 ${fx.full}/${fx.cap1} → ${fx.low}/${fx.cap2}、1.5秒後 ${fx.left}、配列そのまま=${fx.same}`);
+    // 粒は色と明るさごとにまとめて塗る（Day 21：700粒でも塗る回数はひとけた〜数十回）
+    await page.evaluate(() => window.__game.debug.burst(2000));
+    await wait(80);
+    const pb = await page.evaluate(() => { const s = window.__game.state(); return { parts: s.parts, calls: s.partCalls }; });
+    await shot(page, '04e_parts_390');
+    check('光の粒は色と明るさごとにまとめて塗られる（たくさんあっても塗る回数が少ない）', pb.parts >= 400 && pb.calls >= 1 && pb.calls <= 40, `粒 ${pb.parts} 個 → 塗った回数 ${pb.calls}`);
+    await page.evaluate(() => window.__game.debug.stepFx(1.5));
+    await ctx.close();
+  };
+
+  // ---- 1c. 装甲（Day 52）：1段ごとに受けるダメージが8%へり、へらした瞬間に六角の盾が光る（装甲なしでは光らない） ----
+  const armor = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'armor', seenHow: true });
+    const am = await page.evaluate(() => {
+      const G = window.__game, d = G.debug; G.start(5, true);
+      const lost = lv => { d.give('armor', lv); const p = G.world().player; p.hp = p.maxHp; d.hurt(20); return +(p.maxHp - p.hp).toFixed(2); };
+      const r = { l0: lost(0), l1: lost(1), l5: lost(5) };
+      d.give('armor', 5); const p = G.world().player; r.max = p.maxHp; p.hp = 10; d.hurt(16); r.live = !G.world().over; d.hurt(9); r.dead = G.world().over; // 16→9.6 で生き残り、次で倒れる
+      return r;
+    });
+    check('装甲は1段ごとに受けるダメージを8%へらす（5段で40%。最大HP+20 もそのまま）（Day 52）', am.l0 === 20 && am.l1 === 18.4 && am.l5 === 12 && am.max === 200 && am.live && am.dead, JSON.stringify(am));
+    const shield = async lv => {
+      await page.evaluate(lv => { const G = window.__game; G.start(5, false); G.debug.setTime(20); G.debug.give('armor', lv); G.debug.hurt(5); }, lv);
+      const on = await page.waitForFunction(() => window.__game.state().guardShown, null, { timeout: 250, polling: 'raf' }).then(() => true, () => false);
+      return on;
+    };
+    const s0 = await shield(0), s3 = await shield(3);
+    await page.evaluate(() => { const g = window.__game.world(); window.__game.hold(true); g.t = g.hitT + 0.1; g.player.inv = 0; }); await wait(80); await drawn(page);
+    await shot(page, '04m_armor_390');
+    await page.evaluate(() => { const g = window.__game.world(); g.t = g.hitT + 0.5; }); await wait(80); await drawn(page);
+    const off = !(await page.evaluate(() => window.__game.state().guardShown));
+    check('装甲がダメージをへらすと六角の盾が光って消える（装甲なしでは光らない）（Day 52）', !s0 && s3 && off, `装甲0=${s0} 装甲3=${s3} 0.5秒後に消える=${off}`);
+    await ctx.close();
+    // せまい画面（360px）でも、装甲のカードの説明がはみ出さない
+    const n = await open({ width: 360, height: 640 }, { mobile: true, tag: 'armor360', seenHow: true });
+    await n.page.evaluate(() => { window.__game.start(5, false); window.__game.debug.openLevel(['armor', 'regen', 'pulse']); }); await wait(500);
+    const card = await n.page.evaluate(() => { const c = document.querySelector('#choices .choice'), t = c.querySelector('.ds'), a = c.getBoundingClientRect(), b = t.getBoundingClientRect(); return { text: t.textContent, ok: b.right <= a.right && b.bottom <= a.bottom && a.right <= innerWidth }; });
+    await shot(n.page, '04n_armor_card_360');
+    check('360px でも装甲のカードに「8%へる」が出て、はみ出さない（Day 52）', /8%へる/.test(card.text) && card.ok, card.text);
+    await n.ctx.close();
+  };
+
   const bossHeal = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'bossheal', seenHow: true });
     // ボスが出ると、HPが30回復する（満タンなら回復なし・最大HPは超えない）（Day 24）
@@ -1052,7 +1065,9 @@ let browser;
   };
 
   // それぞれ別のページなので同時に走らせる（Day 51）。重さだけは、ほかの影響を受けないよう最後に1つで計る
-  await Promise.all([phone(), (async () => { await bossHeal(); await beam(); await looks(); })(), (async () => { await balance(); await noStorage(); await bgm(); })()]);
+  const inOrder = async (...fs) => { for (const f of fs) await f(); };
+  // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
+  await Promise.all([phone(), inOrder(bossHeal, beam, armor, evoGems, looks), inOrder(balance, noStorage, bgm)]);
   await heavy();
 
   await browser.close();
