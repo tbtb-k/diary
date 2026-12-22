@@ -349,7 +349,7 @@ def k_mindmap(o):
     parts.append(f'<rect x="{cx - 62}" y="{cy - 18}" width="124" height="36" rx="5" class="mm-c"/>'
                  f'<text x="{cx}" y="{cy + 5}" class="mm-ct">{esc(o["center"])}</text>')
     svg = f'<svg class="mm" viewBox="0 0 {W} {H}" role="img" aria-label="マインドマップの見本">{"".join(parts)}</svg>'
-    return f'<div class="ox">{win("book", "Notebooks", o.get("file"), svg, "w-mm")}{note(o)}</div>'
+    return f'<div class="ox">{win("book", "Workspaces", o.get("file"), svg, "w-mm")}{note(o)}</div>'
 
 
 def win_body(w):

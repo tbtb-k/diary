@@ -1,4 +1,4 @@
-# 出典と、対象ライセンスの判断（2026-12-16 確認・2026-12-17 再確認・2026-12-19 再確認）
+# 出典と、対象ライセンスの判断（2026-12-16 確認・2026-12-17 再確認・2026-12-19・2026-12-22 再確認）
 
 冊子には URL を載せない。ここに確認の記録を残す。
 
@@ -7,7 +7,7 @@
 | 資料 | 要点 |
 |---|---|
 | Learn「Microsoft Copilot overview」（copilot/plan/copilot-overview、ms.date 2026-12-10） | Copilot Chat (Basic)＝対象の M365 プランに含まれる、Web に基づく回答。社内の情報は「アップロード・ファイルの選択・Outlook/Teams で開いている内容」だけ。エージェントは「指示＋公開 Web」のものは含まれ、それ以外は従量課金。M365 Copilot (Basic)＝アドオンなしで Word/Excel/PowerPoint/OneNote の中の Copilot。M365 Copilot (Premium)＝アドオン。Microsoft Graph・Work IQ、Copilot Search、Notebooks、Researcher、Analyst、仕事のデータを使うエージェント。3つとも EDP（企業データ保護）の対象。 |
-| Learn「Considerations for Copilot Chat admins」（microsoft-365/copilot/microsoft-365-copilot-chat-considerations） | 同上。Chat の Basic で使える入口：copilot.cloud.microsoft、Copilot アプリ（Web・デスクトップ・モバイル）、Edge の Copilot、Outlook と Teams の Copilot Chat。Word/Excel/PowerPoint の Copilot Chat エージェント。モデル選択：Auto／Quick response／Think deeper。Anthropic のモデルはライセンスのある環境だけ。 |
+| Learn「Considerations for Copilot Chat admins」（microsoft-365/copilot/microsoft-365-copilot-chat-considerations） | **2026-12-22 時点でページは廃止され、overview へ転送される**（以下は 12/19 までの内容）。同上。Chat の Basic で使える入口：copilot.cloud.microsoft、Copilot アプリ（Web・デスクトップ・モバイル）、Edge の Copilot、Outlook と Teams の Copilot Chat。Word/Excel/PowerPoint の Copilot Chat エージェント。モデル選択：Auto／Quick response／Think deeper。Anthropic のモデルはライセンスのある環境だけ。 |
 | Learn サービス説明（office365 service descriptions / microsoft-365-copilot、ms.date 2026-12-11） | 注2（Premium のみ）：仕事のデータ、Notebooks、Researcher、Analyst、アプリ内の Edit with Copilot。注3：Create の AI 機能はライセンスが必要。注のないもの：Chat、Pages、Word/Excel/PowerPoint エージェント、プロンプトギャラリー、Edge、宣言型エージェント、Agent Builder。 |
 | 2026年4月15日の変更（報道：ghacks・Computerworld ほか。MC1253858/MC1253863 は現在リンク切れ） | 大きいテナントのライセンスなし利用者は Word などの Copilot が外れ Copilot Chat (Basic) に。冊子では人数の線引きは書かず「自分のラベルを確認」とだけ書く。 |
 
@@ -18,22 +18,23 @@
 ```bash
 mkdir -p /tmp/learn
 B=.claude/skills/copilot-chat-handbook/book
-python3 $B/fetch_learn.py https://learn.microsoft.com/en-us/microsoft-365/copilot/ /tmp/learn release-notes microsoft-365-copilot-chat-considerations scheduled-prompts researcher-agent copilot-personalization-memory
+python3 $B/fetch_learn.py https://learn.microsoft.com/en-us/microsoft-365/copilot/ /tmp/learn release-notes wordexcelppt-agents scheduled-prompts researcher-agent copilot-personalization-memory
 python3 $B/fetch_learn.py https://learn.microsoft.com/en-us/copilot/plan/ /tmp/learn copilot-overview
 python3 $B/fetch_learn.py https://learn.microsoft.com/en-us/office365/servicedescriptions/office-365-platform-service-description/ /tmp/learn microsoft-365-copilot
-python3 $B/fetch_learn.py https://support.microsoft.com/en-us/microsoft-365-copilot/ /tmp/learn how-copilot-chat-works-with-and-without-a-microsoft-365-copilot-license what-copilot-license-do-i-have
+python3 $B/fetch_learn.py https://support.microsoft.com/en-us/microsoft-365-copilot/ /tmp/learn how-copilot-chat-works-with-and-without-a-microsoft-365-copilot-license what-copilot-license-do-i-have copilot-notebooks-licensing limits-for-features-copilot-chat
 python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD> | grep -E "Copilot app|Microsoft 365 Copilot \||Outlook|Teams|Edge"
 ```
 
 | ページ | 見ること | 前回の確認 |
 |---|---|---|
-| M365 Copilot のリリースノート（microsoft-365/copilot/release-notes） | 前回の確認日より後の項目。冊子の機能の変更・名前の変更・ライセンスの記載（"Microsoft 365 Copilot license"・"all users" など）。新しく GA になった Chat の機能 | 2026-12-19（ページの更新 2026-12-16 のまま。12/15 分より後の項目はまだなし） |
-| Copilot の概要（copilot/plan/copilot-overview） | 3つのラベルの説明・Premium の一覧（Work IQ・Copilot Search・Notebooks・Researcher・Analyst・仕事のデータを使うエージェント） | 2026-12-19（ms.date 2026-12-10・変更なし。Basic の Outlook：下書き・スレッドの要約・コーチング、Teams：会議の要約〈30日以内〉） |
-| Copilot Chat の考慮事項（microsoft-365/copilot/microsoft-365-copilot-chat-considerations） | Basic で使える入口・モデル選択（Auto／Quick response／Think deeper）・Anthropic のモデルの条件 | 2026-12-19（モデル選択 Auto／Quick response／Think deeper は変わらず） |
-| サービス説明（office365 service descriptions / microsoft-365-copilot） | 注2（Premium のみ）・注3（Create の AI 機能）・注のない機能 | 2026-12-19（ms.date 2026-12-11・変更なし） |
-| サポート「How Copilot Chat works with and without a license」「What Copilot license do I have」 | ラベルの確かめ方・Basic でできること | 2026-12-19（ms.date 07/08・04/15 のまま） |
-| scheduled-prompts・researcher-agent | No.35・No.44（スケジュール）、No.14・No.15（Researcher）のライセンスと手順 | 2026-12-19（Researcher は「Chat の Agents から選ぶ」。旧スケジュールの終了は 2027-01-25 のまま） |
-| copilot-personalization-memory | 覚えておいてもらう機能（Memory）・カスタム指示が GA になったか（いまはプレビューなので冊子に載せていない） | 2026-12-19（まだ preview） |
+| M365 Copilot のリリースノート（microsoft-365/copilot/release-notes） | 前回の確認日より後の項目。冊子の機能の変更・名前の変更・ライセンスの記載（"Microsoft 365 Copilot license"・"all users" など）。新しく GA になった Chat の機能 | 2026-12-22（ページの更新 2026-12-16 のまま。12/15 分より後の項目はまだなし） |
+| Copilot の概要（copilot/plan/copilot-overview） | 3つのラベルの説明・Premium の一覧（Work IQ・Copilot Search・Notebooks・Researcher・Analyst・仕事のデータを使うエージェント） | 2026-12-22（**ms.date 2026-12-21 に更新**。3つのラベルの説明は同じ。Premium の説明に Notebooks・Researcher・Analyst の名前は出なくなった。モデル選択の表もここに入った。Basic の Teams：会議の要約〈30日以内〉、Outlook：下書き・要約・助言は変わらず） |
+| ~~Copilot Chat の考慮事項~~ | 廃止（overview に転送）。モデル選択・Anthropic のモデルの条件は overview で見る | 2026-12-22 |
+| サポート「Copilot Notebooks licensing options」・Learn「Word, Excel, and PowerPoint Agents」（microsoft-365/copilot/wordexcelppt-agents） | No.17〜19・31〜33 のライセンス | 2026-12-22（12/01・12/09 の版） |
+| サービス説明（office365 service descriptions / microsoft-365-copilot） | 注2（Premium のみ）・注3（Create の AI 機能）・注のない機能 | 2026-12-22（ms.date 2026-12-11・変更なし） |
+| サポート「How Copilot Chat works with and without a license」「What Copilot license do I have」 | ラベルの確かめ方・Basic でできること | 2026-12-22（ms.date 07/08・04/15 のまま） |
+| scheduled-prompts・researcher-agent | No.35・No.44（スケジュール）、No.14・No.15（Researcher）のライセンスと手順 | 2026-12-22（Researcher は「Chat の Agents から選ぶ」。旧スケジュールの終了は 2027-01-25 のまま） |
+| copilot-personalization-memory | 覚えておいてもらう機能（Memory）・カスタム指示が GA になったか（いまはプレビューなので冊子に載せていない） | 2026-12-22（まだ preview） |
 
 ## 機能ごとの判断
 
@@ -57,11 +58,11 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 14 | Researcher | P | サービス説明 注2、Learn researcher-agent（「find Researcher under Agents in Chat」）、リリースノート「add the Researcher agent to your prompt」 |
 | 15 | 調査結果の書き出し形式 | P | リリースノート 2026-12-15（Researcher Output Formats） |
 | 16 | 下書き・推敲・翻訳 | B | Chat の基本 |
-| 17–19 | Word・Excel・PowerPoint の作成 | B | considerations（Copilot Chat agents for Word, Excel, PowerPoint）、サービス説明 注なし |
-| 20 | Pages | B | サービス説明 注なし。SharePoint のライセンスが必要 |
+| 17–19 | Word・Excel・PowerPoint の作成 | P | **2026-12-22 に B から変更**。Learn「Get started with Word, Excel, and PowerPoint Agents」（microsoft-365/copilot/wordexcelppt-agents、ms.date 2026-12-09："available only to users with a paid Microsoft 365 Copilot license"・"aren't available to Copilot Chat users"、管理者が Anthropic のモデルを有効にしていることが必須、OneDrive に保存）。サポート「Get started with Word, Excel, and PowerPoint Agents」も同じ（Tools または Agents のメニューから選ぶ）。サービス説明に注がないことは Basic の根拠にしない |
+| 20 | Pages | B | サポート「FAQ about Copilot Pages」（09/25/2026：SharePoint または OneDrive の保存領域があれば、ライセンスなしでも可）、Learn「Requirements for Copilot Pages and Copilot Notebooks」（microsoft-365/loop/cpcn-requirements）。2026-12-22 確認 |
 | 21 | 出典のファイルを Chat で開く | P | リリースノート 2026-07-01（引用された社内ファイル。モバイル・Edge では不可） |
 | 22 | Outlook のメールを Chat で開く | P | リリースノート 2026-08-25（社内のメール） |
-| 23 | 画像の生成 | B | overview（公平な利用の上限あり） |
+| 23 | 画像の生成 | B | overview（公平な利用の上限あり、管理者が Copilot actions で画像の生成の可否を管理できる。2026-12-22 確認） |
 | 24 | 画像の編集 | B△ | リリースノート 2026-03-24（Chat の画像エディター）。Create の AI 機能は Premium（サービス説明 注3） |
 | 25 | ブランドキット | P | リリースノート 2026-07-01（M365 Copilot ライセンスのある人）・2026-07-15 |
 | 26 | 回答の中に資料の画像 | P | リリースノート 2026-07-29（"Microsoft 365 Copilot licenses only"） |
@@ -69,7 +70,9 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 28 | HTML | B | Chat の基本（コードの出力） |
 | 29 | Analyst | P | サービス説明 注2 |
 | 30 | グラフ（コードインタープリター） | B | Copilot Chat の機能一覧（code interpreter） |
-| 31–33 | Notebooks（マインドマップ・Office ファイル作成） | P | サービス説明 注2、リリースノート 2026-07-01。参照にメール・会議・Web リンクを追加できる、検索結果の「…」から追加、アプリ版は軽量で OneNote が全機能（リリースノート、2026-12-20 確認） |
+| 31 | Workspaces（旧 Notebooks） | B△ | **2026-12-22 に P から変更**。サポート「Copilot Notebooks licensing options」（copilot-notebooks-licensing、12/01/2026：Copilot Chat は資料50件まで／Premium 300件、会議・Web サイトのリンク・フォルダーは Premium のみ、メール・ファイル・ページは可）。名前の変更はサポート「Copilot Notebooks is now Copilot Workspaces」（10/30/2026、10月下旬から順に展開、機能はなくならない）。サービス説明の注2は Premium のままで食いちがうが、機能ごとの表がある新しいサポート記事を優先。以前の確認：サービス説明 注2、リリースノート 2026-07-01。参照にメール・会議・Web リンクを追加できる、検索結果の「…」から追加、アプリ版は軽量で OneNote が全機能（リリースノート、2026-12-20 確認） |
+| 32 | マインドマップ | B△ | **2026-12-22 に P から変更**。同上（Copilot Chat は Standard processing、Premium は Priority）。サポート「Create mind maps in Copilot Notebooks」（Copilot Chat も対象。OneNote のみで、アプリは coming soon とある）と、リリースノート 2026-07-01（OneNote と Copilot アプリ）が食いちがうため、「表示されない場合は OneNote で」と記載 |
+| 33 | Workspaces からの作成（Office ファイル） | P | 同上（"Create a one-shot Word, Excel, or PowerPoint document"：Copilot Chat は Not available）。2026-12-22 確認 |
 | 34 | Projects | P | Learn「Use projects in Copilot Cowork and Chat」（copilot/cowork/cowork-projects、ms.date 2026-10-27。Applies to: Microsoft Copilot、Home タブ、Projects の横の「+」で作成、作成者だけが見られる、資料の一覧にあってもすべての会話で使われるとは限らない。2026-12-20 確認） |
 | 35 | スケジュールされたプロンプト | P | Learn scheduled-prompts（Microsoft Copilot ライセンス、Work IQ タブ、1人あたり有効10件・合計50件、旧方式は 2027-01-25 終了。2026-12-20 確認） |
 | 36 | プロンプトギャラリー | B | サービス説明 注なし。会社のコレクション公開はリリースノート 2026-07-15（管理センターで作成・テナント全体に公開）。considerations にも Copilot Prompt Gallery の記載（2026-12-20 確認） |
