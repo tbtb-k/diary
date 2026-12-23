@@ -21,6 +21,7 @@
 
 | 12 | 2026/12/16号 | 12/09–12/15 | `pages/report_20261216.html` | Copilot Code の GA 展開開始（MC1587361）、Cowork のブラウザ操作が既定でオン（MC1585902）、利用状況レポートの数え方変更、予約プロンプト終了が 1/25 に。GPT-6.3 Astra、Gemini エージェント。本文 約11,500字（出典含む）。校閲2回 |
 | 13 | 2026/12/20号 | 12/13–12/19 | `pages/report_20261220.html` | 日曜に実行（PR作成の webhook から起動）。Grok が Frontier 外へ・SpaceXSI 設定が 1/21 に既定オン（MC1595002）、Mistral Large 4（MC1595000）、GPT-6.3 Astra が Copilot に、Copilot Studio のトリガー GA（MC1595428）、plugin registry GA。本文 約12,400字（出典除く）。校閲2回 |
+| 14 | 2026/12/23号 | 12/16–12/22 | `pages/report_20261223.html` | 前号と4日重なるため、未掲載のニュースと続報だけを収録。Claude Opus 5.6／Sonnet 5.6 が Copilot に（Opus はデータ保持の対象）、MAI Work Flash（MC1601982）、Teams ワークフローに Copilot（MC1602122）、Entra のサービスプリンシパルのポリシー（MC1602078）、クラシック版 Outlook 2035年まで（MC1594989）、GPT-Ada。本文 約11,500字（出典除く）。校閲1回 |
 
 <!-- 新しい号はこの上に1行ずつ足す（例：| 08 | 2026/11/18号 | 11/11–11/17 | `pages/report_20261118.html` | Ignite 週 | ） -->
 
@@ -40,6 +41,14 @@
 - 12月 生成UI の GA（RM581864）、Copilot Studio のエージェントアカウントのパブリックプレビュー、Teams チャネルの Copilot プレビュー（MC1562277）、Workspaces GA（MC1559638）
 - 2027/1/25 Power Platform 版のスケジュールされたプロンプトが終了（MC1550533、12/14更新で 12/31 から変更。新しい仕組みは 12/16〜展開）
 - 12/31 App Builder と vibe.powerapps.com が終了（MC1505609）
+- CopilotのClaude Opus 5.6 が「データ保持ありの Anthropic モデル」の設定で扱われるか、保持の期間、追加料金の有無（12/22 のブログと Learn 12/12 版では未確認）→ Learn の更新か Message Center で確かめる
+- MAI Work Flash の北米以外への展開（MC1601982）、GPT-Ada の一般向けモデルへの反映
+- 2027/1/21 の週 Entra の「Block high-risk service principals」ポリシーが自動でオン（MC1602078、12/22 の週にレポート専用で作成）
+- 2027/1中旬〜 Teams ワークフローの欄を AI で埋める機能（MC1602135）、1月下旬〜2月下旬 Teams ワークフローに Copilot（MC1602122、RM582104）
+- 2027/1中旬〜 Outlook の会議準備カード（MC1596388）、Copilot デスクトップアプリと Edge の同期（MC1562269、2月末まで）、Audio Overview 強化と音声会話の言語設定の展開完了（MC1492959／MC1575962）
+- 2027/1 Cowork の DLP プレビュー（RM580459 GA 3月・RM582559 GA 2月）、2月 Edge の閲覧データの活用（RM583238）、エージェントの費用と成果の比較 プレビュー2月・GA4月（RM583100）
+- 2027/4 Facilitator の続けて話しかける機能（MC1574663、12/21更新で延期）
+- 2027/1下旬 Microsoft のポスト量子暗号の移行ロードマップ。Notta の攻撃の影響の調査結果
 - 2027/1 ようこそメールの選択肢削除（MC1575964）、Work IQ API のコネクター対応（MC1538999）、アプリ内ブラウズが既定でオン（MC1560922、対応期限 1/3）、OneNote の新しい Copilot GA（MC1559641）、1月中旬〜 Teams 用の古い保持ポリシーが Copilot 対象外に（MC1481313）、エージェント向け Purview DLP プレビュー（RM582697）、Chat から別モードへの案内の Deferred 展開（MC1536065）
 - 2027/1末 Copilot ダッシュボードの日単位の書き出し GA（MC1222978）、Copilot Pages の OneDrive 保存の展開完了（MC1449182）
 - 12/15〜21 利用状況レポートの「ライセンスあり」の数え方変更（MC1593018、ダッシュボードは 1/15 まで）
@@ -50,7 +59,7 @@
 - Work IQ メモリーのエージェント向け GA（2027/1、MC1539004）、Researcher の読み方・書き出し変更（2027/1、MC1584662）、Edge のタブごとの会話（2027/1、RM583361）
 - 2027/1/1 Power Apps Premium 値上げ（MC1592076）、2027/2/1〜 Copilot Managed Runtime の auto-claim（MC1598761）
 - Targeted release の終了日（12/15 リリースノートで Frontier への移行を案内、日付は未発表）
-- 2027/2 Teams ワークフローに Copilot（RM582104）、2027/3 Agent 365 の他社エージェントの見守り GA（MC1480873）
+- 2027/3 Agent 365 の他社エージェントの見守り GA（MC1480873）
 
 ## 実行メモ
 
@@ -63,3 +72,4 @@
 - 2026-12-09：`blog.github.com`（GitHub Changelog のリダイレクト先）は今週も許可リスト外（接続できず）で GitHub Copilot の話題は載せられなかった。`news.mynavi.jp` も許可リスト外（DNS 解決できず）。`www.microsoft.com` の Copilot ブログ（wp-json）は読めず。Kesslernity W50 は 404。Anthropic のニュースページ・AI Watch・Impress Watch は読めた。依頼（office.json の news 宛て）はなし。
 - 2026-12-16：`blog.github.com`（GitHub Changelog）は今週も許可リスト外で読めず、GitHub Copilot の話題は載せられなかった。`9to5mac.com` も許可リスト外、`www.thurrott.com` は DNS 解決できず。`www.microsoft.com/en-us/microsoft-365/blog/` は 403。Kesslernity W50・W51 は 404。Copilot Studio の Learn「What's new」は 12/3 に11月分が更新されていた。依頼（office.json の news 宛て）はなし。
 - 2026-12-20：日曜（12/20 22時台 JST）に PR 作成の webhook から起動したため、対象期間は 12/13–12/19 で前号（12/09–12/15）と3日重なった。重なった日の未掲載ニュースだけ拾った。`blog.github.com` は今週も許可リスト外（GitHub の話題は AI Watch で裏取り）、`www.aichatdaily.com` は DNS 解決できず。Kesslernity は W51（12/6–18 の2週分）が読めた。Copilot Studio の Learn「What's new」は12月分なし。リリースノートは日付の見出しごとに項目の位置を確かめること（エージェントノードを 12/15 と取り違え、校閲で指摘）。依頼（office.json の news 宛て）はなし。
+- 2026-12-23：前号（12/20 日曜号）と対象期間が4日重なった。`blog.github.com`（GitHub Changelog）と `docs.github.com` は今週も許可リスト外で読めず、GitHub Copilot 単独の話題は載せていない（Foundry のブログで「GitHub Copilot でも使える」ことだけ確認）。`news.yahoo.co.jp`・`www.sbbit.jp`・`windowsforum.com`・`megachangelog.com` も許可リスト外。Kesslernity W52 は 404。`cloud.watch`・`www.watch.impress.co.jp` の個別記事と `www.itmedia.co.jp`、`blog.google` は読めた。Copilot のリリースノートは 12/15 が最新、Copilot Studio の「What's new」は12月分なし。依頼（office.json の news 宛て）はなし。
