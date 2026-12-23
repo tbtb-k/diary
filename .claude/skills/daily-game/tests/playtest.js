@@ -982,30 +982,70 @@ let browser;
     await ctx.close();
   };
 
-  // ---- 2. 小さいスマホ（360×640）とパソコン（1280×720）の見た目 ----
-  const looks = async () => {
-    for (const vp of [{ width: 360, height: 640, mobile: true, tag: '360' }, { width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 }]) {
-      const { ctx, page } = await open({ width: vp.width, height: vp.height }, { mobile: vp.mobile, tag: vp.tag, dpr: vp.dpr, seenHow: true });
-      await wait(500);
-      await shot(page, `11_title_${vp.tag}`);
-      await page.evaluate(() => { window.__game.start(7, false); window.__game.debug.god(true); window.__game.debug.give('orbit', 3); window.__game.debug.give('chain', 2); window.__game.debug.spawn('drifter', 40); window.__game.debug.gems(60); });
-      await wait(1500);
-      await shot(page, `12_play_${vp.tag}`);
-      await page.evaluate(() => window.__game.debug.addXp(30));
-      await wait(700);
-      await shot(page, `13_levelup_${vp.tag}`);
-      await page.evaluate(() => { window.__game.world().pendingLevels = 1; });
-      await wait(450);
-      await page.click('#choices .choice');
-      await page.evaluate(() => { window.__game.debug.god(false); window.__game.debug.hurt(9999); });
+  // ---- 1e. 武器ごとのダメージの割合（結果画面の帯。Day 53） ----
+  const dmgShare = async () => {
+    const { ctx, page } = await open({ width: 360, height: 640 }, { mobile: true, tag: 'share', seenHow: true });
+    // 武器を1つずつ持たせ、HPのわかっている敵を1体だけ置いて倒す → その武器に、あまりを除いたHPぶんだけ付く
+    const one = await page.evaluate(() => {
+      const G = window.__game, out = {};
+      for (const id of ['pulse', 'orbit', 'nova', 'chain']) {
+        G.start(5, true); G.debug.god(true);
+        const g = G.world(); g.weapons = { [id]: 1 }; g.wt.pulse = g.wt.nova = g.wt.chain = 0; g.spawnAcc = -999;
+        G.debug.spawn('drifter', 1); const e = g.enemies[g.enemies.length - 1]; g.enemies.length = 0; g.enemies.push(e);
+        e.x = g.player.x + 54; e.y = g.player.y; e.spd = 0; e.hp = 5;
+        G.sim(0.3, () => [0, 0]);
+        out[id] = { dead: e.dead, d: Object.fromEntries(Object.entries(g.dealt).map(([k, v]) => [k, +v.toFixed(3)])) };
+      }
+      return out;
+    });
+    check('敵にあたえたダメージが、出した武器ごとに記録される（あまったぶんは数えない）（Day 53）', Object.entries(one).every(([id, x]) => x.dead && Object.keys(x.d).length === 1 && x.d[id] === 5), JSON.stringify(one));
+    // 倒れたあとの演出の時間は sim で早送りして、すぐ結果画面へ
+    const play = async (weapons, passives, dealt) => {
+      await page.evaluate(([w, p, d]) => { const G = window.__game; G.start(7, true); for (const k in w) G.debug.give(k, w[k]); for (const k in p) G.debug.give(k, p[k]); G.debug.hurt(9999); G.sim(6); G.world().dealt = d; G.hold(false); }, [weapons, passives, dealt]);
       await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
-      await wait(400);
-      await shot(page, `14_result_${vp.tag}`);
-      // 横はみ出しの確認
-      const overflow = await page.evaluate(() => [...document.querySelectorAll('.screen:not([hidden]) *')].filter(n => { const r = n.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(n => n.className || n.tagName).slice(0, 5));
-      check(`${vp.tag}: 画面の横に文字や部品がはみ出していない`, overflow.length === 0, overflow.join(', '));
-      await ctx.close();
-    }
+      await drawn(page);
+      return page.evaluate(() => {
+        const box = document.getElementById('res-share'), bar = box.querySelector('.bar');
+        if (!bar) return { shown: box.getBoundingClientRect().height > 0 };
+        const R = bar.getBoundingClientRect(), seg = [...bar.children].map(n => { const r = n.getBoundingClientRect(); return { w: Math.round(r.width), t: n.title, x: n.textContent, cut: n.scrollWidth > n.clientWidth }; });
+        let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb2').click(); window.open = o;
+        return { shown: true, top: box.querySelector('b').textContent, seg, sum: seg.reduce((a, x) => a + +x.t.match(/(\d+)%/)[1], 0), fit: R.left >= 0 && R.right <= innerWidth, body: (new URL(u).searchParams.get('body').match(/ダメージの割合：.*/) || [''])[0] };
+      });
+    };
+    const four = await play({ pulse: 3, orbit: 1, nova: 6, chain: 2 }, { power: 1 }, { chain: 1400, nova: 5200, pulse: 3100, orbit: 300 });
+    await page.evaluate(() => document.getElementById('res-share').scrollIntoView({ block: 'center' }));
+    await shot(page, '14b_result_share_360');
+    check('結果画面に武器ごとのダメージの割合が帯で出る（並びはいつも同じ・広さが割合どおり・進化した名前・文字が切れない・感想フォームにも入る）（Day 53）',
+      four.shown && four.top === 'スーパーノヴァ' && four.fit && four.seg.map(x => x.t).join('/') === 'パルスショット 31%/オービット 3%/スーパーノヴァ 52%/スパーク 14%' && four.seg.map(x => x.x).join('/') === '31%//52%/' && four.seg[2].w > four.seg[0].w && four.seg[0].w > four.seg[3].w && four.seg[3].w > four.seg[1].w && four.seg.every(x => !x.cut) && four.body.includes('スーパーノヴァ 52%'), JSON.stringify(four));
+    const three = await play({ pulse: 1, orbit: 1, nova: 1 }, {}, { pulse: 100, orbit: 100, nova: 100 });
+    const alone = await play({ pulse: 2, nova: 1 }, {}, { pulse: 500 });
+    const zero = await play({ pulse: 1 }, {}, {});
+    check('割合の合計はいつも100%で、使った武器が1つ以下なら帯は出ない（Day 53）', four.sum === 100 && three.sum === 100 && three.seg.length === 3 && !alone.shown && !zero.shown, JSON.stringify({ four: four.sum, three: three.seg && three.seg.map(x => x.t), alone, zero }));
+    await ctx.close();
+  };
+
+  // ---- 2. 小さいスマホ（360×640）とパソコン（1280×720）の見た目 ----
+  const looks = vp => async () => {
+    const { ctx, page } = await open({ width: vp.width, height: vp.height }, { mobile: vp.mobile, tag: vp.tag, dpr: vp.dpr, seenHow: true });
+    await wait(500);
+    await shot(page, `11_title_${vp.tag}`);
+    await page.evaluate(() => { window.__game.start(7, false); window.__game.debug.god(true); window.__game.debug.give('orbit', 3); window.__game.debug.give('chain', 2); window.__game.debug.spawn('drifter', 40); window.__game.debug.gems(60); });
+    await wait(1500);
+    await shot(page, `12_play_${vp.tag}`);
+    await page.evaluate(() => window.__game.debug.addXp(30));
+    await wait(700);
+    await shot(page, `13_levelup_${vp.tag}`);
+    await page.evaluate(() => { window.__game.world().pendingLevels = 1; });
+    await wait(450);
+    await page.click('#choices .choice');
+    await page.evaluate(() => { window.__game.debug.god(false); window.__game.debug.hurt(9999); });
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    await wait(400);
+    await shot(page, `14_result_${vp.tag}`);
+    // 横はみ出しの確認
+    const overflow = await page.evaluate(() => [...document.querySelectorAll('.screen:not([hidden]) *')].filter(n => { const r = n.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map(n => n.className || n.tagName).slice(0, 5));
+    check(`${vp.tag}: 画面の横に文字や部品がはみ出していない`, overflow.length === 0, overflow.join(', '));
+    await ctx.close();
   };
 
   // ---- 3. バランス（自動操作で何秒生き延びるか） ----
@@ -1065,9 +1105,11 @@ let browser;
   };
 
   // それぞれ別のページなので同時に走らせる（Day 51）。重さだけは、ほかの影響を受けないよう最後に1つで計る
-  const inOrder = async (...fs) => { for (const f of fs) await f(); };
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
-  await Promise.all([phone(), inOrder(bossHeal, beam, armor, evoGems, looks), inOrder(balance, noStorage, bgm)]);
+  // 長いものから順に置き、空いた列が次を取る（Day 53）
+  const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
+  const jobs = [phone, bgm, evoGems, balance, look1280, look360, noStorage, armor, beam, dmgShare, bossHeal];
+  await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 
   await browser.close();
