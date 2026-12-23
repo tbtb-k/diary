@@ -87,6 +87,8 @@ def render_feature(f):
     rel = "".join(
         f'<a href="#{fid(n)}"><span class="num">No.{n:02d}</span>{esc(BYNO[n]["name"] if n in BYNO else OUTLINE[n][1])}</a>' for n in f["related"]
     )
+    # 使う場面のひとこと（プロンプト例の文には入れない＝コピーしたときに混ざらない）
+    pnote = f'<small class="f-pnote">{esc(f["prompt_note"])}</small>' if f.get("prompt_note") else ""
     tier_attr = f["tier"]  # 絞り込みのボタン（3つのラベル）と同じ値
     return f"""
 <section class="sheet feat" id="{fid(f['no'])}" data-chapter="{ch['id']}" data-tier="{tier_attr}" aria-label="No.{f['no']:02d} {esc(f['name'])}">
@@ -115,7 +117,7 @@ def render_feature(f):
   </div>
   <i class="sp" aria-hidden="true"></i>
   <div class="f-prompt">
-    <p class="lbl"><span>{icon('message')}プロンプト例</span><button class="copy" type="button">{icon('copy')}<span>コピー</span></button></p>
+    <p class="lbl"><span>{icon('message')}プロンプト例{pnote}</span><button class="copy" type="button">{icon('copy')}<span>コピー</span></button></p>
     <blockquote>{md(f['prompt'])}</blockquote>
     <p class="ph">黄色の部分を、業務の内容に合わせて書き換えてください。</p>
   </div>

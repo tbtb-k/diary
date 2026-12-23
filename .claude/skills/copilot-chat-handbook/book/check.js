@@ -11,6 +11,8 @@
      5. 白っぽい背景の上に黄色の文字がないか
      6. スマホ幅（390px）で横にはみ出さないか
      7. 逆引き（#gyaku）に、すべての機能ページが載っているか（載っていなければ注意）
+     8. ことば：Premium のみの機能の「ポイント」の最後に「Basic の場合は…」があるか、プロンプト例の文に
+        操作の説明（ ）が混ざっていないか、表記ゆれ（VARIANTS）が残っていないか（あれば注意）
    1つでも NG があれば終了コード 1。 */
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -30,6 +32,9 @@ const shotsDir = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : 
 
 // 実在の会社名・人名として出てはいけない語（公開事例で見かけた名前など）。必要に応じて足す。
 const BANNED = ["Williams", "NFP", "Contoso", "Fabrikam", "Northwind"];
+
+// 表記ゆれ：[使わない書き方, そろえる書き方]
+const VARIANTS = [["会社の決まり", "会社のルール"], ["あとから", "後から"], ["入力欄", "チャット欄"], ["しくみ", "仕組み"], ["書きかえ", "書き換え"], ["「+」", "「＋」"]];
 
 (async () => {
   const errors = [];
@@ -155,6 +160,14 @@ const BANNED = ["Williams", "NFP", "Contoso", "Fabrikam", "Northwind"];
   }, { BANNED });
 
   errors.push(...res.errors);
+  // 8. ことば
+  FEATURES.forEach((f) => {
+    const nm = `No.${f.no}`;
+    if (f.tier === "premium" && !f.points[f.points.length - 1].startsWith("Basic の場合は")) warns.push(`${nm}: ポイントの最後に「Basic の場合は…」がありません`);
+    if (/^（|）$/.test(f.prompt)) warns.push(`${nm}: プロンプト例に操作の説明が混ざっています（prompt_note へ）`);
+  });
+  const bodyText = await page.evaluate(() => [...document.querySelectorAll(".sheet")].map((x) => x.textContent));
+  bodyText.forEach((t, k) => VARIANTS.forEach(([ng, ok]) => { if (t.includes(ng)) warns.push(`p.${String(k + 1).padStart(2, "0")}: 「${ng}」→「${ok}」にそろえてください`); }));
   warns.push(...res.warns);
   if (res.sheets !== EXPECT_SHEETS) errors.push(`ページ数が ${res.sheets} です（${EXPECT_SHEETS} のはず。増やすときは check.js の EXPECT_SHEETS も直す）`);
   if (res.cases !== EXPECT_CASES) errors.push(`機能ページが ${res.cases} 件です（${EXPECT_CASES} 件のはず）`);

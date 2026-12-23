@@ -36,7 +36,7 @@ Microsoft Copilot の Chat で使える50の機能を、1機能1ページで紹�
 
 | ファイル | 役割 |
 |---|---|
-| `book/features/ch1.json`〜`ch9.json` | **機能ページの正本**（章ごと）。1件の形：`no`・`chapter`・`name`（短い機能名）・`title`（〜する）・`lead`・`tier`（`basic`／`basic-partial`／`premium`）・`tier_note`（一部利用可の条件）・`where`（使える場所）・`status`・`scenes`（［部署, 場面］×3）・`steps`（3〜4）・`prompt`（書きかえる所は `[[ ]]`）・`output`（出力イメージ）・`points`・`cautions`・`related`（機能番号）・`checked`（確かめた日） |
+| `book/features/ch1.json`〜`ch9.json` | **機能ページの正本**（章ごと）。1件の形：`no`・`chapter`・`name`（短い機能名）・`title`（〜する）・`lead`・`tier`（`basic`／`basic-partial`／`premium`）・`tier_note`（一部利用可の条件）・`where`（使える場所）・`status`・`scenes`（［部署, 場面］×3）・`steps`（3〜4）・`prompt`（書きかえる所は `[[ ]]`。そのままコピーして使える文だけ）・`prompt_note`（省略可：「画面を共有しながら」のような使う場面のひとこと。コピーには入らない）・`output`（出力イメージ）・`points`・`cautions`・`related`（機能番号）・`checked`（確かめた日） |
 | `book/content.json` | 表紙・版の情報（`meta`）、ライセンスの表示（`tiers`）、場所（`places`）、章（`chapters`）、50機能の並び（`outline`：［番号, 章, 題名］。題名は features の title が優先） |
 | `book/mocks.py` | 出力イメージの部品。`output.kind` で形を選ぶ：`chat`・`doc`・`sheet`・`slides`・`image`・`list`・`panel`・`html`・`chart`・`mindmap`・`split`・`phone`・`appblock`・`report`。本文の `**太字**`・`[[黄色]]`・`→ No.N`（ページへのリンク）も、ここで変換される |
 | `book/pages/*.html` | 機能ページ以外（表紙・はじめに・ライセンスの見方・目次・逆引き・コツ・用語集）。`{{TOC}}`・`{{P:id}}`（ページ番号）・`{{F:n}}`（機能へのリンク）・`{{LIC:tier}}`・`{{N_B}}` などは build.py が埋める |
