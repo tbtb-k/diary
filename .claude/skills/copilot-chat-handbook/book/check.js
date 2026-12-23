@@ -13,6 +13,7 @@
      7. 逆引き（#gyaku）に、すべての機能ページが載っているか（載っていなければ注意）
      8. ことば：Premium のみの機能の「ポイント」の最後に「Basic の場合は…」があるか、プロンプト例の文に
         操作の説明（ ）が混ざっていないか、表記ゆれ（VARIANTS）が残っていないか（あれば注意）
+     9. 目次の下の「まず試したい機能」（#start）が、Basic の列は「Basic で利用可」、Premium の列は「Premium のみ」の機能だけか
    1つでも NG があれば終了コード 1。 */
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -61,6 +62,13 @@ const VARIANTS = [["会社の決まり", "会社のルール"], ["あとから",
       const miss = [...document.querySelectorAll(".sheet.feat")].map((f) => f.id).filter((id) => !linked.has(id));
       if (miss.length) out.warns.push(`逆引きに載っていない機能：${miss.join("・")}`);
     }
+    // 目次の下の「まず試したい機能」：列のライセンスと、機能ページの data-tier が合っているか
+    document.querySelectorAll("[data-start]").forEach((c) => {
+      c.querySelectorAll('a[href^="#f-"]').forEach((a) => {
+        const f = document.getElementById(a.getAttribute("href").slice(1));
+        if (f && f.dataset.tier !== c.dataset.start) out.errors.push(`目次の「まず試したい機能」：#${f.id} は ${c.dataset.start} の機能ではありません`);
+      });
+    });
     const FOLIO_SPACE = 34; // 下の帯（ページ番号）の分だけ空けておく
     sheets.forEach((s, i) => {
       const r = s.getBoundingClientRect();
