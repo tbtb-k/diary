@@ -31,7 +31,7 @@ def md(s):
     t = esc(s)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"\[\[(.+?)\]\]", r"<mark>\1</mark>", t)
-    t = re.sub(r"→ No\.(\d+)", lambda m: f'→ <a class="xref" href="#f-{int(m.group(1)):02d}">No.{int(m.group(1)):02d}</a>', t)
+    t = re.sub(r"→ No\.(\d+)", lambda m: f'→&nbsp;<a class="xref" href="#f-{int(m.group(1)):02d}">No.{int(m.group(1)):02d}</a>', t)
     return t
 
 
@@ -191,6 +191,10 @@ ART = {
             '<path d="M14 62V40c0-6 10-6 10 0v22" fill="#7d8a9e"/>',
     "leaf": '<rect width="120" height="90" fill="#fffbea"/><circle cx="60" cy="45" r="30" fill="#ffefa6"/>'
             '<path d="M40 62c0-22 18-36 40-36-2 22-18 38-40 36z" fill="#2c4b78"/><path d="M40 62 70 34" stroke="#fff" stroke-width="2"/>',
+    # leaf の背景を明るい灰色に変え、絵を左に寄せて右に文字の余白を作ったもの（No.24 の「編集した画像」）
+    "leaf_edit": '<rect width="120" height="90" fill="#e4e8ee"/><circle cx="34" cy="45" r="24" fill="#ffefa6"/>'
+                 '<path d="M18 58.6c0-17.6 14.4-28.8 32-28.8-1.6 17.6-14.4 30.4-32 28.8z" fill="#2c4b78"/><path d="M18 58.6 42 36.2" stroke="#fff" stroke-width="1.6"/>'
+                 '<rect x="67" y="24" width="44" height="42" rx="2" fill="none" stroke="#7d8a9e" stroke-width=".8" stroke-dasharray="2.5 2"/>',
     "wave": '<rect width="120" height="90" fill="#1b365d"/><path d="M0 60c20-12 40 12 60 0s40-12 60 0v30H0z" fill="#2c4b78"/>'
             '<path d="M0 70c20-10 40 10 60 0s40-10 60 0v20H0z" fill="#9fb1c9"/><circle cx="30" cy="26" r="9" fill="#FFCD00"/>',
     "poster": '<rect width="120" height="90" fill="#1b365d"/><rect x="0" y="0" width="8" height="90" fill="#FFCD00"/>'

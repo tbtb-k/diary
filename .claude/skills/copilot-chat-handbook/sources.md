@@ -61,11 +61,11 @@ python3 $B/notes.py /tmp/learn/release-notes.txt <前回の確認日 YYYY-MM-DD>
 | 17–19 | Word・Excel・PowerPoint の作成 | P | **2026-12-22 に B から変更**。Learn「Get started with Word, Excel, and PowerPoint Agents」（microsoft-365/copilot/wordexcelppt-agents、ms.date 2026-12-09："available only to users with a paid Microsoft 365 Copilot license"・"aren't available to Copilot Chat users"、管理者が Anthropic のモデルを有効にしていることが必須、OneDrive に保存）。サポート「Get started with Word, Excel, and PowerPoint Agents」も同じ（Tools または Agents のメニューから選ぶ）。サービス説明に注がないことは Basic の根拠にしない |
 | 20 | Pages | B | サポート「FAQ about Copilot Pages」（09/25/2026：SharePoint または OneDrive の保存領域があれば、ライセンスなしでも可）、Learn「Requirements for Copilot Pages and Copilot Notebooks」（microsoft-365/loop/cpcn-requirements）。2026-12-22 確認 |
 | 21 | 出典のファイルを Chat で開く | P | リリースノート 2026-07-01（引用された社内ファイル。モバイル・Edge では不可） |
-| 22 | Outlook のメールを Chat で開く | P | リリースノート 2026-08-25（社内のメール） |
+| 22 | Outlook のメールを Chat で開く | P | リリースノート 2026-08-25（社内のメール。[Windows, Mac, Web]）。Work IQ がオフのときはメール・会議・ファイルを踏まえた回答にならない（overview、2026-12-23 確認） |
 | 23 | 画像の生成 | B | overview（公平な利用の上限あり、管理者が Copilot actions で画像の生成の可否を管理できる。2026-12-22 確認） |
 | 24 | 画像の編集 | B△ | リリースノート 2026-03-24（Chat の画像エディター）。Create の AI 機能は Premium（サービス説明 注3） |
 | 25 | ブランドキット | P | リリースノート 2026-07-01（M365 Copilot ライセンスのある人）・2026-07-15 |
-| 26 | 回答の中に資料の画像 | P | リリースノート 2026-07-29（"Microsoft 365 Copilot licenses only"） |
+| 26 | 回答の中に資料の画像 | P | リリースノート 2026-07-29（"Microsoft 365 Copilot licenses only"）。Work IQ のオンは No.22 と同じ（2026-12-23 確認） |
 | 27 | App Blocks | B | MC1545695 |
 | 28 | HTML | B | Chat の基本（コードの出力） |
 | 29 | Analyst | P | サービス説明 注2 |
