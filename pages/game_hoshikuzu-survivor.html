@@ -156,11 +156,12 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .res-title.over{color:#fff;text-shadow:0 0 14px var(--pink),0 0 40px var(--pink)}
 .newrec{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;font:900 13px/1 var(--display);letter-spacing:.1em;color:#0a0720;background:linear-gradient(90deg,var(--yellow),#fff3a8);box-shadow:0 0 18px rgba(255,216,74,.7);animation:rec 1s ease-in-out infinite alternate}
 @keyframes rec{to{transform:scale(1.07)}}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 4px}
-.stat{padding:11px 8px;border-radius:14px;background:var(--panel);border:1px solid var(--faint)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.stat{padding:11px 4px;border-radius:14px;background:var(--panel);border:1px solid var(--faint)}
 .stat b{display:block;font:900 22px/1.1 var(--display);color:#fff}
 .stat span{display:block;margin-top:4px;font-size:11px;color:var(--dim)}
 .stat.wide{grid-column:1/-1}
+.stat i{font:700 12px/1 var(--display);color:var(--ink)}
 .stat.wide b{font-size:30px;color:var(--yellow);text-shadow:0 0 12px rgba(255,216,74,.55)}
 .stack{display:grid;gap:10px;margin-top:18px}
 .res-combo{margin-top:10px;text-align:center;font-size:12px;color:var(--dim)}
@@ -168,6 +169,17 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .res-combo b{font:900 15px/1 var(--display);color:var(--cyan);margin-left:4px}
 .res-combo i{font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#0a0720;background:var(--yellow)}
 .res-combo small{margin-left:6px;font-size:11px}
+/* Day 53：武器ごとのダメージの割合（1本の帯） */
+.res-share{margin-top:8px}
+.res-share:empty{display:none}
+.res-share p{margin:0 0 6px;font-size:12px;color:var(--dim)}
+.res-share p b{color:var(--ink);font-weight:800;margin-left:2px}
+.res-share .bar{display:flex;gap:2px;height:26px}
+.res-share .bar span{flex:1 1 0;min-width:4px;display:flex;align-items:center;justify-content:center;gap:3px;overflow:hidden;border-radius:4px;background:var(--c);color:#0a0720;font:700 12px/1 var(--display)}
+.res-share .bar span:first-child{border-radius:10px 4px 4px 10px}
+.res-share .bar span:last-child{border-radius:4px 10px 10px 4px}
+.res-share .bar .ic{flex:none;width:15px;height:15px;stroke-width:2.6}
+.res-share+.build{margin-top:10px}
 .rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;margin-top:12px;padding:4px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--faint)}
 .rate p{margin:0;font-size:12px;color:var(--dim);white-space:nowrap}
 .stars{display:flex;gap:0}
@@ -327,15 +339,15 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
     <div id="res-rec"></div>
     <div class="ach-new" id="res-ach"></div>
     <div class="stats">
-      <div class="stat wide"><b id="r-score">0</b><span>スコア</span></div>
+      <div class="stat wide"><b id="r-score">0</b><span>スコア（ベスト <i id="r-best">-</i>）</span></div>
       <div class="stat"><b id="r-time">0:00</b><span>生き延びた時間</span></div>
       <div class="stat"><b id="r-lv">1</b><span>レベル</span></div>
       <div class="stat"><b id="r-kills">0</b><span>倒した敵</span></div>
-      <div class="stat"><b id="r-best">-</b><span>ベストスコア</span></div>
     </div>
     <div class="res-aim" id="res-aim"></div>
     <div class="res-combo" id="r-combo"></div>
     <div class="build-name" id="res-bname"></div>
+    <div class="res-share" id="res-share"></div>
     <div class="build" id="res-build"></div>
     <div class="rate" id="res-rate">
       <p>きょうのおもしろさは？</p>
@@ -354,8 +366,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 52, date: '2026-12-23' };
+const GAME = { day: 53, date: '2026-12-24' };
 const PATCH_NOTES = [
+  { day: 53, date: '2026-12-24', title: 'どの武器が活躍したか、グラフでわかるよ📊',
+    items: ['結果画面に、武器ごとのダメージの割合が1本のカラフルな帯で出るよ（武器を2つ以上使ったとき）', '「いちばん活躍」した武器の名前も出るよ。進化していたら、進化した名前で出るよ', '数字のわくをギュッとまとめて、「もう1回」までが近くなったよ'],
+    ask: '1回遊んだら帯を見て、次は「活躍してなかった武器」を育ててみてね！' },
   { day: 52, date: '2026-12-23', title: '「装甲」が、ほんとに硬くなったよ🛡️',
     items: ['強化の「装甲」を取ると、受けるダメージが1段ごとに8%へるよ（5段で40%！）。最大HPがふえるのは今までどおり', '装甲がダメージをへらすと、自機のまわりに六角の盾がピカッと光るよ'],
     ask: 'いつもとちがう「装甲」多めの育て方で、敵の群れにどこまでたえられるか試してみてね！' },
@@ -443,9 +458,6 @@ const PATCH_NOTES = [
   { day: 24, date: '2026-11-25', title: 'ボス戦の前に、ひと息つけるよ！',
     items: ['ボスが出た瞬間、自機が緑に光ってHPが30回復するよ', 'HPがへったままボス戦に入っても、立て直しやすくなったよ'],
     ask: 'HPが少ないままボスまでたどり着いて、回復のおかげで勝てるか試してみてね！' },
-  { day: 23, date: '2026-11-24', title: 'ほしくずのコンボが見えるよ！',
-    items: ['ほしくずを5個つづけて拾うと、自機の右上に「×5」みたいにコンボ数が出るよ', '拾うたびに数字がぴょこっとはねて、10・20・30…のときは黄色く大きくなるよ', '少しのあいだ拾わないと、すっと消えてコンボはおしまい'],
-    ask: '引力フィールドやMAGNETで一気に吸って、コンボをどこまでのばせるか試してみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -559,7 +571,7 @@ function newGame(seed) {
   G = {
     seed, t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, fireworks: 0, bonus: 0,
     player: { x: 0, y: 0, r: 12, hp: 100, maxHp: 100, inv: 0, speed: 150, face: -Math.PI / 2, mvx: 0, mvy: 0 },
-    weapons: { pulse: 1 }, passives: {}, st: null,
+    weapons: { pulse: 1 }, passives: {}, st: null, dealt: {},
     wt: { pulse: 0.3, nova: 2, chain: 1, orbitAng: 0 },
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
     spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0, bossSpawns: 0, beams: 0, beamHits: 0, beamSeen: false,
@@ -866,7 +878,7 @@ function novaBlast(R, dmg, color, kb, crowd) {
   query(p.x, p.y, R + 50, e => {
     if (e.dead || (crowd && e.type === 'boss')) return;
     const dx = e.x - p.x, dy = e.y - p.y, rr = R + e.r;
-    if (dx * dx + dy * dy < rr * rr) damage(e, dmg, dx, dy, kb);
+    if (dx * dx + dy * dy < rr * rr) damage(e, dmg, dx, dy, kb, 'nova');
   });
   for (const b of g.ebullets) { const dx = b.x - p.x, dy = b.y - p.y; if (dx * dx + dy * dy < R * R) b.dead = true; }
   if (g.fxOn) FX.rings.push({ x: p.x, y: p.y, r: 8, max: R, t: 0, dur: 0.38, color });
@@ -901,7 +913,7 @@ function weapons(dt) {
       query(ox, oy, 60, e => {
         if (e.dead || g.t - e.orbHit < gap) return;
         const dx = e.x - ox, dy = e.y - oy, rr = e.r + 9;
-        if (dx * dx + dy * dy < rr * rr) { e.orbHit = g.t; damage(e, dmg, e.x - p.x, e.y - p.y, evo ? 150 : 110); }
+        if (dx * dx + dy * dy < rr * rr) { e.orbHit = g.t; damage(e, dmg, e.x - p.x, e.y - p.y, evo ? 150 : 110, 'orbit'); }
       });
     }
   }
@@ -938,7 +950,7 @@ function weapons(dt) {
         const bi = s === 0 ? cands.indexOf(bossInRange(290)) : -1;
         let cur = cands.splice(bi >= 0 ? bi : Math.floor(rng() * cands.length), 1)[0];
         const hitSet = new Set([cur]), pts = [[p.x, p.y], [cur.x, cur.y]];
-        damage(cur, dmg, 0, 0, 0); any = true;
+        damage(cur, dmg, 0, 0, 0, 'chain'); any = true;
         let hits = 1;
         for (let j = 0; j < jumps; j++) {
           let nx = null, nd = hop * hop;
@@ -948,7 +960,7 @@ function weapons(dt) {
             if (d2 < nd) { nd = d2; nx = o; }
           });
           if (!nx) break;
-          hitSet.add(nx); pts.push([nx.x, nx.y]); damage(nx, dmg, 0, 0, 0); cur = nx; hits++;
+          hitSet.add(nx); pts.push([nx.x, nx.y]); damage(nx, dmg, 0, 0, 0, 'chain'); cur = nx; hits++;
         }
         if (crowd) { g.gigaBolts = (g.gigaBolts || 0) + 1; g.gigaHits = (g.gigaHits || 0) + hits; }
         if (g.fxOn) FX.bolts.push({ pts: jag(pts), life: 0.22, evo: crowd });
@@ -974,9 +986,11 @@ function jag(pts) {
   }
   return out;
 }
-function damage(e, dmg, dx, dy, kb) {
+// src：ダメージを出した武器（結果画面の割合グラフ用。Day 53）。あまったダメージは数えない
+function damage(e, dmg, dx, dy, kb, src) {
   if (e.dead) return;
   const v = dmg * (0.9 + rng() * 0.2) * (e.weak ? BOSS_WEAK.mul : 1);
+  if (src) G.dealt[src] = (G.dealt[src] || 0) + Math.min(v, e.hp);
   e.hp -= v; e.flash = 0.08;
   if (kb) { const l = Math.hypot(dx, dy) || 1; e.kx += dx / l * kb * e.kb; e.ky += dy / l * kb * e.kb; }
   if (G.fxOn && G.t - e.numT > 0.2) { e.numT = G.t; addNum(e.x, e.y - e.r, v, '#ffffff'); }
@@ -1082,7 +1096,7 @@ function stepBullets(dt) {
       if (b.dead || e.dead || (b.hit && b.hit.includes(e))) return;
       const dx = e.x - b.x, dy = e.y - b.y, rr = e.r + b.r;
       if (dx * dx + dy * dy < rr * rr) {
-        damage(e, b.dmg, b.vx, b.vy, 60);
+        damage(e, b.dmg, b.vx, b.vy, 60, 'pulse');
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
         else { b.dead = true; burst(b.x, b.y, '#3ef2ff', 3, 90, 2); }
       }
@@ -1262,6 +1276,23 @@ const buildText = () => buildList().map(([id, l]) => `${UPG[id].name}Lv${l}`).jo
 function renderBuild(el) {
   el.innerHTML = buildList().map(([id, l]) => `<span style="--c:${UPG[id].color}">${svg(id)}${l}</span>`).join('');
 }
+
+/* ---- 武器ごとのダメージの割合（結果画面の帯。Day 53） ---- */
+// 並びは UPG の順で固定（色と場所が毎回同じになるように）。あまりを小数の大きい順に配って、合計はいつも100%
+function dmgShare(g) {
+  const ids = Object.keys(UPG).filter(id => g.dealt[id] > 0), sum = ids.reduce((a, id) => a + g.dealt[id], 0);
+  if (ids.length < 2) return []; // 1つだけなら100%とわかりきっているので出さない
+  const r = ids.map(id => { const x = g.dealt[id] / sum * 100; return { id, v: g.dealt[id], pct: Math.floor(x), rest: x % 1, name: (EVO.find(e => e.w === id && e.done()) || UPG[id]).name }; });
+  let left = 100 - r.reduce((a, x) => a + x.pct, 0);
+  for (const x of r.slice().sort((a, b) => b.rest - a.rest)) if (left-- > 0) x.pct++;
+  return r;
+}
+function shareHtml(r) {
+  if (!r.length) return '';
+  const top = r.reduce((a, b) => b.v > a.v ? b : a);
+  return `<p>ダメージの割合・いちばん活躍 <b>${top.name}</b></p><div class="bar" role="img" aria-label="武器のダメージの割合：${shareText(r)}">${r.map(x => `<span title="${x.name} ${x.pct}%" style="--c:${UPG[x.id].color};flex-grow:${Math.max(x.pct, 1)}">${x.pct >= 7 ? svg(x.id) : ''}${x.pct >= 17 ? x.pct + '%' : ''}</span>`).join('')}</div>`;
+}
+const shareText = r => r.map(x => `${x.name} ${x.pct}%`).join('・');
 
 /* ================================================================
    入力（どこでもスティック＋キーボード）
@@ -2122,7 +2153,9 @@ function finish() {
   if (got.length > g.achGot.length) setTimeout(() => Snd.play('level'), 500);
   const prog = loadProg(), aim = nextAim(loadAch(), prog), ae = $('res-aim');
   ae.innerHTML = aimHtml(aim, prog); ae.classList.toggle('near', !!ae.querySelector('.pg.near'));
-  lastResult = Object.assign({ build: buildText(), bname: buildName() }, rec);
+  const share = dmgShare(g);
+  $('res-share').innerHTML = shareHtml(share);
+  lastResult = Object.assign({ build: buildText(), bname: buildName(), share: shareText(share) }, rec);
   const t = $('res-title');
   t.textContent = g.clear ? 'CLEAR!' : 'GAME OVER';
   t.className = 'big res-title ' + (g.clear ? 'clear' : 'over');
@@ -2272,6 +2305,7 @@ function feedbackURL(stars) {
     `版：Day ${GAME.day}（${GAME.date}）`,
     r ? `直前のプレイ：${r.clear ? 'クリア' : 'ゲームオーバー'} / ${fmtTime(r.time)} / Lv${r.level} / 撃破${r.kills} / スコア${r.score}` : '直前のプレイ：なし',
     r ? `強化：${r.build}` : '',
+    r && r.share ? `ダメージの割合：${r.share}` : '',
     `端末：${dev} ${screen.width}×${screen.height}`,
   ].join('\n');
   return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[感想] Day ${GAME.day} ほしくずサバイバー${stars ? ` ★${stars}` : ''}`)}&body=${encodeURIComponent(body)}`;
