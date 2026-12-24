@@ -56,8 +56,13 @@ def nb(t):
     return re.sub(r"(?<=[A-Za-z0-9)]) (?=(?:を|は|が|に|で|の|と|も|へ|や|から)[^A-Za-z])", "\u00a0", t)
 
 
+def kw(t):
+    """「ページと／して」「方／法」「箇条／書き」のように、言葉の途中で折れやすい語をひとまとまりにする。"""
+    return re.sub(r"として|方法|箇条書き", lambda m: f'<span class="nw">{m.group(0)}</span>', t)
+
+
 def mdn(t):
-    return nb(md(t))
+    return kw(nb(md(t)))
 
 
 # ---------- 対象ライセンス（2段） ----------
@@ -128,7 +133,7 @@ def render_feature(f):
   <i class="sp" aria-hidden="true"></i>
   <div class="f-prompt">
     <p class="lbl"><span>{icon('message')}プロンプト例{pnote}</span><button class="copy" type="button">{icon('copy')}<span>コピー</span></button></p>
-    <blockquote>{md(f['prompt'])}</blockquote>
+    <blockquote>{kw(md(f['prompt']))}</blockquote>
     <p class="ph">黄色の部分を、業務の内容に合わせて書き換えてください。</p>
   </div>
   <i class="sp" aria-hidden="true"></i>
