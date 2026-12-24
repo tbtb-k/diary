@@ -35,6 +35,11 @@ def md(s):
     return t
 
 
+def mb(s):
+    """吹き出しと注記の文。「ください。」「です。」などの文の終わりが、途中で折れて次の行に残らないようにする。"""
+    return re.sub(r"(?:ください|ました|ません|でした|です|ます)。", lambda m: f'<span class="nw">{m.group(0)}</span>', md(s))
+
+
 def icon(name, cls="ic"):
     return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{esc(name)}"/></svg>'
 
@@ -43,11 +48,11 @@ NOTE = "画面はイメージです。実際の表示とは異なります。"
 
 
 def note(o):
-    return f'<p class="ox-note">{md(o.get("note", ""))}{NOTE}</p>'
+    return f'<p class="ox-note">{mb(o.get("note", "") + NOTE)}</p>'
 
 
 def you(text):
-    return f'<div class="ox-you"><p>{md(text)}</p></div>'
+    return f'<div class="ox-you"><p>{mb(text)}</p></div>'
 
 
 def cp(o, compact=False):
@@ -55,7 +60,7 @@ def cp(o, compact=False):
     parts = [f'<p class="ox-who">{icon("spark")}Copilot'
              + (f'<span class="ox-badge">{esc(o["badge"])}</span>' if o.get("badge") else "") + "</p>"]
     if o.get("reply"):
-        parts.append(f"<p>{md(o['reply'])}</p>")
+        parts.append(f"<p>{mb(o['reply'])}</p>")
     if o.get("bullets"):
         parts.append('<ul class="ox-ul">' + "".join(f"<li>{md(b)}</li>" for b in o["bullets"]) + "</ul>")
     if o.get("images"):
@@ -353,7 +358,10 @@ def k_mindmap(o):
     parts.append(f'<rect x="{cx - 62}" y="{cy - 18}" width="124" height="36" rx="5" class="mm-c"/>'
                  f'<text x="{cx}" y="{cy + 5}" class="mm-ct">{esc(o["center"])}</text>')
     svg = f'<svg class="mm" viewBox="0 0 {W} {H}" role="img" aria-label="マインドマップの見本">{"".join(parts)}</svg>'
-    return f'<div class="ox">{win("book", "Workspaces", o.get("file"), svg, "w-mm")}{note(o)}</div>'
+    # スマホ幅では図の文字が小さくなりすぎるので、同じ内容を縦に並べた形に切りかえる（style.css の .mm-m）
+    rows = "".join(f'<li><b>{esc(b)}</b><span>{"".join(f"<i>{esc(lf)}</i>" for lf in leaves)}</span></li>' for b, leaves in br)
+    small = f'<div class="mm-m" aria-hidden="true"><p>{esc(o["center"])}</p><ul>{rows}</ul></div>'
+    return f'<div class="ox">{win("book", "Workspaces", o.get("file"), svg + small, "w-mm")}{note(o)}</div>'
 
 
 def win_body(w):
