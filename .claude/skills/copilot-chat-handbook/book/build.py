@@ -50,6 +50,16 @@ def fid(no):
     return f"f-{no:02d}"
 
 
+def nb(t):
+    """「Copilot を」のような英字のあとの助詞が行頭に来ないように、間の空白を改行しない空白にする（プロンプト例には使わない）。"""
+    t = t.replace("Microsoft Lists", "Microsoft\u00a0Lists").replace("Copilot (Basic)", "Copilot\u00a0(Basic)")
+    return re.sub(r"(?<=[A-Za-z0-9)]) (?=(?:を|は|が|に|で|の|と|も|へ|や|から)[^A-Za-z])", "\u00a0", t)
+
+
+def mdn(t):
+    return nb(md(t))
+
+
 # ---------- 対象ライセンス（2段） ----------
 def render_license(f):
     """上の段：Copilot Chat (Basic)・M365 Copilot (Basic)（Chat の機能は2つの Basic で同じ）。下の段：M365 Copilot (Premium)。"""
@@ -62,7 +72,7 @@ def render_license(f):
         b_state, b_txt = "part", "一部利用可"
     else:
         b_state, b_txt = "off", "対象外"
-    note = f'<p class="lic-note">{md(f["tier_note"])}</p>' if f.get("tier_note") else ""
+    note = f'<p class="lic-note">{mdn(f["tier_note"])}</p>' if f.get("tier_note") else ""
     return f"""<div class="lic" aria-label="対象ライセンス">
       <p class="lic-h">{icon('key')}対象ライセンス</p>
       <div class="lic-row {b_state}"><p class="lic-n">{basic_names}</p><p class="lic-v"><i></i>{b_txt}</p></div>
@@ -80,10 +90,10 @@ def render_where(f):
 def render_feature(f):
     ch = CHAPTERS[f["chapter"]]
     total = len(C["outline"])
-    scenes = "".join(f'<li><span class="tag">{esc(d)}</span><span>{md(t)}</span></li>' for d, t in f["scenes"])
-    steps = "".join(f'<li><span class="n num">{i}</span><span>{md(s)}</span></li>' for i, s in enumerate(f["steps"], 1))
-    points = "".join(f"<li>{md(x)}</li>" for x in f["points"])
-    cautions = "".join(f"<li>{md(x)}</li>" for x in f["cautions"])
+    scenes = "".join(f'<li><span class="tag">{esc(d)}</span><span>{mdn(t)}</span></li>' for d, t in f["scenes"])
+    steps = "".join(f'<li><span class="n num">{i}</span><span>{mdn(s)}</span></li>' for i, s in enumerate(f["steps"], 1))
+    points = "".join(f"<li>{mdn(x)}</li>" for x in f["points"])
+    cautions = "".join(f"<li>{mdn(x)}</li>" for x in f["cautions"])
     rel = "".join(
         f'<a href="#{fid(n)}"><span class="num">No.{n:02d}</span>{esc(BYNO[n]["name"] if n in BYNO else OUTLINE[n][1])}</a>' for n in f["related"]
     )
@@ -101,8 +111,8 @@ def render_feature(f):
       <div class="f-no num">{f['no']:02d}</div>
       <div class="f-tt">
         <p class="f-name">{esc(f['name'])}</p>
-        <h2 class="f-title">{md(f['title'])}</h2>
-        <p class="f-lead">{md(f['lead'])}</p>
+        <h2 class="f-title">{mdn(f['title'])}</h2>
+        <p class="f-lead">{mdn(f['lead'])}</p>
       </div>
     </div>
     <div class="f-side">
@@ -155,7 +165,7 @@ def render_toc(pages):
             if ch != c["id"]:
                 continue
             f = BYNO[no]
-            rows.append(f'<li><a href="#{fid(no)}"><span class="no num">{no:02d}</span><span class="t">{esc(f["title"])}</span>'
+            rows.append(f'<li><a href="#{fid(no)}"><span class="no num">{no:02d}</span><span class="t">{nb(esc(f["title"]))}</span>'
                         f'{mark(no)}<span class="pg num">{pages[fid(no)]:02d}</span></a></li>')
         out.append(f'<div class="toc-ch"><p class="toc-h"><span class="d">{icon(c["icon"])}</span><span class="k num">{c["id"]:02d}</span>'
                    f'<b>{esc(c["name"])}</b></p><ol>{"".join(rows)}</ol></div>')
@@ -205,8 +215,8 @@ def topbar():
 
 
 def main():
-    front = [(f, (HERE / "pages" / f).read_text(encoding="utf-8")) for f in FRONT]
-    back = [(f, (HERE / "pages" / f).read_text(encoding="utf-8")) for f in BACK]
+    front = [(f, nb((HERE / "pages" / f).read_text(encoding="utf-8"))) for f in FRONT]
+    back = [(f, nb((HERE / "pages" / f).read_text(encoding="utf-8"))) for f in BACK]
     order_ids = [re.search(r'<section class="sheet[^"]*" id="([^"]+)"', t).group(1) for _, t in front]
     order_ids += [fid(f["no"]) for f in FEATURES]
     order_ids += [re.search(r'<section class="sheet[^"]*" id="([^"]+)"', t).group(1) for _, t in back]
