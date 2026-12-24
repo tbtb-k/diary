@@ -23,6 +23,8 @@ async function open(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 2, isMobile: !!opts.mobile, hasTouch: !!opts.mobile });
   if (opts.noStorage) await ctx.addInitScript(() => { const no = () => { throw new Error('storage blocked'); }; Storage.prototype.getItem = no; Storage.prototype.setItem = no; });
   if (opts.seenHow) await ctx.addInitScript(() => { try { localStorage.setItem('hs-seen-how', 'true'); } catch (_) {} });
+  // 今日のステージ（Day 54）は日付で変わるので、テストはいつも「いつもの星空」で。stage: 'today' のときだけ本物の日付で動かす
+  if (opts.stage !== 'today') await ctx.addInitScript(id => { window.__hsStage = id; }, opts.stage || 'sky');
   const page = await ctx.newPage();
   const tag = opts.tag || `${viewport.width}x${viewport.height}`;
   page.on('pageerror', e => errors.push(`[${tag}] pageerror: ${e.message}`));
@@ -1078,6 +1080,61 @@ let browser;
   };
 
   // ---- 5. localStorage が使えない環境でも最後まで遊べる ----
+  // 今日のステージ（Day 54）：日付で決まる・タイトルと開始の札に出る・敵の混ざり方と空の色が変わる
+  const stageLook = async () => {
+    const { ctx, page } = await open({ width: 360, height: 740 }, { mobile: true, tag: 'stage', seenHow: true, stage: 'today' });
+    const dt = await page.evaluate(() => {
+      const f = window.__game.stageFor, at = (i, h = 12) => f(new Date(2026, 11, 24 + i, h, 1)), ids = Array.from({ length: 366 }, (_, i) => at(i));
+      return { xmas: [ids[0], ids[1], ids[365]], five: [...new Set(ids.slice(2, 7))].length, change: ids.every((s, i) => !i || s !== ids[i - 1] || s === 'xmas'),
+        sameDay: ids.every((s, i) => at(i, 0) === s && at(i, 23) === s), known: ids.every(s => window.__game.STAGES[s]), next: ids.slice(1, 8).join(',') };
+    });
+    check('今日のステージは日付で決まり、同じ日はいつも同じ・次の日は変わる・5日で5つ・12/24と25は雪ふる聖夜（Day 54）',
+      dt.xmas.every(x => x === 'xmas') && dt.five === 5 && dt.change && dt.sameDay && dt.known, JSON.stringify(dt));
+    const ti = await page.evaluate(() => {
+      const G = window.__game, st = G.STAGES[G.stageFor(new Date())], n = document.getElementById('t-stage'), r = n.getBoundingClientRect(), b = document.getElementById('b-start').getBoundingClientRect();
+      const txt = n.textContent; document.getElementById('b-start').click(); const g = G.state(), ban = document.getElementById('banner').textContent;
+      return { txt, ok: txt.includes(st.name) && txt.includes(st.d), fit: r.left >= 0 && r.right <= innerWidth && n.scrollWidth <= n.clientWidth && r.bottom <= b.top, startY: Math.round(b.bottom), same: G.STAGES[g.stage] === st, ban, banOk: ban.includes(st.name) };
+    });
+    check('タイトルの「あそぶ」の上に今日のステージが出て、はじまりの札にも名前が出る。360px でもはみ出さない（Day 54）', ti.ok && ti.fit && ti.same && ti.banOk && ti.startY < 640, JSON.stringify(ti));
+    // 敵の混ざり方：主役の敵が「いつもの星空」より1.4倍以上ふえる。ボス戦中のドカンは、どのステージでも出ない
+    const mx = await page.evaluate(() => {
+      const G = window.__game, out = {}, main = { comet: ['darter'], jelly: ['splitter'], heavy: ['brute'], bomb: ['bomber'], xmas: ['shooter', 'bomber'] };
+      const at = id => { window.__hsStage = id; G.start(5, true); return G.debug.pick(200, 6000); }, base = at('sky');
+      for (const id in main) { const m = at(id); out[id] = main[id].map(k => +(m[k] / base[k]).toFixed(2)); }
+      window.__hsStage = 'bomb'; G.start(5, true); G.debug.setTime(299.9); G.sim(1, null); out.bossBomb = G.world().boss ? (G.debug.pick(310, 3000).bomber || 0) : -1;
+      return out;
+    });
+    check('ステージごとに、主役の敵がいつもの1.4倍以上ふえる。ボス戦中はどのステージでもドカンが出ない（Day 54）',
+      ['comet', 'jelly', 'heavy', 'bomb', 'xmas'].every(k => mx[k].every(v => v >= 1.4)) && mx.bossBomb === 0, JSON.stringify(mx));
+    // 空の色（とクリスマスの雪）を、ステージごとに目で見るためのスクリーンショット。色がちゃんと変わったかは画面の左上あたりの点で確かめる
+    const seen = {};
+    for (const id of ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'xmas']) {
+      await page.evaluate(id => { window.__hsStage = id; const G = window.__game; G.start(11, true); G.debug.god(true); G.debug.give('orbit', 3); G.debug.give('chain', 2); G.debug.setTime(110); G.sim(26, window.__bots.smart, window.__bots.choose); G.world().xpNeed = 1e9; G.hold(false); }, id); // xpNeed：見ているあいだに3択が開かないように
+      await wait(350);
+      if (id === 'xmas') await wait(2000); // はじまりの札が消えてから、雪を見る
+      await shot(page, `22_stage_${id}_360`);
+      seen[id] = await page.evaluate(() => { const c = document.getElementById('cv'), x = c.getContext('2d'), d = x.getImageData(0, Math.round(c.height * 0.12), 60, 60).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k]; return s.map(v => Math.round(v / (d.length / 4))).join('-'); });
+    }
+    check('ステージごとに空の色が変わる（6つとも別の色）（Day 54）', new Set(Object.values(seen)).size === 6, JSON.stringify(seen));
+    // 感想フォームにもステージの名前が入る
+    await page.evaluate(() => { const G = window.__game; G.debug.god(false); G.debug.hurt(9999); });
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    const fb = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb2').click(); window.open = o; return decodeURIComponent(u); });
+    check('感想フォームに、遊んだステージの名前が入る（Day 54）', fb.includes('ステージ：雪ふる聖夜'), (fb.match(/ステージ：.*/) || [''])[0]);
+    await ctx.close();
+  };
+  // どのステージも、ボットでむずかしすぎず・立っているだけでは勝てない（Day 54）
+  const stageSim = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'stagesim', dpr: 1, seenHow: true });
+    const rows = [];
+    for (const id of ['comet', 'jelly', 'heavy', 'bomb', 'xmas']) rows.push(await page.evaluate(id => {
+      window.__hsStage = id; const G = window.__game, B = window.__bots; G.start(1, true); const a = G.sim(460, B.idle, B.choose); G.start(1, true); const b = G.sim(460, B.smart, B.choose);
+      return { id, idle: Math.round(a.t), idleClear: a.clear, t: Math.round(b.t), clear: b.clear, lv: b.level };
+    }, id));
+    report.stages = rows;
+    check('日がわりの5つのステージも、何もしないと3分以内に倒され、自動操作なら2分半以上もつ（Day 54）', rows.every(r => !r.idleClear && r.idle < 180 && r.t >= 150), rows.map(r => `${r.id} ${r.idle}s/${r.t}s${r.clear ? 'クリア' : ''} Lv${r.lv}`).join('・'));
+    await ctx.close();
+  };
   const noStorage = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'nostorage', dpr: 1, noStorage: true });
     await page.click('#b-start');
@@ -1090,8 +1147,9 @@ let browser;
 
   // ---- 4. 重さ（敵が上限まで出た場面で描画） ----
   const heavy = async () => {
-    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'heavy', dpr: 1, seenHow: true });
-    await page.evaluate(() => { window.__game.start(9, false); window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'heavy', dpr: 1, seenHow: true, stage: 'xmas' }); // 雪が降るぶん、いちばん描くものが多いステージで計る（Day 54）
+    await wait(300); await shot(page, '01d_title_xmas_390');
+    await page.evaluate(() => { window.__game.start(9, false); window.__game.world().xpNeed = 1e9; window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
     const perf = await page.evaluate(() => new Promise(res => {
       const ts = []; let last = performance.now();
       function f(now) { ts.push(now - last); last = now; if (ts.length < 120) requestAnimationFrame(f); else res(ts); }
@@ -1108,7 +1166,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, look1280, look360, noStorage, armor, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, stageLook, look1280, look360, noStorage, armor, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 

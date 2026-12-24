@@ -1,19 +1,21 @@
 // ほしくずサバイバーのバランスくらべ（合否はつけない。水曜のバランス調整や、強化を足した日に使う。Day 52）
 // 使い方（リポジトリのルートで）:
-//   node .claude/skills/daily-game/tests/compare.js [ボット] [種の範囲] [選び方,選び方,…] [ゲームのHTML]
+//   node .claude/skills/daily-game/tests/compare.js [ボット] [種の範囲] [選び方,選び方,…] [ゲームのHTML] [ステージ,ステージ,…]
 //   ボット：human（ふつうの人役・はじめの値）／smart／idle
 //   選び方：taste（好み・はじめの値）／default（playtest と同じ）／first:armor（出たら必ず選ぶ）／give:armor（はじめから2段持つ）
+//   ステージ（Day 54）：sky（いつもの星空・はじめの値）／comet／jelly／heavy／bomb／xmas／all（全部）
 //   例）装甲とナノリペアを24回ずつ：compare.js human 1-24 taste,give:armor,give:regen
 // 4つのページで同時に回す。human は24回で15〜20秒ほど。1分で終わるくらいの回数に分けて使う
 const { chromium } = require('playwright');
 const path = require('path');
 const { BOTS } = require('./bots.js');
-const [, , bot = 'human', range = '1-12', picks = 'taste', file = 'pages/game_hoshikuzu-survivor.html'] = process.argv;
+const [, , bot = 'human', range = '1-12', picks = 'taste', file = 'pages/game_hoshikuzu-survivor.html', st = 'sky'] = process.argv;
+const stages = st === 'all' ? ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'xmas'] : st.split(',');
 const [from, to] = range.split('-').map(Number);
 
 (async () => {
   const t0 = Date.now(), jobs = [], rows = [];
-  for (const pick of picks.split(',')) for (let seed = from; seed <= (to || from); seed++) jobs.push([bot, seed, pick]);
+  for (const stage of stages) for (const pick of picks.split(',')) for (let seed = from; seed <= (to || from); seed++) jobs.push([bot, seed, pick, stage]);
   const browser = await chromium.launch();
   await Promise.all([0, 1, 2, 3].map(async () => {
     const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
@@ -21,20 +23,21 @@ const [from, to] = range.split('-').map(Number);
     await page.waitForFunction(() => window.__game);
     await page.addScriptTag({ content: BOTS });
     while (jobs.length) {
-      rows.push(await page.evaluate(([bot, seed, pick]) => {
+      rows.push(await page.evaluate(([bot, seed, pick, stage]) => {
+        window.__hsStage = stage;
         const G = window.__game, B = window.__bots, [kind, id] = pick.split(':'), taste = B.taste(seed);
         G.start(seed, true);
         if (kind === 'give') { G.debug.give(id, 2); const p = G.world().player; p.hp = p.maxHp; }
         const choose = kind === 'default' ? B.choose : kind === 'first' ? (ids, g) => ids.includes(id) ? ids.indexOf(id) : taste(ids, g) : taste;
         const s = G.sim(460, bot === 'human' ? B.human(seed) : B[bot], choose);
-        return { pick, seed, t: s.t, clear: s.clear, lv: s.level };
+        return { stage, pick, seed, t: s.t, clear: s.clear, lv: s.level };
       }, jobs.shift()));
     }
   }));
   await browser.close();
-  for (const pick of picks.split(',')) {
-    const r = rows.filter(x => x.pick === pick).sort((a, b) => a.seed - b.seed), c = r.filter(x => x.clear), avg = k => r.reduce((a, x) => a + x[k], 0) / r.length;
-    console.log(`${bot} ${pick.padEnd(12)} 平均 ${avg('t').toFixed(0)}秒  クリア ${c.length}/${r.length}  Lv${avg('lv').toFixed(1)}  ボス戦 ${c.map(x => Math.round(x.t - 300)).join('・') || '-'}秒  倒れた ${r.filter(x => !x.clear).map(x => Math.round(x.t)).join('・') || '-'}秒`);
+  for (const stage of stages) for (const pick of picks.split(',')) {
+    const r = rows.filter(x => x.pick === pick && x.stage === stage).sort((a, b) => a.seed - b.seed), c = r.filter(x => x.clear), avg = k => r.reduce((a, x) => a + x[k], 0) / r.length;
+    console.log(`${bot} ${stage.padEnd(6)} ${pick.padEnd(12)} 平均 ${avg('t').toFixed(0)}秒  クリア ${c.length}/${r.length}  Lv${avg('lv').toFixed(1)}  ボス戦 ${c.map(x => Math.round(x.t - 300)).join('・') || '-'}秒  倒れた ${r.filter(x => !x.clear).map(x => Math.round(x.t)).join('・') || '-'}秒`);
   }
   console.log(`（${((Date.now() - t0) / 1000).toFixed(0)}秒で計測）`);
 })().catch(e => { console.error(e); process.exit(1); });
