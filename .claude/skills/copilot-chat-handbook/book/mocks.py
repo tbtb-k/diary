@@ -375,6 +375,13 @@ def win_body(w):
     if t == "teamschat":
         msgs = "".join(f'<p class="tc"><span class="av">{esc(n[0])}</span><span><b>{esc(n)}</b>{md(x)}</span></p>' for n, x in w["msgs"])
         return f'<p class="d-t">{md(w["title"])}</p>{msgs}'
+    if t == "screen" and w.get("dialog"):
+        # 画面に出たエラーの表示を、点線の囲みで撮影しているところ（No.49）
+        d = w["dialog"]
+        btn = "".join(f"<i>{esc(b)}</i>" for b in d.get("buttons", []))
+        return (f'<div class="scr err">{lines(3)}<div class="scr-sel"><span>{esc(w.get("sel", "選択した範囲"))}</span>'
+                f'<div class="dlg"><p class="dlg-t">{icon("alert")}{esc(d["title"])}</p><p class="dlg-x">{esc(d["text"])}</p><p class="dlg-b">{btn}</p></div>'
+                f'</div>{lines(2)}</div>')
     if t == "screen":
         return (f'<div class="scr"><div class="scr-a">{lines(3)}<div class="sl-ch big">' +
                 "".join(f'<span style="height:{v}%"></span>' for v in w.get("chart", [40, 70, 55, 85])) +
