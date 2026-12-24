@@ -93,7 +93,12 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .logo .l1{display:block;font-weight:800;font-size:clamp(46px,15vw,66px);line-height:1.05;letter-spacing:.03em;color:#fff;
   text-shadow:0 0 8px var(--pink),0 0 26px var(--pink),0 0 60px rgba(255,79,176,.55)}
 .logo .l2{display:block;margin-top:10px;font:900 15px/1 var(--display);letter-spacing:.5em;padding-left:.5em;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
-.tagline{margin:16px 0 22px;color:var(--dim);font-size:14px;line-height:1.7}
+.tagline{margin:14px 0 14px;color:var(--dim);font-size:14px;line-height:1.7}
+.t-stage{--c:var(--cyan);display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;padding:8px 12px;border-radius:14px;text-align:left;background:rgba(10,8,30,.55);border:1px solid var(--c);box-shadow:0 0 14px -4px var(--c)}
+.t-stage .md{font-size:24px;line-height:1}
+.t-stage small{font-size:10.5px;font-weight:800;color:var(--c);margin-right:8px}
+.t-stage b{font-size:14.5px}
+.t-stage em{display:block;font-style:normal;font-size:12px;color:var(--dim)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 14px;border-radius:16px;border:1.5px solid var(--cyan);background:rgba(62,242,255,.08);
   font-size:16px;font-weight:800;letter-spacing:.06em;box-shadow:0 0 14px rgba(62,242,255,.22),inset 0 0 14px rgba(62,242,255,.1);transition:transform .08s}
 .btn:active{transform:scale(.97)}
@@ -257,6 +262,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
   <div class="inner">
     <div class="logo"><span class="l1">ほしくず</span><span class="l2">SURVIVOR</span></div>
     <p class="tagline">光の武器で、敵の群れをなぎ払え。<br>5分を生き延びて、ボスを倒そう。</p>
+    <div class="t-stage" id="t-stage"></div>
     <button class="btn primary" id="b-start">あそぶ</button>
     <div class="row"><button class="btn ghost" id="b-how">あそびかた</button><button class="btn ghost" id="b-snd">音：ON</button><button class="btn ghost" id="b-vib">振動：ON</button></div>
     <div class="best" id="best"></div>
@@ -366,8 +372,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 53, date: '2026-12-24' };
+const GAME = { day: 54, date: '2026-12-25' };
 const PATCH_NOTES = [
+  { day: 54, date: '2026-12-25', title: 'きょうのステージが日がわりに！🎄',
+    items: ['日によって、空の色と、多く出てくる敵が変わるよ。きょうのステージは「あそぶ」の上に出るよ', 'きょうは特別に「雪ふる聖夜」🎄 緑の撃ってくる敵と、赤いドカンが多めだよ', 'あしたからは「ドカン銀河」「流星の夜」など5つが順番にくるよ（同じ日はだれが遊んでも同じステージ）'],
+    ask: '雪のステージでボスまで行ってみてね！ あしたはどんな空か、のぞいてみてね' },
   { day: 53, date: '2026-12-24', title: 'どの武器が活躍したか、グラフでわかるよ📊',
     items: ['結果画面に、武器ごとのダメージの割合が1本のカラフルな帯で出るよ（武器を2つ以上使ったとき）', '「いちばん活躍」した武器の名前も出るよ。進化していたら、進化した名前で出るよ', '数字のわくをギュッとまとめて、「もう1回」までが近くなったよ'],
     ask: '1回遊んだら帯を見て、次は「活躍してなかった武器」を育ててみてね！' },
@@ -455,9 +464,6 @@ const PATCH_NOTES = [
   { day: 25, date: '2026-11-26', title: '大ダメージは、数字も大きく！',
     items: ['敵に当てたダメージの数字が、威力で3段階に変わるよ', '15以上はうす黄色で少し大きく、30以上は黄色で大きく、ぽんとはねるよ'],
     ask: 'ノヴァを育てたり、弱ったボスをたたいたりして、黄色い大きな数字を出してみてね！' },
-  { day: 24, date: '2026-11-25', title: 'ボス戦の前に、ひと息つけるよ！',
-    items: ['ボスが出た瞬間、自機が緑に光ってHPが30回復するよ', 'HPがへったままボス戦に入っても、立て直しやすくなったよ'],
-    ask: 'HPが少ないままボスまでたどり着いて、回復のおかげで勝てるか試してみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -553,6 +559,21 @@ const BOMB = { near: 72, fuse: 0.9, r: 80, dmg: 18, hit: 45, chainFuse: 0.16 }; 
 const HANABI = { links: 5, colors: ['#3ef2ff', '#ff4fb0', '#ffd84a', '#b48cff', '#5dff9b'] }; // ドカン花火（Day 40）：つながった数と、打ち上がる花火の色
 const CHEST = { life: 45, r: 9 }; // 強敵が落とす宝箱（Day 43）：拾うとボーナスの強化を1つ
 const PACK = { at: 135, every: 60, first: 3, most: 5, gap: 30 };
+// 今日のステージ（Day 54）：日付で決まり、その日はだれが遊んでも同じ。敵の種類の混ざり方と空の色を変える
+// mix：{ 敵: [出やすさの倍率, 何秒早く出はじめるか] }／rate：ボスまでに出る敵の数の倍率（かたい敵が多い日は数をへらして、むずかしさをそろえる）／sky：空の3つの光の色（左上・右下・右上）
+const STAGES = {
+  comet: { icon: '☄️', name: '流星の夜', d: '黄色い速い敵が多いよ', color: '#ffd84a', sky: ['#7a5a10', '#7a2f0d', '#8c6a1a'], rate: 0.95, mix: { darter: [2.2, 28] } },
+  jelly: { icon: '🍮', name: 'ぷるぷる星雲', d: 'たおすと2つに分かれる敵が多いよ', color: '#ff8ad8', sky: ['#8c1a6a', '#5a1a8c', '#a01a5a'], rate: 0.8, mix: { splitter: [2.2, 45], darter: [0.5, 0] } },
+  heavy: { icon: '🧱', name: 'よろいの惑星', d: '紫のかたい敵が多いよ。ほしくずも多め', color: '#b48cff', sky: ['#3a1a9c', '#4a2a8c', '#2a1a7a'], rate: 0.8, mix: { brute: [1.5, 45], darter: [0.5, 0] } },
+  bomb: { icon: '💥', name: 'ドカン銀河', d: '自爆する敵が多いよ。まとめて誘爆！', color: '#ff6b4a', sky: ['#8c2a1a', '#7a1a2a', '#7a3a12'], mix: { bomber: [2, 45], brute: [1.3, 15] } },
+  sky: { icon: '🌌', name: 'いつもの星空', d: 'いろんな敵がまんべんなく来るよ', color: '#3ef2ff', sky: ['#5a1a8c', '#0d3a7a', '#7a1257'], mix: {} },
+  xmas: { icon: '🎄', name: '雪ふる聖夜', d: '緑の撃つ敵と、赤いドカンが多いよ', color: '#5dff9b', sky: ['#0d5a4a', '#0d3a7a', '#7a1a34'], rate: 0.88, mix: { shooter: [1.8, 60], bomber: [2.4, 50], darter: [0.7, 0] }, snow: true },
+};
+const STAGE_TURN = ['comet', 'jelly', 'heavy', 'bomb', 'sky'];     // ふだんは1日ごとに順番に
+const STAGE_DAY = { '12-24': 'xmas', '12-25': 'xmas' };            // 特別な日
+const stageFor = d => STAGE_DAY[`${d.getMonth() + 1}-${d.getDate()}`] || STAGE_TURN[mod(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, STAGE_TURN.length)];
+// テストのときは window.__hsStage でステージを固定できる（日がわりで結果が動かないように）
+const todayStage = () => STAGES[STAGES[window.__hsStage] ? window.__hsStage : stageFor(new Date())];
 const hpScale = t => 1 + t / 180 + (t / 330) * (t / 330);
 const xpNeed = L => Math.floor((5 + L * 2.5 + L * L * 0.1) * (L <= 2 ? 0.8 : 1)); // 序盤(Lv1〜2)は早めに最初の強化がもらえる
 
@@ -569,7 +590,7 @@ let acc = 0, lastT = 0, lastResult = null, levelOpts = [], levelOpenAt = 0;
 function newGame(seed) {
   rng = mulberry32(seed);
   G = {
-    seed, t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, fireworks: 0, bonus: 0,
+    seed, stage: todayStage(), t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, fireworks: 0, bonus: 0,
     player: { x: 0, y: 0, r: 12, hp: 100, maxHp: 100, inv: 0, speed: 150, face: -Math.PI / 2, mvx: 0, mvy: 0 },
     weapons: { pulse: 1 }, passives: {}, st: null, dealt: {},
     wt: { pulse: 0.3, nova: 2, chain: 1, orbitAng: 0 },
@@ -672,7 +693,7 @@ function update(dt) {
 function spawnRadius() { return Math.max(560, halfDiag + 40); }
 function director(dt) {
   const g = G, t = g.t;
-  const rate = g.boss ? BOSS_SPAWN : 0.9 + t * 0.026 + Math.max(0, t - 170) * 0.03;
+  const rate = g.boss ? BOSS_SPAWN : (0.9 + t * 0.026 + Math.max(0, t - 170) * 0.03) * (g.stage.rate || 1);
   g.spawnAcc += rate * dt;
   while (g.spawnAcc >= 1) { g.spawnAcc -= 1; if (g.enemies.length < MAX_EN) { spawnEnemy(pickType(t)); if (g.boss) g.bossSpawns++; } }
   if (g.boss) return;
@@ -682,8 +703,9 @@ function director(dt) {
   if (t >= BOSS_AT) spawnBoss();
 }
 function pickType(t) {
-  const names = ['drifter', 'darter', 'brute', 'shooter', 'splitter', 'bomber'];
-  const w = [1, clamp((t - 35) / 90, 0, 0.7), clamp((t - 90) / 160, 0, 0.4), clamp((t - 150) / 250, 0, 0.3), clamp((t - 60) / 120, 0, 0.35), G.boss ? 0 : clamp((t - 100) / 140, 0, 0.3)]; // ボス戦中はドカンを出さない（Day 17）
+  const names = ['drifter', 'darter', 'brute', 'shooter', 'splitter', 'bomber'], mix = G.stage.mix;
+  const on = (id, from, span, max) => { const [mul, early] = mix[id] || [1, 0]; return clamp((t + early - from) / span, 0, max) * mul; }; // 今日のステージの混ざり方（Day 54）
+  const w = [1, on('darter', 35, 90, 0.7), on('brute', 90, 160, 0.4), on('shooter', 150, 250, 0.3), on('splitter', 60, 120, 0.35), G.boss ? 0 : on('bomber', 100, 140, 0.3)]; // ボス戦中はドカンを出さない（Day 17）
   let r = rng() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < names.length; i++) { r -= w[i]; if (r <= 0) return names[i]; }
   return 'drifter';
@@ -1588,13 +1610,16 @@ function resize() {
   buildBg(); buildSprites();
   if (G) G.spawnR = spawnRadius();
 }
+let skyStage = null; // いまの空の色のもと（ステージが変わったときだけ描き直す）
+function setSky(st) { if (st !== skyStage) { skyStage = st; buildBg(); } }
 function buildBg() {
   const w = cv.width, h = cv.height;
   bgCanvas = bgCanvas || document.createElement('canvas'); bgCanvas.width = w; bgCanvas.height = h;
   let x = bgCanvas.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#080520'); g.addColorStop(1, '#03020b');
   x.fillStyle = g; x.fillRect(0, 0, w, h);
-  for (const [bx, by, col, a] of [[0.12, 0.18, '#5a1a8c', 0.42], [0.88, 0.78, '#0d3a7a', 0.42], [0.65, 0.05, '#7a1257', 0.28]]) {
+  const sky = (skyStage || (skyStage = todayStage())).sky;
+  for (const [bx, by, col, a] of [[0.12, 0.18, sky[0], 0.42], [0.88, 0.78, sky[1], 0.42], [0.65, 0.05, sky[2], 0.28]]) {
     const r = Math.max(w, h) * 0.65, rg = x.createRadialGradient(bx * w, by * h, 0, bx * w, by * h, r);
     rg.addColorStop(0, hexA(col, a)); rg.addColorStop(1, hexA(col, 0)); x.fillStyle = rg; x.fillRect(0, 0, w, h);
   }
@@ -1716,6 +1741,7 @@ function render() {
   if (FX.shake > 0.15) { sx = (Math.random() - 0.5) * 2 * FX.shake * dpr; sy = (Math.random() - 0.5) * 2 * FX.shake * dpr; }
   OX = W * dpr / 2 - cam.x * K + sx; OY = H * dpr / 2 - cam.y * K + sy;
   drawStars();
+  if (skyStage.snow) drawSnow(performance.now() / 1000);
   ctx.setTransform(K, 0, 0, K, OX, OY);
   drawGrid();
   if (G) drawWorld();
@@ -1741,6 +1767,18 @@ function drawStars() {
       for (const s of STARS[L]) { const x = tx + s.x, y = ty + s.y; if (x < -2 || y < -2 || x > W || y > H) continue; ctx.fillRect(x, y, s.s, s.s); }
     }
   }
+}
+// 雪（Day 54。12/24・25のステージだけ）：星と同じ奥ゆきの層に、小さな白い点がゆれながら落ちる。敵の弾とまちがえないよう、うすく・光らせず・敵の下に描く
+const SNOW = Array.from({ length: 46 }, () => ({ x: Math.random() * 512, y: Math.random() * 512, r: 1.1 + Math.random() * 1.9, v: 22 + Math.random() * 26, p: Math.random() * TAU }));
+function drawSnow(now) {
+  const T = 512, ox = -cam.x * scale * 0.4, oy = -cam.y * scale * 0.4;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.beginPath();
+  for (const s of SNOW) {
+    const x0 = mod(s.x + ox + Math.sin(now * 0.8 + s.p) * 12 * motion, T), y0 = mod(s.y + oy + now * s.v * motion, T);
+    for (let x = x0 - T; x < W + 4; x += T) for (let y = y0 - T; y < H + 4; y += T) { if (x < -4 || y < -4) continue; ctx.moveTo(x + s.r, y); ctx.arc(x, y, s.r, 0, TAU); }
+  }
+  ctx.fillStyle = 'rgba(235,245,255,.6)'; ctx.fill();
 }
 function drawGrid() {
   const step = 96, hw = W / 2 / scale + step, hh = H / 2 / scale + step;
@@ -2055,11 +2093,12 @@ function startGame(seed) {
   clearAchToast();
   newGame(seed == null ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : seed);
   FX.parts.length = FX.nums.length = FX.rings.length = FX.bolts.length = FX.shells.length = 0; FX.shake = FX.hurt = FX.flash = 0;
+  setSky(G.stage);
   cam.x = 0; cam.y = 0; acc = 0; hold = false;
   input.active = false; input.dx = input.dy = 0;
   scene = 'play'; show(null); el.hud.hidden = false; el.bossbar.hidden = true;
   Snd.init(); Bgm.reset(); Snd.play('start');
-  banner('START', '5:00 まで生き延びろ！', '#3ef2ff');
+  banner('START', `${G.stage.icon} ${G.stage.name}<br>${G.stage.d}`, G.stage.color);
   showHint();
 }
 // 進化の手がかり（Day 22）：カードに「あと何がそろえば進化するか」を出す
@@ -2155,7 +2194,7 @@ function finish() {
   ae.innerHTML = aimHtml(aim, prog); ae.classList.toggle('near', !!ae.querySelector('.pg.near'));
   const share = dmgShare(g);
   $('res-share').innerHTML = shareHtml(share);
-  lastResult = Object.assign({ build: buildText(), bname: buildName(), share: shareText(share) }, rec);
+  lastResult = Object.assign({ stage: g.stage.name, build: buildText(), bname: buildName(), share: shareText(share) }, rec);
   const t = $('res-title');
   t.textContent = g.clear ? 'CLEAR!' : 'GAME OVER';
   t.className = 'big res-title ' + (g.clear ? 'clear' : 'over');
@@ -2263,6 +2302,9 @@ function renderAch() {
     (got.length ? `<h3 class="gh">🏅 ゲット済み（${got.length}こ）</h3><ul class="gotl">${got.map(a => `<li class="got" title="${a.d}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${typeof have[a.id] === 'number' ? `Day ${have[a.id]} で取ったよ` : '取ったよ'}</span></li>`).join('')}</ul>` : '');
 }
 function refreshTitle() {
+  const st = todayStage(), sb = $('t-stage'); setSky(st);
+  sb.style.setProperty('--c', st.color);
+  sb.innerHTML = `<span class="md">${st.icon}</span><span><small>きょうのステージ</small><b>${st.name}</b><em>${st.d}</em></span>`;
   const best = store.get('hs-best', null), runs = store.get('hs-runs', 0) || 0, clears = store.get('hs-clears', 0) || 0;
   $('best').innerHTML = best
     ? `ベスト <b>${fmtNum(best.score)}</b> 点（${best.clear ? 'クリア' : fmtTime(best.time)}・Lv${best.level}）<br>あそんだ回数 ${runs}回${clears ? `・クリア ${clears}回` : ''}`
@@ -2304,6 +2346,7 @@ function feedbackURL(stars) {
     '---',
     `版：Day ${GAME.day}（${GAME.date}）`,
     r ? `直前のプレイ：${r.clear ? 'クリア' : 'ゲームオーバー'} / ${fmtTime(r.time)} / Lv${r.level} / 撃破${r.kills} / スコア${r.score}` : '直前のプレイ：なし',
+    r ? `ステージ：${r.stage}` : '',
     r ? `強化：${r.build}` : '',
     r && r.share ? `ダメージの割合：${r.share}` : '',
     `端末：${dev} ${screen.width}×${screen.height}`,
@@ -2402,7 +2445,7 @@ function frame(ts) {
    テスト用の窓口（遊びには影響しない）
    ================================================================ */
 window.__game = {
-  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, renderAch, loadProg, saveProg, nextAim,
+  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, STAGES, STAGE_TURN, stageFor, renderAch, loadProg, saveProg, nextAim,
   get scene() { return scene; },
   world: () => G,
   start(seed = 1, holdIt = true) { startGame(seed); hold = holdIt; return true; },
@@ -2410,7 +2453,7 @@ window.__game = {
   state() {
     if (!G) return { scene };
     const p = G.player;
-    return { scene, t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, guard: G.st.guard, guardShown, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
+    return { scene, stage: Object.keys(STAGES).find(k => STAGES[k] === G.stage), t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, guard: G.st.guard, guardShown, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
       arrows: arrowCount, arrowWeak, arrowChest, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
@@ -2441,6 +2484,7 @@ window.__game = {
     hurt(n) { G.player.inv = 0; hurt(n); },
     setTime(t) { G.t = t; G.nextRush = Math.ceil((t + 0.01) / 60) * 60; G.nextPack = PACK.at + Math.max(0, Math.ceil((t + 0.01 - PACK.at) / PACK.every)) * PACK.every; G.elites = G.elites.filter(x => x > t); },
     pack() { return bombPack().length; },
+    pick(t, n = 2000) { const o = {}; for (let i = 0; i < n; i++) { const k = pickType(t); o[k] = (o[k] || 0) + 1 / n; } return o; },
     edgeNums() { const hw = W / 2 / scale; FX.nums.length = 0; addNum(cam.x + hw - 2, G.player.y - 60, 123, '#ffffff'); addNum(cam.x - hw + 2, G.player.y - 80, 45, '#ffffff'); addNum(cam.x + hw + 30, G.player.y - 100, 8, '#ffffff'); return FX.nums.length; },
     hitOne(n) { spawnEnemy('brute'); const e = G.enemies[G.enemies.length - 1]; e.x = G.player.x + 60; e.y = G.player.y - 40; e.spd = 0; e.hp = 1e6; damage(e, n, 0, 0, 0); return FX.nums[FX.nums.length - 1] || null; },
     hitBoss(n) { const b = G.boss; if (!b || b.dead) return 0; const h = b.hp; damage(b, n, 0, 0, 0); return h - b.hp; },
