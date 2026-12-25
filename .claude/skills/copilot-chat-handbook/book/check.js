@@ -8,7 +8,7 @@
      2. A4 のページから文字や枠がはみ出していないか（下のページ番号の帯にも重ならないか）
      3. 見えている文字に URL・メールアドレス・電話番号・実在の社名らしきものがないか
      4. リンク先がページ内（#…）と PDF だけか
-     5. 白っぽい背景の上に黄色の文字がないか
+     5. 白っぽい背景の上に黄色の文字がないか、薄すぎる文字（明るさの比が 4.5:1 未満）がないか
      6. スマホ幅（390px）で横にはみ出さないか
      7. 逆引き（#gyaku）に、すべての機能ページが載っているか（載っていなければ注意）
      8. ことば：Premium のみの機能の「ポイント」の最後に「Basic の場合は…」があるか、プロンプト例の文に
@@ -164,6 +164,31 @@ const VARIANTS = [["会社の決まり", "会社のルール"], ["あとから",
       const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
       if (ratio < 4.5) out.errors.push(`黄色の文字が読みにくい背景の上にあります（${ratio.toFixed(1)}:1）「${el.textContent.trim().slice(0, 20)}」`);
     });
+    // 薄すぎる文字がないか（文字と背景の明るさの比が 4.5:1 未満。同じ見た目のものは1回だけ知らせる）
+    const over = (top, base) => { const k = top.length > 3 ? top[3] : 1; return [0, 1, 2].map((i) => top[i] * k + base[i] * (1 - k)); };
+    const thin = new Map();
+    document.querySelectorAll(".sheet *").forEach((el) => {
+      if (el.closest("svg") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+      const st = getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || el.getClientRects().length === 0) return;
+      const layers = [];
+      let p = el, base = [255, 255, 255];
+      while (p) {
+        const ps = getComputedStyle(p), c = parse(ps.backgroundColor);
+        if (p.classList.contains("cover")) { base = [27, 54, 93]; break; }
+        if (c.length === 3 || c[3] === 1) { base = c.slice(0, 3); break; }
+        if (c[3] > 0) layers.push(c);
+        p = p.parentElement;
+      }
+      const bg = layers.reverse().reduce((acc, c) => over(c, acc), base);
+      const L1 = lum(over(parse(st.color), bg)), L2 = lum(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      if (ratio >= 4.5) return;
+      const key = `${el.className || el.parentElement.className}|${ratio.toFixed(1)}`;
+      const t = thin.get(key) || { n: 0, id: el.closest(".sheet").id, s: el.textContent.trim().slice(0, 16), r: ratio };
+      t.n++; thin.set(key, t);
+    });
+    thin.forEach((t) => out.warns.push(`文字が薄すぎます（${t.r.toFixed(1)}:1・${t.n}か所）#${t.id}「${t.s}」`));
     return out;
   }, { BANNED });
 
