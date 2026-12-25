@@ -99,6 +99,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .t-stage small{font-size:10.5px;font-weight:800;color:var(--c);margin-right:8px}
 .t-stage b{font-size:14.5px}
 .t-stage em{display:block;font-style:normal;font-size:12px;color:var(--dim)}
+/* 機体えらび（Day 55） */
+.ships{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ship{--c:var(--cyan);display:grid;justify-items:center;padding:4px 2px 7px;border-radius:14px;border:1.5px solid var(--faint);background:rgba(10,8,30,.55);transition:transform .08s}
+.ship:active{transform:scale(.96)}
+.ship canvas{position:static;width:64px;height:60px;margin:-6px 0 -8px;opacity:.6}
+.ship b{font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--dim)}
+.ship[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,rgba(10,8,30,.7));box-shadow:0 0 14px -2px var(--c)}
+.ship[aria-checked=true] canvas{opacity:1}
+.ship[aria-checked=true] b{color:var(--ink)}
+.ship-d{margin:7px 0 12px;font-size:12.5px;line-height:1.5;color:var(--dim)}
+.ship-d b{color:var(--ink)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 14px;border-radius:16px;border:1.5px solid var(--cyan);background:rgba(62,242,255,.08);
   font-size:16px;font-weight:800;letter-spacing:.06em;box-shadow:0 0 14px rgba(62,242,255,.22),inset 0 0 14px rgba(62,242,255,.1);transition:transform .08s}
 .btn:active{transform:scale(.97)}
@@ -263,6 +274,8 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
     <div class="logo"><span class="l1">ほしくず</span><span class="l2">SURVIVOR</span></div>
     <p class="tagline">光の武器で、敵の群れをなぎ払え。<br>5分を生き延びて、ボスを倒そう。</p>
     <div class="t-stage" id="t-stage"></div>
+    <div class="ships" id="ships" role="radiogroup" aria-label="機体"></div>
+    <p class="ship-d" id="ship-d"></p>
     <button class="btn primary" id="b-start">あそぶ</button>
     <div class="row"><button class="btn ghost" id="b-how">あそびかた</button><button class="btn ghost" id="b-snd">音：ON</button><button class="btn ghost" id="b-vib">振動：ON</button></div>
     <div class="best" id="best"></div>
@@ -372,8 +385,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 54, date: '2026-12-25' };
+const GAME = { day: 55, date: '2026-12-26' };
 const PATCH_NOTES = [
+  { day: 55, date: '2026-12-26', title: '機体を3つからえらべるよ🚀',
+    items: ['「あそぶ」の上で、機体をえらべるようになったよ。はじめの武器と、体力・速さがちがうよ', '💥フレア号は、光の輪「ノヴァ」を持ってスタート。まわりをまとめてふき飛ばすよ', '⚡サンダー号は、はねる雷「スパーク」を持ってスタート。速いけど、HPは少なめだよ'],
+    ask: 'フレア号かサンダー号で1回あそんでみてね。どの機体がいちばん好きか、教えてくれるとうれしいな' },
   { day: 54, date: '2026-12-25', title: 'きょうのステージが日がわりに！🎄',
     items: ['日によって、空の色と、多く出てくる敵が変わるよ。きょうのステージは「あそぶ」の上に出るよ', 'きょうは特別に「雪ふる聖夜」🎄 緑の撃ってくる敵と、赤いドカンが多めだよ', 'あしたからは「ドカン銀河」「流星の夜」など5つが順番にくるよ（同じ日はだれが遊んでも同じステージ）'],
     ask: '雪のステージでボスまで行ってみてね！ あしたはどんな空か、のぞいてみてね' },
@@ -461,9 +477,6 @@ const PATCH_NOTES = [
   { day: 26, date: '2026-11-27', title: 'ドカンが「誘爆」するよ！',
     items: ['ドカンの爆発に、ほかのドカンが巻きこまれると、少しおくれてそっちも爆発するよ', 'つながった爆発で倒した数は、まとめて「○体まきこみ！」に出るよ', '自機に当たるのは、つながった爆発のうち1回だけだから安心してね'],
     ask: 'ドカンが何体か集まったところで1つ爆発させて、連鎖をつなげてみてね！' },
-  { day: 25, date: '2026-11-26', title: '大ダメージは、数字も大きく！',
-    items: ['敵に当てたダメージの数字が、威力で3段階に変わるよ', '15以上はうす黄色で少し大きく、30以上は黄色で大きく、ぽんとはねるよ'],
-    ask: 'ノヴァを育てたり、弱ったボスをたたいたりして、黄色い大きな数字を出してみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -574,6 +587,14 @@ const STAGE_DAY = { '12-24': 'xmas', '12-25': 'xmas' };            // 特別な�
 const stageFor = d => STAGE_DAY[`${d.getMonth() + 1}-${d.getDate()}`] || STAGE_TURN[mod(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5, STAGE_TURN.length)];
 // テストのときは window.__hsStage でステージを固定できる（日がわりで結果が動かないように）
 const todayStage = () => STAGES[STAGES[window.__hsStage] ? window.__hsStage : stageFor(new Date())];
+// 機体（Day 55）：はじめに持っている武器と、体力・速さがちがう。どれも最初から選べる。強化の出方・ボス・スコアの数え方は同じ
+const SHIPS = {
+  star: { name: 'スター号', w: 'pulse', lv: 1, color: '#3ef2ff', hp: 100, spd: 1, d: 'ねらって撃つよ。まよったらコレ！' },
+  flare: { name: 'フレア号', w: 'nova', lv: 2, color: '#ff4fb0', hp: 100, spd: 1, d: '光の輪で、まわりをまとめてドーン！' },
+  thunder: { name: 'サンダー号', w: 'chain', lv: 2, color: '#ffd84a', hp: 80, spd: 1.1, d: '雷がはねるよ。速いけど、もろい！' },
+};
+let shipId = store.get('hs-ship', 'star');
+if (!Object.keys(SHIPS).includes(shipId)) shipId = 'star';
 const hpScale = t => 1 + t / 180 + (t / 330) * (t / 330);
 const xpNeed = L => Math.floor((5 + L * 2.5 + L * L * 0.1) * (L <= 2 ? 0.8 : 1)); // 序盤(Lv1〜2)は早めに最初の強化がもらえる
 
@@ -590,9 +611,9 @@ let acc = 0, lastT = 0, lastResult = null, levelOpts = [], levelOpenAt = 0;
 function newGame(seed) {
   rng = mulberry32(seed);
   G = {
-    seed, stage: todayStage(), t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, fireworks: 0, bonus: 0,
-    player: { x: 0, y: 0, r: 12, hp: 100, maxHp: 100, inv: 0, speed: 150, face: -Math.PI / 2, mvx: 0, mvy: 0 },
-    weapons: { pulse: 1 }, passives: {}, st: null, dealt: {},
+    seed, stage: todayStage(), ship: SHIPS[shipId], t: 0, level: 1, xp: 0, xpNeed: xpNeed(1), kills: 0, booms: 0, lastChain: 0, chainBest: 0, linkBest: 0, fireworks: 0, bonus: 0,
+    player: { x: 0, y: 0, r: 12, hp: SHIPS[shipId].hp, maxHp: SHIPS[shipId].hp, inv: 0, speed: 150 * SHIPS[shipId].spd, face: -Math.PI / 2, mvx: 0, mvy: 0 },
+    weapons: { [SHIPS[shipId].w]: SHIPS[shipId].lv }, passives: {}, st: null, dealt: {},
     wt: { pulse: 0.3, nova: 2, chain: 1, orbitAng: 0 },
     enemies: [], bullets: [], ebullets: [], gems: [], items: [],
     spawnAcc: 0, nextRush: 60, nextPack: PACK.at, packs: 0, elites: [150, 225], boss: null, bossHeal: 0, bossSpawns: 0, beams: 0, beamHits: 0, beamSeen: false,
@@ -612,7 +633,7 @@ function calcStats() {
     regen: 0.6 * (p.regen || 0),
     guard: 1 - ARMOR_CUT * (p.armor || 0), // 受けるダメージの倍率
   };
-  G.player.maxHp = 100 + 20 * (p.armor || 0);
+  G.player.maxHp = G.ship.hp + 20 * (p.armor || 0);
   G.player.hp = Math.min(G.player.hp, G.player.maxHp);
 }
 function calcScore() {
@@ -1579,7 +1600,7 @@ function stepFx(dt) {
   const p = G.player;
   if ((p.mvx || p.mvy) && !G.ending) {
     G.trailT -= dt;
-    if (G.trailT <= 0 && FX.parts.length < partMax()) { G.trailT = 0.03; FX.parts.push({ x: p.x - p.mvx * 10, y: p.y - p.mvy * 10, vx: -p.mvx * 40 + (Math.random() - 0.5) * 20, vy: -p.mvy * 40 + (Math.random() - 0.5) * 20, life: 0.3, max: 0.3, size: 3, color: '#3ef2ff' }); }
+    if (G.trailT <= 0 && FX.parts.length < partMax()) { G.trailT = 0.03; FX.parts.push({ x: p.x - p.mvx * 10, y: p.y - p.mvy * 10, vx: -p.mvx * 40 + (Math.random() - 0.5) * 20, vy: -p.mvy * 40 + (Math.random() - 0.5) * 20, life: 0.3, max: 0.3, size: 3, color: G.ship.color }); }
   }
 }
 function banner(t, sub, color, jp) {
@@ -1688,6 +1709,18 @@ function buildSprites() {
   SPR.heal = mkShape('heal', 8, '#5dff9b', k); SPR.magnet = mkShape('magnet', 8, '#3ef2ff', k); SPR.chest = mkShape('chest', CHEST.r, '#ffd84a', k); SPR.chestGlow = mkGlow(CHEST.r, '#ffd84a', k);
 }
 
+// 自機の先っぽと、機体ごとの飾り（右向き。遊びの画面とタイトルのカードで共通。Day 55）
+function shipArt(x, ship) {
+  if (ship === SHIPS.flare) {
+    x.fillStyle = '#ff6fc0';
+    for (let i = -2; i <= 2; i++) { const a = Math.PI + i * 0.86; x.beginPath(); x.moveTo(Math.cos(a - 0.3) * 12, Math.sin(a - 0.3) * 12); x.lineTo(Math.cos(a) * 21, Math.sin(a) * 21); x.lineTo(Math.cos(a + 0.3) * 12, Math.sin(a + 0.3) * 12); x.closePath(); x.fill(); }
+  } else if (ship === SHIPS.thunder) {
+    x.fillStyle = '#ffd84a';
+    for (const m of [1, -1]) { x.beginPath(); x.moveTo(5, 8 * m); x.lineTo(-7, 19 * m); x.lineTo(-6, 13 * m); x.lineTo(-17, 15 * m); x.lineTo(-5, 7 * m); x.closePath(); x.fill(); }
+  }
+  x.beginPath(); x.moveTo(17, 0); x.lineTo(7, 6); x.lineTo(9, 0); x.lineTo(7, -6); x.closePath();
+  x.fillStyle = '#eafcff'; x.fill();
+}
 let OX = 0, OY = 0, K = 1;   // 世界座標 → 画面のピクセル
 function drawSpr(s, x, y, rot) {
   const px = x * K + OX, py = y * K + OY;
@@ -1904,8 +1937,7 @@ function drawWorld() {
     ctx.globalCompositeOperation = 'source-over';
     const c = Math.cos(p.face), s = Math.sin(p.face);
     ctx.setTransform(c * K, s * K, -s * K, c * K, p.x * K + OX, p.y * K + OY);
-    ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(7, 6); ctx.lineTo(9, 0); ctx.lineTo(7, -6); ctx.closePath();
-    ctx.fillStyle = '#eafcff'; ctx.fill();
+    shipArt(ctx, g.ship);
     ctx.globalAlpha = 1;
     // 引力フィールドの範囲（うっすら）
     ctx.setTransform(K, 0, 0, K, OX, OY);
@@ -2173,7 +2205,7 @@ function pauseGame() {
   show('pause');
 }
 function resumeGame() { if (scene !== 'pause') return; show(null); scene = 'play'; acc = 0; }
-function toTitle() { clearAchToast(); scene = 'title'; G = null; el.hud.hidden = true; hideHint(); refreshTitle(); show('title'); }
+function toTitle() { clearAchToast(); $('banner').classList.remove('on'); scene = 'title'; G = null; el.hud.hidden = true; hideHint(); refreshTitle(); show('title'); }
 function finish() {
   if (scene === 'result') return;
   const g = G, score = calcScore();
@@ -2194,7 +2226,7 @@ function finish() {
   ae.innerHTML = aimHtml(aim, prog); ae.classList.toggle('near', !!ae.querySelector('.pg.near'));
   const share = dmgShare(g);
   $('res-share').innerHTML = shareHtml(share);
-  lastResult = Object.assign({ stage: g.stage.name, build: buildText(), bname: buildName(), share: shareText(share) }, rec);
+  lastResult = Object.assign({ stage: g.stage.name, ship: g.ship.name, build: buildText(), bname: buildName(), share: shareText(share) }, rec);
   const t = $('res-title');
   t.textContent = g.clear ? 'CLEAR!' : 'GAME OVER';
   t.className = 'big res-title ' + (g.clear ? 'clear' : 'over');
@@ -2301,7 +2333,24 @@ function renderAch() {
       : '<p class="all">🌟 ぜんぶ取ったよ！ すごい！</p>') +
     (got.length ? `<h3 class="gh">🏅 ゲット済み（${got.length}こ）</h3><ul class="gotl">${got.map(a => `<li class="got" title="${a.d}"><span class="md">${a.icon}</span><span><b>${a.name}</b>${typeof have[a.id] === 'number' ? `Day ${have[a.id]} で取ったよ` : '取ったよ'}</span></li>`).join('')}</ul>` : '');
 }
+/* ---- 機体えらび（Day 55）：タイトルのカードをタップでえらぶ。えらんだ機体は hs-ship に残り、「もう1回」も同じ機体 ---- */
+function renderShips() {
+  const box = $('ships');
+  if (!box.children.length) for (const id in SHIPS) {
+    const s = SHIPS[id], b = document.createElement('button'), c = document.createElement('canvas'), k = 2 * 0.95, gl = mkGlow(12, '#3ef2ff', k);
+    c.width = 128; c.height = 120; const x = c.getContext('2d');
+    x.translate(64, 60); x.drawImage(gl.c, -gl.h, -gl.h); x.rotate(-Math.PI / 2); x.scale(k, k); shipArt(x, s);
+    b.className = 'ship'; b.type = 'button'; b.dataset.ship = id; b.setAttribute('role', 'radio'); b.style.setProperty('--c', s.color);
+    b.append(c); b.insertAdjacentHTML('beforeend', `<b>${s.name}</b>`);
+    b.onclick = () => { shipId = id; store.set('hs-ship', id); Snd.play('click'); renderShips(); };
+    box.append(b);
+  }
+  for (const b of box.children) b.setAttribute('aria-checked', b.dataset.ship === shipId);
+  const s = SHIPS[shipId];
+  $('ship-d').innerHTML = `<b>${s.d}</b><br>${UPG[s.w].name}${s.lv > 1 ? `Lv${s.lv}` : ''}・HP${s.hp}${s.spd > 1 ? `・速さ+${Math.round((s.spd - 1) * 100)}%` : ''}`;
+}
 function refreshTitle() {
+  renderShips();
   const st = todayStage(), sb = $('t-stage'); setSky(st);
   sb.style.setProperty('--c', st.color);
   sb.innerHTML = `<span class="md">${st.icon}</span><span><small>きょうのステージ</small><b>${st.name}</b><em>${st.d}</em></span>`;
@@ -2347,6 +2396,7 @@ function feedbackURL(stars) {
     `版：Day ${GAME.day}（${GAME.date}）`,
     r ? `直前のプレイ：${r.clear ? 'クリア' : 'ゲームオーバー'} / ${fmtTime(r.time)} / Lv${r.level} / 撃破${r.kills} / スコア${r.score}` : '直前のプレイ：なし',
     r ? `ステージ：${r.stage}` : '',
+    r ? `機体：${r.ship}` : '',
     r ? `強化：${r.build}` : '',
     r && r.share ? `ダメージの割合：${r.share}` : '',
     `端末：${dev} ${screen.width}×${screen.height}`,
@@ -2445,15 +2495,15 @@ function frame(ts) {
    テスト用の窓口（遊びには影響しない）
    ================================================================ */
 window.__game = {
-  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, STAGES, STAGE_TURN, stageFor, renderAch, loadProg, saveProg, nextAim,
+  name: 'hoshikuzu-survivor', GAME, PATCH_NOTES, UPG, ET, ACH, STAGES, STAGE_TURN, stageFor, SHIPS, renderAch, loadProg, saveProg, nextAim,
   get scene() { return scene; },
   world: () => G,
-  start(seed = 1, holdIt = true) { startGame(seed); hold = holdIt; return true; },
+  start(seed = 1, holdIt = true, ship) { if (ship) shipId = ship; startGame(seed); hold = holdIt; return true; }, // ship：機体を選んではじめる（記録には残さない。Day 55）
   hold(on) { hold = !!on; },
   state() {
     if (!G) return { scene };
     const p = G.player;
-    return { scene, stage: Object.keys(STAGES).find(k => STAGES[k] === G.stage), t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, guard: G.st.guard, guardShown, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
+    return { scene, stage: Object.keys(STAGES).find(k => STAGES[k] === G.stage), ship: Object.keys(SHIPS).find(k => SHIPS[k] === G.ship), t: +G.t.toFixed(2), hp: Math.round(p.hp), maxHp: p.maxHp, guard: G.st.guard, guardShown, x: Math.round(p.x), y: Math.round(p.y), level: G.level, kills: G.kills, booms: G.booms, lastChain: G.lastChain, chainBest: G.chainBest, linkBest: G.linkBest, fireworks: G.fireworks, shells: FX.shells.length, packs: G.packs, nextPack: G.nextPack, bossSpawns: G.bossSpawns, beams: G.beams, beamHits: G.beamHits, bossMode: G.boss ? G.boss.mode : null, chests: G.chests, chestPending: G.chestPending, chestItems: G.items.filter(it => it.type === 'chest').length,
       arrows: arrowCount, arrowWeak, arrowChest, enemies: G.enemies.length, gems: G.gems.length, weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
       evolved: pulseEvolved(), orbEvolved: orbitEvolved(), novaEvolved: novaEvolved(), novaR: G.weapons.nova ? Math.round(novaShape(G.weapons.nova, 1).R) : 0, novaEchoes: G.novaEchoes || 0, sparkEvolved: sparkEvolved(), gigaBolts: G.gigaBolts || 0, gigaHits: G.gigaHits || 0, orbs: G.weapons.orbit ? orbitShape(G.weapons.orbit).n : 0, gemCombo: G.gemCombo, comboShown, comboBestShown, comboBest: G.comboBest, comboPrev: G.comboPrev, gemChains: G.gemChains, gemChords: G.gemChords, gulps: G.gulps || 0, gulpBest: G.gulpBest || 0, boss: G.boss ? Math.max(0, Math.round(G.boss.hp)) : null, clear: G.clear, over: G.over, done: !!G.done, score: calcScore(), fps: Math.round(fpsAvg), quality, parts: FX.parts.length, partMax: partMax(), partCalls, numOut: Math.round(Math.max(0, numOut) * 10) / 10 };
   },
