@@ -63,6 +63,8 @@ def cp(o, compact=False):
         parts.append(f"<p>{mb(o['reply'])}</p>")
     if o.get("bullets"):
         parts.append('<ul class="ox-ul">' + "".join(f"<li>{md(b)}</li>" for b in o["bullets"]) + "</ul>")
+    if o.get("draft"):
+        parts.append(f'<p class="ox-draft"><b>{esc(o["draft"][0])}</b>{mb(o["draft"][1])}</p>')
     if o.get("images"):
         parts.append('<div class="ox-imgs">' + "".join(
             f'<figure class="im">{art(i["art"])}<figcaption>{md(i["label"])}</figcaption></figure>' for i in o["images"]) + "</div>")
@@ -127,9 +129,10 @@ def k_chat(o):
     return f'<div class="ox ox-c"><div class="ox-chat">{"".join(body)}</div>{note(o)}</div>'
 
 
-def k_doc(o):
+def blocks(bl):
+    """文書やメールの本文：[種類（t・h・p・li・meta）, 文字 か 行の数] の並び。"""
     out = []
-    for kind, v in o["blocks"]:
+    for kind, v in bl:
         if kind == "t":
             out.append(f'<p class="d-t">{md(v)}</p>')
         elif kind == "h":
@@ -142,8 +145,12 @@ def k_doc(o):
             out.append(f'<p class="d-li">{md(v)}</p>')
         elif kind == "meta":
             out.append(f'<p class="d-meta">{md(v)}</p>')
+    return "".join(out)
+
+
+def k_doc(o):
     app = o.get("app", "Word")
-    return (f'<div class="ox ox-pair">{chat_col(o)}{win(APP_ICON.get(app, "doc"), app, o.get("file"), "".join(out), "w-doc")}'
+    return (f'<div class="ox ox-pair">{chat_col(o)}{win(APP_ICON.get(app, "doc"), app, o.get("file"), blocks(o["blocks"]), "w-doc")}'
             f'{note(o)}</div>')
 
 
@@ -190,6 +197,31 @@ ART = {
                '<rect x="8" y="40" width="18" height="50" fill="#2c4b78"/><rect x="30" y="28" width="22" height="62" fill="#1b365d"/>'
                '<rect x="56" y="48" width="16" height="42" fill="#9fb1c9"/><rect x="76" y="34" width="20" height="56" fill="#2c4b78"/>'
                '<rect x="99" y="52" width="15" height="38" fill="#1b365d"/><rect x="0" y="84" width="120" height="6" fill="#0f2240"/>',
+    # 夕暮れの街並み（No.23 の3案。No.37 のライブラリでも同じ絵を使う）
+    "dusk_city": '<rect width="120" height="90" fill="#2c4b78"/><rect y="38" width="120" height="16" fill="#9fb1c9"/><rect y="54" width="120" height="36" fill="#ffdd4d"/>'
+                 '<circle cx="60" cy="58" r="13" fill="#FFCD00"/><circle cx="60" cy="58" r="18" fill="#FFCD00" opacity=".35"/>'
+                 '<path d="M0 80V52h14V40h12v18h8V46h12v34zM74 80V44h12v12h8V36h12v16h14v28z" fill="#1b365d"/><rect y="72" width="120" height="18" fill="#0f2240"/>'
+                 '<path d="M4 57h3v3H4zM17 45h3v3h-3zM17 52h3v3h-3zM37 51h3v3h-3zM37 58h3v3h-3zM77 49h3v3h-3zM77 56h3v3h-3zM97 41h3v3h-3zM97 48h3v3h-3zM110 58h3v3h-3z" fill="#FFCD00"/>',
+    "dusk_river": '<rect width="120" height="90" fill="#1b365d"/><rect y="34" width="120" height="14" fill="#2c4b78"/><rect y="48" width="120" height="8" fill="#ffdd4d"/>'
+                  '<path d="M8 56V38h12v18zM22 56V30h14v26zM38 56V42h10v14zM74 56V34h12v22zM88 56V26h12v30zM102 56V40h12v16z" fill="#0f2240"/>'
+                  '<path d="M48 56a12 12 0 0 1 24 0z" fill="#FFCD00"/><rect y="56" width="120" height="34" fill="#2c4b78"/>'
+                  '<path d="M46 61h28v2H46zM50 66h20v2H50zM54 71h12v2H54z" fill="#FFCD00"/><path d="M8 60h28v2H8zM76 60h36v2H76zM16 67h18v2H16zM84 67h22v2H84z" fill="#9fb1c9" opacity=".6"/>'
+                  '<path d="M26 35h3v3h-3zM26 42h3v3h-3zM92 31h3v3h-3zM92 38h3v3h-3zM78 40h3v3h-3zM12 44h3v3h-3z" fill="#FFCD00"/>',
+    "dusk_snow": '<rect width="120" height="90" fill="#2c4b78"/><rect y="44" width="120" height="14" fill="#ffefa6"/><circle cx="92" cy="50" r="9" fill="#FFCD00"/>'
+                 '<path d="M10 76V54l11-9 11 9v22zM38 76V46l13-11 13 11v30zM72 76V56l10-8 10 8v20z" fill="#1b365d"/>'
+                 '<path d="m7 55 14-12 14 12-3 2-11-9-11 9zM35 47l16-14 16 14-3 2-13-11-13 11zM69 57l13-11 13 11-3 2-10-8-10 8z" fill="#fff"/>'
+                 '<path d="M0 74c20-6 40 4 60 0s40-6 60 0v16H0z" fill="#e7edf5"/><path d="M18 60h6v6h-6zM48 54h6v6h-6zM48 64h6v6h-6zM79 62h6v6h-6z" fill="#FFCD00"/>'
+                 '<g fill="#fff"><circle cx="14" cy="22" r="1.6"/><circle cx="34" cy="32" r="1.4"/><circle cx="58" cy="24" r="1.6"/><circle cx="76" cy="34" r="1.4"/><circle cx="104" cy="26" r="1.6"/><circle cx="108" cy="62" r="1.4"/><circle cx="24" cy="38" r="1.2"/><circle cx="88" cy="23" r="1.2"/></g>',
+    # 健康イベントのポスター（No.25。会社の配色＝紺と黄。日時・会場・申し込み方法を入れる）
+    "fair_a": '<rect width="120" height="90" fill="#e7edf5"/><rect x="29" y="3" width="62" height="84" fill="#fff"/><rect x="29" y="3" width="62" height="25" fill="#1b365d"/>'
+              '<rect x="34" y="8" width="13" height="2" fill="#FFCD00"/><text x="34" y="20.5" font-size="8.2" font-weight="700" fill="#fff">健康イベント</text>'
+              '<g font-size="4.6" font-weight="700" fill="#1b365d"><rect x="34" y="34" width="14" height="9" fill="#FFCD00"/><text x="36.4" y="40.2">日時</text><text x="51" y="40.4">1月22日 15:00</text>'
+              '<rect x="34" y="47" width="14" height="9" fill="#FFCD00"/><text x="36.4" y="53.2">会場</text><text x="51" y="53.4">本社 1階ホール</text>'
+              '<rect x="34" y="60" width="14" height="9" fill="#FFCD00"/><text x="36.4" y="66.2">申込</text><text x="51" y="66.4">社内サイトから</text></g><rect x="29" y="77" width="62" height="10" fill="#1b365d"/><rect x="34" y="81" width="22" height="2" fill="#9fb1c9"/>',
+    "fair_b": '<rect width="120" height="90" fill="#e7edf5"/><rect x="29" y="3" width="62" height="84" fill="#1b365d"/><rect x="29" y="3" width="4" height="84" fill="#FFCD00"/>'
+              '<text x="38" y="18" font-size="11.5" font-weight="700" fill="#fff">健康</text><text x="38" y="32" font-size="11.5" font-weight="700" fill="#FFCD00">イベント</text>'
+              '<rect x="38" y="42" width="47" height="39" fill="#fff"/><g font-size="4.1" font-weight="700" fill="#1b365d"><text x="41" y="50.5">日時　1月22日 15:00</text><text x="41" y="62.5">会場　本社 1階ホール</text><text x="41" y="74.5">申込　社内サイトから</text></g>'
+              '<path d="M41 54.5h41M41 66.5h41" stroke="#d5deea" stroke-width=".7"/>',
     "desk": '<rect width="120" height="90" fill="#f3f6fa"/><rect x="0" y="62" width="120" height="28" fill="#d5deea"/>'
             '<rect x="28" y="26" width="52" height="34" rx="2" fill="#1b365d"/><rect x="32" y="30" width="44" height="26" fill="#9fb1c9"/>'
             '<rect x="22" y="60" width="64" height="4" fill="#2c4b78"/><rect x="90" y="46" width="12" height="16" rx="2" fill="#FFCD00"/>'
@@ -238,7 +270,8 @@ def k_image(o):
         tools = '<p class="im-tools">' + "".join(f"<span>{md(t)}</span>" for t in o["tools"]) + "</p>"
     n = len(o["tiles"])
     head = f'<p class="ls-h im-h">{icon("image")}{md(o["head"])}</p>' if o.get("head") else ""
-    grid = f'<div class="im-wrap">{head}<div class="im-row" style="grid-template-columns:repeat({n},1fr)">{tiles}</div>{tools}</div>'
+    wide = " wide" if o.get("ratio") == "wide" else ""
+    grid = f'<div class="im-wrap">{head}<div class="im-row{wide}" style="grid-template-columns:repeat({n},1fr)">{tiles}</div>{tools}</div>'
     if not (o.get("ask") or o.get("reply")):
         return f'<div class="ox">{grid}{note(o)}</div>'
     if o.get("layout") == "stack":
@@ -333,7 +366,7 @@ def k_chart(o):
 def k_mindmap(o):
     br = o["branches"]
     left, right = br[: (len(br) + 1) // 2], br[(len(br) + 1) // 2:]
-    W, H = 640, 200
+    W, H = 640, 146 if o.get("reply") else 200  # 下に会話を置くときは、図の上下の余白を詰める
     cx, cy = W / 2, H / 2
     parts = []
 
@@ -361,7 +394,10 @@ def k_mindmap(o):
     # スマホ幅では図の文字が小さくなりすぎるので、同じ内容を縦に並べた形に切りかえる（style.css の .mm-m）
     rows = "".join(f'<li><b>{esc(b)}</b><span>{"".join(f"<i>{esc(lf)}</i>" for lf in leaves)}</span></li>' for b, leaves in br)
     small = f'<div class="mm-m" aria-hidden="true"><p>{esc(o["center"])}</p><ul>{rows}</ul></div>'
-    return f'<div class="ox">{win("book", "Workspaces", o.get("file"), svg + small, "w-mm")}{note(o)}</div>'
+    box = win("book", "Workspaces", o.get("file"), svg + small, "w-mm")
+    if o.get("ask") or o.get("reply"):
+        return f'<div class="ox ox-stack">{box}{chat_stack(o)}{note(o)}</div>'
+    return f'<div class="ox">{box}{note(o)}</div>'
 
 
 def win_body(w):
@@ -369,12 +405,14 @@ def win_body(w):
     if t == "mail":
         att = "".join(f'<span class="att">{icon("doc")}{esc(a)}</span>' for a in w.get("att", []))
         return (f'<p class="m-from"><span class="av">{esc(w["from"][0])}</span><b>{esc(w["from"])}</b><small>{esc(w.get("time", ""))}</small></p>'
-                f'<p class="m-sub">{md(w["title"])}</p>{lines(w.get("lines", 5))}{f"<p class=m-att>{att}</p>" if att else ""}')
+                f'<p class="m-sub">{md(w["title"])}</p>{blocks(w["body"]) if w.get("body") else lines(w.get("lines", 5))}{f"<p class=m-att>{att}</p>" if att else ""}')
     if t in ("doc", "pdf", "web"):
         tag = {"doc": "", "pdf": '<span class="pdf">PDF</span>', "web": '<span class="pdf web">Web ページ</span>'}[t]
         extra = ""
         if w.get("chart"):
             extra = '<div class="sl-ch big">' + "".join(f'<span style="height:{v}%"></span>' for v in w["chart"]) + "</div>"
+        if w.get("body"):
+            return f'<p class="d-t">{tag}{md(w["title"])}</p>{blocks(w["body"])}'
         return f'<p class="d-t">{tag}{md(w["title"])}</p>{lines(w.get("lines", 6))}{extra}{lines(w.get("lines2", 0)) if w.get("lines2") else ""}'
     if t == "meeting":
         tiles = "".join(f'<span class="vt"><i>{esc(p)}</i></span>' for p in w["people"])
@@ -455,12 +493,18 @@ def k_report(o):
     meta = "".join(f"<span>{esc(m)}</span>" for m in o["meta"])
     secs = []
     for i, (h, n, cites) in enumerate(o["sections"]):
-        ln = "".join(f'<i style="width:{w}%"></i>' for w in [96, 88, 72, 90, 64][:n])
+        # n … 文字ならその文、並びなら箇条書き、数なら灰色の線の本数
+        if isinstance(n, str):
+            body = f'<p class="d-p">{md(n)}</p>'
+        elif isinstance(n, list):
+            body = "".join(f'<p class="d-li">{md(x)}</p>' for x in n)
+        else:
+            body = '<div class="rp-ln">' + "".join(f'<i style="width:{w}%"></i>' for w in [96, 88, 72, 90, 64][:n]) + "</div>"
         ct = "".join(f'<sup class="num">{c}</sup>' for c in cites)
         chart = ""
         if i == 0 and o.get("chart"):
             chart = '<div class="rp-chart">' + "".join(f'<span style="height:{v}%"></span>' for v in o["chart"]) + "</div>"
-        secs.append(f'<div class="rp-sec"><p class="rp-h">{esc(h)}{ct}</p><div class="rp-ln">{ln}</div>{chart}</div>')
+        secs.append(f'<div class="rp-sec"><p class="rp-h">{esc(h)}{ct}</p>{body}{chart}</div>')
     ex = "".join(f'<span class="chip">{esc(e)}</span>' for e in o["exports"])
     src = o.get("src", "[1] 会議資料　[2] Web 記事　[3] メール　[4] Web 記事 …")
     return f"""<div class="ox ox-rep">
