@@ -549,6 +549,7 @@ let browser;
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
     const stars2 = await page.evaluate(() => [...document.querySelectorAll('#stars button.on')].length + '/' + document.getElementById('rate-msg').textContent.length);
     check('次の結果画面では★が消えて、また選べる', rate2 && stars2 === '0/0', stars2);
+    await wait(450); // 結果画面が出た直後の0.42秒は押せない（Day 56）
     await page.click('#b-home');
     await wait(200);
     const fb = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb1').click(); window.open = o; return u; });
@@ -1163,7 +1164,7 @@ let browser;
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => { window.__opened = ''; window.open = u => { window.__opened = u; }; document.getElementById('b-fb2').click(); });
     const fb = decodeURIComponent(await page.evaluate(() => window.__opened));
-    await page.click('#b-retry'); await wait(150);
+    await wait(450); await page.click('#b-retry'); await wait(150); // 出た直後の0.42秒は押せない（Day 56）
     const again = await page.evaluate(() => window.__game.state().ship);
     await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__game); const s3 = await look();
     await page.evaluate(() => localStorage.setItem('hs-ship', '"toString"'));
@@ -1188,6 +1189,49 @@ let browser;
     }, id));
     report.ships = rows;
     check('フレア号・サンダー号も、何もしないと3分以内に倒され、自動操作なら平均2分半以上・4回中2回以上クリア（Day 55）', rows.every(r => r.idleMax < 180 && r.smart >= 150 && r.clear >= 2), rows.map(r => `${r.id} ${r.idle}s/${r.smart}s クリア${r.clear}/4 ボス戦${r.boss.join('・')}秒`).join(' ／ '));
+    await ctx.close();
+  };
+  // 結果画面の「もう1回」（Day 56）：スマホのブラウザで実際に見える広さ（390×664・360×640）で、スクロールなしで押せる。出た直後のうっかりタップは効かない
+  const resultView = async () => {
+    const { ctx, page } = await open({ width: 390, height: 664 }, { mobile: true, tag: 'resultview', seenHow: true });
+    // fresh：実績がいくつもまとめて取れる回（いちばん長くなる）／ふだんの回（実績はもう取ってある・自己ベストではない）
+    const finish = async (fresh, tapAtOnce) => {
+      await page.evaluate(([fresh, tap]) => {
+        const G = window.__game, d = G.debug, all = {}; G.ACH.forEach(a => { if (a.id !== 'lv30') all[a.id] = 40; });
+        if (fresh) { localStorage.removeItem('hs-ach'); localStorage.removeItem('hs-best'); }
+        else { localStorage.setItem('hs-ach', JSON.stringify(all)); localStorage.setItem('hs-best', JSON.stringify({ score: 99999, time: 340, level: 20, kills: 900, clear: true, day: 40 })); }
+        G.start(3, true); const w = { pulse: 6, orbit: 3, nova: 4, chain: 2, power: 2, cool: 1, armor: 1, regen: 1 }; for (const k in w) d.give(k, w[k]);
+        d.setTime(200); const g = G.world(); g.kills = 612; g.level = 17; g.comboBest = 64; g.chainBest = 6; g.linkBest = 3; g.chests = 1;
+        d.hurt(9999); G.sim(6); g.dealt = { pulse: 400, orbit: 50, nova: 300, chain: 200 }; G.hold(false);
+        window.__tap = null;
+        if (tap) (function f() { if (G.scene === 'result') { document.getElementById('b-retry').click(); window.__tap = G.scene; } else requestAnimationFrame(f); })();
+      }, [fresh, tapAtOnce]);
+      await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+      await wait(500);
+    };
+    const look = () => page.evaluate(() => {
+      const R = id => document.getElementById(id).getBoundingClientRect(), sc = document.getElementById('res-scroll'), foot = R('res-foot');
+      const hit = id => { const r = R(id), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && r.height >= 44 && !!e && e.id === id; };
+      const top0 = sc.scrollTop, stars = R('stars'), y = Math.round(R('b-retry').top), o = { retry: hit('b-retry'), home: hit('b-home'), y, top0, ach: document.querySelectorAll('#res-ach span').length, starsSeen: stars.top >= 0 && stars.bottom <= foot.top, long: sc.scrollHeight > sc.clientHeight + 40, best: document.getElementById('r-best').textContent };
+      sc.scrollTop = 1e6; o.endSeen = R('b-fb2').bottom <= foot.top && R('b-fb2').top >= 0; o.same = Math.round(R('b-retry').top) === y; // いちばん下まで見られて、ボタンは動かない
+      return o;
+    });
+    const out = {};
+    for (const [w, h] of [[390, 664], [360, 640]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await finish(true); await shot(page, `24_result_long_${w}`); out[`long${w}`] = await look();
+      await finish(false); await shot(page, `24_result_usual_${w}`); out[`usual${w}`] = await look();
+    }
+    const v = Object.values(out), long = [out.long390, out.long360], usual = [out.usual390, out.usual360];
+    check('結果画面の「もう1回」「タイトルへ」は、実績がたくさん取れた回でもスクロールなしで押せる。中身は最後まで見られて、ボタンの場所は動かない（Day 56）',
+      v.every(o => o.retry && o.home && o.endSeen && o.same && o.top0 === 0) && long.every(o => o.ach >= 8 && o.long), JSON.stringify(out));
+    check('ふだんの回は★もスクロールなしで見える。自己ベストなら「NEW RECORD!」、そうでなければベストの点が出る（Day 56）',
+      usual.every(o => o.starsSeen && o.ach === 0 && /ベスト 99,999/.test(o.best) && !/NEW/.test(o.best)) && long.every(o => /NEW RECORD!/.test(o.best) && !/ベスト/.test(o.best)), v.map(o => o.best).join(' / '));
+    await finish(false, true);
+    const g0 = await page.evaluate(() => ({ tap: window.__tap, scene: window.__game.scene }));
+    await page.click('#b-retry'); await wait(150);
+    const g1 = await page.evaluate(() => window.__game.scene);
+    check('結果画面が出た瞬間の「もう1回」は効かず（うっかり防止）、0.42秒たてば押せる（Day 56）', g0.tap === 'result' && g0.scene === 'result' && g1 === 'play', JSON.stringify({ g0, g1 }));
     await ctx.close();
   };
   const noStorage = async () => {
@@ -1221,7 +1265,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, noStorage, armor, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, noStorage, armor, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 

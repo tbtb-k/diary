@@ -168,11 +168,18 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .build .ic{width:15px;height:15px}
 
 /* 結果 */
+#result{flex-direction:column;justify-content:center;overflow:hidden;padding:0}
+.res-scroll{flex:1 1 auto;min-height:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 18px) 16px 20px;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.res-foot{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:8px;width:100%;max-width:432px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);transition:opacity .2s}
+.res-foot.guard{opacity:.55}
+.res-foot .btn{min-height:62px}
+@media (min-width:600px){.res-scroll{flex:0 1 auto}}
 .res-title.clear{color:#fff;text-shadow:0 0 14px var(--cyan),0 0 40px var(--cyan)}
 .res-title.over{color:#fff;text-shadow:0 0 14px var(--pink),0 0 40px var(--pink)}
-.newrec{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;font:900 13px/1 var(--display);letter-spacing:.1em;color:#0a0720;background:linear-gradient(90deg,var(--yellow),#fff3a8);box-shadow:0 0 18px rgba(255,216,74,.7);animation:rec 1s ease-in-out infinite alternate}
+.newrec{display:inline-block;margin-left:8px;padding:5px 12px;border-radius:99px;font:900 11px/1 var(--display);letter-spacing:.1em;color:#0a0720;background:linear-gradient(90deg,var(--yellow),#fff3a8);box-shadow:0 0 18px rgba(255,216,74,.7);animation:rec 1s ease-in-out infinite alternate}
 @keyframes rec{to{transform:scale(1.07)}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
 .stat{padding:11px 4px;border-radius:14px;background:var(--panel);border:1px solid var(--faint)}
 .stat b{display:block;font:900 22px/1.1 var(--display);color:#fff}
 .stat span{display:block;margin-top:4px;font-size:11px;color:var(--dim)}
@@ -350,34 +357,33 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
   </div>
 </div>
 
-<!-- 結果 -->
+<!-- 結果：上は中身（長いときはここだけスクロール）、下は「もう1回」をいつも同じ場所に（Day 56） -->
 <div class="screen" id="result" hidden>
-  <div class="inner">
-    <h2 class="big res-title" id="res-title">GAME OVER</h2>
-    <p class="sub" id="res-sub"></p>
-    <div id="res-rec"></div>
-    <div class="ach-new" id="res-ach"></div>
-    <div class="stats">
-      <div class="stat wide"><b id="r-score">0</b><span>スコア（ベスト <i id="r-best">-</i>）</span></div>
-      <div class="stat"><b id="r-time">0:00</b><span>生き延びた時間</span></div>
-      <div class="stat"><b id="r-lv">1</b><span>レベル</span></div>
-      <div class="stat"><b id="r-kills">0</b><span>倒した敵</span></div>
-    </div>
-    <div class="res-aim" id="res-aim"></div>
-    <div class="res-combo" id="r-combo"></div>
-    <div class="build-name" id="res-bname"></div>
-    <div class="res-share" id="res-share"></div>
-    <div class="build" id="res-build"></div>
-    <div class="rate" id="res-rate">
-      <p>きょうのおもしろさは？</p>
-      <div class="stars" id="stars"><button data-n="1" aria-label="★1">★</button><button data-n="2" aria-label="★2">★</button><button data-n="3" aria-label="★3">★</button><button data-n="4" aria-label="★4">★</button><button data-n="5" aria-label="★5">★</button></div>
-      <small id="rate-msg"></small>
-    </div>
-    <div class="stack">
-      <button class="btn primary" id="b-retry">もう1回</button>
-      <div class="row" style="margin:0"><button class="btn ghost" id="b-home">タイトルへ</button><button class="btn ghost" id="b-fb2">感想を送る</button></div>
+  <div class="res-scroll" id="res-scroll">
+    <div class="inner">
+      <h2 class="big res-title" id="res-title">GAME OVER</h2>
+      <p class="sub" id="res-sub"></p>
+      <div class="ach-new" id="res-ach"></div>
+      <div class="stats">
+        <div class="stat wide"><b id="r-score">0</b><span id="r-best"></span></div>
+        <div class="stat"><b id="r-time">0:00</b><span>生き延びた時間</span></div>
+        <div class="stat"><b id="r-lv">1</b><span>レベル</span></div>
+        <div class="stat"><b id="r-kills">0</b><span>倒した敵</span></div>
+      </div>
+      <div class="res-combo" id="r-combo"></div>
+      <div class="res-aim" id="res-aim"></div>
+      <div class="rate" id="res-rate">
+        <p>きょうのおもしろさは？</p>
+        <div class="stars" id="stars"><button data-n="1" aria-label="★1">★</button><button data-n="2" aria-label="★2">★</button><button data-n="3" aria-label="★3">★</button><button data-n="4" aria-label="★4">★</button><button data-n="5" aria-label="★5">★</button></div>
+        <small id="rate-msg"></small>
+      </div>
+      <div class="build-name" id="res-bname"></div>
+      <div class="res-share" id="res-share"></div>
+      <div class="build" id="res-build"></div>
+      <button class="linkbtn" id="b-fb2" type="button">ことばで感想を送る</button>
     </div>
   </div>
+  <div class="res-foot" id="res-foot"><button class="btn ghost" id="b-home">タイトルへ</button><button class="btn primary" id="b-retry">もう1回</button></div>
 </div>
 
 <script>
@@ -385,8 +391,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 55, date: '2026-12-26' };
+const GAME = { day: 56, date: '2026-12-27' };
 const PATCH_NOTES = [
+  { day: 56, date: '2026-12-27', title: '「もう1回」が、いつもすぐ押せるよ🔁',
+    items: ['結果画面の「もう1回」と「タイトルへ」を、画面のいちばん下に固定したよ。実績がたくさん取れた回も、スクロールしないで押せるよ', '画面に出た直後は一瞬だけ押せないようにしたから、よけていた指でうっかりスタートしないよ', 'ダブっていた表示をまとめて、スッキリさせたよ。★も上のほうに引っこしたよ'],
+    ask: 'たおれたら、親指でそのまま「もう1回」！ 押しやすさを、★といっしょに教えてね' },
   { day: 55, date: '2026-12-26', title: '機体を3つからえらべるよ🚀',
     items: ['「あそぶ」の上で、機体をえらべるようになったよ。はじめの武器と、体力・速さがちがうよ', '💥フレア号は、光の輪「ノヴァ」を持ってスタート。まわりをまとめてふき飛ばすよ', '⚡サンダー号は、はねる雷「スパーク」を持ってスタート。速いけど、HPは少なめだよ'],
     ask: 'フレア号かサンダー号で1回あそんでみてね。どの機体がいちばん好きか、教えてくれるとうれしいな' },
@@ -474,9 +483,6 @@ const PATCH_NOTES = [
   { day: 27, date: '2026-11-28', title: '新しい実績が3つ増えたよ！',
     items: ['💣「だいばくはつ」：ドカンの爆発で5体まきこむ', '🔗「誘爆リレー」：ドカンを3つつなげて爆発させる', '🎯「まよわず一直線」：3択を1回も引き直さずにクリアする'],
     ask: 'タイトルの「🏅 実績」で一覧を見て、新しい3つをねらってみてね！' },
-  { day: 26, date: '2026-11-27', title: 'ドカンが「誘爆」するよ！',
-    items: ['ドカンの爆発に、ほかのドカンが巻きこまれると、少しおくれてそっちも爆発するよ', 'つながった爆発で倒した数は、まとめて「○体まきこみ！」に出るよ', '自機に当たるのは、つながった爆発のうち1回だけだから安心してね'],
-    ask: 'ドカンが何体か集まったところで1つ爆発させて、連鎖をつなげてみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -2206,6 +2212,10 @@ function pauseGame() {
 }
 function resumeGame() { if (scene !== 'pause') return; show(null); scene = 'play'; acc = 0; }
 function toTitle() { clearAchToast(); $('banner').classList.remove('on'); scene = 'title'; G = null; el.hud.hidden = true; hideHint(); refreshTitle(); show('title'); }
+// 結果画面が出た直後は、よけていた指で「もう1回」を押してしまわないように、少しだけ待つ（Day 56。3択の画面と同じ長さ）
+const RESULT_GUARD = 420;
+let resultAt = 0;
+const resultTap = fn => () => { if (scene === 'result' && performance.now() - resultAt >= RESULT_GUARD) fn(); };
 function finish() {
   if (scene === 'result') return;
   const g = G, score = calcScore();
@@ -2235,19 +2245,19 @@ function finish() {
     : g.t < 180 ? 'いい感じ！ 強化の組み合わせを変えてみよう'
     : g.t < BOSS_AT ? 'あと少しでボス！ HPの回復も大事だよ'
     : 'ボスまであと一歩！ 輪の弾のすき間を抜けよう';
-  $('res-rec').innerHTML = isNew ? '<span class="newrec">NEW RECORD!</span>' : '';
   $('r-score').textContent = fmtNum(score);
   $('r-time').textContent = fmtTime(g.t);
   $('r-lv').textContent = g.level;
   $('r-kills').textContent = fmtNum(g.kills);
-  const b2 = isNew ? rec : best;
-  $('r-best').textContent = b2 ? fmtNum(b2.score) : '-';
+  $('r-best').innerHTML = isNew ? 'スコア<em class="newrec">NEW RECORD!</em>' : `スコア（ベスト <i>${fmtNum(best.score)}</i>）`;
   renderBuild($('res-build'));
   $('res-bname').textContent = buildName();
   $('r-combo').innerHTML = g.comboBest >= 5 ? `ほしくず最大コンボ <b>×${g.comboBest}</b>${comboNew ? '<i>自己ベスト！</i>' : g.comboPrev >= 10 ? `<small>（最高 ×${g.comboPrev}）</small>` : ''}` : '';
   setStars(0);
   scene = 'result'; el.hud.hidden = true; el.bossbar.hidden = true; hideHint();
-  show('result');
+  show('result'); $('res-scroll').scrollTop = 0;
+  resultAt = performance.now();
+  const ft = $('res-foot'); ft.classList.add('guard'); setTimeout(() => ft.classList.remove('guard'), RESULT_GUARD);
 }
 /* ---- 実績（遊んでいる最中と、1回のプレイが終わったときに調べる。記録は hs-ach に { id: 取った日の Day } で残す） ---- */
 const ACH = [
@@ -2442,8 +2452,8 @@ setBgm(Bgm.on);
 $('b-pause').onclick = pauseGame;
 $('b-resume').onclick = resumeGame;
 $('b-quit').onclick = toTitle;
-$('b-retry').onclick = () => startGame();
-$('b-home').onclick = toTitle;
+$('b-retry').onclick = resultTap(() => startGame());
+$('b-home').onclick = resultTap(toTitle);
 $('b-fb1').onclick = $('b-fb2').onclick = openFeedback;
 ['how-i1', 'how-i2', 'how-i3', 'how-i4'].forEach((id, i) => $(id).innerHTML = svg(['move', 'pulse', 'bonus', 'boss'][i]));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
