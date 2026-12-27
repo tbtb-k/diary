@@ -52,11 +52,11 @@ window.__bots = {
   },
   taste(seed) {
     const r = this.rand(seed * 104729 + 7);
-    return (ids, G) => { let bi = 0, bs = -1; ids.forEach((id, i) => { const s = r() * (['pulse', 'chain', 'nova', 'orbit'].includes(id) ? 1.4 : 1) * (G.weapons[id] || G.passives[id] ? 1.3 : 1); if (s > bs) { bs = s; bi = i; } }); return bi; };
+    return (ids, G) => { let bi = 0, bs = -1; ids.forEach((id, i) => { const s = r() * (['pulse', 'chain', 'nova', 'orbit', 'laser'].includes(id) ? 1.4 : 1) * (G.weapons[id] || G.passives[id] ? 1.3 : 1); if (s > bs) { bs = s; bi = i; } }); return bi; };
   },
   // 選び方：まだ持っていない武器 → 持っている武器 → 補助、の順
   choose(ids, G) {
-    const order = ['pulse', 'chain', 'nova', 'orbit', 'power', 'cool', 'armor', 'regen', 'thrust', 'magnet', 'heal', 'bonus'];
+    const order = ['pulse', 'chain', 'nova', 'orbit', 'laser', 'power', 'cool', 'armor', 'regen', 'thrust', 'magnet', 'heal', 'bonus'];
     let bi = 0, bs = 1e9;
     ids.forEach((id, i) => { const s = order.indexOf(id); if (s < bs) { bs = s; bi = i; } });
     return bi;

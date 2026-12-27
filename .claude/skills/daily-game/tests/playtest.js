@@ -315,8 +315,9 @@ let browser;
     });
     check('ドカンの誘爆が5つつながると「ドカン花火！」が1回だけ出る（4つ・3つでは出ない）', fw.five.n === 5 && fw.five.gone && fw.five.fw === 1 && fw.four.n === 4 && fw.four.fw === 0 && fw.three.fw === 0, JSON.stringify(fw));
     // 花火の見た目：本当の時間で動かして、5色の玉が昇って花ひらき、大きな文字が出る
+    // ここから一時停止のチェックまでは、途中でレベルアップさせない（3択が開くと時間が止まり、花火も一時停止も確かめられないため。Day 57）
     await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      const d = window.__game.debug, g = window.__game.world(), p = g.player; window.__xpKeep = [g.xp, g.xpNeed]; g.xpNeed = 1e9;
       d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0; d.fxArrays()[4].length = 0;
       const packs0 = g.packs; g.packs = 2; const grp = g.enemies; d.pack(); g.packs = packs0;
       const c = grp[0], ox = p.x + 20 - c.x, oy = p.y - 150 - c.y;
@@ -369,6 +370,7 @@ let browser;
     await page.click('#b-vib2'); // ONにもどす
     check('振動ボタンでONにもどせる', /ON/.test(await page.textContent('#b-vib2')));
     await page.click('#b-resume');
+    await page.evaluate(() => { const g = window.__game.world(); [g.xp, g.xpNeed] = window.__xpKeep; });
     // 結果画面の「自己ベスト」用に、ほしくずの長いコンボを1回つくっておく（コンボの出方そのものは evoGems で確かめる）
     await page.evaluate(() => { const g = window.__game.world(); g.gemCombo = 113; g.gemComboT = 0.6; window.__game.debug.addXp(0); });
     // ボス
@@ -854,6 +856,65 @@ let browser;
     await n.ctx.close();
   };
 
+  // ---- レーザー（Day 57）：進む向きと後ろをつらぬく光線。武器は1回に4つまで ----
+  const laser = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'laser', seenHow: true });
+    // 右向きで1回撃つ。敵を [前100, 前250, 後ろ200, 横120, 遠い前400] に置いて、だれに当たったかを見る
+    const hit = await page.evaluate(() => {
+      const G = window.__game, at = [[100, 0], [250, 0], [-200, 0], [0, 120], [400, 0]];
+      const fire = lv => {
+        G.start(5, true); G.debug.god(true); const g = G.world(); g.weapons = { laser: lv }; g.spawnAcc = -999; g.enemies.length = 0; g.player.face = 0; g.wt.laser = 0;
+        G.debug.spawn('brute', at.length); at.forEach(([x, y], i) => Object.assign(g.enemies[i], { x, y, spd: 0, hp: 1e5, maxHp: 1e5 }));
+        G.sim(1 / 60, () => [0, 0]); const s = G.state();
+        return { hit: g.enemies.map(e => e.hp < 1e5 ? 1 : 0).join(''), dmg: Math.round((1e5 - g.enemies[0].hp) * 10) / 10, shots: s.laserShots, best: s.laserBest };
+      };
+      return { l1: fire(1), l5: fire(5), l6: fire(6) };
+    });
+    check('レーザーは進む向きと後ろの敵を、何体でもつらぬく（横と遠くには当たらない）。Lv5から左右にも出る（Day 57）',
+      hit.l1.hit === '11100' && hit.l1.shots === 1 && hit.l1.best === 3 && hit.l5.hit === '11110' && hit.l6.hit === '11110' && hit.l6.dmg > hit.l1.dmg * 1.4, JSON.stringify(hit));
+    const boss = await page.evaluate(() => {
+      const G = window.__game, D = {};
+      for (const [k, deg] of [['near', 25], ['off', 80]]) {
+        G.start(5, true); G.debug.god(true); G.debug.setTime(299.99); G.sim(0.05, () => [0, 0]); const g = G.world(), b = g.boss, a = deg * Math.PI / 180;
+        g.weapons = { laser: 1 }; g.spawnAcc = -999; g.enemies.length = 0; g.enemies.push(b); b.x = g.player.x + Math.cos(a) * 220; b.y = g.player.y + Math.sin(a) * 220; b.kx = b.ky = 0; g.player.face = 0; g.wt.laser = 0;
+        const h = b.hp; G.sim(1 / 60, () => [0, 0]); D[k] = Math.round(h - b.hp);
+      }
+      return D;
+    });
+    check('ボスが近いときだけ、レーザーがボスの向きへ少し寄って当たる（大きくずれていれば当たらない）（Day 57）', boss.near > 5 && boss.off === 0, JSON.stringify(boss));
+    // 画面：撃つ少し前に細い予告の線、撃った瞬間に光線
+    const scene = async (lv, name) => {
+      await page.evaluate(lv => { const G = window.__game; G.start(7, false); G.debug.god(true); G.debug.setTime(150); const g = G.world(); g.xpNeed = 1e9; g.weapons = { laser: lv }; g.player.face = -0.6; g.wt.laser = 0.5; G.debug.spawn('drifter', 40); g.enemies.forEach((e, i) => { const a = i * 2.4, R = 70 + i * 6; e.x = Math.cos(a) * R; e.y = Math.sin(a) * R; e.hp = e.maxHp = 60; }); }, lv);
+      const aim = await page.waitForFunction(() => window.__game.state().laserAim, null, { timeout: 3000, polling: 'raf' }).then(() => true, () => false);
+      const beam = await page.waitForFunction(() => window.__game.state().laserDrawn > 0 && (window.__game.hold(true), true), null, { timeout: 3000, polling: 'raf' }).then(() => true, () => false);
+      await page.evaluate(() => { const f = window.__game.debug.fxArrays()[5]; if (f[0]) f[0].life = 0.24; }); await shot(page, name);
+      return { aim, beam };
+    };
+    const s1 = await scene(1, '25_laser_lv1_390'), s6 = await scene(6, '25_laser_lv6_390');
+    check('レーザーは、細い予告の線のあとに太い光線が画面に出る（スクリーンショット 25_laser）（Day 57）', s1.aim && s1.beam && s6.aim && s6.beam, JSON.stringify({ s1, s6 }));
+    // 武器は4つまで：4つ持っていたら5つ目は出ない。はじめの3択には、まだ持っていない武器がどれも出る
+    const roll = await page.evaluate(() => {
+      const G = window.__game, seen = w => { const c = {}; G.start(11, true); G.debug.god(true); for (let i = 0; i < 400; i++) { const g = G.world(); g.weapons = Object.assign({}, w); g.passives = {}; g.enemies.length = 0; g.gems.length = 0; g.pendingLevels = 1; G.sim(1 / 60, () => [0, 0], ids => { ids.forEach(id => { c[id] = (c[id] || 0) + 1; }); return 0; }); } return c; };
+      const W = Object.keys(G.UPG).filter(id => G.UPG[id].kind === 'w'), one = seen({ pulse: 1 }), full = seen({ pulse: 1, orbit: 1, nova: 1, laser: 1 });
+      return { kinds: W.length, one: W.map(id => one[id] || 0), full: W.map(id => full[id] || 0), chain: full.chain || 0 };
+    });
+    check('武器は1回に4つまで（4つ持ったら5つ目は出ない）。はじめはどの武器も3択に出る（Day 57）', roll.kinds === 5 && roll.one.every(n => n > 20) && roll.chain === 0 && roll.full.filter(n => n > 0).length === 4, JSON.stringify(roll));
+    await ctx.close();
+    const n = await open({ width: 360, height: 640 }, { mobile: true, tag: 'laser360', seenHow: true });
+    const cards = await n.page.evaluate(() => {
+      const G = window.__game, out = {};
+      for (const [k, w] of [['two', { pulse: 2, nova: 1 }], ['three', { pulse: 2, nova: 1, orbit: 1 }], ['lv5', { pulse: 2, laser: 5 }]]) {
+        G.start(5, false); G.world().weapons = w; G.debug.openLevel(['laser', 'chain', 'power']);
+        const c = document.querySelector('#choices .choice'), a = c.getBoundingClientRect(), t = c.querySelector('.nm').getBoundingClientRect(), d = c.querySelector('.ds').getBoundingClientRect(), last = [...document.querySelectorAll('#choices .choice')].pop().getBoundingClientRect();
+        out[k] = { t: c.querySelector('.nm').textContent, power: document.querySelectorAll('#choices .nm')[2].textContent, d: c.querySelector('.ds').textContent, ok: t.right <= a.right && d.right <= a.right && d.bottom <= a.bottom && a.right <= innerWidth && last.bottom <= innerHeight };
+      }
+      G.start(5, false); G.world().weapons = { pulse: 2, nova: 1, orbit: 1 }; G.debug.openLevel(['laser', 'chain', 'power']); return out;
+    });
+    await wait(500); await shot(n.page, '25b_laser_card_360');
+    check('360px でもレーザーのカードがはみ出さず、最後の1つを選ぶときは「武器はあと1つ」と出る（Day 57）', Object.values(cards).every(c => c.ok) && !/あと1つ/.test(cards.two.t) && /武器はあと1つ/.test(cards.three.t) && !/あと1つ/.test(cards.three.power), JSON.stringify(cards));
+    await n.ctx.close();
+  };
+
   const bossHeal = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'bossheal', seenHow: true });
     // ボスが出ると、HPが30回復する（満タンなら回復なし・最大HPは超えない）（Day 24）
@@ -996,9 +1057,9 @@ let browser;
     // 武器を1つずつ持たせ、HPのわかっている敵を1体だけ置いて倒す → その武器に、あまりを除いたHPぶんだけ付く
     const one = await page.evaluate(() => {
       const G = window.__game, out = {};
-      for (const id of ['pulse', 'orbit', 'nova', 'chain']) {
+      for (const id of ['pulse', 'orbit', 'nova', 'chain', 'laser']) {
         G.start(5, true); G.debug.god(true);
-        const g = G.world(); g.weapons = { [id]: 1 }; g.wt.pulse = g.wt.nova = g.wt.chain = 0; g.spawnAcc = -999;
+        const g = G.world(); g.weapons = { [id]: 1 }; g.wt.pulse = g.wt.nova = g.wt.chain = g.wt.laser = 0; g.player.face = 0; g.spawnAcc = -999;
         G.debug.spawn('drifter', 1); const e = g.enemies[g.enemies.length - 1]; g.enemies.length = 0; g.enemies.push(e);
         e.x = g.player.x + 54; e.y = g.player.y; e.spd = 0; e.hp = 5;
         G.sim(0.3, () => [0, 0]);
@@ -1248,7 +1309,7 @@ let browser;
   const heavy = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'heavy', dpr: 1, seenHow: true, stage: 'xmas' }); // 雪が降るぶん、いちばん描くものが多いステージで計る（Day 54）
     await wait(300); await shot(page, '01d_title_xmas_390');
-    await page.evaluate(() => { window.__game.start(9, false); window.__game.world().xpNeed = 1e9; window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
+    await page.evaluate(() => { window.__game.start(9, false); window.__game.world().xpNeed = 1e9; window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain', 'laser'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
     const perf = await page.evaluate(() => new Promise(res => {
       const ts = []; let last = performance.now();
       function f(now) { ts.push(now - last); last = now; if (ts.length < 120) requestAnimationFrame(f); else res(ts); }
@@ -1265,7 +1326,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, noStorage, armor, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, noStorage, armor, laser, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 
