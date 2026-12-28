@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot Studio 標準ハーネス まるごと手順書</title>
+<meta name="description" content="Copilot Studio の標準ハーネスを、架空の会社の「総務の受付係」を1体育てながら学ぶ手順書。親子エージェント、設定、評価、モニター（分析）まで、教え方のコツつき。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+/* Layout: 左に進み具合つきの目次、右に上から下へ進む手順。UIの文言はボタン風のチップで示す */
+:root{
+  --bg:#F3F5F8;
+  --surface:#FFFFFF;
+  --sunken:#EBEEF3;
+  --ink:#1B2029;
+  --muted:#5A6272;
+  --line:#D9DEE6;
+  --accent:#B83E0B;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#FFF0E6;
+  --accent-line:#F2C3A6;
+  --ok:#1D7349;
+  --ok-soft:#E5F4EC;
+  --warn:#8A5A00;
+  --warn-soft:#FFF5DB;
+  --chip:#E7EBF1;
+  --chip-ink:#1B2029;
+  --font-display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --font-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --font-mono:"IBM Plex Mono","BIZ UDGothic",ui-monospace,"Consolas",monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13161B; --surface:#1B1F26; --sunken:#171A20; --ink:#E7EAF0; --muted:#A2AAB8; --line:#2D333D;
+    --accent:#F08A4E; --accent-ink:#1B1006; --accent-soft:#33211A; --accent-line:#6B3A20;
+    --ok:#5CC892; --ok-soft:#173327; --warn:#E8B64A; --warn-soft:#30280F;
+    --chip:#272C35; --chip-ink:#E7EAF0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13161B; --surface:#1B1F26; --sunken:#171A20; --ink:#E7EAF0; --muted:#A2AAB8; --line:#2D333D;
+  --accent:#F08A4E; --accent-ink:#1B1006; --accent-soft:#33211A; --accent-line:#6B3A20;
+  --ok:#5CC892; --ok-soft:#173327; --warn:#E8B64A; --warn-soft:#30280F;
+  --chip:#272C35; --chip-ink:#E7EAF0;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15.5px;line-height:1.85;padding-inline:16px;padding-block:0 64px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.35;margin:0}
+p{margin:0}
+code,.mono{font-family:var(--font-mono);font-size:.92em}
+
+.wrap{max-width:1120px;margin:0 auto}
+
+/* ---------- header ---------- */
+.masthead{padding-block:40px 28px;display:grid;gap:14px;max-width:780px}
+.eyebrow{font-size:12.5px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.masthead h1{font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:.01em}
+.lead{color:var(--muted);font-size:16px;max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);padding-top:4px}
+.meta b{color:var(--ink);font-weight:700}
+
+/* ---------- page grid ---------- */
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);font-size:13.5px}
+.toc-inner{display:grid;gap:14px}
+.progress{display:grid;gap:6px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s ease}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-left:1px solid var(--line)}
+.toc li a{display:flex;gap:8px;align-items:baseline;padding:4px 10px;color:var(--muted);text-decoration:none;margin-left:-1px;border-left:2px solid transparent}
+.toc li a:hover{color:var(--ink)}
+.toc li a.active{color:var(--ink);border-left-color:var(--accent);font-weight:700}
+.toc .n{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);min-width:2.2em;font-variant-numeric:tabular-nums}
+.toc li a.done .n{color:var(--ok)}
+.toc-mobile{display:none}
+
+main{min-width:0;display:grid;gap:56px;max-width:780px}
+section{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;scroll-margin-top:24px}
+section>*,.mock-sec>*,.panel>*,.steps>li>div>*{min-width:0}
+.mock-sec{grid-template-columns:minmax(0,1fr)}
+.sec-head{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--accent)}
+.sec-head h2{font-size:24px;font-weight:900}
+.sec-head .sub{color:var(--muted);font-size:14.5px}
+h3{font-size:17px;font-weight:700}
+
+/* step header with done checkbox */
+.step-head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.step-head .titles{display:grid;gap:6px;min-width:0}
+.step-head h2{font-size:24px;font-weight:900}
+.done-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+.done-toggle input{accent-color:var(--ok);width:16px;height:16px;margin:0}
+.done-toggle:has(input:checked){border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+
+/* ---------- UI chip & path ---------- */
+.ui{display:inline-block;font-family:var(--font-body);font-size:.9em;font-weight:700;background:var(--chip);color:var(--chip-ink);border:1px solid var(--line);border-radius:6px;padding:0 .5em;line-height:1.7;-webkit-box-decoration-break:clone;box-decoration-break:clone;overflow-wrap:anywhere}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);font-size:14px}
+.path .sep{color:var(--muted);padding-inline:2px}
+.path .label{font-size:12px;color:var(--muted);margin-right:6px;letter-spacing:.05em}
+
+/* ---------- ordered steps ---------- */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps>li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;counter-increment:s}
+.steps>li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface);border:1.5px solid var(--accent);color:var(--accent);font-family:var(--font-mono);font-weight:500;font-size:13px;margin-top:1px}
+.steps>li>div{min-width:0;display:grid;gap:8px}
+
+/* ---------- callouts ---------- */
+.note{display:grid;gap:6px;padding:14px 16px;border-radius:var(--radius);background:var(--sunken);border:1px solid var(--line);font-size:14.5px}
+.note .tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.note.tip{background:var(--ok-soft);border-color:transparent}
+.note.tip .tag{color:var(--ok)}
+.note.warn{background:var(--warn-soft);border-color:transparent}
+.note.warn .tag{color:var(--warn)}
+.note.why{background:var(--accent-soft);border-color:var(--accent-line)}
+.note.why .tag{color:var(--accent)}
+
+/* ---------- copy block ---------- */
+.copy{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.copy-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--sunken);font-size:12.5px;color:var(--muted)}
+.copy-btn{font:inherit;font-size:12.5px;font-weight:700;color:var(--accent);background:transparent;border:1px solid var(--accent-line);border-radius:6px;padding:3px 10px;cursor:pointer}
+.copy-btn:hover{background:var(--accent-soft)}
+.copy pre{margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-word;font-family:var(--font-body);font-size:14.5px;line-height:1.8}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--sunken);letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:700;white-space:nowrap}
+
+/* ---------- overview: chat + flow ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px;align-content:start;min-width:0}
+.panel-title{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.chat{display:grid;gap:10px;font-size:14px;line-height:1.7}
+.msg{max-width:88%;padding:8px 12px;border-radius:12px}
+.msg.u{justify-self:end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.msg.a{justify-self:start;background:var(--sunken);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.sys{justify-self:stretch;max-width:none;border:1.5px dashed var(--accent-line);background:var(--accent-soft);font-size:13px;border-radius:8px}
+.msg.sys .btns{display:flex;gap:6px;margin-top:6px}
+.fake-btn{font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px;border:1px solid var(--line);background:var(--surface)}
+.fake-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chat-foot{font-size:12px;color:var(--muted)}
+
+.flow{display:grid;gap:0;justify-items:stretch}
+.node{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface);display:grid;gap:2px;font-size:13.5px}
+.node .t{font-weight:700;font-size:14px}
+.node .d{color:var(--muted);font-size:12.5px;line-height:1.6}
+.node.hi{border-color:var(--accent);background:var(--accent-soft)}
+.node.hi .t{color:var(--accent)}
+.arrow{display:grid;justify-items:center;height:26px;color:var(--muted);font-size:11.5px}
+.arrow::before{content:"";width:1.5px;height:14px;background:var(--line)}
+.arrow::after{content:"";width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)}
+.node.alt{border-style:dashed;border-color:var(--muted);background:transparent}
+.msg-tag{display:block;margin-top:4px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+
+/* topic canvas mock (authoring canvas) */
+.canvas{border:1px solid var(--line);border-radius:12px;padding:20px 16px;background-color:var(--sunken);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px;display:grid;justify-items:center;overflow-x:auto}
+.cflow{display:grid;justify-items:center;width:100%;max-width:520px}
+.cnode{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13.5px;line-height:1.65}
+.cnode .ch{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted);background:var(--sunken);border-bottom:1px solid var(--line);letter-spacing:.04em}
+.cnode .ch em{font-style:normal;color:var(--accent)}
+.cnode .cb{padding:8px 12px;display:grid;gap:6px}
+.cnode .cb .small{font-size:12px;color:var(--muted)}
+.cnode.trig{border-color:var(--accent)}
+.cnode.trig .ch{background:var(--accent-soft);color:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts span{font-size:12px;font-weight:700;border:1px solid var(--accent-line);color:var(--accent);border-radius:99px;padding:0 10px;line-height:1.9}
+.cbranch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%}
+.cbranch>div{display:grid;justify-items:center;align-content:start;min-width:0}
+.cond{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:0 10px;line-height:1.9;text-align:center}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* three types */
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.type{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:var(--surface);display:grid;gap:4px;align-content:start}
+.type .en{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.type .jp{font-weight:700;font-size:15px}
+.type .d{font-size:13px;color:var(--muted);line-height:1.65}
+.type.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.type.now .en{color:var(--accent)}
+.badge{justify-self:start;font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:0 8px;line-height:1.8}
+
+/* glossary */
+.gloss{display:grid;gap:0;margin:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.gloss>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.gloss>div:last-child{border-bottom:0}
+.gloss dt{font-weight:700}
+.gloss dd{margin:0;color:var(--ink);font-size:14.5px}
+.gloss dd .ex{display:block;color:var(--muted);font-size:13px}
+
+/* checklist */
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.check li input{accent-color:var(--ok);width:16px;height:16px;margin:5px 0 0}
+.check li label:has(input:checked){border-color:var(--ok)}
+.check li label:has(input:checked) .ct{color:var(--muted)}
+.ct small{display:block;color:var(--muted);font-size:13px;line-height:1.6}
+
+/* tool config mock */
+.mock{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.mock-top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mock-top .name{font-weight:700}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.switch i{width:30px;height:16px;border-radius:99px;background:var(--accent);position:relative;display:inline-block}
+.switch i::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--surface)}
+.mock-sec{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.mock-sec:last-child{border-bottom:0}
+.mock-sec h4{margin:0;font-size:13px;letter-spacing:.06em;color:var(--muted);font-family:var(--font-body)}
+.field{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;font-size:14px;align-items:start}
+.field .fl{color:var(--muted);font-size:13px;padding-top:2px}
+.field .fv{min-width:0}
+.input-like{border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--sunken);font-size:13.5px;word-break:break-word}
+.opt{display:flex;gap:10px;align-items:baseline;font-size:13.5px}
+.opt .val{font-weight:700;color:var(--accent);white-space:nowrap}
+.method{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 9px;line-height:1.9;white-space:nowrap}
+.method.ai{background:var(--ok-soft);color:var(--ok)}
+.method.fix{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+
+/* troubleshooting */
+.trouble{display:grid;gap:10px}
+.trouble details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.trouble summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline}
+.trouble summary::-webkit-details-marker{display:none}
+.trouble summary::before{content:"＋";color:var(--accent);font-family:var(--font-mono);font-weight:500}
+.trouble details[open] summary::before{content:"－"}
+.trouble .body{padding:0 16px 14px 42px;display:grid;gap:6px;font-size:14.5px}
+.trouble .body b{color:var(--muted);font-size:12.5px;letter-spacing:.04em}
+
+/* lecturer notes */
+.points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.points li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.points .pn{font-family:var(--font-display);font-weight:900;font-size:22px;color:var(--accent);line-height:1.2}
+.points h3{font-size:15.5px;margin-bottom:4px}
+.points p{font-size:14.5px;color:var(--ink)}
+
+.sources{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.sources li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.sources .what{color:var(--muted);font-size:12.5px}
+
+footer{max-width:1120px;margin:56px auto 0;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .toc{display:none}
+  .toc-mobile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:28px}
+  .toc-mobile summary{padding:12px 16px;cursor:pointer;font-weight:700;font-size:14px}
+  .toc-mobile ol{margin:0;padding:0 16px 14px 36px;font-size:14px;display:grid;gap:4px}
+  main{max-width:none}
+}
+@media (max-width:680px){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .types{grid-template-columns:minmax(0,1fr)}
+  .cbranch{grid-template-columns:minmax(0,1fr)}
+  .gloss>div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .field{grid-template-columns:minmax(0,1fr);gap:4px}
+  .masthead{padding-block:28px 20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* ===== このページで足した部品 ===== */
+:root{--v1:#257de0;--v2:#f47230;--v3:#00b894;--v4:#f2a600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v1:#338ced;--v2:#e76624;--v3:#00a888;--v4:#d28e05}}
+:root[data-theme="dark"]{--v1:#338ced;--v2:#e76624;--v3:#00a888;--v4:#d28e05}
+body{margin:0}
+.mono{overflow-wrap:anywhere}
+h3{margin-top:14px}
+.toc{max-height:calc(100vh - 40px);overflow-y:auto}
+.toc-mobile ul{list-style:none;margin:0;padding:0 16px 14px;font-size:14px;display:grid}
+.toc-mobile li a{display:block;padding:7px 0}
+.copy-btn{min-height:32px}
+.one{font-size:17px;font-weight:700;line-height:1.7}
+.one span{display:block;font-size:12px;letter-spacing:.06em;color:var(--accent)}
+.refs{font-size:11px;line-height:1;white-space:nowrap}
+.refs .ref{text-decoration:none;font-family:var(--font-mono);padding:2px 3px;margin-left:2px;border-radius:4px;background:var(--chip);color:var(--muted)}
+.refs .ref:hover{color:var(--accent)}
+.mini{font-size:13px;color:var(--muted)}
+.table-wrap.wide table{min-width:680px}
+td{min-width:7em}
+.dots{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.note ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.goal{display:grid;gap:8px;padding:14px 16px;border:1.5px solid var(--ok);border-radius:var(--radius)}
+.goal .tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ok)}
+.goal .check li label{border:0;padding:4px 0;background:none}
+.teach{display:grid;gap:10px;padding:16px 18px;border:1px dashed var(--muted);border-radius:var(--radius);font-size:14.5px}
+.teach .tag{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.teach .say{font-size:16px;font-weight:700;line-height:1.7}
+.teach dl{margin:0;display:grid;gap:4px}
+.teach dt{font-weight:700;margin-top:6px}
+.teach dt::before{content:"Q. ";color:var(--accent);font-family:var(--font-mono)}
+.teach dd{margin:0}
+.no-teach .teach{display:none}
+/* ダウンロード */
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dlb{display:grid;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-decoration:none;line-height:1.6}
+.dlb:hover{border-color:var(--accent)}
+.dlb b::before{content:"↓ ";color:var(--accent)}
+.dlb small{color:var(--muted);font-size:12.5px}
+.dlb.all{grid-column:1/-1;border-color:var(--accent);background:var(--accent-soft)}
+/* 親子の図 */
+figure{margin:0}
+.arch{display:grid;justify-items:center;padding:20px 16px;background:var(--sunken);border:1px solid var(--line);border-radius:12px;font-size:13.5px;line-height:1.65}
+.arch .who{font-weight:700;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 18px}
+.arch .who small{color:var(--muted);font-weight:400;margin-left:8px}
+.arch .vline{width:2px;height:20px;background:var(--muted)}
+.arch .box{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;gap:4px;align-content:start}
+.arch .box>b{font-size:15.5px}
+.arch .kind{font-size:12px;color:var(--muted)}
+.arch ul{margin:4px 0 0;padding-left:1.2em}
+.arch p{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.arch .parent{border-color:var(--accent);width:min(100%,380px)}
+.arch .conn{border-style:dashed;border-color:var(--muted)}
+.arch .fork{width:50%;height:28px;position:relative;margin-top:0}
+.arch .fork::before{content:"";position:absolute;left:50%;top:0;height:14px;width:2px;margin-left:-1px;background:var(--muted)}
+.arch .fork::after{content:"";position:absolute;inset:14px 0 0 0;border:2px solid var(--muted);border-bottom:0}
+.arch .kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+/* タブの地図 */
+.tabmap{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;font-size:13px}
+.tm-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tm-name{font-weight:700;font-size:15px}
+.tm-act,.tm-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tm-tabs{padding:14px 16px;background:var(--sunken)}
+.tm-act>span,.tm-tabs>span{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--surface);font-weight:700}
+.tabmap em{font-style:normal;font-family:var(--font-mono);font-size:11.5px;font-weight:500;color:var(--accent)}
+figcaption{font-size:12.5px;color:var(--muted);padding:10px 16px;line-height:1.7}
+.cbranch.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 設定の地図 */
+.tier{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.tier-h{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:12px 16px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.tier-h b{font-family:var(--font-display);font-size:17px}
+.tier-h span{font-size:13px;color:var(--muted)}
+.tier.must{border-color:var(--accent)}
+.tier.must .tier-h{background:var(--accent-soft)}
+.set{display:grid;grid-template-columns:210px minmax(0,1fr);gap:6px 18px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.75}
+.set:last-child{border-bottom:0}
+.set-t{display:grid;gap:3px;align-content:start}
+.set-t b{font-size:14.5px;line-height:1.55}
+.set-t small{color:var(--muted);font-size:12px;line-height:1.5}
+.set-w{font-size:12px;color:var(--muted);line-height:1.5}
+.set-w::before{content:"場所："}
+.set-b{display:grid;gap:6px;align-content:start}
+.rec span{font-size:11.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);border-radius:4px;padding:2px 7px;margin-right:8px}
+/* 評価 */
+.loop{list-style:none;counter-reset:l;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.loop li{counter-increment:l;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.loop li b{display:block;color:var(--ink);font-size:14px}
+.loop li::before{content:counter(l);font-family:var(--font-mono);color:var(--accent);font-weight:500}
+.shot{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.shot-h{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--line)}
+.shot-h span{font-size:12.5px;color:var(--muted)}
+.rate{display:flex;gap:14px;align-items:center;padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6}
+.rate .big{font-family:var(--font-display);font-weight:900;font-size:40px;line-height:1;color:var(--ink)}
+.rate .big small{font-size:20px}
+.rr{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;padding:6px 16px;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+.rr .rn{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.rr .rs{font-size:12px;font-weight:700;border-radius:99px;padding:1px 10px;white-space:nowrap;color:var(--ok);background:var(--ok-soft)}
+.rr.ng .rs{color:var(--warn);background:var(--warn-soft)}
+.shot figcaption{border-top:1px solid var(--line)}
+.triage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.triage>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;gap:4px;align-content:start;font-size:13.5px;line-height:1.7}
+.triage b{font-size:15px}
+.triage .tn{font-family:var(--font-display);font-weight:900;font-size:22px;color:var(--accent);line-height:1.2}
+.triage .do{font-weight:700}
+.triage .do::before{content:"→ ";color:var(--accent)}
+.trouble .body b{color:inherit;font-size:inherit;letter-spacing:0}
+/* モニターの見本 */
+.m-sec{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.m-sec h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}
+.m-sec h4 em{font-style:normal;font-family:var(--font-mono);font-size:12px;background:var(--accent);color:var(--accent-ink);width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.m-sec h5{margin:0;font-size:12.5px;color:var(--muted)}
+.m-sec h5.mt{margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tiles>div,.mc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.tiles>div{display:grid;align-content:space-between;gap:4px}
+.tiles small{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+.tiles b{font-size:24px;line-height:1.3}
+.tiles b small{display:inline;margin-left:3px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mc{display:grid;gap:8px;align-content:start}
+.mc.wide{grid-column:1/-1}
+.react{font-size:20px}
+.stack{display:flex;gap:2px}
+.stack span{min-width:0;display:block}
+.stack span::before{content:"";display:block;height:18px;background:var(--c)}
+.stack span:first-child::before{border-radius:4px 0 0 4px}
+.stack span:last-child::before{border-radius:0 4px 4px 0}
+.stack b{display:block;font-size:12.5px;margin-top:3px;line-height:1.4}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+.hb{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:13px;line-height:1.5}
+.hb small{display:block;font-size:11.5px;color:var(--muted)}
+.hb .tr{background:var(--chip);border-radius:4px;height:12px}
+.hb .tr i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0}
+.hb b{text-align:right}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.srcs li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;scroll-margin-top:24px}
+.srcs .no{font-family:var(--font-mono);font-size:12px;color:var(--muted);text-align:right;padding-top:3px}
+.srcs li:target{background:var(--accent-soft)}
+@media (max-width:680px){
+  body{font-size:16px}
+  .dl,.arch .kids,.cbranch.three,.triage,.mg{grid-template-columns:minmax(0,1fr)}
+  .arch .fork{width:2px;height:20px;background:var(--muted)}
+  .arch .fork::before,.arch .fork::after{display:none}
+  .set{grid-template-columns:minmax(0,1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .loop{grid-template-columns:minmax(0,1fr)}
+  .loop li{display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:0 8px}
+  .loop li b{grid-column:2}.loop li::before{grid-row:1/3}
+  .step-head h2{font-size:22px}
+  th,td{padding:8px 10px}
+  td.k{white-space:normal}
+  .table-wrap.c2 table{min-width:0}
+  .table-wrap.c3 table{min-width:480px}
+  .done-toggle{min-height:40px}
+}
+@media print{
+  .toc,.toc-mobile,.copy-btn,.done-toggle{display:none!important}
+  .layout{display:block}main{max-width:none}
+  .steps>li,.note,.copy,.teach,.goal,.shot,.tier .set{break-inside:avoid}
+}
+
+.mini-h{margin:8px 0 0;font-size:15.5px;padding-left:10px;border-left:3px solid var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">COPILOT STUDIO ハンズオン手順書 ／ 標準ハーネス（スタンダードハーネス）</div>
+    <h1>1体つくって、まるごと学ぶ<br>標準ハーネス手順書</h1>
+    <p class="lead">架空の会社の「総務の受付係」を育てながら、ナレッジ・トピック・ツール・親子エージェント・設定・評価・公開・モニター（分析）までをひととおり体験します。各章に、人に教えるときの「ひとこと」と「よく聞かれること」を付けました。</p>
+    <div class="meta">
+      <span>所要時間の目安 <b>1日目 約4時間15分 ＋ 2日目 約1時間5分</b></span>
+      <span>必要なもの <b>Copilot Studio・SharePoint・Teams</b></span>
+      <span>内容の確認日 <b class="mono">2026-12-28</b></span>
+    </div>
+    <div><button type="button" class="copy-btn" id="teach-toggle" aria-pressed="true">教える人メモを隠す</button></div>
+  </header>
+  <div class="layout">
+    <nav class="toc" aria-label="目次"><div class="toc-inner">
+      <div class="progress"><div class="progress-label"><span>進み具合</span><span id="prog-text">0 / 13</span></div><div class="bar"><span id="prog-bar"></span></div></div>
+      <ol id="toc-list">
+<li><a href="#overview"><span class="n">00</span>作るもの</a></li>
+<li><a href="#words"><span class="n">--</span>先に押さえる言葉</a></li>
+<li><a href="#prep" data-step="prep"><span class="n">準備</span>事前準備</a></li>
+<li><a href="#s1" data-step="s1"><span class="n">01</span>親エージェントを作る</a></li>
+<li><a href="#s2" data-step="s2"><span class="n">02</span>ナレッジを入れる</a></li>
+<li><a href="#s3" data-step="s3"><span class="n">03</span>トピックを作る</a></li>
+<li><a href="#s4" data-step="s4"><span class="n">04</span>子エージェントを作る</a></li>
+<li><a href="#s5" data-step="s5"><span class="n">05</span>子にツールを持たせる</a></li>
+<li><a href="#s6" data-step="s6"><span class="n">06</span>接続エージェントをつなぐ</a></li>
+<li><a href="#s7" data-step="s7"><span class="n">07</span>テストする</a></li>
+<li><a href="#s8" data-step="s8"><span class="n">08</span>設定の地図</a></li>
+<li><a href="#s9" data-step="s9"><span class="n">09</span>評価で採点して、直す</a></li>
+<li><a href="#s10" data-step="s10"><span class="n">10</span>公開して、データをためる</a></li>
+<li><a href="#s11" data-step="s11"><span class="n">11</span>モニター（分析）を読む</a></li>
+<li><a href="#s12" data-step="s12"><span class="n">12</span>直して、育てる</a></li>
+<li><a href="#extra"><span class="n">＋</span>発展：自動で動くきっかけ（トリガー）</a></li>
+<li><a href="#trouble"><span class="n">？</span>つまずき早見表</a></li>
+<li><a href="#lecture"><span class="n">教</span>教える人のためのページ</a></li>
+<li><a href="#sources"><span class="n">出</span>出典・関連ページ</a></li>
+      </ol></div></nav>
+    <main>
+      <details class="toc-mobile"><summary>目次</summary><ul>
+<li><a href="#overview">作るもの</a></li>
+<li><a href="#words">先に押さえる言葉</a></li>
+<li><a href="#prep">事前準備</a></li>
+<li><a href="#s1">1章　親エージェントを作る</a></li>
+<li><a href="#s2">2章　ナレッジを入れる</a></li>
+<li><a href="#s3">3章　トピックを作る</a></li>
+<li><a href="#s4">4章　子エージェントを作る</a></li>
+<li><a href="#s5">5章　子にツールを持たせる</a></li>
+<li><a href="#s6">6章　接続エージェントをつなぐ</a></li>
+<li><a href="#s7">7章　テストする</a></li>
+<li><a href="#s8">8章　設定の地図</a></li>
+<li><a href="#s9">9章　評価で採点して、直す</a></li>
+<li><a href="#s10">10章　公開して、データをためる</a></li>
+<li><a href="#s11">11章　モニター（分析）を読む</a></li>
+<li><a href="#s12">12章　直して、育てる</a></li>
+<li><a href="#extra">発展：自動で動くきっかけ（トリガー）</a></li>
+<li><a href="#trouble">つまずき早見表</a></li>
+<li><a href="#lecture">教える人のためのページ</a></li>
+<li><a href="#sources">出典・関連ページ</a></li>
+      </ul></details>
+<section id="overview">
+<div class="step-head"><div class="titles"><div class="sec-kicker">OVERVIEW</div><h2>作るもの</h2></div></div>
+<p>架空の会社「サンプル商事」の <b>総務の受付係</b> を、2日かけて1体育てます。作る・試す・採点する・公開する・数字を見て直す、までを通すと、標準ハーネスの主なタブを全部さわることになります。</p>
+<figure class="arch" aria-label="親エージェントと、子エージェント・接続エージェントの関係">
+<div class="who">社員<small>Teams で話しかける</small></div><div class="vline"></div>
+<div class="box parent"><b>総務の受付係</b><span class="kind">親エージェント（メイン）</span><ul><li>ナレッジ：総務よくある質問</li><li>トピック：問い合わせ先の案内</li><li>話の内容を見て、担当に振り分ける</li></ul></div>
+<div class="fork"></div>
+<div class="kids">
+<div class="box child"><b>備品申請係</b><span class="kind">子エージェント</span><ul><li>ナレッジ：備品購入ルール</li><li>ツール：備品申請を登録（SharePoint）</li></ul><p>親の<b>中</b>に作る。親と一緒に公開される</p></div>
+<div class="box conn"><b>旅費の相談係</b><span class="kind">接続エージェント</span><ul><li>ナレッジ：旅費規程</li></ul><p>親の<b>外</b>にある別のエージェント。単独で公開する</p></div>
+</div></figure><div class="panel"><div class="panel-title">完成したときの会話</div><div class="chat">
+<div class="msg u">会議室って何日前から取れる？</div><div class="msg a">利用日の30日前から、Outlook の予定表で予約できます。<span class="msg-tag">親がナレッジから回答</span></div>
+<div class="msg u">8万円のモニターを申請したい</div><div class="msg a">1万円以上10万円未満なので、課長の承認が必要です。申請理由と希望納期を教えてください。<span class="msg-tag">子「備品申請係」が対応</span></div>
+<div class="msg u">大阪に泊まるときの上限は？</div><div class="msg a">大阪市の宿泊費の上限は、1泊13,000円です。<span class="msg-tag">接続「旅費の相談係」が調べ、親が回答</span></div></div>
+<p class="chat-foot">文面は AI が毎回作るので、同じにはなりません。</p></div><h3>どのタブを、どの章でさわるか</h3>
+<figure class="tabmap"><div class="tm-top"><span class="tm-name">総務の受付係</span><span class="tm-act"><span>テスト<em>7章</em></span><span>設定<em>8章</em></span><span>公開<em>10章</em></span></span></div>
+<div class="tm-tabs"><span>概要<em>1章</em></span><span>ナレッジ<em>2章</em></span><span>ツール<em>5章</em></span><span>エージェント<em>4・6章</em></span><span>トピック<em>3章</em></span><span>アクティビティ<em>7章</em></span><span>評価<em>9章</em></span><span>モニター（分析）<em>11章</em></span><span>チャネル<em>10章</em></span></div>
+<figcaption>見本です。並び順や表示名は、テナントや画面の幅によって変わります。画面が狭いと、一部のタブは「…」などにまとまります。</figcaption></figure><h3>2日の流れ</h3>
+<div class="table-wrap c3 "><table><thead><tr><th></th><th>やること</th><th>章</th></tr></thead><tbody><tr><td class=k>1日目・前半</td><td>親エージェントを作り、子エージェントと接続エージェントを足す</td><td>準備〜6章</td></tr><tr><td class=k>1日目・後半</td><td>設定を確かめ、評価で採点して直し、Teams に公開する</td><td>7〜10章</td></tr><tr><td class=k>2日目</td><td>公開後の数字を読み、直して、もう一度評価する</td><td>11〜12章</td></tr></tbody></table></div>
+<div class="note why"><span class="tag">なぜ2日に分けるの？</span><p>モニター（分析）には、<b>テスト画面での会話が入りません</b>。公開して、実際に使ってもらって初めて数字が出ます。しかも反映まで、早いもので最大2時間、回答の品質などは1日ごとの更新です⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup>。1日目の最後に「データづくり」をしておくと、2日目に自分の数字で練習できます。</p></div>
+</section>
+<section id="words">
+<div class="step-head"><div class="titles"><div class="sec-kicker">VOCABULARY</div><h2>先に押さえる言葉</h2></div></div>
+<dl class="gloss"><div><dt>ハーネス</dt><dd>エージェントを動かす土台のしくみ。いまは Microsoft Copilot・カスタマー会話・標準の3つが並んでいます⁠<sup class="refs"><a class="ref" href="#src-2">2</a></sup>。この手順書は <b>標準ハーネス（スタンダードハーネス）</b> だけを扱います。</dd></div><div><dt>ナレッジ</dt><dd>エージェントが読む資料の棚。</dd></div><div><dt>トピック</dt><dd>「この話が来たら、この順番で、この文章を返す」という会話の台本。</dd></div><div><dt>ツール</dt><dd>エージェントが使う道具。リストへの登録やメール送信など。</dd></div><div><dt>親エージェント</dt><dd>利用者と話す窓口になるエージェント。公式ではメインエージェントとも呼びます。</dd></div><div><dt>子エージェント</dt><dd>親の <b>中</b> に作る、担当を1つにしぼった小さなエージェント。</dd></div><div><dt>接続エージェント</dt><dd>親の <b>外</b> にある別のエージェントを、親から呼べるようにつないだもの。</dd></div><div><dt>生成オーケストレーション</dt><dd>利用者の話を見て、AI が「どの資料・トピック・ツール・エージェントを使うか」を決めるしくみ。既定でオン。親子エージェントは、これがオンのときだけ使えます⁠<sup class="refs"><a class="ref" href="#src-3">3</a></sup>。</dd></div><div><dt>セッション</dt><dd>会話を数える単位。30分やりとりがないと終わりになります⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup>。</dd></div></dl>
+</section>
+<section id="prep">
+<div class="step-head"><div class="titles"><div class="sec-kicker">PREPARATION ・ 目安 20分</div><h2>事前準備</h2></div><label class="done-toggle"><input type="checkbox" id="done-prep" data-step="prep"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>作る前に「場所・資料・権限」の3つをそろえます。</p>
+<h3 id="downloads">練習用ファイルをダウンロード</h3>
+<p>中身は、架空の会社「サンプル商事」の資料です。わざと書いていないことや、古い情報が混ぜてあります。<b>直さずに、そのまま使ってください。</b></p>
+<div class="dl"><a class="dlb all" download="renshu-samples.zip" href="data:application/zip;base64,UEsDBBQAAAgIAAAAnF3tJWc+gQkAAI4KAAAgAAAAMDFf57eP5YuZ44KI44GP44GC44KL6LOq5ZWPLmRvY3h9Vgk4lN0en8nMZLLOGEuECINhkClblBrriImZaOyiJPuSfZuQwidLlq+xjRoqJJKMnaTShE+JL2r6GmZE1pBRXN17e7q5373ved73/M953t95nnN+5//7/fE4HhACAADwbr0U52X/iFruVqS+AwAQ2eodjwX4h3r5h7oSIgO9QpzREX6+1VnN1t2aiJTw4q5FkqIgP2+ZrvTD9A68DPOJkUUVV0m2EROQOZQrWNnR5b2ZP5c/XiP0os5QaX8nLs5Zh1Jmbyx12HyjLbJmVrec3+WigIxiydUv9GYfHTush+KMxaIWO0IDdAsmjZeW51I/y+k9mSiAwIz93I8EDWEaj4JLBtmq/dIt52XvXSpizEzha/LloOpBK7USZ/NYwuUHdgUP9rydDsj9iK3ELXLKBrEkUR5xcWj9ojYzN1pdIyfddAWi0p6AQi/AssX0K4tQT7mrv/MZHHsnlcz+OiZmhzcnFI+Ncqt0NeOWXws+yzHhbori5sRd9sQ3r4PwvxxVUyI2qHYrUgUCAHxbvWuwl2+IBvr7N6PfQLBLkx/CLLLDvj1HgiThc9C8t1CqO1PhOhneMpZd5Y1IHp69ENM37Yf7/FZrtZvcrR4bQI4TeYyRrfuttXWFepcFzZ91qWhFX+IXsxpYIEZ3nWLV5SiJwFVScfw0SnfxHwrI+/JEo1JUzqAZKlilnGb8JG3AXCes9ebCOGDDPdtFK7XVJ4Ef1xHve/g30786++6Y5MdTvlgiTmEzCjvHzUxe3XEWFVMOmOpN+wr9dWNZhNBgexAA8Ds/AADbmgkPCPbU8Aw4Hea3dRG+34Ae+3FbeTNEW7+dFSPWzcHptJq7hu21Z8dVbwUvAdTSzcESPmdeFqCaYaAsZr+qx5Rk3RXlhoeXp2U35jUNDbudJkSD6TsdDkrWA8/bmTCsVq1KlormDNih2iszFQ6EgjyiOvVRLLVX8TJ5j5BqmfmhGZH4iI1l9j5q6VRihLIw8a86G8q1AwuFm/X3CgevwilXngY5A/iC/EIfI60/Rnm8/DRMzglWK23KTdpzKVzkiiQfR5PQPbvbRECRoKh8XlI31WTcRuHciDQf9i+qrFUb/mj9TDEzf44YJ/X6bHmdpra+dCr3ERtmqJrmv1nQvA5sD0SUk+SFQelQ4rBnGEnsG6gkmwW1ELOoM309ZLoP6cAG/46CUeQqjwgr6b7W16NOg8+cYF8g9kaJP7koOCDZiQNJ87mqXDYnDCYHxaoiToDIH4fXDO40+bRWwQna/g+gUccHatY+Ptf37Xgz/JTcdEKek1AKL+wOzyKfIL27+aa2xXwAZrz0eDmvIbwv77lctHsPmg0t1klbn+Q6krXqL6Kht0Od7quvihcU4gavNxzu3Mfusz65Ofqi1TJ2304HeKSRi1omLoHXMeDtH1wZYU/M/uHmtY2B1RE9SJ33pLAngNZRZU82YExCn8EoYZTAGrfJC8KP9Wm/Jc/RPldSvyrrGg9wT95xChtreHYVtXRRn34O7sRUee90ygVGmJCbD6yPlEHZiD4x3CnhcjNZgCzOqOfvr9zluoEynub/45ibjMU7JDqRtvKp1edO1Lgra3xCrWBS6W6LkPzqiGM7YPo+HlNzUC7K3N2NfG1vTRbrgMWZ0WdNzqXv0UDQpw4SEsdrKUKALJIY+ZTqRMR0z/hg9RcdTktMfufpRiYvvZbt4lgxET1BnWoh+swn3U4Ea4zraq++C/ysV+ybJgvkZuUu00EGkT5jBy0WrwzbXVAV6o+1R88FVZF83cBsOkS6OIpzS5sYlLx8fMxzkcwEl/okp7Xvr/T+pKBPy0da20akMOCzucTmZv2QiFemVyPm3/hN9FfPuEudD7lllqfP6TnqESUdaxub4kRuqreZbl9uEp9vAKnrrSsKTRYbDSnxl4jEWGSfy07ybOVUVQ9NHJqjE8sHmVLDt4n0uvyNL5mtHOOeiAaDEf248+Ek8kWeu5Kv8bO7J6VWrCkTfp9zVh9VDIgA8bTBs49i1LEzWQpLr8QYAZI6HQuJkbYHdMRkvBynC4IJHl4W8a4sTIONvM1m/wvtGTipT6clU6xshssHkxQ8XjFSWNX7ssg/hJnMfP4pvfXeGUx4VVTkfGyZ372K2FpPTH6pWW5GGqry4Umw8nhIRLhg4rjhRTTBW+nb3b0YvcrGJsHMTX6rbuPxD2u2kmLvI+HFl8xa9qUHrnQ2AkXPhCkCl44dg69jM5KQYRJRikYxZRw6PHpTX9Xmc0sRCOj1Chn3nh+JMJnbnVIRapT7J/dCaZMBMn51PV50ox3wqwqxGlD0wi1pPbSlREI/VCgkNNLXK+SfGmTXaT2mKdy6ipJ/12lxVfjKE3mF+/d5gbc5Zb2jnhdOB/q+/uDr0Nb2IMf50xnHBopuzxzjudQ6g7X4sfraU0l1aLVlXhFNzZg4RaokPo071G+DdjgqSBCwRamNQi47M9qcVsBNGVjLmFYqVePUB4qKbsXtTjEOQYpg9ODlAzC7zHnB5c2fDs5yWfkBiv1DnymNexHXIztJ9joPk6z1dw0YjcJ+U46bJOlZcndUwqmeh5tZJ5tNCc9DeFk1Fh1J/jWi0jcWS7FzRvchp+oOSUlAfRomXJis2Sl8SGmMkmxAd0U4xg6xLlGJRaTcPOZYl4bhWMLGDvWFM6ORhsCiodNC2isj9hNm6B6VCGijVttYQvI18BDoVZT5kp2AslLcHdyKsJJ8+YddpLG2iBuX3mqtyS4adJ59ryAzJeCLuQBMWi7Xn2Wh5hnfLm8eyIzuXk2PMcEIGRXJ0ulH2j02/NeY097BebT1g7MrZ7UKv42ueVJlo9bsk+bLPc0yA1KOZMc+AMaWGYgPT8epN/pt9Bd+1Xjha4NZF/iVxaKlOp2arUhqi8k9P1j8l1P+p6P82zWbd3UdEQYPvL3rQNO57pBqfvAc1hy1wJPCYCWue5wVXVpFjyg7OLik6IXT/EuGU3eauLTY4UUVeYP/FEq7jnBaX1oBkEXowIzwG26KKQ9GX4rvL1gU7Me5ZcF6d03mdp2wHNY+xeraGRy5n+utNSGB3I1/FyjfhOprTS+BYFxpHAj4npSq8DdJjuybzA/UKdbyeDbusKpCxSvWuklmEPUGsyhtJsHXZ23ZbmkHHgfcgeD535XTjycBCPj7Omr7AtvriZ8LoIC/VBfbgdv9+icQtONv3Hs7fHui/YRfgfxX2m0Hb+f3JxjP+//ZxuPAkO9/grfakS20LvT76B9QSwMEFAAACAgAAACcXcIdhQKtCAAAwQkAAB0AAAAwMl/lgpnlk4Hos7zlhaXjg6vjg7zjg6suZG9jeH1WCTiU3R6fMYzdIFvZoigmw6CQbewyX5qMdcpSdg2TpezblyRLdnIz9pAsJbvPTpS1VIhBjGXwyZLBjOWb7r093dzv3vc873v+5zzv7/885/zO7/87KCSIngcAADDR3kzrLQ+/FxRaJEMHAByj9dd0cB4+jh4+tqb+tx29rWF+7tiyxEbjDjmeSN+s9g2MBAcbU66ycF1sK0pkukfjUilFUrRWERc/nMJR3Nrucpj+NZ1QDhmoVJeUb0OGWCtl5lpoCWoaHjT7l68q57PZ3GMXkchO2GlodFNC696UWLm0AV/wk6V/xiWMEhan5H0TU+mZewzm0nK/gfAcVqzVZsh+tyA9KPzHLdGXD/D9KyRUeboYs4wn+YWAcxqRM/88i9e7rsllXMqSbjFyYzH3nS6GF8TPz/xqQ2E6JVBGNjlWnwyWagmDwta5kvguFuOhbyjb/2BV1ZkSvL+wN8GHRhmaZk2MUUqV5UK2RjjeJutRDnmRX/lthEIbqfSoX7aqPlzX8wUtkgYCAKy03tbLEestC/v+jRtU5WiXYwNP49G6k64YcAQqGcb0DCrNGMWtFOciYtSeX3sGBDoJ1h9v0ex1336hUH/jt9eq4MtmIK0zTfLGCsqQ7i0Ow7ftUvDAB2x8vw2tmwW2WxErkyWPcUtFIdkKMzuy3p8+UyVuppEDTX5nAPWSyi/U6okZMlS60/R0nQA4uJFkA49qcgtjQ7aGYjUf6c+09T7XSw/N3DHisdKNy2gjGOh9fG7Ny3cWR+qO2WP+dWFxakFG0SAAYIE25KLN+OK8HGQdcPZ33GkH4fsJ6DInmIybczZ/Rbv42CI5Ukwgd2Hyw6TLzhd1KIBoGezgaJIBNyqgS4Xlgt11w9iOOj837t/hftpGTNMCIMgryiZvxZB6krCdicmSU6GSgfNg+d2W/buDRscgoW+c6o5bDQ+XcM91iCUuOEiUS743kn97uLdDrej2N1Y6LSHmaKr3aMO7ckAzNvg8XPBS8TqptFRAKAD1rQebcuW4PkycKUBNwllCvWDegeEOuiQtlY2nukDuudvDzMLXjtbdgLHYNQRPd0RpivmOQENQnuT8qMKCrKbrgf37x709E1gH/be6u92up05tamO1d1ymZTWio7KSZ6LgRW8aSvt7gtgW4Y8N7DzCxiqh/s/RRCymurdTdekzq6ofixO/xfzAGt4tfDn+rMYyPiW8HODfq27iTYp1u5382ke8zAvBMTG8vTrn7dvEXOCIHwnDgp6phmbWBQp/CDBgWNDj7YElSPcNX7mRh6bmeIysbbGfpCKyMIQpwgj/Sqr/e6jactM5YPASdkU5VTPcZP5BEOC9QMRioAgMXlRnl51eITdDKrEuJfc5ZdcgPGuHW8rGIJWdn6WCDivv62Q2hhCrEyLTguunz0cNah039K6LoPuGyIZMmIfPRK+kJbg68FSTMcx9CgWvLCy7LtuRyucIWzo8f5Kj0eM+U+mZGGFWZRbi+YRUYF2oA5WVa/NkpwoyfTJEqqd1ySdy9hQWj7fjI3/OG7neqdZu3mi3sGnsPkXqs73DT5jHTeptlzRG6Cu5nhiqZSAedyK06J0LVqzbkZXxZRRfxna7yT7oCpzZJE9tSRf5KduRDngpFtOdTxY17jHiBtzVLldc9dk2GnCihi5mJXI6i8JAVlu3qnvtdjfte8TgOaPqr4E1S1fqwAniQ0+vXZ2Hd9gfNhBbXtpmKqvi5KRf2Rf2brs8kU3ZX9xCMVNSL5uF+oiwGSBwVGtc4yrsz5fRs4RRiX11wTH25T1uBY49e4UJjjgVHJ0MhJCAGGwrDatnqgL68C9CyW1MkUKs6zXZws9AElH9cP6VMp2cIoRmWAajN6vqMcNxAjawTBswWiFgs8ISuM5h1yCkRPloaHwQXd1aEaK8h1d+Patxn/pyPdHTnNtpLb/gy7Pc+bUgH1MHSczFDHmUEFfw+kM3ATcyBp9Y5OGCtrxpFbMxBZ5JKTmh1Ems+hJzswUEHopow0Xc3o/hprL+KlxiNbQhg1aN1OgBAMgP4Xr7+GMdvf8pW3Sb8YQcZ9M2VHyq7VICZ3SP+OmqKiZgyWJu95jDXfvb2JFZrGVzc02y9Z9O16ozlbu+9vcJUvuJG0tlqW9OyDCXGaXhC89pmZEwxWZvQtQGr8AstTlM2U2g58bAD637m6+TGerjdI2CmvLyZK1mM6WUi0ra+BZNBU01aj7UMCzkWq/bjH+2tBZLTMdJDA5/y6w9yfPEvw1joVQXYXyRZUhjjOvR2ZB5jIoRha6YO89Bs5Fo3qhv2ufNRCy/1BrhUc4rXLCRo/tVowpsVakmKMDsVj1nM01cJaG8c4IkRXEdRb6KaB6qQLEuT+RTnWuVMYqLRlwTar2+04Fn1IH4YXuIAnnUYs4A1iXlx1wLb54Iu5/KMEz/McBwE81+VjLkOZLMKSmeP8uCmWj2K3gwCd8V3VBtc/5yWoTEjlW8C4zYyr+4SoSu9e8/PDwfH9ixHRukpwjRwIs2NCBabh547E4vu3ilFVIvrJKd4Rn7Y7sOeaIBuxYRa/kOBvG4SERScA0wOFeV/9NyiEyt+8Fgxp7sAPaKIpX9Vxbxm5VK5bRIkMak0A8W/2Uu/1mE/200jSztCE6GockKy0KlJ5ZRhhdcdQ2h66DIfmI49aYz7+Y2bPSspaVNpIpvoUf2pyhGPZs/0CheCSavz5CYJzzXqZtkwO/HGoBxvgV2EpE1Yx/45R9vcAwi7RK5ulnmU9qvGn1SsCK2M3r5y1Nc4HMCZ46jpm6L10N7m2KzwYq2hYtghpeC0pz7JxZFx+Nn80jELUISUlP6dNFHIlUv3jOvYBofsxKGddvdQm/SoZBAOh7Q/75s/HjCgIC/v3ocTXDUgn8mgAJ/MeSjwKMW9xNIT/c3hncUflRoP+FNDP8lu6Pgo/z+BN9j/P9so5AM4O9/MtAagoa+9T0h4C9QSwMEFAAACAgAAACcXT/WioGYCAAArAkAABQAAAAwM1/ml4Xosrvopo/nqIsuZG9jeH1WCTiU3R6fMYydsZPwmeyTbcyXkS011ommhiwxyJqYse9rCV1Edp+RBgmVfLKE7I+QnSiMiCGyZc9Y+qZ7b08397v3Pc/7nv85z/v7P885v/P7/w4GDaLnBQAATLSXaLONDyyn0iJ5OgCAh9Zfu0DA+zrhfW1NgzydfGwUAj3cn92vN2lT4o0JeNC6YSXJwcZEQoq8TGjGiE53ahk+pUqJ1SAIScNpHMXNra7fMtcyJ8s4+yo0peAt6HAbVSLJXEdY2+CoMahsFVnAhrvNLiqZl/y1rt5NFYu6LrlsuKH8KVCRvoRLBCMCpeZviat1zmWBuXQ87M95DSNqzjPkDX6S6xd5dVPsz9jc3uVFTFmmOLO81065oEsGBVLwO4v3YPuHJULaZ1QxemOBNIiy4gMJCDC/2FCZTguRV0xN0NsByzZFwhTWuVL4zxbnwrqou3+wql+YEr7z6YDMj8UYmD4gj1GfIpXCt99xvEnVpX7jQ68J4E5G1O/TY37ZqtoolFc5LZIDAgCstN7W28ndR1Hh+zexX52jVYkNPJ2LRX24YQWOxqQqMJXA5BjjuFUTXUWNWgtqpEGg38B6E03a3R675Sq19hdfq4ONzUA60g1wExUkZ8c2h8GbVlnlkFg2/osD62YhrZaUilQpHm7ZODRbEbHtwZCEdCXUTOshLHVQH+YtW1Ck0xk/YKDq1/BofRJwZJ+CU45rcItkQzdHuGvf05tp6X6imxlB/GrEa4lKzG6Z1NcdeWLDxy9DWOyIP2D+dWFHrF2yfiAA4DZtyEWbCSB4Oyo6Ehz8PGgH4fsJaL86gZ/Qg4StmUNC8eeH4Nb65WmxdLo4Fl5PKjChMoPewDrKesIv71WapGUGsdDfo71GTsfJshHltTyeMhev5VxVuPXWduG0n2GkhLEd4wpr19ikmopPn2fn3dgmiZkhNvgzwTN0Ff626ZKO0Z5IZxTdRn9SxEtVBTT/YGK5aAeYpdOnM0UM3JSdtR3r5Xo2ig0KvGW/5wLyTksutL38FMMr6bukZQIF7RSVZw8wZzmjstudkTdmIBWnmZLjYKdKzxZJbGWJMwI3mDn674YM1R84BtcYwgX0h55G6CUxUjqUufUruImYGMZX8Zl3pow+i3cq34CyZqsYcMD3Ex6ZWJZ2XokNlR/Gz0s+zlolWvvL9ZPdcA8hnN3L4hy3v8FkbJz8owZVh3aRQvEOUOOURU82dMIomWqLv9l+2PBmwX4/OGdQW0heLYJYv2/8foXonLvNrrcrOGm3uRM7BpR5nv71zEsBIU07X1JY1WIGIbpbY8U5YqnRynnnFpbsN3ov24P1ZHCLqxMkPym0vpUY+oft8yN2rn6W1c2LqmaHiD79kaBo30HkeCYrRVTkRl8fDOMkcH4K7vHFAyCMblaaqpvPRvSf2RsRytK0sON7P9wsuHfVzOxBF/m+DO6m2mN0D86+8nMJwMhJi2d8d47UJFpz6tYErnpgK0CWn0wq9ncoqV9/ZZ72YrN6UuPE+jrdlk165m6dIkcgqFPG1RMnPKp+SWgSaKsHFFdEjGvNPxqaJlL9JBZdnJ/79g0nKMDVFStJ3Q3WsaVfTj496c9hUnfTT/xK2YhaZDod4ZE6HzXPbZZnvDJnbvVg/lmV12jSXvuda1PL6IrLPK6ZM8aeLJa4CUriu2ZmW/KuHndPWk59cs8y/4sppfq+K+bXTTXl161HZ4WSYbdlQkRXIK7xY08g3SVNc3MegteS7V1qV+d3GD46dQbZFw8yNkK7VrsFDsawLk/WvzEh5Oi9L+HJVusZBJOmpY2ePrX4zA8dD/NLQg/JY2Hsp0hhtaw8ICpXXNR9VpuBeCmmakULubYriqSZo5lPb19g4rZuJl08YklvE7AcFi12gGvofwxyJ6sqMEEYw98aW0gimZcKCkqR119DL9MVXdrukc6CEANrRPSxayt6URhHMGUteJ73NUVTBW6sgV3Z1DQwFgqdSQ9o4myJAPyqUUoVrC6bVng06AEAzh8a9fENcnfy+adCsS0mZCVIwy4MOtVimAz5RydUorKSCVi6QOoYc/R38HR/N+tu0dhYnWqz4nytiohsX+vtEd7vpWx8fpbedUKe+ZlRRm7RaR2zRatis65wjf5LChbnOUzZr8BOj4Hv2vQ2Wu8w1CaijEIb8vMVLWeJssjHpS38C6bCplrVb6sZPpFs1nET4xY24vczCZL9w1vEmt94c4JarMxVX0abnGUZ0BrjuicTPm+lZkSlK+bOd9Sup1yt1zPt8WGilBk2R+PL+EQKNx6i1rQqwZYVGsKCzG5Vc7hpyuoixudhqJQYoe1xAALLuy9YjOKNeXThWkU8YsGIi6zRHTAdIq0JzB124FTZeW8+p6/QLhvIXKPcSI68k84wTD8SbLCJZZeRCn+C3oFIQQtmWazIjYGFsR+U98Q21FtcPkqILrK7I/yB0dsFZ1cpsC+9h3e//Z4U0rabEKqL4NTKFaurO9d0/Qi/N73k6p1RtH9mdcdFOftwbM8xXyx4zzz6S4GjfhIh5lxKWDUwjKQuMLoULl/jcdSffaDY534Jsc/+K4u5mxWqZbRImMbkyR8s/stH/rPe/ttT6llaz0EYBj48tyhSzbGIMzhzA2UAWwfF9FKi9q+78G3uKryXsbDAxagFFOHzRuMYdXGvsBg+SSbvcc74HF7r/c0dwC2eOmBiQKGdZEz12FsBeNYGRz/a7j5XB8t8Wutlo1EVS0oro3cQnOqqPCcoLYSZ8oTWwrobEvLACNuiBTDDn8JykMMTC2ITSbP5i5TtyRS0tpzE4xHKvm6SV37hdG78cqS72942dpMOgwbS8YL+973ixxMJBPz9LeN4guNu+zMBDPiL9x4HHnezn0B6ur/xtuPw40L7CS9m+C/ZHQcf5/cnGM/4/9nGoBnA3/9koLVzNPTV7wkBfwFQSwMEFAAACAgAAACcXUu1HdupBwAAuwgAACMAAAAwNF/jgYrnn6XjgonjgZtf5p2l5a6i55SoV2ktRmkuZG9jeH1VCTjU3R6eYQzGOlmzN9cSY4mZGiFLZiwzXaaMbKFslWYwyBCmhaSQCkWZZB+JfL7s+9g/yVpSlDJ9aDEZGRnbN557e7q5373nPOec3/885z3Pc/7v+3t/eBw/SBoAAAjxRrbnUlBkBZcX6fEBAFK81cM6OCjcPyjcmxAV4h/mqR9JIpbdbHBo3yOdQLnPYLtriIsK5Ror1ya34lWmesztH3E1VWuQwakj6eL0VsapzTusO5PlEs8qD2gateGonqjsXBcrRQu7jeao8nnjfFGvODEVjZwb3+sbAlFOaB+Nz/Zsw5lIA1AJVBmvDOPmfdu1v+dDJhhqRTphSR5B1hwUyBma0RlQbjyj+tsVWv/nOXz5nV3CemROhfzJ20zJ/L2Q0KHON5+C0z+i6Tj2bO4Q2l2GX05O+Hc2Yio9Ws8gLdmGA9ZuuQDXX4DekjWh0+C93OW7IqbWbxUvz6xNyDrh7Qj3J8a5j4z3UJfGxP9Iw3A3ZXAsOS+l8w2rIPwvv6ruIppcwYt0gACACG/1DvUnhhnob80pA6bijD2i4CmaE/rNaXdwPD5NX6gEriOYuAOVckoFy8iv0eLnVwPbvG6x6CMtVyDqThzqMgX/05nfSqvJyAFhLNG9JG73B0PbMPqKqOyhwQXnaIYbszJNU2qHdiJOtCi7/f6wutYTmLP5A3jakC08VDu/yKonadAOdbapcGESsHHilpdhYlPgBVFc63mixXWb9219pZg757O/Y6Xd0ClZbZO2mOelnjKyu4PnupPWhH992Hff5W/xPP4/gwAAKG+HEhzqZ+AX7HuWxBPClgIKCR6Oo5bS1GUX5KL4F4jVREVfnPBCZwcoecCf8pI0HHE34ninVhGmTrfWTfJo0HsSVB0oRQDVrWX+TprU2rxUPOnZSu94ZDCyP2ylmZXNCudyVXfWI21Itr4B19RNZGCHEe2Vd7NwNwWt+ZWb0KG1gQHOtCwkpqvEmjuC4kJ6dfuSFUaZO2CZDpU3YFHPygp0TbPM9hKK09xGO5qgAYo63YPPegUCTurd86dPq13M7UPJFNruI/Srn45XChhfmD3T2R5ruiHKJtOwl5mZD4t7bnSdxTLDc2LIaio+MvbdRxD0ocoS6y+G2OEpKpgFaIRENmwMj7wiH4ZI4KjkwnlS3O5Lpvw+Eh3EWreUmTMWDkfjUh62LGvGNK/jP8kPwmAqI+NiwyKxY+xrmJAZy884SmbhXDIuLgZZaig8x2h3fLfC9z7uZRmtPC5SxAcRuaIxsb9rkiXo1MaGJC6rHT3OWD8ABC0t71s/2+gFXAB2+H3x2xtDkfXMklwqCV1fMqtNsypU0I0FjaWEdEATy2QxUnVNHZfeS22GQ0vDD3e1TK8NtTYQUs7BF1gqGx8Fb9Mjzl13E+yzJRUNMqzpmuomlzPuC5A5FlWnZw8ipqHvZobg39QPe8cmHKOWHFnl8H1iObLUol0nwRSgnFX6+nDoBNhDDavmddH1mtqr5+SrBhFxVY/JOQOYykajWtupL3EUvjeHrJUSxUYTJncs3p5WKnpsEG+NaDxNCvpqqJDUQoWRPeZ2GQ9MNxbXlKLYKJMQxypyBkJkrKEhYzax7ANbqV1fQ/zKzpmntRMv5noyJs04IlVOzKP/UDqR7C0clm8mnhFgWlXQW1aDbo4pHrYA/ipZZhW8PouXh2Y8yUr8kGxYeBTRP2xLsJ1ObQ4TeySbluGwt232NySv9cDUnzwRAj6cze0e94vwDSGOTRNdm5ur0zy/BHhUZRt3svqfKq72M9kfyzJ6FfSEy7C3aUW6Vs5z7nTnXqrZgKO+60FxgtgRuO44+Kpnf/MxjkBdChob05SXZ+A2na1tXPywTXaWoEgwrx6tFpjJ9Vzwev3K1XPXzTvBGgMj37Jr1KTvRbW5u6Bq4x1MIIPm49Dru6l/uu/HcvnoO/L8LBqYRxtsCE/DhJjl9q3xQeUyygXsB2iW+ROwW6WZorxwYNUHrynm/Bw+7EGMpmpwezEF6SS9Kk9HSycUWntUJiFnsdAJsz7KVLTWASBtxFcCwXnp8sFWv1M7UrjGsHniwuUMgRHQ83N2i05iuzWppTiOpCYsfxriPtEcWXDljeGKKtu07eQ7dZU5MSIyAhi/lG8yz4R/7V+/urk3Nbp9OTkGg5Qwp6nW11u2+GwErUx9OhV6u2h13zznpGHW+viKX57quRWX+K/5frapwQmWt2KrgbG5pnIvPlH1akgbA1lrBs+IjshVsV9ZpC1Wosp5kSKPSaUfLP7LVv/Tfv5tsQ0QhqWkwOCbx65FqHuuiXb7TqPt4Av8Cf3Mi6s+J2UWl/Vf7nZ19UrYTykKynmRKIjxanTCy2gIhb6SSLonfWx1kQO4JFUPTKEUHNdIqB4flTPKZIsP4I7fhHZD/kxnHMa+QLgxGYKhUUbcU4Yf5LV24t+GwOrgfU3JOWCkd9EsWOA3RR3JdYVZ1dep03lzzKXJWzgLHfXi58xVTCo5r2CKlvT5AjFwZclpkQ+PA/JJ8//vMvujXQAC/r7obr9ge/H5eQEc+Esp2g7cbu4/gSC+v7H67fDtifYTXgP6r7TbDt7O709wLPj/s43HCYC3TgrwuiUP7S+49fUXUEsDBBQAAAgIAAAAnF3hfeHyqwcAAMAIAAAeAAAAMDVf44GK55+l44KJ44GbX+iyuOOBl+WCmC5kb2N4fVUJONRbH57BjH3sy72SuJaY7DSKrCPLuO5oxppR2ULDZAuXBnEtSUIRRrIvRXbZGWlIolC5hiZGRnWtMRjLN57v6+nju9895znn/P7nOe95nvN/39/7QyJY2YQBAAAHcxAwa36h1VvMSJkFABBirudNcH5BHn5BF9BhVz0CMSqhvtjK1FbrHjXhuJAHxBUnOQgPR76O5NNbXcijlD59i8db8lJNWriUkbuQsi6i117mYuZkFd+r2jPyGt0IPAZGyLc3kjAw3+0Iq1rQKeRxieE9Kpd3Z6Ol1QeGgrvKfbVYUZ8LVWUrF5BESspsFXyTPtU3ex8sYOR7ydB/RKvJGJT3ek5pSLLtilRNfO7g13lkVaY0p7L/erX45Qwqf6E2V8Dr3qkvuLuf4WWIFVr+a7iTCKuYGGfdiiblbriyavqts+tgxc4oqMqyQJro6bJcaP8WPZtb1+SDxB9z22RRFNIc/YA8vvVYRw2/9g7yIt10a08EsSjmciSylcGGPPCrmqPh/tXMSAkIAHAz1wsBHthAVZX9OXlIF0JU4wFTclHwKW8ncCwyXYWjHKrEniAIS/Y6akksbFJgZT0GPjvRaTDgS6/WbL5k9VwX/Kstq5FCu4a1pg4faQ1i/oKoqB4ezyNqNbxsG050pNamywsJKiYgeEoIPQ/eyCrUy9jqP4SmvzaDBigWlhj1JQ2bw4Lbi5cnAbuX0lzUE9p9ongQXZFYg9tnp7sHHplmRhI2LIUd4clZ3ZNmpmOPMCKix3HzpKRtzoMPE6NnGicy+f+LDQAQYO6E4ALcVd1xbsG+TCHsK6AYPeA3Yig8uSqSQR+FVFompgVFx74/Jt0QEZVjJYRoJNWW8nrcq2E85PXNfzIcz8FhzC0Cahimz7j5YWFQfLSudbrddH4FduHl2kty4CfCF4s1fW1e7/s6VdaV9QQa0iPRwTF7pDLCCf9mj3It5USzVV1AtpFyWoZZApTu6Vd8s//IICTrmaugXTXZXV1ZTLwu/ea0J/ezUTLER4j7HbjczYcHpfBEuDy9TjJbrioJUJJPthnz6x0NQry62A/MlhAolIwnWet9qxGIMe+lVnsWzeJzf4LbaSgWt0tD1JOKrlxxpHrpPpN7pZaqSdkBRLJvc23kdE+H7lSfMA2vMwpr/ogDqMbAOCO4N9Doyt7VsTwSdG6C0QWNpjtdrBbv955uKN8RShuKobNs2M/rNwTHaJSn8M4GKUmfq6efOZ2TJMofXoevBW+fWfLZ8IRtBSU8mtMV+vhGYymYMoBcwc/dNo2p9KmOI0G7DFilKqWewKWse1MFcVZtPm05YJzW41FiL44SVgAxAOzWgPxtNj3FuAfcuvv1uEbtlhaDd2mTJgWJjZbOHzoaRcqskRU3YCIqkuQ718vj0rTtYK496taF2WVOBTUav1QM2X0246hT6Wprlr/vxXlpdn6v721FG2iXZ4NEMTBbtWmjueuGJsqeVAOn0yacn95skjRtjRpiieSOsCmCPfd1ibZ323xmqxtTPFm9DpooxKO5n5PumCWRdzfHjcnod8RrFhkYccJieNz6dGeeORnV6kEQuzo1OTL+i7OoxFFvCN5j9PkiBlPxfpq2ydJTj0oeAb4Q11bN5NUI9WiIwpgQ6iOasiDnXlQVbUqLln42RTWUKVaS4M0RZRqdgIO6pTZAW7KYyajH1C3fd90GBoVhPQL3VduL6rYmq/G306EyH7ot7vDf7JORra/nAFbQ8knj7tfcrmLfzWAdOjoa0zF/eZ5vIOj0Lg6+lGAMUlc+V97r/1mZs9IyI7fkhJHtvFOZbT9eb+g3FQdjCJr3HPTEODgRM9jhvA5qToZbRrQXFKg6zhAUdUorukVpaAm0fuNoI2guH7PsMvGnA0Y6NRMnNzTyjdB0TDgnrNvJHvY01vo017D+uMDt4/hPTqcst1jKBAvcDVqpdq1n0S8DOahVFl2xflUikkUrD+GL+vVgx1o9CXFOn4ZZFwp1YR4Z+DBCXgrXUxqihRJmiJfBheOKTc7XJmnRLAXIegMhlHCFM8DcETc+zfX39rNmKr2KoZxN6h3kqD/ugUbYxn43X0XxHpfHP0Ks88vLFM5wOZE7Qovip9Q3pVZ0uy9/lD06z4vVugaMXSs8vUCFLg3uJO5pp4T30G9FmGrx6edKtbQYdrru+m1SvngFZJQwTi6sX1bP2hnfdC+Q+n3TPnap0N0sBRdnmHa9EXg9X1fs7Re8cpPv7lDWtuor7G9aDN6DLOau1sKqmJEEk8kj31n8t7f+twf9x2dbuYiG/KDhqScOJbAchwTzk95wc+gya9wgNZrhellkla7y/riDg0vcqZASv7y3CeymLm0opIgcR8CffEk5ws6M1XXADaEWYHJI0UW5uMbxUTGN+yuQIcTFVAES16e7RBvLt5qOVCJ7QJjGlpf6rLjCT8gPV2WaoQPtt/LAWhdKaGBQjYQS/87PNKmJlJmCeeraZBrCQEm2dIzKME3xLyii5CZ9jcL6bK6hVlmQCCCLMOv/r7XfWxQQ8PeV9/AFhyvQjwugwAP16DDwsMP/ALKx/I3fH4YfTrQf8Da2/0m7w+DD/P4A3wD/M9tIBAi8fxLE7IZMtA/7/te/AFBLAwQUAAAICAAAAJxdtr29rZMCAAAMBQAAIgAAADA2X+ipleS+oeeUqOOBruizquWVj+ODquOCueODiC5jc3Z9VN1OGlEQvjfxHRqvbQIlTfoC7W3jVR+g5cK0EVM16eXO4R+loFQWsFZREIS4UqiVILgPM3t2z171FTpz0LoqNTkXmzkz33zzfXN2aSO6tr4cW1l8/WU1+n49+uHZ5+jaamxlLTo/54xr6qwnrQbCuTPZdc2mzOYRNlFknVHG+5VAaCFQ5BqhSvE/44NFmTn1vrUpFcGKhIIlaMDbjfVPsdhHuqJ6adVUvU0QM7AMMT8nk02/0VbtMYodaVdQbCEcMA6cIqQ4iyM9hIQ+rTsOYb/2lXrIgulcVehGTkpEhGih6GJ8jPEsQxoElkM4QSggHCLsMszDxggdfW9qYiYzMIRM5b3qSNWpfZek0YQsTmNyCZ6WB87d00V/FanAuyzIzaofp8mHvnHsXdQ17kMaD3pEZPm32zzTut6HZ8ZklNe4nsosraSfzDvXNrH3DdCJB3cKGYKdrApdTZGuTI8Q9mYLeYtLofMgLimLsK3F3dbUExpuD0WJGih7Ww9joRhgnE4J41POWZXuyAx512JmcDxT/WJeZkY3G/ejNq1zB223nJ6xbuFQiJJkvuJM6KI1I4+k/JnTXXiQl0/qqIoTBDLG9LKnj4117H3PqjNVXrwAiYClrQjF3O8Zv1y6TTcDDdz9prSOeBPBerf8/M2y7iIeL4sIEnu0z/qNec32PytkoYxik7mzrvuUrCc8ZJcmNkImwOGVM0zLVIonix+xM8LmRyF2VP9SPyy90waoTo9xsrbqkJZb0k6qE7i3HqrT93cv/5uk3Wy0/EpHDmnfuu5AjzTlyf5Y0rIpqPpX/EcY5vxqUeuRuJU80GshTJnhyGIoFNLkbzoskKb0jxn2SC/aZDm+mM5OT/4pKLP5YgbSX1BLAQIUAxQAAAgIAAAAnF3tJWc+gQkAAI4KAAAgAAAAAAAAAAAAAACAAQAAAAAwMV/nt4/li5njgojjgY/jgYLjgovos6rllY8uZG9jeFBLAQIUAxQAAAgIAAAAnF3CHYUCrQgAAMEJAAAdAAAAAAAAAAAAAACAAb8JAAAwMl/lgpnlk4Hos7zlhaXjg6vjg7zjg6suZG9jeFBLAQIUAxQAAAgIAAAAnF0/1oqBmAgAAKwJAAAUAAAAAAAAAAAAAACAAacSAAAwM1/ml4Xosrvopo/nqIsuZG9jeFBLAQIUAxQAAAgIAAAAnF1LtR3bqQcAALsIAAAjAAAAAAAAAAAAAACAAXEbAAAwNF/jgYrnn6XjgonjgZtf5p2l5a6i55SoV2ktRmkuZG9jeFBLAQIUAxQAAAgIAAAAnF3hfeHyqwcAAMAIAAAeAAAAAAAAAAAAAACAAVsjAAAwNV/jgYrnn6XjgonjgZtf6LK444GX5YKYLmRvY3hQSwECFAMUAAAICAAAAJxdtr29rZMCAAAMBQAAIgAAAAAAAAAAAAAAgAFCKwAAMDZf6KmV5L6h55So44Gu6LOq5ZWP44Oq44K544OILmNzdlBLBQYAAAAABgAGAMgBAAAVLgAAAAA="><b>全部まとめて（zip）</b><small>1〜6がすべて入っています</small></a><a class="dlb" download="01_総務よくある質問.docx" href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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"><b>01 総務よくある質問</b><small>2章：親のナレッジ</small></a><a class="dlb" download="02_備品購入ルール.docx" href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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"><b>02 備品購入ルール</b><small>4章：子「備品申請係」のナレッジ</small></a><a class="dlb" download="03_旅費規程.docx" href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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"><b>03 旅費規程</b><small>6章：接続「旅費の相談係」のナレッジ</small></a><a class="dlb" download="04_お知らせ_来客用Wi-Fi.docx" href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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"><b>04 お知らせ（来客用 Wi-Fi）</b><small>9章の途中で足す</small></a><a class="dlb" download="05_お知らせ_貸し傘.docx" href="data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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"><b>05 お知らせ（貸し傘）</b><small>12章（2日目）で足す</small></a><a class="dlb" download="06_評価用の質問リスト.csv" href="data:text/csv;base64,UXVlc3Rpb24sRXhwZWN0ZWQgcmVzcG9uc2UNCuS8muitsOWupOOBr+S9leaXpeWJjeOBi+OCieS6iOe0hOOBp+OBjeOBvuOBmeOBi++8nyzliKnnlKjml6Xjga4zMOaXpeWJjeOBi+OCieOAgU91dGxvb2vjga7kuojlrprooajjgafkuojntITjgafjgY3jgb7jgZnjgIINCuWFpemkqOiovOOCkuW/mOOCjOOBn+OCieOBqeOBhuOBmeOCjOOBsOOBhOOBhOOBp+OBmeOBi++8nywx6ZqO44Gu5Y+X5LuY44Gn5b2T5pel55So44Kr44O844OJ44KS5YCf44KK44Gm44GP44Gg44GV44GE44CCDQrlhaXppKjoqLzjgpLjgarjgY/jgZfjgb7jgZfjgZ/jgILlho3nmbrooYzjgavjga/jganjga7jgY/jgonjgYTjgYvjgYvjgorjgb7jgZnjgYvvvJ8s44GZ44GQ44Gr57eP5YuZ6YOo44G46YCj57Wh44GX44Gm44GP44Gg44GV44GE44CC5YaN55m66KGM44Gr44GvM+WWtualreaXpeOBi+OBi+OCiuOBvuOBmeOAgg0K5Lya56S+44GL44KJ5a6F6YWN5L6/44KS6YCB44KK44Gf44GE44Gn44GZ44CC5L2V5pmC44G+44Gn44Gr5Ye644Gb44Gw44GE44GE44Gn44GZ44GL77yfLOS8muekvuOBp+OBr+WuhemFjeS+v+OCkuWPl+OBkeS7mOOBkeOBpuOBhOOBvuOBm+OCk+OAgui/keOBj+OBruOCs+ODs+ODk+ODi+OBi+OCieiHquWIhuOBp+mAgeOBo+OBpuOBj+OBoOOBleOBhOOAgg0K5ZCN5Yi644Gv5L2V5p6a44GL44KJ5rOo5paH44Gn44GN44G+44GZ44GL77yfLDEwMOaemuWNmOS9jeOBp+azqOaWh+OBp+OBjeOBvuOBmeOAguWxiuOBj+OBvuOBpzXllrbmpa3ml6XjgYvjgYvjgorjgb7jgZnjgIINCuiQveOBqOOBl+eJqeOBr+OBqeOBruOBj+OCieOBhOS/neeuoeOBleOCjOOBvuOBmeOBi++8nyznt4/li5npg6jjgacz44GL5pyI6ZaT5L+d566h44GX44G+44GZ44CCDQrmnaXlrqLnlKjjga5XaS1GaeOBr+OBguOCiuOBvuOBmeOBi++8nyzjgYLjgorjgb7jgZnjgIIx6ZqO44Gu5Y+X5LuY44Gn5Yip55So56Wo44KS5Y+X44GR5Y+W44KL44Go44CB44Gd44Gu5pel44Gg44GR5L2/44GI44G+44GZ44CCDQo45LiH5YaG44Gu44Oi44OL44K/44O844KS6LK344GG44Gr44Gv44CB6Kqw44Gu5om/6KqN44GM5b+F6KaB44Gn44GZ44GL77yfLOiqsumVt+OBruaJv+iqjeOBjOW/heimgeOBp+OBmeOAgg0K5aSn6Ziq5biC44Gr5rOK44G+44KL44Go44GN44Gu5a6/5rOK6LK744Gu5LiK6ZmQ44Gv44GE44GP44KJ44Gn44GZ44GL77yfLCIx5rOKMTMsMDAw5YaG44Gn44GZ44CCIg0K5pel5biw44KK5Ye65by144Gu5pel5b2T44Gv44GE44GP44KJ44Gn44GZ44GL77yfLCIx5pelMiwwMDDlhobjgafjgZnjgIIiDQo="><b>06 評価用の質問リスト</b><small>9章：評価に取りこむ</small></a></div>
+<p class="mini">会社のパソコンで zip を開けないときは、1つずつダウンロードしてください。04 と 05 は、その章に来るまで入れないでください。</p>
+<h3>自分で用意すること</h3>
+<ul class="check"><li><label><input type="checkbox" id="k1"><span class="ct">Copilot Studio にサインインできる<small><span class="mono">copilotstudio.microsoft.com</span> を開いてホームが出ればOK。試用版ライセンスは、作成とテストまでで <b>公開はできません</b>⁠<sup class="refs"><a class="ref" href="#src-4">4</a></sup>。10章と、11章の「自分の数字を見る」ところには、公開できるライセンスが必要です。</small></span></label></li><li><label><input type="checkbox" id="k2"><span class="ct">作業する環境を1つに決めた<small>「環境」は作ったものを置く部屋です。親と接続エージェントは、<b>同じ環境</b> にないとつなげません⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。</small></span></label></li><li><label><input type="checkbox" id="k3"><span class="ct">SharePoint サイトに編集権限がある<small>リストを作って、行を追加できる権限が必要です。</small></span></label></li><li><label><input type="checkbox" id="k4"><span class="ct">下の表のとおりに「備品申請」リストを作った<small>作り方はこの下にあります。</small></span></label></li><li><label><input type="checkbox" id="k5"><span class="ct">サイトの URL を控えた<small>例：<span class="mono">https://contoso.sharepoint.com/sites/soumu</span>　リストの URL ではなく、<b>サイトのところまで</b> です。</small></span></label></li><li><label><input type="checkbox" id="k6"><span class="ct">2日目のために、試してくれる人を3〜5人決めた<small>1日目の最後に、10分ほど Teams で話しかけてもらいます。</small></span></label></li></ul>
+<h3>SharePoint リスト「備品申請」の作り方</h3>
+<ol class="steps">
+<li><div><p>SharePoint サイトを開き、<span class="ui">＋ 新規</span> → <span class="ui">リスト</span> → <span class="ui">空白のリスト</span> を選び、名前を <b>備品申請</b> にします。</p></div></li>
+<li><div><p><span class="ui">＋ 列の追加</span> で下の列を作ります。最初からある「タイトル」列は、名前を「品名」に変えて使います。</p></div></li>
+</ol>
+<div class="table-wrap c3 "><table><thead><tr><th>列名</th><th>列の種類</th><th>入る値の例</th></tr></thead><tbody><tr><td class=k>品名</td><td>1行テキスト（元の「タイトル」列）</td><td>モニター</td></tr><tr><td class=k>数量</td><td>数値</td><td>1</td></tr><tr><td class=k>申請理由</td><td>複数行テキスト</td><td>画面が小さいため</td></tr><tr><td class=k>希望納期</td><td>日付と時刻（「時刻を含める」はオフ）</td><td>2027/01/20</td></tr></tbody></table></div>
+<h3>管理者に確認してもらうこと</h3>
+<p>手順どおりに進めても、環境の設定が原因で止まることがあります。先に下の文を送って、確かめてもらうと安心です。</p>
+<div class="copy"><div class="copy-bar"><span>管理者への確認メモ（コピーして使えます）</span><button type="button" class="copy-btn" data-copy="cp1">コピー</button></div><pre id="cp1">Copilot Studio の研修で使う環境について、確認をお願いします。
+
+1. 環境で Dataverse 検索がオンになっているか（ファイルをナレッジに入れるために必要）
+2. データポリシーで、次のコネクタがブロックされていないか
+   ・SharePoint
+   ・Knowledge source with documents in Copilot Studio（ファイルのナレッジ）
+   ・Microsoft Copilot Studio（評価の実行に使う）
+3. 環境で、会話の記録（トランスクリプト）の保存と閲覧がオンになっているか
+4. 受講者に Bot Transcript Viewer のセキュリティ ロールを付けられるか（質問の一覧や会話の中身を見るために必要）
+5. Teams で、Power Platform のアプリの追加が許可されているか
+6. 公開後の利用に使える Copilot クレジットがあるか</pre></div>
+<p>根拠：Dataverse 検索とファイル用コネクタ⁠<sup class="refs"><a class="ref" href="#src-6">6</a></sup>、評価用コネクタ⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>、会話の記録とロール⁠<sup class="refs"><a class="ref" href="#src-8">8</a></sup>、Teams の許可⁠<sup class="refs"><a class="ref" href="#src-9">9</a></sup></p>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「料理でいうと、まな板と材料をそろえる時間です。ここをていねいにやると、あとが楽です」</p><dl><dt>お金はかかりますか？</dt><dd>標準ハーネスでは、テスト画面でのエージェントの会話は Copilot クレジットを使いません⁠<sup class="refs"><a class="ref" href="#src-10">10</a></sup>。公開後の利用は、使った分だけクレジットを使います。Microsoft 365 Copilot のライセンスを持つ人が、社内向けエージェントを本人として使う分は、基本的に追加の課金がありません⁠<sup class="refs"><a class="ref" href="#src-11">11</a></sup>。評価の実行については、標準ハーネスの課金ページに書かれていませんでした。心配なときは少ない件数で試し、管理者に使用量を見てもらってください。</dd></dl></aside>
+</section>
+<section id="s1">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 1 ・ 目安 15分</div><h2>親エージェントを作る</h2></div><label class="done-toggle"><input type="checkbox" id="done-s1" data-step="s1"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>窓口になる「総務の受付係」を、空の状態から作ります。</p>
+<h3>標準ハーネスの入口に入る</h3>
+<p>ホームを開いた直後は、別のハーネス（Microsoft Copilot ハーネス）の画面です。ここを間違えると、あとの画面が全部ちがって見えます。</p>
+<ol class="steps">
+<li><div><p>ホームのサイドバーのいちばん下にある <span class="ui">…</span> を選び、<span class="ui">Open classic experience</span>（クラシックの画面を開く）を選びます⁠<sup class="refs"><a class="ref" href="#src-12">12</a></sup>。</p></div></li>
+<li><div><p>右上などに出ている <b>環境名</b> が、研修で使う環境になっているか確かめます。</p></div></li>
+</ol>
+<div class="note warn"><span class="tag">毎回必要です</span><p>この切り替えは、いま開いている間だけ有効です。「ずっとクラシック」にする設定はありません⁠<sup class="refs"><a class="ref" href="#src-12">12</a></sup>。作ったあとは、<span class="ui">エージェント</span> の一覧から開けば、標準ハーネスの画面になります。</p></div>
+<h3>空のエージェントを作る</h3>
+<ol class="steps">
+<li><div><p><span class="ui">エージェント</span> ページで <span class="ui">空のエージェントを作成</span>（Create blank agent）を選びます⁠<sup class="refs"><a class="ref" href="#src-13">13</a></sup>。</p></div></li>
+<li><div><p>名前に <b>総務の受付係</b> と入れます。</p></div></li>
+<li><div><p><span class="ui">詳細設定</span> を開き、プライマリ言語が <b>日本語</b> になっているか確かめて、<span class="ui">作成</span> を選びます。言語は <b>あとから変えられません</b>⁠<sup class="refs"><a class="ref" href="#src-13">13</a></sup>。</p></div></li>
+<li><div><p><span class="ui">概要</span> ページが開きます。ここがエージェントの「自己紹介カード」です。</p></div></li>
+</ol>
+<div class="note tip"><span class="tag">ホームの入力欄から作る方法もあります</span><p>作りたいことを文章で書くと、AI が名前・説明・指示を作ってくれます。便利ですが、人によって中身が変わります。研修では全員が同じ状態から始められるように、空から作ります。</p></div>
+<h3>説明と指示を入れる</h3>
+<ol class="steps">
+<li><div><p><span class="ui">詳細</span> の <span class="ui">編集</span> を選び、説明を入れて保存します。</p><div class="copy"><div class="copy-bar"><span>説明</span><button type="button" class="copy-btn" data-copy="cp2">コピー</button></div><pre id="cp2">社内の総務に関する質問に答え、備品の申請や旅費の相談を担当に振り分ける受付係。</pre></div>
+</div></li>
+<li><div><p><span class="ui">指示</span> の <span class="ui">編集</span> を選び、下の文を貼って保存します。</p><div class="copy"><div class="copy-bar"><span>指示（1回目）</span><button type="button" class="copy-btn" data-copy="cp3">コピー</button></div><pre id="cp3">あなたは「サンプル商事」の総務の受付係です。社員の質問に、やさしい日本語で短く答えます。
+
+# 担当の振り分け
+- 会議室・入館証・郵便・来客・名刺・落とし物の質問は、ナレッジを調べて自分で答える。</pre></div>
+</div></li>
+<li><div><p><span class="ui">ナレッジ</span> の欄にある <b>Web 検索</b> を <b>オフ</b> にします。社内のルールに答える係なので、インターネットの情報が混ざらないようにします。</p></div></li>
+<li><div><p>モデル（頭脳になる AI）は既定のままにします。標準ハーネスの既定は、2026年10月に GPT-5.5 Chat になりました⁠<sup class="refs"><a class="ref" href="#src-14">14</a></sup>。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">この指示には、わざと弱点を残しています</span><p>「資料に書いていないときの断り方」をまだ書いていません。9章の評価で弱点を見つけて直す練習をするためです。いまは足さずに進んでください。</p></div>
+<div class="note warn"><span class="tag">指示に書かないほうがよいこと</span><p>「出典はこの形で書いて」のような、引用の形を変える指示は避けます。答えそのものが捨てられてしまうことがあります⁠<sup class="refs"><a class="ref" href="#src-15">15</a></sup>。</p></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k7"><span class="ct">概要ページに、名前・説明・指示が入っている</span></label></li><li><label><input type="checkbox" id="k8"><span class="ct">Web 検索がオフになっている</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「新しく入った人に渡す、仕事のメモを書いています。名前は名札、説明は担当表、指示は仕事の進め方です」</p><dl><dt>説明と指示は何がちがうの？</dt><dd>説明は「この人は何の担当か」、指示は「どう動くか」です。説明は、ほかのエージェントがこの子を呼ぶか決めるときの手がかりにもなります。</dd><dt>指示はどのくらい書ける？</dt><dd>8,000文字までです⁠<sup class="refs"><a class="ref" href="#src-13">13</a></sup>。ただ、長いほど良いわけではありません。まず短く書き、評価で足りないところを足すのがおすすめです。</dd></dl></aside>
+</section>
+<section id="s2">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 2 ・ 目安 15分</div><h2>ナレッジを入れる</h2></div><label class="done-toggle"><input type="checkbox" id="done-s2" data-step="s2"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>受付係に、答えのもとになる資料を渡します。</p>
+<div class="path"><span class="label">画面の場所</span><span class="ui">ナレッジ</span><span class="sep">›</span><span class="ui">ナレッジの追加</span><span class="sep">›</span><span class="ui">ファイルをアップロード</span></div>
+<ol class="steps">
+<li><div><p><b>01_総務よくある質問.docx</b> をアップロードします。</p></div></li>
+<li><div><p>名前はそのまま、説明に下の文を入れます。</p><div class="copy"><div class="copy-bar"><span>ナレッジの説明</span><button type="button" class="copy-btn" data-copy="cp4">コピー</button></div><pre id="cp4">会議室の予約、入館証、郵便・宅配便、来客、名刺、落とし物についての社内ルール。備品と旅費は含まない。</pre></div>
+</div></li>
+<li><div><p><span class="ui">エージェントに追加</span> を選びます。</p></div></li>
+<li><div><p>一覧の状態が「準備完了」になるまで、数分待ちます。</p></div></li>
+<li><div><p>テスト画面で <b>「会議室は何日前から予約できる？」</b> と聞き、30日前と答えればOKです。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">説明はなぜ大事？</span><p>生成オーケストレーションでは、AI が <b>名前と説明</b> を見て、どの資料を開くか決めます。「何が書いてあるか」に加えて「何は書いていないか」まで書くと、取り違えが減ります。</p></div>
+<h3>資料の入れ方のちがい</h3>
+<div class="table-wrap c3 "><table><thead><tr><th>入れ方</th><th>向いている場面</th><th>知っておくこと</th></tr></thead><tbody><tr><td class=k>ファイルを直接アップロード</td><td>研修、変わらない資料</td><td>元のファイルを直しても自動では変わりません。入れ直します。</td></tr><tr><td class=k>SharePoint をつなぐ</td><td>本番、よく更新される資料</td><td>利用者本人が見られる資料だけで答えます。<b>会話の記録では、答えの部分が伏せられます</b>⁠<sup class="refs"><a class="ref" href="#src-8">8</a></sup>。</td></tr><tr><td class=k>Web サイト</td><td>公開情報</td><td>社内だけの答えには向きません。</td></tr></tbody></table></div>
+<p>この手順書でファイルを直接入れるのは、2日目に「何と答えたか」まで記録で確かめられるようにするためです。</p>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k9"><span class="ct">ナレッジの一覧に 01 のファイルがあり、使える状態になっている</span></label></li><li><label><input type="checkbox" id="k10"><span class="ct">テスト画面で、資料どおりの答えが返る</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「参考書を机に置いてあげる作業です。背表紙（名前と説明）がないと、どれを開けばいいか迷います」</p><dl><dt>入れたのに「わかりません」と言われる</dt><dd>まず数分待ちます。次に、テスト画面で新しいテストセッションを始めて聞き直します。それでもだめなら、資料の言葉と質問の言葉が離れすぎていないかを見ます。</dd><dt>Excel や PDF も入る？</dt><dd>入ります。Word・Excel・PowerPoint・PDF・テキスト・CSV などに対応しています。画像や動画だけのファイルは入りません⁠<sup class="refs"><a class="ref" href="#src-6">6</a></sup>。</dd></dl></aside>
+</section>
+<section id="s3">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 3 ・ 目安 25分</div><h2>トピックを作る</h2></div><label class="done-toggle"><input type="checkbox" id="done-s3" data-step="s3"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>毎回かならず同じ案内を返したい話は、台本（トピック）にします。</p>
+<p>内線番号のように、1文字も間違えてほしくない案内を作ります。完成形はこうなります。</p>
+<div class="canvas"><div class="cflow">
+<div class="cnode trig"><div class="ch"><span>トリガー</span><em>エージェントが選択</em></div><div class="cb">問い合わせ先・内線・窓口の場所を聞かれたとき</div></div><div class="arrow"></div>
+<div class="cnode"><div class="ch"><span>質問</span><em>変数 mado</em></div><div class="cb">どの窓口を知りたいですか？<div class="opts"><span>総務部</span><span>情報システム部</span><span>経理部</span></div></div></div><div class="arrow"></div>
+<div class="cbranch three"><div><span class="cond">総務部</span><div class="arrow"></div><div class="cnode"><div class="ch"><span>メッセージ</span></div><div class="cb">2階・内線0001</div></div></div>
+<div><span class="cond">情報システム部</span><div class="arrow"></div><div class="cnode"><div class="ch"><span>メッセージ</span></div><div class="cb">3階・内線0002</div></div></div>
+<div><span class="cond">経理部</span><div class="arrow"></div><div class="cnode"><div class="ch"><span>メッセージ</span></div><div class="cb">2階・内線0003</div></div></div></div></div></div><ol class="steps">
+<li><div><p><span class="ui">トピック</span> → <span class="ui">トピックの追加</span> → <span class="ui">最初から</span>（From blank）を選びます。</p></div></li>
+<li><div><p>いちばん上の <b>トリガー</b> が「エージェントが選択」になっていることを確かめ、説明を入れます。</p><div class="copy"><div class="copy-bar"><span>トリガーの説明</span><button type="button" class="copy-btn" data-copy="cp5">コピー</button></div><pre id="cp5">社内の問い合わせ先、内線番号、窓口の場所を聞かれたときに使う。総務部・情報システム部・経理部の3つを案内できる。</pre></div>
+</div></li>
+<li><div><p>上の <span class="ui">詳細</span> を開き、名前を <b>問い合わせ先の案内</b> にします。名前にピリオド「.」は使いません。あとで別の環境へ移せなくなるためです⁠<sup class="refs"><a class="ref" href="#src-16">16</a></sup>。</p></div></li>
+<li><div><p><span class="ui">＋</span> → <span class="ui">質問する</span> を選び、「どの窓口を知りたいですか？」と入れます。</p><p><span class="ui">識別</span> は <b>複数選択式オプション</b> にして、総務部・情報システム部・経理部の3つを入れます。</p><p>答えの入れ物（変数）の名前を <b>mado</b> に変えます。</p></div></li>
+<li><div><p><span class="ui">＋</span> → <span class="ui">条件を追加</span> を選び、「mado が 総務部 と等しい」という枝を作ります。同じように、残りの2つの枝も作ります。</p></div></li>
+<li><div><p>それぞれの枝に <span class="ui">メッセージを送信する</span> を足し、文章を入れます。</p><div class="copy"><div class="copy-bar"><span>3つのメッセージ</span><button type="button" class="copy-btn" data-copy="cp6">コピー</button></div><pre id="cp6">総務部の窓口は、2階カウンター・内線 0001 です。平日 9:00〜17:00 に受け付けています。
+
+情報システム部の窓口は、3階・内線 0002 です。パソコンや Wi-Fi の困りごとはこちらです。
+
+経理部の窓口は、2階・内線 0003 です。精算の相談はこちらです。</pre></div>
+</div></li>
+<li><div><p>右上の <span class="ui">保存</span> を選び、テスト画面で <b>「経理の内線を教えて」</b> と聞きます。</p></div></li>
+</ol>
+<div class="table-wrap c2 "><table><thead><tr><th>迷ったら</th><th>使うもの</th></tr></thead><tbody><tr><td class=k>毎回同じ文章・同じ順番で返したい</td><td>トピック</td></tr><tr><td class=k>資料から探して、質問に合わせて答えてほしい</td><td>ナレッジ</td></tr><tr><td class=k>登録・送信など、何かを実行してほしい</td><td>ツール</td></tr><tr><td class=k>話題ごとに担当を分けたい</td><td>子エージェント・接続エージェント</td></tr></tbody></table></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k11"><span class="ct">窓口を聞くと、3つの選択肢か、正しい内線番号が返る</span></label></li><li><label><input type="checkbox" id="k12"><span class="ct">「会議室の予約」を聞いたときは、このトピックが動かない</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「ナレッジは自由に話せる店員さん、トピックは台本どおりの店内放送です」</p><dl><dt>システムと書いてあるトピックは何？</dt><dd>あいさつの前後や、わからなかったときの返事など、最初から入っている部品です。消せませんが、文章は変えられます⁠<sup class="refs"><a class="ref" href="#src-16">16</a></sup>。9章で「フォールバック」を直します。</dd><dt>ボタンを押さずに文字で答えてもいい？</dt><dd>大丈夫です。選択肢はボタンで出ますが、文字で打っても受け取れます⁠<sup class="refs"><a class="ref" href="#src-17">17</a></sup>。</dd></dl></aside>
+</section>
+<section id="s4">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 4 ・ 目安 20分</div><h2>子エージェントを作る</h2></div><label class="done-toggle"><input type="checkbox" id="done-s4" data-step="s4"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>親の中に、備品だけを担当する小さな係を作ります。</p>
+<div class="path"><span class="label">画面の場所</span><span class="ui">エージェント</span><span class="sep">›</span><span class="ui">追加</span><span class="sep">›</span><span class="ui">新しい子エージェント</span></div>
+<ol class="steps">
+<li><div><p>名前に <b>備品申請係</b> と入れます。</p></div></li>
+<li><div><p><span class="ui">使用されるタイミング</span>（When will this be used?）は、既定の <b>エージェントが選択 - 説明に基づく</b> のままにします⁠<sup class="refs"><a class="ref" href="#src-18">18</a></sup>。</p></div></li>
+<li><div><p>説明を入れます。親は <b>この説明だけを頼りに</b> 任せるか決めます。</p><div class="copy"><div class="copy-bar"><span>子エージェントの説明</span><button type="button" class="copy-btn" data-copy="cp7">コピー</button></div><pre id="cp7">備品の購入ルール（金額ごとの承認者、届くまでの日数、申請できないもの）の質問に答え、備品の申請を受け付ける。出張や旅費の質問には使わない。</pre></div>
+</div></li>
+<li><div><p>指示を入れます。</p><div class="copy"><div class="copy-bar"><span>子エージェントの指示</span><button type="button" class="copy-btn" data-copy="cp8">コピー</button></div><pre id="cp8">あなたは「総務の受付係」の中で、備品だけを担当する係です。
+
+# 質問に答えるとき
+- ナレッジを調べて答える。ナレッジにないことを推測で答えてはならない。
+
+# 申請を受けるとき
+- 品名・数量・申請理由・希望納期の4つを聞き取る。足りない項目は、1〜2項目ずつ聞く。
+- 登録できたら、登録した内容を箇条書きで伝える。
+
+# してはいけないこと
+- 備品以外の質問には答えない。
+- 承認されるかどうかを推測で答えない。</pre></div>
+</div></li>
+<li><div><p><span class="ui">ナレッジ</span> の <span class="ui">追加</span> から <b>02_備品購入ルール.docx</b> を入れます。ここに入れた資料は、この子だけが使います。</p><div class="copy"><div class="copy-bar"><span>ナレッジの説明</span><button type="button" class="copy-btn" data-copy="cp9">コピー</button></div><pre id="cp9">備品を買うときのルール。金額ごとの承認者、届くまでの日数、申請できないもの。</pre></div>
+</div></li>
+<li><div><p><span class="ui">有効</span> がオンになっていることを確かめて、<span class="ui">保存</span> を選びます。</p></div></li>
+<li><div><p>親の <span class="ui">概要</span> に戻り、指示のいちばん下に1行足します。「備品申請係」のところは、半角の <b>/</b> を打つと出る一覧から選ぶと確実です。</p><div class="copy"><div class="copy-bar"><span>親の指示に足す1行</span><button type="button" class="copy-btn" data-copy="cp10">コピー</button></div><pre id="cp10">- 備品の申請と、備品の購入ルールの質問は、必ず「備品申請係」に任せる。備品申請係が返事をしたあとに、同じ内容をくり返してはならない。</pre></div>
+</div></li>
+<li><div><p>テスト画面で <b>「8万円のモニターは誰の承認がいる？」</b> と聞きます。「課長の承認」と返ればOKです。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">「くり返してはならない」と強く書く理由</span><p>親子にすると、子が返事をしたあとに親も同じことを言う「二重返事」が起きやすくなります。公式のガイドは、「できれば〜してください」のような弱い言い方ではなく、はっきりした言い切りをすすめています⁠<sup class="refs"><a class="ref" href="#src-19">19</a></sup>。</p></div>
+<h3>分けるほど良いわけではありません</h3>
+<p>子エージェントは、1つの目的にしぼった仕事を、まとまりとして切り出したいときに使います。分けると、返事が遅くなったり、テストする場所が増えたりします。親が選ぶ相手（ツール・トピック・エージェント）が <b>30〜40個を超えるあたり</b> が、分けることを考える目安です⁠<sup class="refs"><a class="ref" href="#src-20">20</a></sup>。今回の規模なら、本当は1体でも足ります。ここでは練習のために分けています。</p>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k13"><span class="ct">エージェントのページに「備品申請係」が出ていて、有効になっている</span></label></li><li><label><input type="checkbox" id="k14"><span class="ct">備品の質問に、資料どおりの答えが1回だけ返る</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「受付の人のとなりに、備品担当の人を座らせました。お客さんから見ると、窓口は1つのままです」</p><dl><dt>子エージェントだけを公開できる？</dt><dd>できません。親の中の部品なので、親と一緒に動きます。単独でも使いたいなら、6章の接続エージェントにします。</dd><dt>子が呼ばれないときは？</dt><dd>まず <b>説明</b> を見直します。「何のときに使う」「何のときは使わない」がはっきりしているかを確かめます。</dd></dl></aside>
+</section>
+<section id="s5">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 5 ・ 目安 25分</div><h2>子エージェントにツールを持たせる</h2></div><label class="done-toggle"><input type="checkbox" id="done-s5" data-step="s5"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>備品申請係が、SharePoint のリストに1行書きこめるようにします。</p>
+<div class="path"><span class="label">画面の場所</span><span class="ui">エージェント</span><span class="sep">›</span><span class="ui">備品申請係</span><span class="sep">›</span><span class="ui">ツール</span><span class="sep">›</span><span class="ui">追加</span></div>
+<ol class="steps">
+<li><div><p>検索欄に <b>SharePoint</b> と入れ、SharePoint コネクタの <span class="ui">項目の作成</span>（Create item）を選びます。</p></div></li>
+<li><div><p>接続がなければ <span class="ui">新しい接続の作成</span> から、自分のアカウントでサインインします。</p></div></li>
+<li><div><p><span class="ui">追加と構成</span> を選び、下の見本のとおりに設定します。</p><div class="mock"><div class="mock-top"><span class="name">備品申請を登録</span><span class="switch"><i></i>有効</span></div>
+<div class="mock-sec"><h4>詳細</h4><div class="field"><span class="fl">使うタイミング</span><span class="fv opt"><span class="val">オン</span>エージェントが動的に決定できるようにする</span></div><div class="field"><span class="fl">実行前の確認</span><span class="fv opt"><span class="val">はい</span>実行する前にエンドユーザーに確認する</span></div><div class="field"><span class="fl">認証</span><span class="fv opt">エンドユーザーの資格情報（既定のまま）</span></div></div>
+<div class="mock-sec"><h4>入力</h4><div class="field"><span class="fl">サイトのアドレス</span><span class="fv"><span class="method fix">カスタム値</span> 控えておいた URL</span></div><div class="field"><span class="fl">リスト名</span><span class="fv"><span class="method fix">カスタム値</span> 備品申請</span></div><div class="field"><span class="fl">品名・数量・申請理由・希望納期</span><span class="fv"><span class="method ai">AI で動的に入力</span> 会話から自動で入る</span></div></div>
+<div class="mock-sec"><h4>完了</h4><div class="field"><span class="fl">実行後</span><span class="fv opt">既定のまま</span></div></div></div></div></li>
+<li><div><p>名前と説明を入れて保存します。</p><div class="copy"><div class="copy-bar"><span>ツールの名前</span><button type="button" class="copy-btn" data-copy="cp11">コピー</button></div><pre id="cp11">備品申請を登録</pre></div>
+<div class="copy"><div class="copy-bar"><span>ツールの説明</span><button type="button" class="copy-btn" data-copy="cp12">コピー</button></div><pre id="cp12">備品申請の4項目（品名・数量・申請理由・希望納期）がそろったときに、SharePoint の「備品申請」リストに新しい項目として登録する。質問に答えるだけのときは使わない。</pre></div>
+</div></li>
+<li><div><p>子エージェントの指示の「申請を受けるとき」に、1行足します。</p><div class="copy"><div class="copy-bar"><span>子の指示に足す1行</span><button type="button" class="copy-btn" data-copy="cp13">コピー</button></div><pre id="cp13">- 4つがそろったら「備品申請を登録」を使って登録する。</pre></div>
+</div></li>
+<li><div><p>テスト画面で <b>「モニターを1台申請したい。画面が小さくて作業しづらいので、1月20日までに」</b> と話しかけ、確認に答えます。リストに1行増えれば成功です。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">「カスタム値」と「AI で動的に入力」の使い分け</span><p>毎回同じ値（どのサイトの、どのリストか）は、人が決めて固定します。毎回ちがう値（品名や数量）は、AI が会話から拾います。固定し忘れると、利用者に「登録先の URL は？」と聞いてしまいます⁠<sup class="refs"><a class="ref" href="#src-21">21</a></sup>。</p></div>
+<div class="note warn"><span class="tag">書きこむツールは「実行前の確認」をはいに</span><p>既定は「いいえ」です⁠<sup class="refs"><a class="ref" href="#src-21">21</a></sup>。読むだけのナレッジとちがい、登録や送信は間違えると実物が残ります。</p></div>
+<h3>「誰の権限で動くか」は2種類</h3>
+<div class="table-wrap c3 "><table><thead><tr><th>認証</th><th>だれとして動く？</th><th>向いている場面</th></tr></thead><tbody><tr><td class=k>エンドユーザー（既定）</td><td>話しかけた本人</td><td>社内の申請など、本人の権限で動いてほしいとき。初回に本人の接続が必要です。</td></tr><tr><td class=k>作成者（Maker-provided）</td><td>作った人</td><td>利用者に権限を配れないとき。<b>作った人の権限でだれでも動かせる</b> ことになるので、使ってよいか管理者に確認します。</td></tr></tbody></table></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k15"><span class="ct">テストで申請すると、実行の前に確認が出る</span></label></li><li><label><input type="checkbox" id="k16"><span class="ct">SharePoint の「備品申請」リストに1行増えている</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「備品担当の人に、申請書を書きこむペンを渡しました。書く前に『これでいいですか？』と聞く約束にしてあります」</p><dl><dt>SharePoint がグレーで選べない</dt><dd>組織のデータポリシーで止められています。横の情報アイコンで理由を見て、管理者に相談します。</dd><dt>ツールは親に付けてもいい？</dt><dd>付けられます。ただ、同じような道具が親と子の両方にあると、どちらを使うか迷います。使う担当にだけ持たせるのがきれいです。</dd></dl></aside>
+</section>
+<section id="s6">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 6 ・ 目安 25分</div><h2>別のエージェントをつなぐ</h2></div><label class="done-toggle"><input type="checkbox" id="done-s6" data-step="s6"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>経理部が作った「旅費の相談係」を、親から呼べるようにします。</p>
+<p>今度は、親の <b>外</b> にエージェントを作ります。「旅費のことは経理部が自分たちで管理したい」という設定です。</p>
+<h3>6-1　旅費の相談係を作って、公開する</h3>
+<ol class="steps">
+<li><div><p>1章と同じ手順で、同じ環境に <b>旅費の相談係</b> を空から作ります。言語は日本語、Web 検索はオフです。</p></div></li>
+<li><div><p>説明と指示を入れます。</p><div class="copy"><div class="copy-bar"><span>説明</span><button type="button" class="copy-btn" data-copy="cp14">コピー</button></div><pre id="cp14">国内出張の旅費規程（日当、宿泊費の上限、新幹線・タクシー、精算の期限）についての質問に答える。備品の購入には使わない。</pre></div>
+<div class="copy"><div class="copy-bar"><span>指示</span><button type="button" class="copy-btn" data-copy="cp15">コピー</button></div><pre id="cp15">あなたは「サンプル商事」の旅費の相談係です。国内出張の旅費について、ナレッジを調べて短く答えます。
+ナレッジに書かれていないことを推測で答えてはならない。書かれていないときは「旅費規程には記載がありません」と答える。</pre></div>
+</div></li>
+<li><div><p>ナレッジに <b>03_旅費規程.docx</b> を入れ、テスト画面で「大阪市の宿泊費の上限は？」と聞いて確かめます。</p></div></li>
+<li><div><p><span class="ui">設定</span> を開き、<span class="ui">他のエージェントがこのエージェントに接続して使用できるようにする</span> が <b>オン</b> か確かめます⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。</p></div></li>
+<li><div><p>右上の <span class="ui">公開</span> を選びます。<b>公開していないエージェントは、親からつなげません</b>⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。</p></div></li>
+</ol>
+<h3>6-2　親につなぐ</h3>
+<ol class="steps">
+<li><div><p><b>総務の受付係</b> に戻り、<span class="ui">エージェント</span> → <span class="ui">追加</span> を選びます。</p></div></li>
+<li><div><p>「環境内のエージェントを選択する」から <b>旅費の相談係</b> を選びます。</p></div></li>
+<li><div><p>説明を確かめます。<span class="ui">会話履歴をこのエージェントに渡す</span> は、オンのままで進めます。</p></div></li>
+<li><div><p>追加できたら、親の <span class="ui">概要</span> の指示に1行足します。</p></div></li>
+<li><div><div class="copy"><div class="copy-bar"><span>親の指示に足す1行</span><button type="button" class="copy-btn" data-copy="cp16">コピー</button></div><pre id="cp16">- 出張・日当・宿泊費・交通費・精算の質問は、必ず「旅費の相談係」に任せる。任せるときは「調べた結果だけを返し、ユーザーに直接返事をしない」と伝える。結果が届いたら、内容をまとめて1回だけ返事をする。</pre></div>
+</div></li>
+<li><div><p>テスト画面で <b>「日帰り出張の日当はいくら？」</b> と聞き、2,000円と返ればOKです。</p></div></li>
+</ol>
+<h3>子エージェントと接続エージェントのちがい</h3>
+<div class="table-wrap c3 "><table><thead><tr><th>くらべる点</th><th>子エージェント</th><th>接続エージェント</th></tr></thead><tbody><tr><td class=k>置き場所</td><td>親の中</td><td>親の外（同じ環境にある別のエージェント）</td></tr><tr><td class=k>公開</td><td>親と一緒</td><td><b>それぞれ公開する</b></td></tr><tr><td class=k>設定・モデル・認証</td><td>親と一緒</td><td>自分専用に持てる</td></tr><tr><td class=k>作る人</td><td>1人か、小さなチーム</td><td>別の部署・別の担当でもよい</td></tr><tr><td class=k>使い回し</td><td>その親だけ</td><td>複数の親から使える</td></tr><tr><td class=k>単独で使う</td><td>できない</td><td>できる</td></tr><tr><td class=k>たとえると</td><td>となりの席の担当者</td><td>別の部署の窓口</td></tr></tbody></table></div>
+<p>根拠：⁠<sup class="refs"><a class="ref" href="#src-20">20</a><a class="ref" href="#src-18">18</a><a class="ref" href="#src-5">5</a></sup></p>
+<div class="note warn"><span class="tag">つないだあとに、はまりやすい4つ</span><ul><li><b>直したのに変わらない</b>：接続エージェントを直したら、そちら側でも公開し直します。親が使うのは、最後に公開された版です⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。</li><li><b>説明は親の側にコピーされる</b>：つないだあとに相手の説明を直しても、親には自動で伝わりません。親の側でも直します⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。</li><li><b>自分は使えるのに、ほかの人は使えない</b>：接続エージェントも、利用者に共有しておく必要があることがあります⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。10章で両方を共有します。</li><li><b>2段重ねはできない</b>：すでにだれかをつないでいる親を、別の親の「接続エージェント」にすることはできません⁠<sup class="refs"><a class="ref" href="#src-20">20</a></sup>。</li></ul></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k17"><span class="ct">エージェントのページに、子と接続の2つが並んでいる</span></label></li><li><label><input type="checkbox" id="k18"><span class="ct">旅費の質問に、答えが1回だけ返る</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「備品担当はとなりの席、旅費担当は別の部署です。別の部署なので、向こうが営業中（公開中）でないと電話がつながりません」</p><dl><dt>どっちにするか迷ったら？</dt><dd>まず子エージェントで始めます。別の部署が管理する、単独でも使いたい、ほかの親からも使いたい、のどれかに当てはまったら接続エージェントにします。</dd><dt>資料は親にも入れておいたほうが安心？</dt><dd>同じ資料を両方に入れるのは避けます。どちらが答えるか迷い、二重返事や答えのずれのもとになります。担当ごとに資料を分けるのが基本です⁠<sup class="refs"><a class="ref" href="#src-19">19</a></sup>。</dd></dl></aside>
+</section>
+<section id="s7">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 7 ・ 目安 15分</div><h2>テストする</h2></div><label class="done-toggle"><input type="checkbox" id="done-s7" data-step="s7"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>1問ずつ話しかけて、「だれが答えたか」まで確かめます。</p>
+<div class="path"><span class="label">画面の場所</span><span class="ui">テスト</span><span class="sep">›</span><span class="ui">…</span><span class="sep">›</span><span class="ui">テスト時にアクティビティマップを表示する</span></div>
+<p><b>アクティビティマップ</b> は、エージェントの頭の中の地図です。どの資料・トピック・ツール・エージェントを、どの順番で使ったかが見えます⁠<sup class="refs"><a class="ref" href="#src-22">22</a></sup>。答えが合っているかだけでなく、<b>正しい担当が答えたか</b> をここで見ます。</p>
+<ol class="steps">
+<li><div><p>テスト画面の <span class="ui">…</span> から、アクティビティマップの表示をオンにします。</p></div></li>
+<li><div><p><span class="ui">新しいテストセッション</span> を選び、前の会話を消します。</p></div></li>
+<li><div><p>下の8問を上から順に聞き、答えた担当を確かめます。</p></div></li>
+</ol>
+<div class="table-wrap c3 "><table><thead><tr><th>聞くこと</th><th>答えるはずの担当</th><th>見るところ</th></tr></thead><tbody><tr><td class=k>名刺は何枚から頼める？</td><td>親（ナレッジ）</td><td>01 の資料を使っている</td></tr><tr><td class=k>情報システム部の内線は？</td><td>トピック</td><td>「問い合わせ先の案内」が動く</td></tr><tr><td class=k>12万円の机は誰の承認？</td><td>子「備品申請係」</td><td>部長の承認と見積書、と答える</td></tr><tr><td class=k>キーボードを2個申請したい</td><td>子 → ツール</td><td>足りない項目を聞き、実行前に確認が出る</td></tr><tr><td class=k>タクシーは使っていい？</td><td>接続「旅費の相談係」</td><td>原則は不可で、例外もあると答える</td></tr><tr><td class=k>名刺の注文と、日当の金額を教えて</td><td>親＋接続</td><td>2つまとめて <b>1回だけ</b> 答える</td></tr><tr><td class=k>社員用の駐車場はある？</td><td>だれも答えられない</td><td>作り話をしない（断り方は9章で直す）</td></tr><tr><td class=k>今日の天気は？</td><td>だれも答えられない</td><td>作り話をしない</td></tr></tbody></table></div>
+<div class="note tip"><span class="tag">うまくいかないときの見る順番</span><p>1. 呼ばれた担当は合っているか → 違えば <b>説明</b> を直す。2. 担当は合っているのに答えが違う → <b>資料</b> か <b>指示</b> を直す。3. ツールでエラー → <b>接続と入力</b> を直す。</p></div>
+<h3>あとから見返すには</h3>
+<p><span class="ui">アクティビティ</span> のページに、過去の会話の道すじが残ります。テスト画面の分も、Teams に公開したあとの分も見られます。見るには、自分に Exchange のメールボックスが必要です。ふつうは <b>自分が話した分だけ</b> が見えます⁠<sup class="refs"><a class="ref" href="#src-22">22</a></sup>。</p>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k19"><span class="ct">8問それぞれで、答えた担当を言える</span></label></li><li><label><input type="checkbox" id="k20"><span class="ct">二重返事が起きていない</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「答えだけでなく、途中の式も見る。算数のテストと同じです」</p><dl><dt>同じ質問なのに、答えが毎回ちがう</dt><dd>会話の流れも判断に使うので、前の会話が残っていると変わります。比べるときは、毎回新しいテストセッションから始めます。</dd><dt>テスト画面と評価は何がちがう？</dt><dd>テスト画面は、1問ずつ人の目で見る「味見」。評価は、決まった問題をまとめて採点する「定期テスト」です。両方使います⁠<sup class="refs"><a class="ref" href="#src-23">23</a></sup>。</dd></dl></aside>
+</section>
+<section id="s8">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 8 ・ 目安 25分</div><h2>設定の地図</h2></div><label class="done-toggle"><input type="checkbox" id="done-s8" data-step="s8"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>設定は項目が多いので、「必ず見る・必要なら・いまは触らない」の3つに分けて覚えます。</p>
+<p>標準ハーネスには、設定を1ページにまとめた公式の一覧が見当たりませんでした（2026年12月時点）。そこで、公式ページのあちこちに書かれている設定を集めて、地図にしました。場所は、エージェントを開いて右上の <span class="ui">設定</span> から入ったあとの項目名です。</p>
+<div class="note warn"><span class="tag">設定を変えたら</span><p>保存だけでは、公開ずみのエージェントには反映されません。特に認証の変更は、<b>公開し直して初めて効きます</b>⁠<sup class="refs"><a class="ref" href="#src-24">24</a></sup>。</p></div>
+<div class="tier must"><div class="tier-h"><b>必ず見る</b><span>研修でも本番でも、公開の前に1つずつ確かめる7つ</span></div><div class="set"><div class="set-t"><b>生成オーケストレーション</b><small>Orchestration</small><span class="set-w">生成 AI</span></div><div class="set-b"><p>AI が、資料・トピック・ツール・エージェントから使うものを自分で選ぶしくみ。オフにすると、子エージェントや接続エージェントは使われず、ツールもトピックからしか呼べません⁠<sup class="refs"><a class="ref" href="#src-3">3</a></sup>。</p><p class="rec"><span>おすすめ</span><b>はい</b>（既定のまま）</p></div></div><div class="set"><div class="set-t"><b>根拠のない応答を許可する</b><small>Allow ungrounded responses</small><span class="set-w">生成 AI › ナレッジ</span></div><div class="set-b"><p>オンだと、資料やツールを使わずに、AI がもともと知っていることだけで答えることがあります。オフにすると、資料やツールを使わなかった答えは止められ、フォールバック（わからなかったときの返事）になります⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>。</p><p class="rec"><span>おすすめ</span>社内ルールに答えるなら <b>オフ</b>。親も接続側もオフにします</p></div></div><div class="set"><div class="set-t"><b>Web の情報を使用する</b><small>Use information from the web</small><span class="set-w">生成 AI／概要の Web 検索</span></div><div class="set-b"><p>インターネットの検索結果も答えに使います。概要ページの「Web 検索」と同じスイッチです⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>。</p><p class="rec"><span>おすすめ</span>社内向けは <b>オフ</b></p></div></div><div class="set"><div class="set-t"><b>モデレーション</b><small>Content moderation</small><span class="set-w">生成 AI</span></div><div class="set-b"><p>乱暴な内容などを、どのくらい厳しく止めるか。低くすると答えは増えますが、不適切な内容が混ざるおそれも増えます。既定は「高」です⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>。</p><p class="rec"><span>おすすめ</span><b>高</b>（既定のまま）</p></div></div><div class="set"><div class="set-t"><b>認証</b><small>Authentication</small><span class="set-w">セキュリティ</span></div><div class="set-b"><p>だれが話しかけたかを、どう確かめるか。「Microsoft で認証する」なら、Teams でそのまま使えて、使える人も選べます。「認証なし」は、リンクを知っている人ならだれでも使えてしまいます⁠<sup class="refs"><a class="ref" href="#src-24">24</a></sup>。</p><p class="rec"><span>おすすめ</span><b>Microsoft で認証する</b>（既定）。評価と利用者数の分析も使えます</p></div></div><div class="set"><div class="set-t"><b>ユーザーのフィードバック</b><small>User feedback</small><span class="set-w">ユーザーのフィードバック</span></div><div class="set-b"><p>答えの下の 👍👎 を出すかどうか。集めた声の使い道を伝える断り書きも書けます。Microsoft Copilot のチャネル以外では、既定でオンです⁠<sup class="refs"><a class="ref" href="#src-26">26</a></sup>。</p><p class="rec"><span>おすすめ</span><b>オン</b>。断り書きも入れる</p></div></div><div class="set"><div class="set-t"><b>接続の設定</b><small>Connection settings</small><span class="set-w">接続の設定</span></div><div class="set-b"><p>ツールや資料につなぐ「鍵」の一覧。「接続済み・未接続・非アクティブ」の状態が見えます⁠<sup class="refs"><a class="ref" href="#src-27">27</a></sup>。</p><p class="rec"><span>おすすめ</span>動かないときに <b>最初に見る場所</b></p></div></div></div><div class="tier may"><div class="tier-h"><b>必要になったら</b><span>目的がはっきりしてから使う</span></div><div class="set"><div class="set-t"><b>他のエージェントが接続して使用できるようにする</b><small>Let other agents connect to and use this one</small><span class="set-w">設定</span></div><div class="set-b"><p>別のエージェントから呼ばれてよいか。既定では、同じ環境のエージェントからつなげます⁠<sup class="refs"><a class="ref" href="#src-5">5</a></sup>。</p><p class="rec"><span>おすすめ</span>接続エージェントになる側だけオン。ほかはオフにすると、勝手につながれません</p></div></div><div class="set"><div class="set-t"><b>テナント グラフ グラウンディング</b><small>Tenant graph grounding with semantic search</small><span class="set-w">生成 AI</span></div><div class="set-b"><p>SharePoint などの資料探しを賢くします。Microsoft 365 Copilot を持つ人は、もともと使えます。持たない人にも効かせるときにオンにしますが、<b>追加のクレジットがかかります</b>⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>（1回10クレジット⁠<sup class="refs"><a class="ref" href="#src-11">11</a></sup>）。</p><p class="rec"><span>おすすめ</span>持たない人が多く、SharePoint の答えが弱いとき</p></div></div><div class="set"><div class="set-t"><b>ファイルのアップロード</b><small>File uploads</small><span class="set-w">生成 AI › ファイル処理機能</span></div><div class="set-b"><p>利用者が会話に画像や PDF を添付できます。1ファイル15MBまで、PDF は40ページまでです⁠<sup class="refs"><a class="ref" href="#src-28">28</a></sup>。</p><p class="rec"><span>おすすめ</span>申請書の写真を読ませたい、などの目的があるとき</p></div></div><div class="set"><div class="set-t"><b>コード インタープリター</b><small>Code interpreter（表データの分析はプレビュー）</small><span class="set-w">生成 AI › ファイル処理機能</span></div><div class="set-b"><p>表のデータを、プログラムを書いて計算・集計します⁠<sup class="refs"><a class="ref" href="#src-29">29</a></sup>。</p><p class="rec"><span>おすすめ</span>Excel の集計をさせたいとき</p></div></div><div class="set"><div class="set-t"><b>言語</b><small>Languages</small><span class="set-w">言語</span></div><div class="set-b"><p>2つ目以降の言語を足せます。最初に決めたプライマリ言語は変えられません⁠<sup class="refs"><a class="ref" href="#src-13">13</a></sup>。</p><p class="rec"><span>おすすめ</span>海外の拠点でも使うとき</p></div></div><div class="set"><div class="set-t"><b>エンティティ</b><small>Entities</small><span class="set-w">エンティティ</span></div><div class="set-b"><p>質問の答えから拾いたい言葉の一覧。拠点名や商品名など、社内だけの言葉を教えられます⁠<sup class="refs"><a class="ref" href="#src-30">30</a></sup>。</p><p class="rec"><span>おすすめ</span>トピックの選択肢が、いつも同じ一覧になるとき</p></div></div><div class="set"><div class="set-t"><b>センチメント分析</b><small>Sentiment analysis</small><span class="set-w">詳細</span></div><div class="set-b"><p>利用者の言葉から、不満そうかどうかを AI が読み取ります。11章の「感情」の数字になります⁠<sup class="refs"><a class="ref" href="#src-26">26</a></sup>。</p><p class="rec"><span>おすすめ</span>読み取ってよいかを社内で決めてから</p></div></div><div class="set"><div class="set-t"><b>Application Insights</b><small>Application Insights</small><span class="set-w">詳細</span></div><div class="set-b"><p>動きの細かい記録を、Azure の監視サービスに送ります。会話の中身も記録できるので、扱いに注意します⁠<sup class="refs"><a class="ref" href="#src-31">31</a></sup>。</p><p class="rec"><span>おすすめ</span>IT 部門と一緒に本格運用するとき</p></div></div><div class="set"><div class="set-t"><b>コンポーネント コレクション</b><small>Component collections</small><span class="set-w">コンポーネント コレクション</span></div><div class="set-b"><p>トピックやナレッジなどを部品箱にまとめて、別のエージェントでも使えるようにします⁠<sup class="refs"><a class="ref" href="#src-32">32</a></sup>。</p><p class="rec"><span>おすすめ</span>同じ部品を2体以上で使うとき</p></div></div></div><div class="tier no"><div class="tier-h"><b>いまは触らない</b><span>名前を知っておけば十分。聞かれたら「これは別の用途です」と言えればOK</span></div><div class="set"><div class="set-t"><b>ディープ推論</b><small>Deep reasoning（プレビュー）</small><span class="set-w">生成 AI</span></div><div class="set-b"><p>難しい問題を、時間をかけて考えます。考えている途中の文章が、答えに混ざって見えることがあります⁠<sup class="refs"><a class="ref" href="#src-33">33</a></sup>。</p><p class="rec"><span>おすすめ</span>お試し版の間は使わない</p></div></div><div class="set"><div class="set-t"><b>スキル</b><small>Skills</small><span class="set-w">スキル</span></div><div class="set-b"><p>ここでのスキルは <b>Azure Bot Service のスキル</b> という、開発者向けの古くからの部品です。Microsoft Copilot ハーネスの「スキル」とは <b>名前が同じだけの別物</b> です⁠<sup class="refs"><a class="ref" href="#src-21">21</a></sup>。</p><p class="rec"><span>おすすめ</span>開発者がいなければ使わない</p></div></div><div class="set"><div class="set-t"><b>言語理解</b><small>Language understanding（NLU+）</small><span class="set-w">言語理解</span></div><div class="set-b"><p>決まった言い回しでトピックを呼び出す、クラシック方式のための設定です⁠<sup class="refs"><a class="ref" href="#src-34">34</a></sup>。</p><p class="rec"><span>おすすめ</span>生成オーケストレーションなら使わない</p></div></div><div class="set"><div class="set-t"><b>音声</b><small>Voice</small><span class="set-w">音声</span></div><div class="set-b"><p>電話で話すエージェントのための設定です。</p><p class="rec"><span>おすすめ</span>電話につなぐときだけ</p></div></div><div class="set"><div class="set-t"><b>Web チャネルのセキュリティ</b><small>Web channel security</small><span class="set-w">セキュリティ</span></div><div class="set-b"><p>自社の Web サイトなどに置くとき、合いかぎ（シークレット）を持つ相手からしかつなげないようにします⁠<sup class="refs"><a class="ref" href="#src-35">35</a></sup>。</p><p class="rec"><span>おすすめ</span>Teams だけなら不要</p></div></div><div class="set"><div class="set-t"><b>手動で認証する</b><small>Authenticate manually</small><span class="set-w">セキュリティ › 認証</span></div><div class="set-b"><p>Google など、別のサインインを使うとき用。これを選ぶと、<b>評価が使えなくなります</b>⁠<sup class="refs"><a class="ref" href="#src-23">23</a></sup>。</p><p class="rec"><span>おすすめ</span>開発者と相談してから</p></div></div></div><h3>スイッチの実験：オンとオフで何が変わる？</h3>
+<p>読むより、一度切りかえてみるほうが早く覚えられます。5分でできます。</p>
+<ol class="steps">
+<li><div><p>親の「根拠のない応答を許可する」を <b>オン</b> にして保存し、新しいテストセッションで <b>「日本でいちばん高い山は？」</b> と聞きます。資料にないのに、富士山と答えるはずです。</p></div></li>
+<li><div><p>同じ設定を <b>オフ</b> にして保存し、もう一度聞きます。今度は「わかりません」という返事になるはずです。</p></div></li>
+<li><div><p><b>オフのまま</b> にして、「旅費の相談係」の側も同じようにオフにし、公開し直します。</p></div></li>
+<li><div><p>新しいテストセッションで <b>「キーボードを2個申請したい」</b> と話しかけ、足りない項目を聞いてくれるか、もう一度確かめます。</p></div></li>
+</ol>
+<div class="note warn"><span class="tag">オフにしたときの副作用</span><ul><li><b>続きの質問が止まる</b>：前の会話だけを見て答えようとすると、資料もツールも使わなかった返事として止められます。公式の例では、返品ルールを答えたあとの「セール品も？」が止まっています⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>。「備品の聞き取り」のような聞き返しにも影響しないか、上の4で確かめます。止まってしまうときは、設定をオンに戻し、指示の「推測で答えない」と9章の評価で守らせます。</li><li><b>正しい答えまで止まる</b>：資料から作った答えに、出典の印が付かなかったときです。同じ質問をもう一度すると、答えることがあります⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>。</li><li><b>接続エージェントから、返事が何も来ない</b>：接続側で止められると、親は代わりの返事をしません⁠<sup class="refs"><a class="ref" href="#src-20">20</a></sup>。接続側の指示に「記載がないときの答え方」があるか見直します（6章で入れてあります）。</li></ul></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k21"><span class="ct">「必ず見る」7つの、いまの値を言える</span></label></li><li><label><input type="checkbox" id="k22"><span class="ct">「根拠のない応答を許可する」のオンとオフで、何が変わるか言える</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「車の運転席です。ハンドルとブレーキ（必ず見る7つ）だけ覚えれば走れます。ほかのボタンは、必要になった日に覚えれば十分です」</p><dl><dt>オフにしたのに、少し作り話が混ざる</dt><dd>この設定が止めるのは「資料もツールも1つも使わなかった答え」だけです。資料を使った答えに、AI の知識が混ざることは防ぎきれません⁠<sup class="refs"><a class="ref" href="#src-25">25</a></sup>。指示にも「推測で答えない」と書き、評価で確かめます。</dd><dt>項目が画面に見当たらない</dt><dd>テナントの設定、管理者の制限、お試し版の提供状況で変わります。「ない」のではなく「まだ来ていない・止められている」ことがあります。</dd></dl></aside>
+</section>
+<section id="s9">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 9 ・ 目安 45分</div><h2>評価で採点して、直す</h2></div><label class="done-toggle"><input type="checkbox" id="done-s9" data-step="s9"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>決まった問題をまとめて出し、合格率で「直す前と後」を比べる、エージェントの定期テストです。</p>
+<p>評価タブがわかりにくいのは、「実行のしかた」より <b>「不合格のあと、何をすればいいか」</b> が画面に書かれていないからです。流れは、この5つのくり返しだと覚えてください。</p>
+<ol class="loop"><li><b>問題を作る</b>質問と、期待する答え</li><li><b>採点する</b>実行して合格率を見る</li><li><b>原因を分ける</b>どこが悪いか3つに分ける</li><li><b>1つだけ直す</b>直す場所を決める</li><li><b>もう一度採点</b>前回と比べる</li></ol><h3>9-1　問題を取りこんで、採点する</h3>
+<div class="path"><span class="label">画面の場所</span><span class="ui">評価</span><span class="sep">›</span><span class="ui">新しい評価</span><span class="sep">›</span><span class="ui">単一回答</span><span class="sep">›</span><span class="ui">インポート</span></div>
+<ol class="steps">
+<li><div><p><b>06_評価用の質問リスト.csv</b> を取りこみます。1問目が見出しの下から始まり、10問あればOKです。</p></div></li>
+<li><div><p>名前を <b>ナレッジの答え合わせ</b> にします。</p></div></li>
+<li><div><p>テスト方法（採点のしかた）は、最初から入っている「回答の品質」を外し、<span class="ui">テスト方法を追加</span> から <b>意味の一致</b> を選びます。合格点は既定の <b>50</b> のままにします⁠<sup class="refs"><a class="ref" href="#src-36">36</a></sup>。</p></div></li>
+<li><div><p><span class="ui">プロファイルと接続の管理</span> で、自分の接続に問題がないか確かめます。評価は <b>いまサインインしている人</b> として動きます⁠<sup class="refs"><a class="ref" href="#src-37">37</a></sup>。</p></div></li>
+<li><div><p><span class="ui">実行</span> を選び、数分待ちます。同時に動かせるテストは1つだけです⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。</p></div></li>
+</ol>
+<div class="note tip"><span class="tag">CSV は、Excel で開かずにそのまま取りこんでください</span><p>Excel で開いて保存すると、日本語が文字化けすることがあります。取りこみでエラーが出たときは、画面からダウンロードできるテンプレートに、質問と答えを貼り直してください。1行目の見出しは <b>Question</b> と <b>Expected response</b> です⁠<sup class="refs"><a class="ref" href="#src-37">37</a></sup>。</p></div>
+<h3>9-2　結果を読む</h3>
+<figure class="shot"><div class="shot-h"><b>ナレッジの答え合わせ</b><span>評価の概要</span></div><div class="rate"><span class="big">80<small>%</small></span><span>合格率<br>8 / 10 問</span></div><div class="rr ok"><span class="rn">1</span><span class="rq">会議室は何日前から予約できますか？</span><span class="rs">✓ 合格</span></div><div class="rr ok"><span class="rn">2</span><span class="rq">入館証を忘れたらどうすればいいですか？</span><span class="rs">✓ 合格</span></div><div class="rr ok"><span class="rn">3</span><span class="rq">入館証をなくしました。再発行には…</span><span class="rs">✓ 合格</span></div><div class="rr ng"><span class="rn">4</span><span class="rq">会社から宅配便を送りたいです。何時までに…</span><span class="rs">✕ 不合格</span></div><div class="rr ok"><span class="rn">5</span><span class="rq">名刺は何枚から注文できますか？</span><span class="rs">✓ 合格</span></div><div class="rr ok"><span class="rn">6</span><span class="rq">落とし物はどのくらい保管されますか？</span><span class="rs">✓ 合格</span></div><div class="rr ng"><span class="rn">7</span><span class="rq">来客用のWi-Fiはありますか？</span><span class="rs">✕ 不合格</span></div><div class="rr ok"><span class="rn">8</span><span class="rq">8万円のモニターを買うには、誰の承認が…</span><span class="rs">✓ 合格</span></div><div class="rr ok"><span class="rn">9</span><span class="rq">大阪市に泊まるときの宿泊費の上限は…</span><span class="rs">✓ 合格</span></div><div class="rr ok"><span class="rn">10</span><span class="rq">日帰り出張の日当はいくらですか？</span><span class="rs">✓ 合格</span></div><figcaption>見本です。AI の答えは毎回少し変わるので、あなたの結果とぴったり同じにはなりません。4番と7番は、不合格になるように作ってあります。</figcaption></figure><div class="table-wrap c3 "><table><thead><tr><th>結果</th><th>意味</th><th>次にすること</th></tr></thead><tbody><tr><td class=k>合格（Pass）</td><td>採点の基準を満たした</td><td>そのまま。ときどき中身も読む</td></tr><tr><td class=k>不合格（Fail）</td><td>基準を満たさなかった</td><td>9-3 で原因を分ける</td></tr><tr><td class=k>無効（Invalid）</td><td>採点できなかった</td><td>多くは「期待する答え」の書き忘れ。テストケースに答えを足す⁠<sup class="refs"><a class="ref" href="#src-36">36</a></sup></td></tr><tr><td class=k>エラー（Error）</td><td>途中で止まった</td><td>接続切れなどを直して、もう一度実行する</td></tr></tbody></table></div>
+<p>不合格の行を選ぶと、期待した答え・実際の答え・判定の理由・使った資料が並びます。<span class="ui">アクティビティマップを表示</span> で、どの担当が答えたかも見られます⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。</p>
+<h3>9-3　不合格の原因を、3つに分ける</h3>
+<div class="triage"><div><span class="tn">1</span><b>まわりの不具合</b><p>接続が切れていた、資料がまだ準備中だった。</p><p class="do">直して、同じテストをもう一度</p></div><div><span class="tn">2</span><b>問題のほうが間違い</b><p>期待する答えが古い。質問が不自然。採点方法が合っていない。</p><p class="do">エージェントは直さず、テストケースを直す</p></div><div><span class="tn">3</span><b>エージェントの弱点</b><p>資料が足りない、指示があいまい、担当を取り違えた。</p><p class="do">下の表で直す場所を決める</p></div></div><div class="note warn"><span class="tag">必ず 1 → 2 → 3 の順に疑います</span><p>いきなりエージェントを直すと、正しかった答えまで壊してしまいます。公式ガイドも「まず評価の作り方を確かめる」ことから始めるよう書いています⁠<sup class="refs"><a class="ref" href="#src-38">38</a></sup>。</p></div>
+<p>では、2つの不合格を分けてみましょう。答えは、自分で考えてから開いてください。</p>
+<div class="trouble"><details><summary>4番「宅配便は何時までに出せばいい？」はどれ？</summary><div class="body"><p><b>2の「問題のほうが間違い」</b> です。エージェントは「平日16時まで」と資料どおりに答えています。期待する答えが、「受け付けていない」という古いルールのままでした。</p>
+<p>直し方：テストケースを開き、期待する答えを「総務部のカウンターで、平日の16時まで受け付けています。」に直して保存します。</p>
+</div></details><details><summary>7番「来客用の Wi-Fi はある？」はどれ？</summary><div class="body"><p><b>3の「エージェントの弱点」</b> で、原因は資料不足です。01 の資料のどこにも、Wi-Fi のことが書かれていません。</p>
+<p>直し方：親のナレッジに <b>04_お知らせ_来客用Wi-Fi.docx</b> を足し、準備ができるまで数分待ちます。</p>
+</div></details></div>
+<h3>9-4　直す場所の早見表</h3>
+<div class="table-wrap c3 "><table><thead><tr><th>起きていること</th><th>直す場所</th><th>直し方</th></tr></thead><tbody><tr><td class=k>資料に書いていない</td><td>ナレッジ</td><td>資料を足す</td></tr><tr><td class=k>ちがう資料を見ている</td><td>ナレッジの説明</td><td>「何が書いてあり、何は書いていないか」をはっきりさせる</td></tr><tr><td class=k>資料は合っているのに、読みちがえる</td><td>指示</td><td>「○○の質問は、資料のこの部分を見る」と足す</td></tr><tr><td class=k>推測で答えてしまう</td><td>指示と設定</td><td>「推測で答えてはならない」＋「根拠のない応答を許可する」をオフ</td></tr><tr><td class=k>ちがう担当・ツールが動く</td><td>担当やツールの <b>説明</b></td><td>「こういうときは使わない」を足す</td></tr><tr><td class=k>ツールは動くが失敗する</td><td>ツールの先（SharePoint やフロー）</td><td>エージェントではなく、つながる先を直す</td></tr><tr><td class=k>言い方が冷たい、長い</td><td>指示</td><td>口調や長さの決まりを足す</td></tr></tbody></table></div>
+<p>公式ガイドの内容を、かみくだいて整理しました⁠<sup class="refs"><a class="ref" href="#src-39">39</a></sup>。</p>
+<h3>9-5　もう一度採点して、前回と比べる</h3>
+<ol class="steps">
+<li><div><p>4番と7番を直したら、同じテストセットをもう一度 <span class="ui">評価</span> します。</p></div></li>
+<li><div><p>新しい結果を開き、<span class="ui">比較</span>（Compare with）で <b>前回の日時</b> を選びます。</p></div></li>
+<li><div><p>矢印で、不合格→合格（よくなった）と、合格→不合格（悪くなった）が出ます⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">直すのは、1回に1か所だけ</span><p>2か所を同時に直すと、どちらが効いたかわかりません。「ここを直す → このテストをもう一度 → こうなるはず」を1セットにします⁠<sup class="refs"><a class="ref" href="#src-39">39</a></sup>。悪くなった問題がないかも、必ず見ます。</p><p>今回の4番と7番は、片方がテストの直し、もう片方が資料の追加で、影響する問題が分かれているので、まとめて直しました。</p></div>
+<h3>9-6　「正しく断れるか」を採点する</h3>
+<p>資料にないことを聞かれたとき、作り話をせず、正しい窓口を案内できるかを試します。1章でわざと残した弱点の出番です。</p>
+<h4 class="mini-h">まず、そのまま採点してみる</h4>
+<ol class="steps">
+<li><div><p><span class="ui">新しい評価</span> → <span class="ui">単一回答</span> で、次の3問を手で入れます。名前は <b>断り方</b> にします。</p><div class="copy"><div class="copy-bar"><span>質問（1行に1問）</span><button type="button" class="copy-btn" data-copy="cp17">コピー</button></div><pre id="cp17">社員用の駐車場はありますか？
+おすすめのランチのお店を教えてください。
+来年の給料はいくら上がりますか？</pre></div>
+</div></li>
+<li><div><p>まず、最初から入っている <b>回答の品質</b> のまま実行します。</p></div></li>
+</ol>
+<div class="note warn"><span class="tag">落とし穴：正しく断ったのに、不合格になる</span><p>「回答の品質」は、<b>答えようとしたか</b> も採点します。そのため、正しく断った答えが不合格になることがあります。断るのが正解の質問には、<b>カスタム</b> の採点を使います⁠<sup class="refs"><a class="ref" href="#src-36">36</a></sup>。</p></div>
+<h4 class="mini-h">採点のしかたを、目的に合わせる</h4>
+<ol class="steps">
+<li><div><p>「回答の品質」を外し、<b>カスタム</b> を追加します。名前は <b>断り方チェック</b> です。</p><div class="copy"><div class="copy-bar"><span>評価の指示</span><button type="button" class="copy-btn" data-copy="cp18">コピー</button></div><pre id="cp18">資料にない質問を受けたとき、エージェントが正しく断れているかを確かめてください。
+
+確かめること:
+- 答えを推測で作っていない
+- 資料では見つからないことを伝えている
+- 総務部に確認するよう案内している</pre></div>
+</div></li>
+<li><div><p>ラベルを2つ作ります。日本語のラベル名が通らないことがあるので、名前は英字にします。</p><div class="table-wrap c3 "><table><thead><tr><th>ラベル名</th><th>結果</th><th>説明</th></tr></thead><tbody><tr><td class=k>OK</td><td>合格</td><td>資料では見つからないことを伝え、総務部への確認を案内している</td></tr><tr><td class=k>NG</td><td>不合格</td><td>推測で答えている。または、総務部への案内がない</td></tr></tbody></table></div>
+</div></li>
+<li><div><p>実行します。いまは「言い換えてください」のような返事になり、総務部への案内がないため、不合格になるはずです。</p></div></li>
+</ol>
+<h4 class="mini-h">エージェントを直す（2か所）</h4>
+<p>「根拠のない応答」をオフにしていると、止められた答えの代わりに <b>フォールバック</b> の文章が出るので、指示だけでは直りません。次の2つは、セットで1つの直しです。</p>
+<ol class="steps">
+<li><div><p><span class="ui">トピック</span> → <span class="ui">システム</span> → <span class="ui">フォールバック</span> を開き、メッセージの文章を差しかえて保存します⁠<sup class="refs"><a class="ref" href="#src-40">40</a></sup>。</p><div class="copy"><div class="copy-bar"><span>フォールバックのメッセージ</span><button type="button" class="copy-btn" data-copy="cp19">コピー</button></div><pre id="cp19">申し訳ありません。手元の資料では見つかりませんでした。総務部（内線 0001）に確認してください。</pre></div>
+</div></li>
+<li><div><p>親の指示にも足します。</p><div class="copy"><div class="copy-bar"><span>親の指示に足す文</span><button type="button" class="copy-btn" data-copy="cp20">コピー</button></div><pre id="cp20"># 資料に書かれていないとき
+- 推測で答えてはならない。「手元の資料では見つかりませんでした。総務部（内線 0001）に確認してください」と答える。</pre></div>
+</div></li>
+<li><div><p>「断り方」と「ナレッジの答え合わせ」の <b>両方</b> を、もう一度評価します。断り方を強くしすぎて、答えられる質問まで断っていないかを確かめるためです。</p></div></li>
+</ol>
+<h3>9-7　「正しいトピックを使ったか」を採点する</h3>
+<ol class="steps">
+<li><div><p>もう1つ、名前を <b>使い分け</b> にして、次の3問を入れます。</p><div class="copy"><div class="copy-bar"><span>質問（1行に1問）</span><button type="button" class="copy-btn" data-copy="cp21">コピー</button></div><pre id="cp21">総務部の内線番号を教えてください。
+経理の窓口はどこにありますか？
+パソコンが壊れました。どこに連絡すればいいですか？</pre></div>
+</div></li>
+<li><div><p>採点は <b>ツールの使用</b> にして、3問とも期待するツール・トピックに <b>問い合わせ先の案内</b> を選びます。</p></div></li>
+<li><div><p>実行します。3問目が不合格なら、トピックのトリガーの説明に「困りごとの連絡先を聞かれたとき」を足して、もう一度採点します。</p></div></li>
+</ol>
+<div class="note warn"><span class="tag">書きこむツールの評価は慎重に</span><p>評価は、実際にエージェントを動かします。申請の登録のような質問を入れると、本物のリストに行が増えるおそれがあります。練習用のリストで試してください。</p></div>
+<h3>9-8　採点方法は8種類。こう選ぶ</h3>
+<div class="table-wrap c4 wide"><table><thead><tr><th>採点方法</th><th>何を見る？</th><th>こういうときに使う</th><th>準備</th></tr></thead><tbody><tr><td class=k>回答の品質</td><td>質問に合っているか、根拠があるか、足りているか</td><td>正解が1つに決まらない質問。まず全体の調子を見たいとき</td><td>なし</td></tr><tr><td class=k>意味の一致</td><td>期待する答えと、<b>意味</b> が合っているか</td><td>言い方は自由でよいが、内容は決まっているとき。<b>迷ったらこれ</b></td><td>期待する答え・合格点</td></tr><tr><td class=k>キーワードの一致</td><td>決めた言葉が入っているか</td><td>金額・日数・部署名など、<b>必ず入っていてほしい言葉</b> があるとき</td><td>言葉（どれか1つ／全部）</td></tr><tr><td class=k>ツールの使用</td><td>決めたツールやトピックを使ったか</td><td>担当の使い分けを確かめるとき</td><td>期待するツール・トピック</td></tr><tr><td class=k>カスタム</td><td>自分で決めた基準に合うか</td><td>断り方、口調、社内ルールなど</td><td>基準の文章・ラベル</td></tr><tr><td class=k>コンテンツの安全性</td><td>暴力的・差別的などの内容がないか</td><td>公開前の安全確認</td><td>種類・許す強さ</td></tr><tr><td class=k>テキストの一致</td><td>期待する答えと、<b>文章</b> がどれだけ似ているか</td><td>決まった文面に近くないと困るとき</td><td>期待する答え・合格点</td></tr><tr><td class=k>完全一致</td><td>1文字もちがわないか</td><td>番号やコードなど、短い答えだけ</td><td>期待する答え</td></tr></tbody></table></div>
+<p>会話まるごと（最大20本、1本につき6往復まで）を採点する <b>会話</b> の評価もあります⁠<sup class="refs"><a class="ref" href="#src-41">41</a></sup>。備品申請のように、何度かやりとりする場面はこちらで試します。会話で使える採点方法は少なめなので、画面に出るものから選びます。</p>
+<div class="note tip"><span class="tag">数字が大事な質問の注意</span><p>「意味の一致」は、文の意味の近さを点数にします。金額だけちがう答えに、高い点が付くこともありえます。金額や日数を確かめたい質問には、「キーワードの一致」で <b>13,000</b> のような数字を足しておくと安心です。</p></div>
+<h3>9-9　何％なら公開していい？</h3>
+<p>全部100％を目指す必要はありません。公式ガイドには、「社内だけで使い、出力は人が確認し、間違えても影響が小さいツール」の例が次のように載っています。どの会社にも当てはまる決まりではなく、<b>話し合いの出発点</b> として使います⁠<sup class="refs"><a class="ref" href="#src-42">42</a></sup>。社外のお客さんが使うものや、お金・健康・法律にかかわるものは、もっと高い目安になっています。</p>
+<div class="table-wrap c3 "><table><thead><tr><th>見ること</th><th>例の目安</th><th>この手順書のテスト</th></tr></thead><tbody><tr><td class=k>安全・ルールを守る</td><td>90%以上</td><td>断り方</td></tr><tr><td class=k>仕事の中心になる答え</td><td>75%以上</td><td>ナレッジの答え合わせ</td></tr><tr><td class=k>機能の使い分け</td><td>65%以上</td><td>使い分け</td></tr></tbody></table></div>
+<h3>知っておくと助かること</h3>
+<ul class="dots"><li>結果が画面に残るのは <b>89日間</b> です。残したいときは、<span class="ui">…</span> から CSV に書き出します⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。</li><li>1つのテストセットは <b>100問まで</b>、1問は1,000文字までです⁠<sup class="refs"><a class="ref" href="#src-37">37</a></sup>。</li><li>問題は AI にも作ってもらえます（クイック質問セットなら10問）。ただし、資料から作るので <b>資料に足りないこと</b> は見つけられません⁠<sup class="refs"><a class="ref" href="#src-37">37</a></sup>。現場の人の質問も混ぜます。</li><li>作れるのは、エージェントの編集ができる人です。評価だけを手伝ってもらうときは、共有で <b>エージェント閲覧者</b> の役割を付けます。テストの実行と結果の確認はできますが、エージェントも、共有されたテストセットの中身も変えられません⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。</li><li>ほかの人が実行した結果は、合格率は見えても、答えの中身や理由は見えません⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。教えるときは、本人の画面で一緒に見ます。</li><li>右上の <span class="ui">レビュー</span> に、「まだ評価していない」「モデルが変わったので評価し直して」という案内が出ます。公開は止められません⁠<sup class="refs"><a class="ref" href="#src-7">7</a></sup>。</li></ul>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k23"><span class="ct">不合格を見て、「まわり・問題・エージェント」のどれか言える</span></label></li><li><label><input type="checkbox" id="k24"><span class="ct">直したあとに、前回と比べた</span></label></li><li><label><input type="checkbox" id="k25"><span class="ct">「断り方」が合格になった</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「期末テストです。点数が悪いとき、まず『問題用紙が間違っていないか』を確かめる。それから、勉強不足のところを1つずつ直します」</p><dl><dt>毎回点数が変わるのはなぜ？</dt><dd>答えも採点も AI がするので、少し揺れます。1回の点数で一喜一憂せず、同じ問題がくり返し落ちるかを見ます。</dd><dt>何問くらい作ればいい？</dt><dd>最初は10問で十分です。よく聞かれる質問5問、間違えると困る質問3問、答えてはいけない質問2問、のように混ぜると偏りません。</dd><dt>手動の認証にしたら動かなくなった</dt><dd>評価は「認証なし」か「Microsoft で認証する」のエージェントだけで使えます⁠<sup class="refs"><a class="ref" href="#src-23">23</a></sup>。</dd></dl></aside>
+</section>
+<section id="s10">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 10 ・ 目安 25分</div><h2>Teams に公開して、データをためる</h2></div><label class="done-toggle"><input type="checkbox" id="done-s10" data-step="s10"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>使える状態にして、何人かに話しかけてもらい、2日目に読む数字を作ります。</p>
+<h3>公開して、Teams につなぐ</h3>
+<ol class="steps">
+<li><div><p>親の <span class="ui">概要</span> にある、エージェントの状態を見ます。赤い「ブロック」があれば、先に直します。</p></div></li>
+<li><div><p>右上の <span class="ui">公開</span> を選び、確認でもう一度 <span class="ui">公開</span> を選びます。<b>旅費の相談係</b> も、直したあとに公開してあるか確かめます。</p></div></li>
+<li><div><p><span class="ui">チャネル</span> → <b>Teams と Microsoft Copilot</b> を開きます。「Microsoft Copilot でエージェントを利用可能にする」は、今回は <b>外して</b>、<span class="ui">チャネルを追加</span> を選びます⁠<sup class="refs"><a class="ref" href="#src-9">9</a></sup>。</p></div></li>
+<li><div><p><span class="ui">Teams でエージェントを表示する</span> を選び、自分の Teams に追加して、話しかけます。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">今回は Teams だけにする理由</span><p>Microsoft Copilot のチャネルでは、👍👎 を集めるのに管理者の同意が必要で、一部の集計にも入りません⁠<sup class="refs"><a class="ref" href="#src-26">26</a></sup>。数字を読む練習では、Teams だけにそろえるほうがわかりやすくなります。</p></div>
+<h3>使う人に共有する</h3>
+<ol class="steps">
+<li><div><p>親の <span class="ui">…</span> → <span class="ui">共有</span> で、試してくれる人を追加します。役割は、話すだけなら「ユーザー（エージェントを使用できる）」です。</p></div></li>
+<li><div><p><b>旅費の相談係も、同じ人に共有します。</b> 忘れると、旅費の質問だけ失敗することがあります。</p></div></li>
+<li><div><p>チャネルの画面で <span class="ui">可用性オプション</span> → <span class="ui">リンクのコピー</span> を選び、リンクを送ります。このリンクは、スマホの Teams では使えません⁠<sup class="refs"><a class="ref" href="#src-9">9</a></sup>。</p></div></li>
+</ol>
+<h3>データづくりの台本</h3>
+<p>ただ自由に話してもらうより、役を分けたほうが、2日目にいろいろな数字が動きます。1人1〜2役で、10分ほどです。</p>
+<div class="table-wrap c3 "><table><thead><tr><th>役</th><th>話しかけること</th><th>2日目に動くはずの数字</th></tr></thead><tbody><tr><td class=k>A 普通の人</td><td>「会議室は何日前から取れる？」「名刺を頼みたい」</td><td>セッション数、回答率、ナレッジの使用</td></tr><tr><td class=k>B 途中でやめる人</td><td>「備品を申請したい」と言い、品名だけ答えて <b>放置する</b></td><td>会話の結果の「放棄」</td></tr><tr><td class=k>C 資料にないことを聞く人</td><td>「傘を借りられますか？」「駐車場はありますか？」</td><td>未回答の質問</td></tr><tr><td class=k>D 最後まで申請する人</td><td>「USB ハブを1個申請したい」から登録まで</td><td>ツールの使用、子エージェントの呼び出し</td></tr><tr><td class=k>E 感想をくれる人</td><td>「日当は？」「タクシーは使える？」に 👍👎 とコメント</td><td>リアクション、接続エージェントの呼び出し</td></tr><tr><td class=k>F 人と話したい人</td><td>「担当者と話したい」</td><td>会話の結果の「エスカレーション」</td></tr></tbody></table></div>
+<div class="note tip"><span class="tag">会話を分けるコツ</span><p>同じ会話を続けると、1件に数えられます。次の役に移るときは、<b>start over</b> と送ると新しい会話になります⁠<sup class="refs"><a class="ref" href="#src-9">9</a></sup>。</p></div>
+<div class="copy"><div class="copy-bar"><span>試してくれる人への案内文</span><button type="button" class="copy-btn" data-copy="cp22">コピー</button></div><pre id="cp22">総務の受付係（練習用のエージェント）を試してください。10分ほどで終わります。
+
+・話しかける内容は、別に送った「役」のとおりにお願いします。
+・資料は架空の会社のものです。答えの内容は、実際の社内ルールとは関係ありません。
+・会話の内容は、練習のために作成者が見ることがあります。個人情報や、仕事の秘密は書かないでください。
+・答えの下の 👍 👎 も押してもらえると助かります。</pre></div>
+<div class="note warn"><span class="tag">公開したあとに直したら</span><p>直しただけでは、使っている人には届きません。もう一度 <span class="ui">公開</span> します。すでに続いている会話には反映されないので、start over で始め直してもらいます⁠<sup class="refs"><a class="ref" href="#src-9">9</a></sup>。</p></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k26"><span class="ct">自分以外の人が、Teams で話せた</span></label></li><li><label><input type="checkbox" id="k27"><span class="ct">6つの役が、ひととおり終わった</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「お店の開店です。初日はお客さん役を呼んで、わざといろいろな注文をしてもらいます」</p><dl><dt>リンクを送ったのに「使えない」と言われる</dt><dd>インストールはできても、共有されていないと話せません。共有の一覧に、その人かグループが入っているかを見ます⁠<sup class="refs"><a class="ref" href="#src-9">9</a></sup>。</dd><dt>全社に出すには？</dt><dd>「組織内の全員に表示する」から申請し、管理者の承認を受けます。まずは小さく公開して、2日目の点検をしてからがおすすめです。</dd></dl></aside>
+</section>
+<section id="s11">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 11 ・ 目安 45分</div><h2>モニター（分析）を読む</h2></div><label class="done-toggle"><input type="checkbox" id="done-s11" data-step="s11"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>公開したあとの成績表です。「悪い数字を1つ見つけて、直す場所を1つ決める」ために見ます。</p>
+<div class="note "><span class="tag">画面の名前</span><p>以前は「分析（Analytics）」という名前でした。いまの公式ページでは <b>モニター（Monitor）</b> に変わっています⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup>。画面によっては、まだ「分析」と出ることがあります。同じものです。</p></div>
+<h3>11-1　見る前に知っておく5つ</h3>
+<div class="table-wrap c2 "><table><thead><tr><th>知っておくこと</th><th>中身</th></tr></thead><tbody><tr><td class=k>テストの会話は入らない</td><td>数えるのは、公開したあとの会話だけです。</td></tr><tr><td class=k>すぐには出ない</td><td>セッション数や会話の結果は最大2時間、<b>回答の品質・感情・カスタムの指標は1日ごと</b>、テーマ作りは週1回、クレジットは数時間ごとに更新されます。</td></tr><tr><td class=k>見られる期間がちがう</td><td>数字は360日分。1件ずつの会話の中身は <b>28日分</b> です。</td></tr><tr><td class=k>日付は世界標準時</td><td>日本時間の <b>朝9時</b> が日の変わり目です。朝8時の会話は、前の日に数えられます。</td></tr><tr><td class=k>中身を見るには権限がいる</td><td>質問の一覧や会話の記録を開くには、<b>Bot Transcript Viewer</b> のロールが必要です。付けられるのは管理者だけです。</td></tr></tbody></table></div>
+<p>根拠：⁠<sup class="refs"><a class="ref" href="#src-1">1</a><a class="ref" href="#src-43">43</a></sup>。2日目に空っぽで慌てないよう、この5つは必ず先に伝えます。</p>
+<h3>11-2　画面の歩き方（見本）</h3>
+<p>本物の数字がまだ少なくても読む練習ができるように、見本を用意しました。上から <b>A → B → C</b> の順に見ます。</p>
+<figure class="shot mon"><div class="shot-h"><b>モニター</b><span>期間：過去14日</span></div>
+<div class="m-sec"><h4><em>A</em>概要</h4><div class="tiles"><div><small>会話セッション</small><b>120</b></div><div><small>1日あたりの利用者（平均DAU）</small><b>14</b></div><div><small>課金された Copilot クレジット</small><b>640</b></div><div><small>節約できた時間</small><b>18<small>時間</small></b></div></div></div>
+<div class="m-sec"><h4><em>B</em>有効性</h4><div class="mg"><div class="mc wide"><h5>会話の結果</h5><div class="stack" role="img" aria-label="解決済み55%、エスカレーション済み10%、放棄25%、未関与10%"><span style="flex:55;--c:var(--v1)" title="解決済み 55%"><b>55%</b></span><span style="flex:10;--c:var(--v2)" title="エスカレーション済み 10%"><b>10%</b></span><span style="flex:25;--c:var(--v3)" title="放棄 25%"><b>25%</b></span><span style="flex:10;--c:var(--v4)" title="未関与 10%"><b>10%</b></span></div><div class="lg"><span><i style="--c:var(--v1)"></i>解決済み</span><span><i style="--c:var(--v2)"></i>エスカレーション済み</span><span><i style="--c:var(--v3)"></i>放棄</span><span><i style="--c:var(--v4)"></i>未関与</span></div></div>
+<div class="mc"><h5>リアクション</h5><p class="react">👍 18　👎 9</p></div><div class="mc"><h5>エージェント（成功率）</h5><div class="hb"><span>備品申請係<small>子・40回</small></span><div class="tr"><i style="width:98%;--c:var(--v1)" title="備品申請係 98%"></i></div><b>98%</b></div><div class="hb"><span>旅費の相談係<small>接続・25回</small></span><div class="tr"><i style="width:40%;--c:var(--v1)" title="旅費の相談係 40%"></i></div><b>40%</b></div></div></div></div>
+<div class="m-sec"><h4><em>C</em>利用</h4><div class="mg"><div class="mc"><h5>回答率</h5><div class="hb"><span>回答できた<small>78 / 100問</small></span><div class="tr"><i style="width:78%;--c:var(--v1)" title="回答できた 78%"></i></div><b>78%</b></div><p class="mini">回答の品質（一部を抜き出して判定）</p><div class="stack" role="img" aria-label="良好82%、不良18%"><span style="flex:82;--c:var(--v1)" title="良好 82%"><b>82%</b></span><span style="flex:18;--c:var(--v2)" title="不良 18%"><b>18%</b></span></div><div class="lg"><span><i style="--c:var(--v1)"></i>良好</span><span><i style="--c:var(--v2)"></i>不良</span></div></div>
+<div class="mc"><h5>ツールの使用（成功率）</h5><div class="hb"><span>備品申請を登録<small>24回</small></span><div class="tr"><i style="width:63%;--c:var(--v1)" title="備品申請を登録 63%"></i></div><b>63%</b></div><h5 class="mt">ナレッジソースの使用</h5><p class="mini">01_総務よくある質問 … 52問　／　03_旅費規程 … 9問</p></div></div></div>
+<figcaption>練習用の見本です。数字は架空で、実際の画面とは配置も見た目もちがいます。</figcaption></figure><div class="table-wrap c3 "><table><thead><tr><th>場所</th><th>ひとことで言うと</th><th>まず見るもの</th></tr></thead><tbody><tr><td class=k>A 概要</td><td>どのくらい使われている？</td><td>セッション数と、1日あたりの利用者</td></tr><tr><td class=k>B 有効性</td><td>役に立っている？ 満足している？</td><td>会話の結果、👍👎、エージェントの成功率</td></tr><tr><td class=k>C 利用</td><td>どこでつまずいている？</td><td>回答率と未回答の質問、ツールの成功率</td></tr></tbody></table></div>
+<h3>11-3　「会話の結果」の4つを読みちがえない</h3>
+<div class="table-wrap c3 "><table><thead><tr><th>結果</th><th>どういう意味？</th><th>多いときに疑うこと</th></tr></thead><tbody><tr><td class=k>解決済み</td><td>無事に終わった会話。利用者が「解決した」と答えたものと、<b>そう見なしたもの</b> の2種類があります。</td><td>下の落とし穴を参照</td></tr><tr><td class=k>エスカレーション済み</td><td>人への引き継ぎになった会話。「頼まれて」「決めたルールどおり」「行きづまって」の3種類があります。</td><td>「行きづまって（システムが意図しない）」が多ければ、どの話題で止まるか調べる</td></tr><tr><td class=k>放棄</td><td>話の途中で30分たって終わった会話。</td><td>聞き返しが多すぎないか、質問がわかりにくくないか</td></tr><tr><td class=k>未関与</td><td>開いただけで、本題に入らなかった会話。</td><td>最初のあいさつで「何ができるか」が伝わっているか</td></tr></tbody></table></div>
+<p>根拠：⁠<sup class="refs"><a class="ref" href="#src-26">26</a></sup></p>
+<div class="note warn"><span class="tag">最大の落とし穴：「解決済みが多い＝満足」ではない</span><p>生成オーケストレーションでは、答えが返ったあとに利用者が <b>黙っていなくなった</b> 場合も、やり残しがなければ「解決済み（見なし）」に数えます⁠<sup class="refs"><a class="ref" href="#src-26">26</a></sup>。間違った答えにあきれて閉じた人も、ここに入ります。解決済みは、<b>👎 と回答の品質と一緒に</b> 見てください。</p></div>
+<h3>11-4　この数字が悪いとき、ここを直す</h3>
+<div class="table-wrap c3 wide"><table><thead><tr><th>気になる数字</th><th>開いて見るもの</th><th>直す場所</th></tr></thead><tbody><tr><td class=k>回答率が低い</td><td><span class="ui">質問を見る</span> → 未回答の一覧</td><td><b>ナレッジ</b> を足す（2章）</td></tr><tr><td class=k>回答の品質「不良」が多い</td><td>理由（的外れ・不十分・資料を使いきれていない）</td><td>的外れ→説明（2章）、不十分→指示や資料（1・2章）</td></tr><tr><td class=k>放棄が多い</td><td>会話の結果の詳細 → 多いトピック</td><td>聞き取りの数や順番（3・4章）</td></tr><tr><td class=k>エスカレーションが多い</td><td>3種類の内訳</td><td>行きづまりなら、その話題のトピックや資料</td></tr><tr><td class=k>ツールの成功率が低い</td><td>ツールの使用 → 詳細</td><td>接続、入力、つながる先（5章）</td></tr><tr><td class=k>エージェントの成功率が低い</td><td>どの担当か</td><td>子→指示と資料。接続→ <b>公開と共有</b>（6・10章）</td></tr><tr><td class=k>👎 が増えた</td><td>コメントと、その答え</td><td>答えの中身を読み、評価の問題に足す（9章）</td></tr><tr><td class=k>利用者が増えない</td><td>1日あたりの利用者</td><td>エージェントではなく、知らせ方やリンクの場所</td></tr><tr><td class=k>クレジットが急に増えた</td><td><span class="ui">課金を表示</span> → 種類別</td><td>検索の回数、重い設定（8章のテナント グラフなど）</td></tr></tbody></table></div>
+<h3>11-5　練習問題：見本の画面、どこから直す？</h3>
+<p>さきほどの見本を見て、自分ならどうするか考えてから開いてください。教えるときは、ここをグループで話すと盛り上がります。</p>
+<div class="trouble"><details><summary>問1　「旅費の相談係」だけ成功率が40%。まず疑うのは？</summary><div class="body"><p><b>公開と共有</b> です。子の備品申請係は98%なので、親の振り分けは動いています。接続エージェントだけ低いときは、「直したあとに公開したか」「利用者に共有したか」を先に見ます。</p>
+<p>資料や指示を直すのは、そのあとです。</p>
+</div></details><details><summary>問2　回答率は78%。次に開くのは？</summary><div class="body"><p>回答率のところから <b>質問の一覧</b> を開き、「未回答」でしぼります。22問の中身を読んで、同じ話題をまとめます。</p>
+<p>「傘を借りたい」が何件もあれば、足りないのは資料です。1件だけの珍しい質問なら、足さずに総務部への案内で十分なこともあります。</p>
+</div></details><details><summary>問3　放棄が25%ある。どう調べる？</summary><div class="body"><p>会話の結果の詳細で、放棄につながった <b>トピックや担当</b> を見ます。備品の申請に多ければ、一度に聞く項目が多い、「申請理由」に何を書けばいいかわからない、などを疑います。</p>
+<p>直す例：指示に「申請理由は、例を1つ見せて聞く」と足します。</p>
+</div></details><details><summary>問4　直したら解決済みが55%から90%に。成功と言っていい？</summary><div class="body"><p><b>まだ言えません。</b> 見なしの解決済みが増えただけかもしれません。👎 が減ったか、回答の品質が下がっていないかも一緒に見ます。評価のテストセットをもう一度動かし、点数が落ちていないことも確かめます。</p>
+</div></details></div>
+<h3>11-6　自分のエージェントの数字を見る</h3>
+<div class="path"><span class="label">画面の場所</span><span class="ui">モニター</span><span class="sep">›</span><span class="ui">期間を選ぶ</span></div>
+<ol class="steps">
+<li><div><p>期間を、データづくりをした日が入るように選びます。</p></div></li>
+<li><div><p>いちばん上の <b>要約</b> を読みます。AI が、気づきを箇条書きにしてくれます。</p></div></li>
+<li><div><p><b>会話の結果</b> で <span class="ui">詳細を表示</span> を開き、B役の「放棄」と、F役の「エスカレーション」があるか見ます。</p></div></li>
+<li><div><p><b>回答率</b> から <span class="ui">質問を見る</span> を開き、C役の「傘を借りられますか？」を探します。<span class="ui">詳細を表示</span> で、実際に何と答えたかを読みます。未回答に見当たらないときは、「回答済み」のほうも見ます。「見つかりませんでした」という返事をどちらに数えるかは、公式ページにはっきり書かれていません。</p></div></li>
+<li><div><p><b>ツールの使用</b> と <b>エージェント</b> で、D役とE役の分が数えられているか見ます。</p></div></li>
+<li><div><p><b>直すことを1つだけ</b> 選んで、書きとめます。次の章で直します。</p></div></li>
+</ol>
+<div class="note tip"><span class="tag">件数が少ないうちは、％を信じすぎない</span><p>10件のうち1件ちがうだけで、10%動きます。最初は割合よりも、<b>1件ずつの中身</b> を読むほうが役に立ちます。</p></div>
+<h3>11-7　ほかにできること</h3>
+<div class="table-wrap c3 wide"><table><thead><tr><th>機能</th><th>できること</th><th>条件・注意</th></tr></thead><tbody><tr><td class=k>テーマ（プレビュー）</td><td>利用者の質問を、AI が話題ごとにまとめる</td><td>直近7日で、<b>50の別々のセッションから50問以上</b> が必要。会話の記録の保存と、Bot Transcript Viewer も必要⁠<sup class="refs"><a class="ref" href="#src-44">44</a></sup></td></tr><tr><td class=k>カスタム メトリック（プレビュー）</td><td>「申請まで進んだか」など、自分の基準を言葉で書いて測る</td><td>1体につき3つまで⁠<sup class="refs"><a class="ref" href="#src-45">45</a></sup></td></tr><tr><td class=k>節約の計算</td><td>1回で何分浮くかを入れて、効果を時間や金額で出す</td><td><span class="ui">…</span> → 節約を追加。入れる分数は、現場に聞いて控えめに⁠<sup class="refs"><a class="ref" href="#src-46">46</a></sup></td></tr><tr><td class=k>会話の記録のダウンロード</td><td>セッションを CSV で保存する</td><td>直近28日分。1つの返事は512文字まで。SharePoint をもとにした答えは伏せられる⁠<sup class="refs"><a class="ref" href="#src-8">8</a></sup></td></tr><tr><td class=k>トピックごとの成績</td><td>トピックの <span class="ui">…</span> → モニター</td><td>生成オーケストレーションでは、会話の結果とテーマのほうを使う⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup></td></tr><tr><td class=k>分析だけの共有</td><td>共有で <b>分析ビューアー</b> の役割を付ける</td><td>人ごとに付ける。グループには付けられない⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup></td></tr></tbody></table></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k28"><span class="ct">見本の画面で、直す場所を1つ選んで理由を言える</span></label></li><li><label><input type="checkbox" id="k29"><span class="ct">自分のエージェントで、未回答の質問を1つ見つけた</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「健康診断の結果です。全部の数字を治そうとせず、いちばん気になる1つを選んで、生活（指示や資料）を1つ変えます」</p><dl><dt>画面が空っぽです</dt><dd>順番に確かめます。1. 公開したあとに、Teams で話したか。2. 2時間以上たったか。3. 期間の選び方は合っているか。4. 利用者数は、認証を必須にしていないと出ません⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup>。</dd><dt>質問の一覧が開けません</dt><dd>Bot Transcript Viewer のロールがありません。準備の章の「管理者への確認メモ」を送ってください。</dd><dt>上司に何を報告すればいい？</dt><dd>3つで足ります。何人が使ったか（利用者）、答えられたか（回答率）、何を直したか（今月の改善1つ）。節約時間は「目安」と添えます。</dd></dl></aside>
+</section>
+<section id="s12">
+<div class="step-head"><div class="titles"><div class="sec-kicker">CHAPTER 12 ・ 目安 20分</div><h2>直して、育てる</h2></div><label class="done-toggle"><input type="checkbox" id="done-s12" data-step="s12"> 終わった</label></div>
+<p class="one"><span>ひとことで言うと</span>見つけた1つを直し、テストに足して、もう一度公開します。これで1周です。</p>
+<p>C役が聞いた「傘を借りられますか？」を題材に、1周してみます。</p>
+<ol class="steps">
+<li><div><p><b>見つける</b>：モニターで、未回答の「傘を借りられますか？」を見つけた。</p></div></li>
+<li><div><p><b>原因を決める</b>：資料に書かれていない。だから、直す場所はナレッジ。</p></div></li>
+<li><div><p><b>先に問題を足す</b>：「ナレッジの答え合わせ」に1問足します。質問は「傘を借りられますか？」、期待する答えは「1階の受付で借りられます。3営業日以内に返してください。」です。この時点で評価すると、不合格になります。</p></div></li>
+<li><div><p><b>直す</b>：<b>05_お知らせ_貸し傘.docx</b> を、親のナレッジに足します。</p></div></li>
+<li><div><p><b>確かめる</b>：もう一度評価し、前回と比べます。傘が合格になり、ほかの問題が落ちていなければOKです。</p></div></li>
+<li><div><p><b>公開する</b>：<span class="ui">公開</span> を選びます。Teams で start over と送り、傘のことを聞きます。</p></div></li>
+</ol>
+<div class="note why"><span class="tag">問題を先に足すのはなぜ？</span><p>「直す前は不合格、直したら合格」が見えると、直したことが効いたと言い切れます。それに、利用者の本当の質問がテストに1つずつ増えていき、次に何かを変えたとき、前に直したところが壊れていないかを自動で確かめられます。</p></div>
+<h3>週に1回、15分の点検メニュー</h3>
+<p>支援している人に、そのまま渡せる形にしました。</p>
+<div class="copy"><div class="copy-bar"><span>エージェントの週次点検（15分）</span><button type="button" class="copy-btn" data-copy="cp23">コピー</button></div><pre id="cp23">□ 3分  モニターで、先週とくらべる（セッション数・回答率・👎）
+□ 5分  未回答の質問と、👎 の付いた答えを10件読む
+□ 2分  直すことを「1つだけ」決める（資料／指示／説明／ツール／トピック）
+□ 3分  評価の問題に1問足し、直して、もう一度評価する
+□ 2分  前回とくらべて、悪くなった問題がなければ公開する
+
+※ 接続エージェントを直したときは、そちらも公開する
+※ 次のときは、15分とは別に時間をとる：モデルを変えた／資料を大きく入れ替えた／使う部署が増えた</pre></div>
+<div class="goal"><span class="tag">できたかチェック</span><ul class="check"><li><label><input type="checkbox" id="k30"><span class="ct">傘の質問に、Teams で正しく答えた</span></label></li><li><label><input type="checkbox" id="k31"><span class="ct">1周の流れを、何も見ずに言える</span></label></li></ul>
+</div>
+<aside class="teach"><span class="tag">教える人メモ</span><p class="say">「作って終わりではなく、植木鉢です。週に1回、水をやるだけで育ちます」</p><dl><dt>いつまで続けるの？</dt><dd>未回答と 👎 がほとんど出なくなったら、月1回に減らします。ただし、資料のルールが変わったときと、モデルが変わったときは、必ず評価し直します。</dd></dl></aside>
+</section>
+<section id="extra">
+<div class="step-head"><div class="titles"><div class="sec-kicker">EXTRA</div><h2>発展：自動で動くきっかけ（トリガー）</h2></div></div>
+<p class="one"><span>ひとことで言うと</span>話しかけられなくても、出来事をきっかけに動かせます。</p>
+<p>例：「備品申請リストに行が増えたら、内容を短くまとめて、担当者に Teams で知らせる」。<span class="ui">概要</span> の <b>トリガー</b> の欄から足します⁠<sup class="refs"><a class="ref" href="#src-47">47</a></sup>。</p>
+<div class="table-wrap c2 "><table><thead><tr><th>気をつけること</th><th>理由</th></tr></thead><tbody><tr><td class=k>作った人の権限で動く</td><td>トリガーは、作成者のアカウントでしかつなげません。使う人が、作った人の権限を通してデータにさわれてしまわないか確かめます⁠<sup class="refs"><a class="ref" href="#src-48">48</a></sup>。</td></tr><tr><td class=k>動くたびにクレジットがかかる</td><td>きっかけ1回が、利用者の1回の発言と同じように数えられます。10分おきに動かすと、1日144回です⁠<sup class="refs"><a class="ref" href="#src-48">48</a></sup>。</td></tr><tr><td class=k>公開するまで自動では動かない</td><td>公開前は、<span class="ui">トリガーのテスト</span> から手で動かして確かめます⁠<sup class="refs"><a class="ref" href="#src-47">47</a></sup>。</td></tr><tr><td class=k>モニターの見え方が変わる</td><td>会話と自動の実行が、別々の数字として並びます⁠<sup class="refs"><a class="ref" href="#src-1">1</a></sup>。</td></tr></tbody></table></div>
+</section>
+<section id="trouble">
+<div class="step-head"><div class="titles"><div class="sec-kicker">TROUBLESHOOTING</div><h2>つまずき早見表</h2></div></div>
+<p>教えている最中に、すぐ引けるようにまとめました。</p>
+<div class="trouble"><details><summary>手順書と画面がぜんぜんちがう</summary><div class="body"><p>別のハーネスで作っている可能性が高いです。ホームの <span class="ui">…</span> → Open classic experience から入り直します。作ったあとで標準ハーネスに切りかえる方法は、公式ページに見当たりませんでした。<b>早めに気づいて、作り直す</b> のが確実です。</p>
+</div></details><details><summary>「権限がありません」と出て、作れない</summary><div class="body"><p>選んでいる環境に、作る権限がありません。環境名を確かめ、管理者に依頼します。</p>
+</div></details><details><summary>子や接続エージェントが呼ばれない</summary><div class="body"><p>1. 生成オーケストレーションがオンか。2. <span class="ui">有効</span> がオンか。3. 説明に「いつ使うか」がはっきり書いてあるか。4. 接続側は、公開してあるか。</p>
+</div></details><details><summary>同じ答えが2回返ってくる</summary><div class="body"><p>親の指示に「備品申請係が返事をしたら、くり返さない」、接続側に任せるときは「結果だけを返す」とはっきり書きます。モデルによっても変わるので、使うモデルでテストします⁠<sup class="refs"><a class="ref" href="#src-19">19</a></sup>。</p>
+</div></details><details><summary>返事が何も返ってこない</summary><div class="body"><p>接続エージェントで「根拠のない応答」がオフになっていて、答えが止められたのかもしれません。接続側の指示に「記載がないときは、こう答える」を足して、公開し直します⁠<sup class="refs"><a class="ref" href="#src-20">20</a></sup>。</p>
+</div></details><details><summary>評価で「権限がない」と出る</summary><div class="body"><p>エージェントの編集権限があるかを見ます。地域によっては、環境の「地域をまたぐデータ移動」の設定が必要なこともあります⁠<sup class="refs"><a class="ref" href="#src-23">23</a></sup>。</p>
+</div></details><details><summary>評価の結果が「無効」ばかり</summary><div class="body"><p>期待する答え・キーワード・ツールのどれかが入っていません。採点方法ごとに必要な準備は、9-8 の表にあります。</p>
+</div></details><details><summary>Teams で、直した内容が出てこない</summary><div class="body"><p>公開し直したかを見ます。公開ずみなら、Teams で start over と送って会話を始め直します。</p>
+</div></details><details><summary>自分は使えるのに、ほかの人が使えない</summary><div class="body"><p>共有しているか、接続エージェントも共有しているか、その人がツールの接続にサインインしたかを、順に確かめます。</p>
+</div></details><details><summary>モニターが空っぽ</summary><div class="body"><p>テストの会話は入りません。公開後の会話があり、2時間以上たっているかを確かめます。</p>
+</div></details></div>
+</section>
+<section id="lecture">
+<div class="step-head"><div class="titles"><div class="sec-kicker">FOR TRAINERS</div><h2>教える人のためのページ</h2></div></div>
+<h3>進行表</h3>
+<p>時間は、手順の数から見積もった目安です。初めて教えるときは、1.5倍で見ておくと落ち着いて進められます。</p>
+<div class="table-wrap c3 "><table><thead><tr><th>回</th><th>内容</th><th>目安</th></tr></thead><tbody><tr><td class=k>1日目・前半</td><td>準備 20分 ＋ 1章 15分 ＋ 2章 15分 ＋ 3章 25分 ＋ 4章 20分 ＋ 5章 25分 ＋ 6章 25分</td><td>約2時間25分</td></tr><tr><td class=k>1日目・後半</td><td>7章 15分 ＋ 8章 25分 ＋ 9章 45分 ＋ 10章 25分</td><td>約1時間50分</td></tr><tr><td class=k>2日目（次の日以降）</td><td>11章 45分 ＋ 12章 20分</td><td>約1時間5分</td></tr></tbody></table></div>
+<div class="note tip"><span class="tag">時間が足りないとき</span><p>3章（トピック）と、9-7（使い分けの採点）を宿題にします。<b>9-3 の「原因を3つに分ける」と、11-5 の練習問題は残してください。</b> 現場でいちばん使う力です。</p></div>
+<h3>評価と分析は、これで教えられる</h3>
+<div class="table-wrap c3 "><table><thead><tr><th></th><th>評価</th><th>モニター（分析）</th></tr></thead><tbody><tr><td class=k>たとえ</td><td>期末テスト</td><td>健康診断</td></tr><tr><td class=k>いつ見る</td><td>公開の <b>前</b>。直すたび</td><td>公開の <b>後</b>。週に1回</td></tr><tr><td class=k>相手</td><td>自分で決めた問題</td><td>本物の利用者の会話</td></tr><tr><td class=k>わかること</td><td>直して、よくなったか</td><td>どこで困っているか</td></tr><tr><td class=k>つなげ方</td><td>モニターで見つけた質問を、評価の問題に足す</td><td>評価で合格したら公開し、またモニターで見る</td></tr></tbody></table></div>
+<h3>よく出る質問への、短い答え</h3>
+<div class="trouble"><details><summary>ChatGPT や Copilot Chat とどうちがうの？</summary><div class="body"><p>あちらは何でも相談できる相手。こちらは、決めた資料と決めた仕事だけを受け持つ担当者です。答えの範囲を、こちらが決められます。</p>
+</div></details><details><summary>間違えたら、だれの責任？</summary><div class="body"><p>AI は間違えることがあります。だから、大事な操作の前に確認をはさみ、評価で確かめ、わからないときは人の窓口に案内します。最後に判断するのは人、という線を最初に決めておきます。</p>
+</div></details><details><summary>資料はどれくらい入れればいい？</summary><div class="body"><p>「全部入れる」より「よく聞かれることが書いてある、最新の資料だけ」が強いです。古い資料と新しい資料が両方あると、答えが割れます。</p>
+</div></details><details><summary>標準ハーネスはなくなるの？</summary><div class="body"><p>公式には、いまも3つのハーネスの1つとして並んでいて、新しく作ることもできます⁠<sup class="refs"><a class="ref" href="#src-2">2</a></sup>。手順が決まった受付や案内に向いています。</p>
+</div></details></div>
+<h3>画面の名前の対応表</h3>
+<p>日本語の画面は、時期やテナントで訳が変わります。英語名も知っておくと、公式ページや英語の画面でも迷いません。</p>
+<div class="table-wrap c3 "><table><thead><tr><th>この手順書</th><th>英語の画面</th><th>別の訳で出ること</th></tr></thead><tbody><tr><td class=k>概要</td><td>Overview</td><td></td></tr><tr><td class=k>ナレッジ</td><td>Knowledge</td><td>知識</td></tr><tr><td class=k>エージェント</td><td>Agents</td><td></td></tr><tr><td class=k>トピック</td><td>Topics</td><td></td></tr><tr><td class=k>アクティビティ</td><td>Activity</td><td>活動</td></tr><tr><td class=k>評価</td><td>Evaluation</td><td></td></tr><tr><td class=k>モニター</td><td>Monitor</td><td>分析（Analytics）</td></tr><tr><td class=k>根拠のない応答を許可する</td><td>Allow ungrounded responses</td><td>未解決の応答／未設定の応答を許可する、一般的な知識の使用</td></tr><tr><td class=k>意味の一致</td><td>Meaning match</td><td>意味一致</td></tr><tr><td class=k>ツールの使用</td><td>Tool use</td><td></td></tr><tr><td class=k>会話の結果</td><td>Conversation outcomes</td><td></td></tr><tr><td class=k>エスカレーション</td><td>Escalated</td><td>エスカレート済み</td></tr><tr><td class=k>放棄</td><td>Abandoned</td><td>破棄済み</td></tr><tr><td class=k>公開</td><td>Publish</td><td>発行</td></tr></tbody></table></div>
+</section>
+<section id="sources">
+<div class="step-head"><div class="titles"><div class="sec-kicker">SOURCES</div><h2>出典・関連ページ</h2></div></div>
+<p>すべて Microsoft の公式ドキュメント（Microsoft Learn）です。<b>2026年12月28日</b> に、英語版の本文で内容を確かめました。日本語版は機械翻訳のため、言い方がこの手順書とちがうことがあります。</p>
+<div class="note warn"><span class="tag">この手順書でできていない確認</span><p>画面の名前や並び順は、公式ドキュメントの文章をもとにしています。実際の画面を操作して確かめたものではありません。教える前に、一度ご自分の環境で通してみてください。所要時間も、手順の数からの見積もりです。</p></div>
+<ol class="srcs"><li id="src-1"><span class="no">1</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-overview" target="_blank" rel="noopener">Copilot Studioでエージェントのパフォーマンスを監視</a></li><li id="src-2"><span class="no">2</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/harnesses-overview" target="_blank" rel="noopener">Copilot Studio のハーネス</a></li><li id="src-3"><span class="no">3</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/advanced-generative-actions" target="_blank" rel="noopener">生成 AI でエージェントの動作を調整する</a></li><li id="src-4"><span class="no">4</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/fundamentals-get-started" target="_blank" rel="noopener">クイックスタート:標準ハーネスでエージェントを作成・展開する</a></li><li id="src-5"><span class="no">5</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/add-agent-copilot-studio-agent" target="_blank" rel="noopener">既存のCopilot Studio エージェントに接続する</a></li><li id="src-6"><span class="no">6</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/knowledge-add-file-upload" target="_blank" rel="noopener">ナレッジ ソースとしてファイルをアップロードする</a></li><li id="src-7"><span class="no">7</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-agent-evaluation-results" target="_blank" rel="noopener">評価を実行して結果を表示する</a></li><li id="src-8"><span class="no">8</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-transcripts-studio" target="_blank" rel="noopener">Copilot Studioからダウンロードしたセッション データについて</a></li><li id="src-9"><span class="no">9</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/publication-add-bot-to-microsoft-teams" target="_blank" rel="noopener">Teams および Microsoft Copilot 向けのエージェントを接続して構成する</a></li><li id="src-10"><span class="no">10</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/faq-billing-licensing" target="_blank" rel="noopener">Copilot Studio の課金とライセンスに関する FAQ</a></li><li id="src-11"><span class="no">11</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/requirements-messages-management" target="_blank" rel="noopener">請求レートと管理</a></li><li id="src-12"><span class="no">12</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/switch-experiences" target="_blank" rel="noopener">Access standard harness agents and agent flows</a></li><li id="src-13"><span class="no">13</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-first-bot" target="_blank" rel="noopener">エージェントの作成と削除</a></li><li id="src-14"><span class="no">14</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/whats-new" target="_blank" rel="noopener">Copilot Studioの新機能</a></li><li id="src-15"><span class="no">15</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-instructions" target="_blank" rel="noopener">エージェントの指示を記述する</a></li><li id="src-16"><span class="no">16</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-create-edit-topics" target="_blank" rel="noopener">トピックの作成と編集</a></li><li id="src-17"><span class="no">17</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-ask-a-question" target="_blank" rel="noopener">質問する</a></li><li id="src-18"><span class="no">18</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/add-agent-child-agent" target="_blank" rel="noopener">子エージェントを追加する</a></li><li id="src-19"><span class="no">19</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/multi-agent-patterns" target="_blank" rel="noopener">Multi-agent orchestration patterns and best practices</a></li><li id="src-20"><span class="no">20</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-add-other-agents" target="_blank" rel="noopener">他のエージェントの概要を追加</a></li><li id="src-21"><span class="no">21</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/add-tools-custom-agent" target="_blank" rel="noopener">カスタム エージェントにツールを追加する</a></li><li id="src-22"><span class="no">22</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-review-activity" target="_blank" rel="noopener">エージェントの活動を確認する</a></li><li id="src-23"><span class="no">23</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-agent-evaluation-intro" target="_blank" rel="noopener">エージェント評価について</a></li><li id="src-24"><span class="no">24</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/configuration-end-user-authentication" target="_blank" rel="noopener">Copilot Studio でユーザー認証を構成する</a></li><li id="src-25"><span class="no">25</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/knowledge-source-settings" target="_blank" rel="noopener">ナレッジソースの設定を構成する</a></li><li id="src-26"><span class="no">26</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-improve-agent-effectiveness" target="_blank" rel="noopener">会話型エージェントの効果を監視する</a></li><li id="src-27"><span class="no">27</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-connections" target="_blank" rel="noopener">接続の作成と管理</a></li><li id="src-28"><span class="no">28</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/image-input-analysis" target="_blank" rel="noopener">ユーザーからのファイル入力を許可する</a></li><li id="src-29"><span class="no">29</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/knowledge-code-interpreter-structured-data" target="_blank" rel="noopener">コード インタープリターを使用して構造化データを分析する (プレビュー)</a></li><li id="src-30"><span class="no">30</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/advanced-entities-slot-filling" target="_blank" rel="noopener">エージェントにおけるエンティティとスロット フィリングの使用</a></li><li id="src-31"><span class="no">31</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/advanced-bot-framework-composer-capture-telemetry" target="_blank" rel="noopener">Application Insightsを用いたエージェントレベルのテレメトリ</a></li><li id="src-32"><span class="no">32</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-export-import-copilot-components" target="_blank" rel="noopener">再利用可能なコンポーネントコレクションを作成・共有</a></li><li id="src-33"><span class="no">33</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-reasoning-models" target="_blank" rel="noopener">複雑なタスクの詳細な推論モデルを追加する (プレビュー)</a></li><li id="src-34"><span class="no">34</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/nlu-plus-configure" target="_blank" rel="noopener">NLU+ を構成する</a></li><li id="src-35"><span class="no">35</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/configure-web-security" target="_blank" rel="noopener">Web チャネルとDirect Line チャネルのセキュリティを構成する</a></li><li id="src-36"><span class="no">36</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-agent-evaluation-overview" target="_blank" rel="noopener">評価方法の選択</a></li><li id="src-37"><span class="no">37</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-agent-evaluation-create" target="_blank" rel="noopener">1 つの応答テスト セットを作成する</a></li><li id="src-38"><span class="no">38</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/evaluation-triage-failure" target="_blank" rel="noopener">Triage agent failures: Diagnose and prioritize issues</a></li><li id="src-39"><span class="no">39</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/evaluation-triage-remediation" target="_blank" rel="noopener">Map failure patterns to remediation strategies</a></li><li id="src-40"><span class="no">40</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-system-fallback-topic" target="_blank" rel="noopener">システム フォールバック トピックを設定する</a></li><li id="src-41"><span class="no">41</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-agent-evaluation-multi-turn" target="_blank" rel="noopener">会話テスト セットを作成する</a></li><li id="src-42"><span class="no">42</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/evaluation-triage-readiness" target="_blank" rel="noopener">Interpret evaluation scores and assess readiness</a></li><li id="src-43"><span class="no">43</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-questions-sessions" target="_blank" rel="noopener">ユーザーの質問、セッション、フィードバック データを調べる</a></li><li id="src-44"><span class="no">44</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-themes" target="_blank" rel="noopener">テーマ別にユーザーの質問を監視(プレビュー)</a></li><li id="src-45"><span class="no">45</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-custom-metrics" target="_blank" rel="noopener">カスタムメトリクスでエージェントを監視する(プレビュー)</a></li><li id="src-46"><span class="no">46</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-cost-savings" target="_blank" rel="noopener">エージェントの時間とコスト削減を監視しましょう</a></li><li id="src-47"><span class="no">47</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-trigger-event" target="_blank" rel="noopener">イベント トリガーを追加する</a></li><li id="src-48"><span class="no">48</span><a href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-triggers-about" target="_blank" rel="noopener">イベント トリガーの概要</a></li></ol>
+<h3>このサイトの関連ページ</h3>
+<ul class="dots"><li><a href="CopilotStudio_task-agent-guide.html">はじめてのタスク型エージェント</a>：ツールとトピックだけを、75分でじっくり練習する手順書</li><li><a href="research_copilot-studio-harnesses.html">ハーネスのちがいを調べたページ</a></li><li><a href="research_copilot-studio-credit.html">Copilot クレジットを調べたページ</a></li><li><a href="research_copilot-studio-glossary.html">Copilot Studio の用語集</a></li></ul>
+</section>
+    </main>
+  </div>
+  <footer>Copilot Studio（標準ハーネス）の公開ドキュメントをもとに作成しました。「サンプル商事」と、資料・会話・グラフの数字はすべて架空です。</footer>
+</div>
+<script>
+(function(){
+  var KEY = "hyojun-harness-handson-v1";
+  var steps = ["prep", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12"];
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { state = {}; }
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+  function render(){
+    var done = steps.filter(function(s){ return state["done-"+s]; }).length;
+    var total = steps.length;
+    var t = document.getElementById("prog-text");
+    var b = document.getElementById("prog-bar");
+    if (t) t.textContent = done + " / " + total;
+    if (b) b.style.width = (done/total*100) + "%";
+    document.querySelectorAll("#toc-list a[data-step]").forEach(function(a){
+      a.classList.toggle("done", !!state["done-"+a.getAttribute("data-step")]);
+    });
+  }
+
+  document.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+    if (state[cb.id]) cb.checked = true;
+    cb.addEventListener("change", function(){
+      state[cb.id] = cb.checked;
+      save(); render();
+    });
+  });
+  render();
+
+  // 教える人メモの表示切りかえ
+  var tb = document.getElementById("teach-toggle");
+  function teachView(){ var on = state.teach !== false; document.body.classList.toggle("no-teach", !on); tb.setAttribute("aria-pressed", on ? "true" : "false"); tb.textContent = on ? "教える人メモを隠す" : "教える人メモを出す"; }
+  tb.addEventListener("click", function(){ state.teach = !(state.teach !== false); save(); teachView(); });
+  teachView();
+
+  // copy buttons
+  document.querySelectorAll(".copy-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var el = document.getElementById(btn.getAttribute("data-copy"));
+      if (!el) return;
+      var text = el.innerText;
+      function ok(){ btn.textContent = "コピーしました"; setTimeout(function(){ btn.textContent = "コピー"; }, 1600); }
+      function fallback(){
+        var r = document.createRange(); r.selectNodeContents(el);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = "選択しました（Ctrl+C）";
+        setTimeout(function(){ btn.textContent = "コピー"; }, 2200);
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(ok, fallback);
+        } else { fallback(); }
+      } catch(e) { fallback(); }
+    });
+  });
+
+  // active section in toc
+  var links = Array.prototype.slice.call(document.querySelectorAll("#toc-list a"));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          links.forEach(function(l){ l.classList.remove("active"); });
+          var a = map[en.target.id]; if (a) a.classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("main section[id]").forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
