@@ -107,7 +107,7 @@ tail -5 /tmp/review/pack.md     # 機械チェックのまとめ
 python3 .claude/skills/office-manager/office.py talk-save /tmp/review/talk.json
 ```
 
-出てきたファイル（`.claude/skills/office-manager/talks/YYYYMMDD-HHMM-<ID>-review.json`）を、公開のコミットに一緒に入れます（`git add`）。オフィス管理エージェントが次の見回りで集めて、オフィスのページの「会議室」に出します。
+出てきたファイル（`.claude/skills/office-manager/talks/YYYYMMDD-HHMM-<ID>-review.json`）を、公開のコミットに一緒に入れます（`git add`）。オフィス管理エージェントが次の見回りで集めて、オフィスのページの「会議室」に出します。ただし、冊子（`pages/books/` のガイドブック・ハンドブック・事例集）の校閲の記録は、`"book": true` を付けて保存し、オフィスには出しません（持ち主の希望。題名に「ハンドブック」「ガイドブック」「事例集」「冊子」が入る記録も、`office.py collect` が外します）。回数は、ほかの記録と同じように週の上限に数えます。
 
 最後の報告にも、校閲の結果を1行入れます（例：「校閲：要修正2件を直して公開（校閲エージェント2回）」「校閲：節約モードのため機械チェックだけ」）。
 

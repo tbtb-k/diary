@@ -396,6 +396,16 @@ def talk_problems(t, stored=False):
     return p
 
 
+# 冊子（pages/books/ のガイドブック・ハンドブック・事例集）の作業の記録は、オフィスに出さない（持ち主の希望・2026-12-28）。
+# talks/ のファイルは残し、サブエージェントの回数（budget）には数える。
+BOOK_TALK = re.compile(r"ハンドブック|ガイドブック|事例集|冊子")
+
+
+def is_book_talk(t):
+    return bool(t.get("book")) or bool(BOOK_TALK.search(str(t.get("title") or ""))) \
+        or any("/pages/books/" in str(u) for u in t.get("pages") or [])
+
+
 def cut(text, n):
     text = re.sub(r"\s+", " ", str(text or "")).strip()
     return text if len(text) <= n else text[:n - 1] + "…"
@@ -420,6 +430,8 @@ def clean_talk(t):
         out["pages"] = t["pages"][:4]
     if t.get("lite"):
         out["lite"] = True
+    if t.get("book"):
+        out["book"] = True
     return out
 
 
@@ -505,6 +517,8 @@ def cmd_collect(_):
     known = {t["id"] for t in d.get("talks") or []}
     merged = {t["id"]: t for t in d.get("talks") or []}
     merged.update({t["id"]: t for t in files})
+    hidden = [t for t in merged.values() if is_book_talk(t)]
+    merged = {k: t for k, t in merged.items() if not is_book_talk(t)}
     d["talks"] = sorted(merged.values(), key=lambda t: t["at"], reverse=True)[:KEEP_TALKS]
     added = [t for t in files if t["id"] not in known and t in d["talks"]]
     b = d.setdefault("budget", {"cap": DEFAULT_CAP, "saving": False})
@@ -541,6 +555,8 @@ def cmd_collect(_):
     if json.dumps(d, sort_keys=True, ensure_ascii=False) != before:
         save(d)
     print(f"やりとりの記録：新しく {len(added)} 件（" + "、".join(f"{TALK_KINDS[t['kind']]}「{t['title']}」" for t in added) + "）" if added else "やりとりの記録：新しいものなし")
+    if hidden:
+        print(f"冊子の作業の記録 {len(hidden)} 件は、オフィスに出しません（talks/ には残します）")
     print(f"今週のサブエージェント：{b['used']}/{b['cap']} 回・節約モード：{'オン（' + b.get('why', '') + '）' if b.get('saving') else 'オフ'}")
     if changed_picks:
         print("会議のおすすめ：" + "、".join(changed_picks))
@@ -1013,6 +1029,8 @@ def validate(d):
     for t in d.get("talks") or []:
         for x in talk_problems(t, stored=True):
             p.append(f"talks.{t.get('id')}：{x}")
+        if is_book_talk(t):
+            p.append(f"talks.{t.get('id')}：冊子の作業の記録はオフィスに出しません（office.py collect で外れます）")
     for x in d.get("picks") or []:
         if x.get("to") not in PICK_TO or x.get("status") not in ("wait", "used", "skipped") or not x.get("title") or not x.get("id"):
             p.append(f"picks.{x.get('id')}：to・status・title・id のどれかがおかしい")

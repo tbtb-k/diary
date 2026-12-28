@@ -865,6 +865,13 @@ function jstParts(date){
   return { y:d.getUTCFullYear(), m:d.getUTCMonth() + 1, d:d.getUTCDate(), dow:d.getUTCDay(), h:d.getUTCHours(), mi:d.getUTCMinutes() };
 }
 const md = d => { const p = jstParts(d); return `${p.m}/${pad(p.d)}`; };
+/* 日本時間の ISO 週（office.py の week_of と同じ「2026-W53」の形） */
+function isoWeekKey(date){
+  const p = jstParts(date), t = new Date(Date.UTC(p.y, p.m - 1, p.d));
+  t.setUTCDate(t.getUTCDate() + 3 - (t.getUTCDay() + 6) % 7);
+  const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
+  return `${y}-W${String(w).padStart(2, "0")}`;
+}
 
 /* =========================================================
    2. オフィスの間取り（横14マス × 奥12マス。奥の2面が壁）
@@ -1984,7 +1991,9 @@ function cleanTalk(t){
 function budgetNow(){
   const b = office && office.budget || {};
   const cap = Number.isInteger(b.cap) && b.cap > 0 ? b.cap : 14;
-  const used = talks.filter(t => t.when >= weekStart(0)).reduce((n, t) => n + t.calls, 0);
+  /* 冊子の作業の校閲は会議室に出さないので、連絡帳の数（budget.used）も見て、多いほうを使う */
+  const fromTalks = talks.filter(t => t.when >= weekStart(0)).reduce((n, t) => n + t.calls, 0);
+  const used = Math.max(fromTalks, b.week === isoWeekKey(new Date()) && Number.isInteger(b.used) ? b.used : 0);
   const until = safeDate(b.until);
   return { cap, used, saving:b.saving === true && (!until || until > new Date()), until, why:typeof b.why === "string" ? b.why : "" };
 }

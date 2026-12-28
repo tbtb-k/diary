@@ -76,6 +76,9 @@
 | 2026-12-14 | Copilot Cowork | Microsoft（クラウドのサプライチェーン） | pages/jirei_20261214-copilot-cowork.html | https://www.microsoft.com/en/customers/story/27804-microsoft-dynamics-erp |
 | 2026-12-21 | Agent Builder | 参天製薬 | pages/jirei_20261221-agent-builder.html | https://monoist.itmedia.co.jp/mn/articles/2611/30/news033.html |
 | 2026-12-21 | Copilot Studio | Cognizant | pages/jirei_20261221-copilot-studio.html | https://www.microsoft.com/en/customers/story/27802-cognizant-microsoft-copilot-studio |
+| 2026-12-28 | Agent Builder | AstraZeneca | pages/jirei_20261228-agent-builder.html | https://techtarget.itmedia.co.jp/tt/article/2612/22/2000004262/ |
+| 2026-12-28 | Copilot Studio | Asurion | pages/jirei_20261228-copilot-studio.html | https://www.microsoft.com/en/customers/story/27456-asurion-insurance-services-microsoft-copilot-studio |
+| 2026-12-28 | Copilot Cowork | NTTデータ先端技術 | pages/jirei_20261228-copilot-cowork.html | https://cloud.watch.impress.co.jp/docs/news/2128218.html |
 
 ## ネタ帳（候補）
 
@@ -159,10 +162,6 @@
   Copilot 展開（1万人超・93%）が中心。Cowork は財務チームの経費ダッシュボードづくり（数週間→数時間）の1文のみ。Copilot Studio のエージェントも一言（ZEUS でサービスデスクのチケット20%減）。単独では弱い。
 - 見送りメモ：SIX（27770、2026-02）は社員作成のエージェント例があるが、ツール名（Agent Builder／Studio）の記載なし。
 
-- **Copilot Studio**｜Asurion（顧客事例 27456、2026-10-08 表示、本文確認済み）
-  https://www.microsoft.com/en/customers/story/27456-asurion-insurance-services-microsoft-copilot-studio
-  請求書の例外処理を Copilot Studio のエージェント（Power Automate に組み込み）で直し、人手のいらない処理の割合が20%未満→初週55%超→70%超。before・手順・数字がそろっていて次の Copilot Studio 枠に向く。
-
 ### 見送り（その枠では記事にならない。読み直さなくてよい。枠の記載がないものは Agent Builder 枠）
 
 - OBC（2026-04-06）：「エージェントビルダー」は回答文を整えるツールづくりに一言出てくるだけ。
@@ -214,3 +213,4 @@
 - 2026-12-07：Agent Builder 枠は S&P Global Commodity Insights（顧客事例 2025-08-14、本文に「Microsoft Copilot agent builder」と Graph コネクタの記載。公開から1年超のため2年以内に広げて採用。Microsoft 365 ブログ 2026-07-30 の事例一覧から見つけた）。お客様向けのエージェントで、作り方の細部は出典になく注記。Copilot Studio 枠は Emmi（顧客事例 2026-11-17）。Cowork 枠は休み（EY の発言1つのみ、ほかは製品ページ・解説記事）。会議のおすすめ・持ち主からの依頼はなし。www.softbank.jp と www.city.fukuoka.lg.jp はネットワーク設定で許可されておらず読めなかった。校閲エージェント1回（要修正なし、提案3件を反映）。
 - 2026-12-14：Agent Builder 枠は、WebSearch（標準・拡張）でも Agent Builder が主役の事例が出ず、Copilot Studio を2本（Arcadis＝顧客事例 2026-11-19、NTTデータグループ＝ja-jp 顧客事例 2026-10-19）にした。Arcadis は「Agent Builder で1万体超」の一文のみ、NTTデータは「簡易な用途にエージェント ビルダー」の一文のみで、Agent Builder 枠には不向き。Cowork 枠は Microsoft のクラウドのサプライチェーン（顧客事例 27804、2026-12-03、Cowork を Dynamics 365 ERP につないだ見積もり比較。41%・71%は見込みの値）。04 の条件は Learn「Get started」「common questions」（2026-11-18・12-10 更新）で確認。「Copilot Credits」の名前は今回の Learn ページになく、記事では「従量課金」とだけ書いた。会議のおすすめ・持ち主からの依頼はなし。顧客事例は curl では本文が取れず WebFetch で読んだ。ブロックされたホストなし。校閲エージェント1回（要修正なし、提案2件を反映）。
 - 2026-12-21：Agent Builder 枠は参天製薬（MONOist 2026-11-30、2ページ。営業の教育チームが Agent Builder で作った医師役 AI「フィールドコーチ」）。WebFetch では本文が文字化けしたため、curl で取った HTML を Shift_JIS で読みなおして照合した。Copilot Studio 枠は Cognizant（顧客事例 27802、2026-12-10、アジャイルの報告づくり）。Cowork 枠は休み（Ignite 2026 の techcommunity 記事 2026-11-17 は AMD・BlackRock などの社名だけで具体例なし。ほかは製品ページ・パートナー記事のみ）。www.softbank.jp・www.comture.com は名前解決できず読めなかった（ネットワークで許可されていない）。顧客事例は curl だと「high demand」ページになり、WebFetch で読んだ。会議のおすすめ・持ち主からの依頼はなし。校閲エージェント1回（要修正5件はすべて文字化けした取得結果による読み違いで、原文で確かめたうえで直さなかった。提案1件を反映）。
+- 2026-12-28：3枠とも成立。Agent Builder 枠は AstraZeneca（TechTarget ジャパン 2026-12-22。「Microsoft Agent Builder で5万個以上」と明記。設計審査・手順書変換のエージェントはツール名の記載がなく、記事に注記。続きは会員登録が必要と表示されるが、本文は WebFetch と curl で読めた）。Copilot Studio 枠はネタ帳の Asurion（顧客事例 2026-10-08 表示。curl は「high demand」で読めず WebFetch で確認）。Cowork 枠は NTTデータ先端技術（クラウド Watch 2026-07-29。社内実証の途中で効果の数字なし。役割分担の話を中心にし、数字がないことをリードと03に明記。12-14 の NTTデータグループとは別会社だが同じグループ）。cloud.watch.impress.co.jp は WebFetch・curl とも読めた。Inside Track の Cowork 検索（2026-08〜12）は関連リンクの言及だけで事例なし。04・05 の条件は Learn（Cowork は 12-18・12-25 更新、Agent Builder の知識の追加は 12-15 更新）で確認。prtimes.jp・it.impress.co.jp・www.intellilink.co.jp・aiagent-navi.com は名前解決できず読めなかった（ネットワークで許可されていない）。会議のおすすめ・持ち主からの依頼はなし。校閲エージェント1回（要修正なし、提案2件を反映）。

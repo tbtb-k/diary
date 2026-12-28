@@ -18,16 +18,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // 自動操作のボット（ページの中で動く）は bots.js に。比較用の compare.js と共用
 const { BOTS } = require('./bots.js');
+// 本番と同じ https の形で開く（中身は手元のファイル。Day 55：file:// だと、重いときに読み込み直しで localStorage が空の別物に入れかわることがあった）
+const SITE = 'https://hoshikuzu.example/', HTML = fs.readFileSync(FILE, 'utf8');
 
 async function open(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 2, isMobile: !!opts.mobile, hasTouch: !!opts.mobile });
   if (opts.noStorage) await ctx.addInitScript(() => { const no = () => { throw new Error('storage blocked'); }; Storage.prototype.getItem = no; Storage.prototype.setItem = no; });
   if (opts.seenHow) await ctx.addInitScript(() => { try { localStorage.setItem('hs-seen-how', 'true'); } catch (_) {} });
+  // 今日のステージ（Day 54）は日付で変わるので、テストはいつも「いつもの星空」で。stage: 'today' のときだけ本物の日付で動かす
+  if (opts.stage !== 'today') await ctx.addInitScript(id => { window.__hsStage = id; }, opts.stage || 'sky');
+  await ctx.route(SITE + '**', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: HTML }));
   const page = await ctx.newPage();
   const tag = opts.tag || `${viewport.width}x${viewport.height}`;
   page.on('pageerror', e => errors.push(`[${tag}] pageerror: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(`[${tag}] console: ${m.text()}`); });
-  await page.goto('file://' + FILE, { waitUntil: 'load', timeout: 60000 });
+  await page.goto(SITE, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => window.__game, null, { timeout: 15000 });
   await page.addScriptTag({ content: BOTS });
   return { ctx, page };
@@ -162,6 +167,7 @@ let browser;
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
       d.give('armor', 0); // 装甲でへらされないように（Day 52）
       d.give('regen', 0); // ナノリペアの回復でダメージが18未満に見えないように（Day 17）
+      const need = g.xpNeed; g.xpNeed = 1e9; // 途中でレベルアップさせない（Day 55）
       g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
       d.spawn('bomber', 1); const b = g.enemies[g.enemies.length - 1]; b.x = p.x + 50; b.y = p.y; b.hp = 1e6; // 自機の武器に先に倒されないように（爆発のしくみだけを見る）
       d.spawn('drifter', 1); const v = g.enemies[g.enemies.length - 1]; v.x = p.x + 95; v.y = p.y + 20; v.spd = 0;
@@ -170,7 +176,7 @@ let browser;
       window.__game.sim(1.0, () => [0, 0]);
       const r = { fused, boomed: g.booms - b0 === 1 && b.dead, victim: v.dead, hurt: hp0 - p.hp, kills: g.kills - k0 };
       d.spawn('bomber', 1); const b2 = g.enemies[g.enemies.length - 1]; b2.x = p.x + 300; b2.y = p.y;
-      const b1 = g.booms; d.killOne('bomber'); r.safeKill = b2.dead && g.booms === b1;
+      const b1 = g.booms; d.killOne('bomber'); r.safeKill = b2.dead && g.booms === b1; g.xpNeed = need;
       return r;
     });
     check('自爆する敵は近づくと点滅して爆発し、まわりの敵も巻きこむ', bm.fused && bm.boomed && bm.victim && bm.hurt >= 18, `点滅=${bm.fused} 爆発=${bm.boomed} 巻きこみ=${bm.victim} 自機-${bm.hurt}`);
@@ -201,6 +207,7 @@ let browser;
     const lk = await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
       d.give('regen', 0); d.give('armor', 0); d.god(false); p.hp = p.maxHp;
+      const need = g.xpNeed; g.xpNeed = 1e9; // 途中でレベルアップして装甲などが選ばれると、HPの差が動いてしまうため（Day 55）
       g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
       const put = (type, x, y, hp) => { d.spawn(type, 1); const e = g.enemies[g.enemies.length - 1]; e.x = p.x + x; e.y = p.y + y; e.spd = 0; e.kb = 0; if (hp) e.hp = hp; return e; };
       const b1 = put('bomber', 50, 0, 1e6), b2 = put('bomber', 50, 62, 1e6), b3 = put('bomber', 105, 120, 1e6); // b1・b2 は自機に届く、b3 は届かない
@@ -211,7 +218,7 @@ let browser;
       const lit = b2.fuse != null && b2.fuse <= 0.17 && !b2.dead; // 1つ目のすぐあとは、まだ爆発していない（少しおくれる）
       window.__game.sim(0.6, () => [0, 0]);
       const r = { lit, booms: g.booms - b0, all: b1.dead && b2.dead && b3.dead, lone: !lone.dead && lone.fuse == null, hurt: Math.round(hp0 - p.hp), links: g.linkBest, chain: g.lastChain };
-      p.hp = p.maxHp; lone.dead = true;
+      p.hp = p.maxHp; lone.dead = true; g.xpNeed = need;
       return r;
     });
     check('ドカンが爆発に巻きこまれると少しおくれて誘爆し、自機に当たるのは1回だけ', lk.lit && lk.booms === 3 && lk.all && lk.lone && lk.hurt === 18 && lk.links >= 3 && lk.chain >= 2, JSON.stringify(lk));
@@ -254,7 +261,7 @@ let browser;
     const pk = await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
       d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0;
-      const t0 = g.t, packs0 = g.packs; d.setTime(134.9);
+      const t0 = g.t, packs0 = g.packs, need = g.xpNeed; g.xpNeed = 1e9; d.setTime(134.9); // xpNeed：途中でレベルアップさせない（Day 55）
       const next = g.nextPack;
       window.__game.sim(0.2, () => [0, 0]);
       const first = g.enemies.filter(e => e.pack && !e.dead), n1 = first.length;
@@ -264,11 +271,11 @@ let browser;
       g.enemies.forEach(e => { if (e.pack !== g.packs - 2 && !e.dead) e.dead = true; });
       const grp = g.enemies.filter(e => !e.dead), c = grp[0], ox = p.x + 95 - c.x, oy = p.y - c.y;
       grp.forEach(e => { e.x += ox; e.y += oy; e.hp = 1e6; e.kb = 0; });
-      d.god(false); d.give('regen', 0); p.hp = p.maxHp; p.inv = 0;
+      d.god(false); d.give('regen', 0); d.give('armor', 0); p.hp = p.maxHp; p.inv = 0;
       const hp0 = p.hp, b0 = g.booms, l0 = g.linkBest; g.linkBest = 0;
       window.__game.sim(2, () => [0, 0]);
       const r = { next, n1, spread: Math.round(spread), sizes, gone: grp.every(e => e.dead), booms: g.booms - b0, hurt: Math.round(hp0 - p.hp), links: g.linkBest };
-      g.linkBest = Math.max(l0, g.linkBest); p.hp = p.maxHp; d.setTime(t0); g.packs = packs0;
+      g.linkBest = Math.max(l0, g.linkBest); p.hp = p.maxHp; d.setTime(t0); g.packs = packs0; g.xpNeed = need;
       return r;
     });
     check('ドカンの群れが 2:15 に3体→4体→5体（頭打ち）でかたまって来て、1つの爆発で全部が誘爆し自機に当たるのは1回だけ', pk.next === 135 && pk.n1 === 3 && pk.spread < 80 && pk.sizes.join() === '4,5,5' && pk.gone && pk.booms === 4 && pk.hurt === 18 && pk.links === 4, JSON.stringify(pk));
@@ -308,8 +315,9 @@ let browser;
     });
     check('ドカンの誘爆が5つつながると「ドカン花火！」が1回だけ出る（4つ・3つでは出ない）', fw.five.n === 5 && fw.five.gone && fw.five.fw === 1 && fw.four.n === 4 && fw.four.fw === 0 && fw.three.fw === 0, JSON.stringify(fw));
     // 花火の見た目：本当の時間で動かして、5色の玉が昇って花ひらき、大きな文字が出る
+    // ここから一時停止のチェックまでは、途中でレベルアップさせない（3択が開くと時間が止まり、花火も一時停止も確かめられないため。Day 57）
     await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world(), p = g.player;
+      const d = window.__game.debug, g = window.__game.world(), p = g.player; window.__xpKeep = [g.xp, g.xpNeed]; g.xpNeed = 1e9;
       d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0; d.fxArrays()[4].length = 0;
       const packs0 = g.packs; g.packs = 2; const grp = g.enemies; d.pack(); g.packs = packs0;
       const c = grp[0], ox = p.x + 20 - c.x, oy = p.y - 150 - c.y;
@@ -362,6 +370,7 @@ let browser;
     await page.click('#b-vib2'); // ONにもどす
     check('振動ボタンでONにもどせる', /ON/.test(await page.textContent('#b-vib2')));
     await page.click('#b-resume');
+    await page.evaluate(() => { const g = window.__game.world(); [g.xp, g.xpNeed] = window.__xpKeep; });
     // 結果画面の「自己ベスト」用に、ほしくずの長いコンボを1回つくっておく（コンボの出方そのものは evoGems で確かめる）
     await page.evaluate(() => { const g = window.__game.world(); g.gemCombo = 113; g.gemComboT = 0.6; window.__game.debug.addXp(0); });
     // ボス
@@ -542,6 +551,7 @@ let browser;
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
     const stars2 = await page.evaluate(() => [...document.querySelectorAll('#stars button.on')].length + '/' + document.getElementById('rate-msg').textContent.length);
     check('次の結果画面では★が消えて、また選べる', rate2 && stars2 === '0/0', stars2);
+    await wait(450); // 結果画面が出た直後の0.42秒は押せない（Day 56）
     await page.click('#b-home');
     await wait(200);
     const fb = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb1').click(); window.open = o; return u; });
@@ -846,6 +856,65 @@ let browser;
     await n.ctx.close();
   };
 
+  // ---- レーザー（Day 57）：進む向きと後ろをつらぬく光線。武器は1回に4つまで ----
+  const laser = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'laser', seenHow: true });
+    // 右向きで1回撃つ。敵を [前100, 前250, 後ろ200, 横120, 遠い前400] に置いて、だれに当たったかを見る
+    const hit = await page.evaluate(() => {
+      const G = window.__game, at = [[100, 0], [250, 0], [-200, 0], [0, 120], [400, 0]];
+      const fire = lv => {
+        G.start(5, true); G.debug.god(true); const g = G.world(); g.weapons = { laser: lv }; g.spawnAcc = -999; g.enemies.length = 0; g.player.face = 0; g.wt.laser = 0;
+        G.debug.spawn('brute', at.length); at.forEach(([x, y], i) => Object.assign(g.enemies[i], { x, y, spd: 0, hp: 1e5, maxHp: 1e5 }));
+        G.sim(1 / 60, () => [0, 0]); const s = G.state();
+        return { hit: g.enemies.map(e => e.hp < 1e5 ? 1 : 0).join(''), dmg: Math.round((1e5 - g.enemies[0].hp) * 10) / 10, shots: s.laserShots, best: s.laserBest };
+      };
+      return { l1: fire(1), l5: fire(5), l6: fire(6) };
+    });
+    check('レーザーは進む向きと後ろの敵を、何体でもつらぬく（横と遠くには当たらない）。Lv5から左右にも出る（Day 57）',
+      hit.l1.hit === '11100' && hit.l1.shots === 1 && hit.l1.best === 3 && hit.l5.hit === '11110' && hit.l6.hit === '11110' && hit.l6.dmg > hit.l1.dmg * 1.4, JSON.stringify(hit));
+    const boss = await page.evaluate(() => {
+      const G = window.__game, D = {};
+      for (const [k, deg] of [['near', 25], ['off', 80]]) {
+        G.start(5, true); G.debug.god(true); G.debug.setTime(299.99); G.sim(0.05, () => [0, 0]); const g = G.world(), b = g.boss, a = deg * Math.PI / 180;
+        g.weapons = { laser: 1 }; g.spawnAcc = -999; g.enemies.length = 0; g.enemies.push(b); b.x = g.player.x + Math.cos(a) * 220; b.y = g.player.y + Math.sin(a) * 220; b.kx = b.ky = 0; g.player.face = 0; g.wt.laser = 0;
+        const h = b.hp; G.sim(1 / 60, () => [0, 0]); D[k] = Math.round(h - b.hp);
+      }
+      return D;
+    });
+    check('ボスが近いときだけ、レーザーがボスの向きへ少し寄って当たる（大きくずれていれば当たらない）（Day 57）', boss.near > 5 && boss.off === 0, JSON.stringify(boss));
+    // 画面：撃つ少し前に細い予告の線、撃った瞬間に光線
+    const scene = async (lv, name) => {
+      await page.evaluate(lv => { const G = window.__game; G.start(7, false); G.debug.god(true); G.debug.setTime(150); const g = G.world(); g.xpNeed = 1e9; g.weapons = { laser: lv }; g.player.face = -0.6; g.wt.laser = 0.5; G.debug.spawn('drifter', 40); g.enemies.forEach((e, i) => { const a = i * 2.4, R = 70 + i * 6; e.x = Math.cos(a) * R; e.y = Math.sin(a) * R; e.hp = e.maxHp = 60; }); }, lv);
+      const aim = await page.waitForFunction(() => window.__game.state().laserAim, null, { timeout: 3000, polling: 'raf' }).then(() => true, () => false);
+      const beam = await page.waitForFunction(() => window.__game.state().laserDrawn > 0 && (window.__game.hold(true), true), null, { timeout: 3000, polling: 'raf' }).then(() => true, () => false);
+      await page.evaluate(() => { const f = window.__game.debug.fxArrays()[5]; if (f[0]) f[0].life = 0.24; }); await shot(page, name);
+      return { aim, beam };
+    };
+    const s1 = await scene(1, '25_laser_lv1_390'), s6 = await scene(6, '25_laser_lv6_390');
+    check('レーザーは、細い予告の線のあとに太い光線が画面に出る（スクリーンショット 25_laser）（Day 57）', s1.aim && s1.beam && s6.aim && s6.beam, JSON.stringify({ s1, s6 }));
+    // 武器は4つまで：4つ持っていたら5つ目は出ない。はじめの3択には、まだ持っていない武器がどれも出る
+    const roll = await page.evaluate(() => {
+      const G = window.__game, seen = w => { const c = {}; G.start(11, true); G.debug.god(true); for (let i = 0; i < 400; i++) { const g = G.world(); g.weapons = Object.assign({}, w); g.passives = {}; g.enemies.length = 0; g.gems.length = 0; g.pendingLevels = 1; G.sim(1 / 60, () => [0, 0], ids => { ids.forEach(id => { c[id] = (c[id] || 0) + 1; }); return 0; }); } return c; };
+      const W = Object.keys(G.UPG).filter(id => G.UPG[id].kind === 'w'), one = seen({ pulse: 1 }), full = seen({ pulse: 1, orbit: 1, nova: 1, laser: 1 });
+      return { kinds: W.length, one: W.map(id => one[id] || 0), full: W.map(id => full[id] || 0), chain: full.chain || 0 };
+    });
+    check('武器は1回に4つまで（4つ持ったら5つ目は出ない）。はじめはどの武器も3択に出る（Day 57）', roll.kinds === 5 && roll.one.every(n => n > 20) && roll.chain === 0 && roll.full.filter(n => n > 0).length === 4, JSON.stringify(roll));
+    await ctx.close();
+    const n = await open({ width: 360, height: 640 }, { mobile: true, tag: 'laser360', seenHow: true });
+    const cards = await n.page.evaluate(() => {
+      const G = window.__game, out = {};
+      for (const [k, w] of [['two', { pulse: 2, nova: 1 }], ['three', { pulse: 2, nova: 1, orbit: 1 }], ['lv5', { pulse: 2, laser: 5 }]]) {
+        G.start(5, false); G.world().weapons = w; G.debug.openLevel(['laser', 'chain', 'power']);
+        const c = document.querySelector('#choices .choice'), a = c.getBoundingClientRect(), t = c.querySelector('.nm').getBoundingClientRect(), d = c.querySelector('.ds').getBoundingClientRect(), last = [...document.querySelectorAll('#choices .choice')].pop().getBoundingClientRect();
+        out[k] = { t: c.querySelector('.nm').textContent, power: document.querySelectorAll('#choices .nm')[2].textContent, d: c.querySelector('.ds').textContent, ok: t.right <= a.right && d.right <= a.right && d.bottom <= a.bottom && a.right <= innerWidth && last.bottom <= innerHeight };
+      }
+      G.start(5, false); G.world().weapons = { pulse: 2, nova: 1, orbit: 1 }; G.debug.openLevel(['laser', 'chain', 'power']); return out;
+    });
+    await wait(500); await shot(n.page, '25b_laser_card_360');
+    check('360px でもレーザーのカードがはみ出さず、最後の1つを選ぶときは「武器はあと1つ」と出る（Day 57）', Object.values(cards).every(c => c.ok) && !/あと1つ/.test(cards.two.t) && /武器はあと1つ/.test(cards.three.t) && !/あと1つ/.test(cards.three.power), JSON.stringify(cards));
+    await n.ctx.close();
+  };
+
   const bossHeal = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'bossheal', seenHow: true });
     // ボスが出ると、HPが30回復する（満タンなら回復なし・最大HPは超えない）（Day 24）
@@ -988,9 +1057,9 @@ let browser;
     // 武器を1つずつ持たせ、HPのわかっている敵を1体だけ置いて倒す → その武器に、あまりを除いたHPぶんだけ付く
     const one = await page.evaluate(() => {
       const G = window.__game, out = {};
-      for (const id of ['pulse', 'orbit', 'nova', 'chain']) {
+      for (const id of ['pulse', 'orbit', 'nova', 'chain', 'laser']) {
         G.start(5, true); G.debug.god(true);
-        const g = G.world(); g.weapons = { [id]: 1 }; g.wt.pulse = g.wt.nova = g.wt.chain = 0; g.spawnAcc = -999;
+        const g = G.world(); g.weapons = { [id]: 1 }; g.wt.pulse = g.wt.nova = g.wt.chain = g.wt.laser = 0; g.player.face = 0; g.spawnAcc = -999;
         G.debug.spawn('drifter', 1); const e = g.enemies[g.enemies.length - 1]; g.enemies.length = 0; g.enemies.push(e);
         e.x = g.player.x + 54; e.y = g.player.y; e.spd = 0; e.hp = 5;
         G.sim(0.3, () => [0, 0]);
@@ -1078,6 +1147,154 @@ let browser;
   };
 
   // ---- 5. localStorage が使えない環境でも最後まで遊べる ----
+  // 今日のステージ（Day 54）：日付で決まる・タイトルと開始の札に出る・敵の混ざり方と空の色が変わる
+  const stageLook = async () => {
+    const { ctx, page } = await open({ width: 360, height: 740 }, { mobile: true, tag: 'stage', seenHow: true, stage: 'today' });
+    const dt = await page.evaluate(() => {
+      const f = window.__game.stageFor, at = (i, h = 12) => f(new Date(2026, 11, 24 + i, h, 1)), ids = Array.from({ length: 366 }, (_, i) => at(i));
+      return { xmas: [ids[0], ids[1], ids[365]], five: [...new Set(ids.slice(2, 7))].length, change: ids.every((s, i) => !i || s !== ids[i - 1] || s === 'xmas'),
+        sameDay: ids.every((s, i) => at(i, 0) === s && at(i, 23) === s), known: ids.every(s => window.__game.STAGES[s]), next: ids.slice(1, 8).join(',') };
+    });
+    check('今日のステージは日付で決まり、同じ日はいつも同じ・次の日は変わる・5日で5つ・12/24と25は雪ふる聖夜（Day 54）',
+      dt.xmas.every(x => x === 'xmas') && dt.five === 5 && dt.change && dt.sameDay && dt.known, JSON.stringify(dt));
+    const ti = await page.evaluate(() => {
+      const G = window.__game, st = G.STAGES[G.stageFor(new Date())], n = document.getElementById('t-stage'), r = n.getBoundingClientRect(), b = document.getElementById('b-start').getBoundingClientRect();
+      const txt = n.textContent; document.getElementById('b-start').click(); const g = G.state(), ban = document.getElementById('banner').textContent;
+      return { txt, ok: txt.includes(st.name) && txt.includes(st.d), fit: r.left >= 0 && r.right <= innerWidth && n.scrollWidth <= n.clientWidth && r.bottom <= b.top, startY: Math.round(b.bottom), same: G.STAGES[g.stage] === st, ban, banOk: ban.includes(st.name) };
+    });
+    check('タイトルの「あそぶ」の上に今日のステージが出て、はじまりの札にも名前が出る。360px でもはみ出さない（Day 54）', ti.ok && ti.fit && ti.same && ti.banOk && ti.startY < 640, JSON.stringify(ti));
+    // 敵の混ざり方：主役の敵が「いつもの星空」より1.4倍以上ふえる。ボス戦中のドカンは、どのステージでも出ない
+    const mx = await page.evaluate(() => {
+      const G = window.__game, out = {}, main = { comet: ['darter'], jelly: ['splitter'], heavy: ['brute'], bomb: ['bomber'], xmas: ['shooter', 'bomber'] };
+      const at = id => { window.__hsStage = id; G.start(5, true); return G.debug.pick(200, 6000); }, base = at('sky');
+      for (const id in main) { const m = at(id); out[id] = main[id].map(k => +(m[k] / base[k]).toFixed(2)); }
+      window.__hsStage = 'bomb'; G.start(5, true); G.debug.setTime(299.9); G.sim(1, null); out.bossBomb = G.world().boss ? (G.debug.pick(310, 3000).bomber || 0) : -1;
+      return out;
+    });
+    check('ステージごとに、主役の敵がいつもの1.4倍以上ふえる。ボス戦中はどのステージでもドカンが出ない（Day 54）',
+      ['comet', 'jelly', 'heavy', 'bomb', 'xmas'].every(k => mx[k].every(v => v >= 1.4)) && mx.bossBomb === 0, JSON.stringify(mx));
+    // 空の色（とクリスマスの雪）を、ステージごとに目で見るためのスクリーンショット。色がちゃんと変わったかは画面の左上あたりの点で確かめる
+    const seen = {};
+    for (const id of ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'xmas']) {
+      await page.evaluate(id => { window.__hsStage = id; const G = window.__game; G.start(11, true); G.debug.god(true); G.debug.give('orbit', 3); G.debug.give('chain', 2); G.debug.setTime(110); G.sim(26, window.__bots.smart, window.__bots.choose); G.world().xpNeed = 1e9; G.hold(false); }, id); // xpNeed：見ているあいだに3択が開かないように
+      await wait(350);
+      if (id === 'xmas') await wait(2000); // はじまりの札が消えてから、雪を見る
+      await shot(page, `22_stage_${id}_360`);
+      seen[id] = await page.evaluate(() => { const c = document.getElementById('cv'), x = c.getContext('2d'), d = x.getImageData(0, Math.round(c.height * 0.12), 60, 60).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k]; return s.map(v => Math.round(v / (d.length / 4))).join('-'); });
+    }
+    check('ステージごとに空の色が変わる（6つとも別の色）（Day 54）', new Set(Object.values(seen)).size === 6, JSON.stringify(seen));
+    // 感想フォームにもステージの名前が入る
+    await page.evaluate(() => { const G = window.__game; G.debug.god(false); G.debug.hurt(9999); });
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    const fb = await page.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x; return null; }; document.getElementById('b-fb2').click(); window.open = o; return decodeURIComponent(u); });
+    check('感想フォームに、遊んだステージの名前が入る（Day 54）', fb.includes('ステージ：雪ふる聖夜'), (fb.match(/ステージ：.*/) || [''])[0]);
+    await ctx.close();
+  };
+  // どのステージも、ボットでむずかしすぎず・立っているだけでは勝てない（Day 54）
+  const stageSim = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'stagesim', dpr: 1, seenHow: true });
+    const rows = [];
+    for (const id of ['comet', 'jelly', 'heavy', 'bomb', 'xmas']) rows.push(await page.evaluate(id => {
+      window.__hsStage = id; const G = window.__game, B = window.__bots; G.start(1, true); const a = G.sim(460, B.idle, B.choose); G.start(1, true); const b = G.sim(460, B.smart, B.choose);
+      return { id, idle: Math.round(a.t), idleClear: a.clear, t: Math.round(b.t), clear: b.clear, lv: b.level };
+    }, id));
+    report.stages = rows;
+    check('日がわりの5つのステージも、何もしないと3分以内に倒され、自動操作なら2分半以上もつ（Day 54）', rows.every(r => !r.idleClear && r.idle < 180 && r.t >= 150), rows.map(r => `${r.id} ${r.idle}s/${r.t}s${r.clear ? 'クリア' : ''} Lv${r.lv}`).join('・'));
+    await ctx.close();
+  };
+  // 機体えらび（Day 55）：タイトルでえらぶ・覚えている・はじめの武器とHPと速さがちがう・どの機体でも勝負になる
+  const ships = async () => {
+    const { ctx, page } = await open({ width: 360, height: 640 }, { mobile: true, tag: 'ships', seenHow: true });
+    const look = () => page.evaluate(() => {
+      const all = [...document.querySelectorAll('#ships .ship')], on = all.filter(b => b.getAttribute('aria-checked') === 'true'), b = document.getElementById('b-start').getBoundingClientRect();
+      const fit = all.every(o => { const r = o.getBoundingClientRect(), t = o.querySelector('b').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && t.left >= r.left && t.right <= r.right && r.height >= 44; });
+      return { n: all.length, on: on.map(o => o.dataset.ship).join(), fit, d: document.getElementById('ship-d').textContent, startBottom: Math.round(b.bottom), h: innerHeight };
+    });
+    await wait(400);
+    const s0 = await look(), begin = async () => { await page.click('#b-start'); await wait(150); return page.evaluate(() => { const s = window.__game.state(), p = window.__game.world().player; return { ship: s.ship, w: s.weapons, hp: s.hp, max: s.maxHp, spd: Math.round(p.speed) }; }); };
+    const home = () => page.evaluate(() => { document.getElementById('b-pause').click(); document.getElementById('b-quit').click(); });
+    const p0 = await begin(); await home();
+    await page.click('[data-ship=flare]'); const s1 = await look(); await shot(page, '23_ship_flare_360'); const p1 = await begin(); await home();
+    await page.click('[data-ship=thunder]'); const s2 = await look(); await shot(page, '23_ship_thunder_360'); const p2 = await begin();
+    check('タイトルで機体を3つからえらべる（はじめはスター号）。360×640 でもはみ出さず、「あそぶ」がスクロールなしで見える（Day 55）',
+      s0.n === 3 && s0.on === 'star' && s1.on === 'flare' && s2.on === 'thunder' && s1.d !== s0.d && s2.d !== s1.d && [s0, s1, s2].every(s => s.fit && s.startBottom <= s.h), JSON.stringify([s0, s1, s2]));
+    check('機体ごとに、はじめの武器・HP・速さがちがう（スター号は今までと同じ パルスLv1・HP100・速さ150）（Day 55）',
+      JSON.stringify(p0) === JSON.stringify({ ship: 'star', w: { pulse: 1 }, hp: 100, max: 100, spd: 150 }) && JSON.stringify(p1) === JSON.stringify({ ship: 'flare', w: { nova: 2 }, hp: 100, max: 100, spd: 150 }) && JSON.stringify(p2) === JSON.stringify({ ship: 'thunder', w: { chain: 2 }, hp: 80, max: 80, spd: 165 }), JSON.stringify([p0, p1, p2]));
+    // 装甲・回復はその機体の最大HPが元になる。「もう1回」も読み込み直しも同じ機体。感想フォームにも入る。知らない名前が残っていたらスター号
+    const hp = await page.evaluate(() => { const d = window.__game.debug; d.give('armor', 1); const m = window.__game.state().maxHp; d.hurt(9999); return m; });
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    await page.evaluate(() => { window.__opened = ''; window.open = u => { window.__opened = u; }; document.getElementById('b-fb2').click(); });
+    const fb = decodeURIComponent(await page.evaluate(() => window.__opened));
+    await wait(450); await page.click('#b-retry'); await wait(150); // 出た直後の0.42秒は押せない（Day 56）
+    const again = await page.evaluate(() => window.__game.state().ship);
+    await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__game); const s3 = await look();
+    await page.evaluate(() => localStorage.setItem('hs-ship', '"toString"'));
+    await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__game); const s4 = await look(), p4 = await begin();
+    check('えらんだ機体は「もう1回」でも読み込み直しても同じで、感想フォームにも入る。知らない名前が残っていてもスター号で遊べる（Day 55）',
+      hp === 100 && fb.includes('機体：サンダー号') && again === 'thunder' && s3.on === 'thunder' && s4.on === 'star' && p4.ship === 'star', JSON.stringify({ hp, fb: (fb.match(/機体：.*/) || [''])[0], again, reload: s3.on, unknown: s4.on }));
+    // 見た目：遊んでいるときの自機（機体ごとに1枚）
+    for (const id of ['star', 'flare', 'thunder']) {
+      await page.evaluate(id => { const G = window.__game; G.start(3, true, id); G.debug.god(true); G.sim(20, () => [0.7, -0.7], () => 0); G.hold(false); }, id);
+      await wait(700); await shot(page, `23_ship_play_${id}_360`);
+    }
+    await ctx.close();
+  };
+  const shipSim = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'shipsim', dpr: 1, seenHow: true });
+    const rows = [];
+    for (const id of ['flare', 'thunder']) rows.push(await page.evaluate(id => {
+      const G = window.__game, B = window.__bots, idle = [], smart = [];
+      for (const s of [1, 2, 3, 4]) { G.start(s, true, id); idle.push(G.sim(460, B.idle, B.choose)); G.start(s, true, id); smart.push(G.sim(460, B.smart, B.choose)); }
+      const avg = a => Math.round(a.reduce((x, y) => x + y.t, 0) / a.length);
+      return { id, idle: avg(idle), idleMax: Math.round(Math.max(...idle.map(x => x.t))), smart: avg(smart), clear: smart.filter(x => x.clear).length, boss: smart.filter(x => x.clear).map(x => Math.round(x.t - 300)) };
+    }, id));
+    report.ships = rows;
+    check('フレア号・サンダー号も、何もしないと3分以内に倒され、自動操作なら平均2分半以上・4回中2回以上クリア（Day 55）', rows.every(r => r.idleMax < 180 && r.smart >= 150 && r.clear >= 2), rows.map(r => `${r.id} ${r.idle}s/${r.smart}s クリア${r.clear}/4 ボス戦${r.boss.join('・')}秒`).join(' ／ '));
+    await ctx.close();
+  };
+  // 結果画面の「もう1回」（Day 56）：スマホのブラウザで実際に見える広さ（390×664・360×640）で、スクロールなしで押せる。出た直後のうっかりタップは効かない
+  const resultView = async () => {
+    const { ctx, page } = await open({ width: 390, height: 664 }, { mobile: true, tag: 'resultview', seenHow: true });
+    // fresh：実績がいくつもまとめて取れる回（いちばん長くなる）／ふだんの回（実績はもう取ってある・自己ベストではない）
+    const finish = async (fresh, tapAtOnce) => {
+      await page.evaluate(([fresh, tap]) => {
+        const G = window.__game, d = G.debug, all = {}; G.ACH.forEach(a => { if (a.id !== 'lv30') all[a.id] = 40; });
+        if (fresh) { localStorage.removeItem('hs-ach'); localStorage.removeItem('hs-best'); }
+        else { localStorage.setItem('hs-ach', JSON.stringify(all)); localStorage.setItem('hs-best', JSON.stringify({ score: 99999, time: 340, level: 20, kills: 900, clear: true, day: 40 })); }
+        G.start(3, true); const w = { pulse: 6, orbit: 3, nova: 4, chain: 2, power: 2, cool: 1, armor: 1, regen: 1 }; for (const k in w) d.give(k, w[k]);
+        d.setTime(200); const g = G.world(); g.kills = 612; g.level = 17; g.comboBest = 64; g.chainBest = 6; g.linkBest = 3; g.chests = 1;
+        d.hurt(9999); G.sim(6); g.dealt = { pulse: 400, orbit: 50, nova: 300, chain: 200 }; G.hold(false);
+        window.__tap = null;
+        if (tap) (function f() { if (G.scene === 'result') { document.getElementById('b-retry').click(); window.__tap = G.scene; } else requestAnimationFrame(f); })();
+      }, [fresh, tapAtOnce]);
+      await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+      await wait(500);
+    };
+    const look = () => page.evaluate(() => {
+      const R = id => document.getElementById(id).getBoundingClientRect(), sc = document.getElementById('res-scroll'), foot = R('res-foot');
+      const hit = id => { const r = R(id), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && r.height >= 44 && !!e && e.id === id; };
+      const top0 = sc.scrollTop, stars = R('stars'), y = Math.round(R('b-retry').top), o = { retry: hit('b-retry'), home: hit('b-home'), y, top0, ach: document.querySelectorAll('#res-ach span').length, starsSeen: stars.top >= 0 && stars.bottom <= foot.top, long: sc.scrollHeight > sc.clientHeight + 40, best: document.getElementById('r-best').textContent };
+      sc.scrollTop = 1e6; o.endSeen = R('b-fb2').bottom <= foot.top && R('b-fb2').top >= 0; o.same = Math.round(R('b-retry').top) === y; // いちばん下まで見られて、ボタンは動かない
+      return o;
+    });
+    const out = {};
+    for (const [w, h] of [[390, 664], [360, 640]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await finish(true); await shot(page, `24_result_long_${w}`); out[`long${w}`] = await look();
+      await finish(false); await shot(page, `24_result_usual_${w}`); out[`usual${w}`] = await look();
+    }
+    const v = Object.values(out), long = [out.long390, out.long360], usual = [out.usual390, out.usual360];
+    check('結果画面の「もう1回」「タイトルへ」は、実績がたくさん取れた回でもスクロールなしで押せる。中身は最後まで見られて、ボタンの場所は動かない（Day 56）',
+      v.every(o => o.retry && o.home && o.endSeen && o.same && o.top0 === 0) && long.every(o => o.ach >= 8 && o.long), JSON.stringify(out));
+    check('ふだんの回は★もスクロールなしで見える。自己ベストなら「NEW RECORD!」、そうでなければベストの点が出る（Day 56）',
+      usual.every(o => o.starsSeen && o.ach === 0 && /ベスト 99,999/.test(o.best) && !/NEW/.test(o.best)) && long.every(o => /NEW RECORD!/.test(o.best) && !/ベスト/.test(o.best)), v.map(o => o.best).join(' / '));
+    await finish(false, true);
+    const g0 = await page.evaluate(() => ({ tap: window.__tap, scene: window.__game.scene }));
+    await page.click('#b-retry'); await wait(150);
+    const g1 = await page.evaluate(() => window.__game.scene);
+    check('結果画面が出た瞬間の「もう1回」は効かず（うっかり防止）、0.42秒たてば押せる（Day 56）', g0.tap === 'result' && g0.scene === 'result' && g1 === 'play', JSON.stringify({ g0, g1 }));
+    await ctx.close();
+  };
   const noStorage = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'nostorage', dpr: 1, noStorage: true });
     await page.click('#b-start');
@@ -1090,8 +1307,9 @@ let browser;
 
   // ---- 4. 重さ（敵が上限まで出た場面で描画） ----
   const heavy = async () => {
-    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'heavy', dpr: 1, seenHow: true });
-    await page.evaluate(() => { window.__game.start(9, false); window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'heavy', dpr: 1, seenHow: true, stage: 'xmas' }); // 雪が降るぶん、いちばん描くものが多いステージで計る（Day 54）
+    await wait(300); await shot(page, '01d_title_xmas_390');
+    await page.evaluate(() => { window.__game.start(9, false); window.__game.world().xpNeed = 1e9; window.__game.debug.god(true); window.__game.debug.setTime(240); ['pulse', 'orbit', 'nova', 'chain', 'laser'].forEach(w => window.__game.debug.give(w, 6)); window.__game.debug.spawn('drifter', 220); window.__game.debug.spawn('brute', 40); window.__game.debug.gems(300); });
     const perf = await page.evaluate(() => new Promise(res => {
       const ts = []; let last = performance.now();
       function f(now) { ts.push(now - last); last = now; if (ts.length < 120) requestAnimationFrame(f); else res(ts); }
@@ -1108,7 +1326,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, look1280, look360, noStorage, armor, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, noStorage, armor, laser, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 

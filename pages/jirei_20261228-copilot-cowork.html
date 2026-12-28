@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Cowork の活用事例（NTTデータ先端技術）。2026年12月28日作成。公開情報（クラウド Watch）をもとにまとめています。">
+<title>営業事務を Copilot Cowork に任せる実証で、事務の担当者が自分で運用と改善を進めています</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Cowork</span>2026年12月28日／IT（NTTデータ先端技術）・営業事務</p>
+
+  <h1>営業事務を Copilot Cowork に任せる実証で、事務の担当者が自分で運用と改善を進めています</h1>
+
+  <div class="lead">
+    <p>IT 企業の NTTデータ先端技術は、AI を実際の仕事で使うには、入れるだけでは足りず、どの業務にどう組み込めば効果が出るかを確かめる必要があると考えました。</p>
+    <p>そこで Copilot Cowork（やってほしいことを伝えると、AI が手順を計画し、メール・会議・ファイルなどをまたいで作業を進めてくれる Microsoft 365 Copilot の機能）を使い、問い合わせ対応や帳票づくりなどの営業事務で社内実証を進めています。</p>
+    <p>エンジニアが手順を用意し、事務の担当者が日々の運用と改善を進める形にしたところ、ほかの部門にも広げやすいことが見えてきたと発表しています（実証の途中で、効果の数字は公表されていません）。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>問い合わせのメールを読み、必要な情報を拾って帳票に写し、別の書類と見比べて確かめる。1つひとつは難しくないのに、手順が多くて手が離せない。AI に任せたいけれど、何をどう頼めばよいか分からない。新しいツールが入っても、詳しい人しか使っていない。そんなことはないでしょうか。</p>
+  <p>出典で NTTデータ先端技術が挙げているのも、この「使い続けられるか」という点です。どの業務にどう組み込めば効果が出るのか、現場が自分たちで運用し、改善を続けられるのか。同社は、それを実際に確かめることが欠かせないとしています。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>同社は、Cowork が正式に提供される前の2026年4月から、Frontier（マイクロソフトの新しい機能を早く試せるプログラム）で先に検証を始めました。6月の一般提供の開始とともに、本格的な活用に移っています。対象は、問い合わせ対応、帳票の作成、書類の処理など、営業事務の複数の仕事です。</p>
+  <p>特徴は役割の分け方です。Microsoft 365 に詳しいエンジニアが検証と開発を受け持ち、手順とプロンプト（AI への頼み方の文）を用意します。それを受け取った事務の担当者が、ふだんのことばで日々の運用と改善を進めます。担当者は開発者ではありません。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="エンジニアと事務担当者が役割を分けて Cowork に任せる流れ">
+      <li><div class="box">エンジニアが<br>手順と頼み方を用意</div></li>
+      <li><div class="box">事務の担当者が<br>Cowork に頼む</div></li>
+      <li><div class="box">Cowork が整理や<br>下書きを進める</div></li>
+      <li><div class="box">人が見直す</div></li>
+      <li><div class="box">担当者が<br>頼み方を改善する</div></li>
+    </ol>
+    <figcaption>役割を分けて Cowork に仕事を任せる流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>エンジニアが Cowork を検証し、手順と頼み方を整えて、営業事務の担当者に渡します。</li>
+    <li>AI が得意なことと、AI だけでは保証しきれないことを分けます。後のほうは、人や今あるしくみが受け持つ前提にします。</li>
+    <li>担当者が、ふだんのことばで Cowork に仕事を頼みます。</li>
+    <li>Cowork が役に立つかを、4つの場面で確かめています。形のばらばらな情報を読み取って整理すること、最初の下書きを作ること、いくつもの工程がある仕事を順に進めること、決まりからのずれや違いを見つけること（人の見直しが前提）です。</li>
+    <li>担当者が日々の改善を続け、エンジニアは専門的な部分だけを支えます。</li>
+  </ol>
+  <p class="src-note">※ 図と手順の並べ方は、出典の役割分担をもとに、Cowork の一般的な使い方で補っています。NTTデータ先端技術が実際に使った頼み方の文や、帳票の種類は公開されていません。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>AI は入れるだけでは足りず、どの業務にどう組み込めば効果が出るか、現場が続けて使えるかを、実際の仕事で確かめる必要がありました。</p></div>
+    <div class="after"><h3>いま</h3><p>開発者ではない事務の担当者が、自分で運用と改善を進めています。整えた手順や頼み方はほかの部門にも渡しやすく、特定の人に頼りきりにならずに広げられることが見えてきたとしています。</p></div>
+  </div>
+  <p>減った時間や処理した件数などの数字は公表されていません。出典は2026年7月の発表で、実証の途中の話です。その後の結果の発表は、この記事を書いた時点では見つかりませんでした。「大きな効果が出た事例」ではなく、「任せ方の形を作っている事例」として読んでください。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>毎週くり返している事務の仕事を1つ選び、手順を5つほどに分けて書き出します。</li>
+    <li>それぞれの手順に「AI に任せる」「人が確かめる」の印を付けます。読み取り、整理、下書きは任せる側に、金額の確定やお客様への送信は人の側に置きます。</li>
+    <li>うまくいった頼み方を、チームの共有の場所に残します。次の人は、それを自分の仕事に合わせて少し直すところから始められます。</li>
+  </ol>
+  <p>準備するもの：Microsoft 365 Copilot のライセンスです。加えて、管理者が Cowork を使えるようにし、使った分だけ課金される仕組み（従量課金）をオンにしている必要があります（Microsoft Learn「Get started with Copilot Cowork」）。使えるかどうかは、ライセンスや社内の設定で変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>費用と管理のルールは、使い始めるときに一緒に考えます</strong>
+    <p>NTTデータ先端技術は、安全に使い続けるには2つのことが欠かせないとしています。費用に見合う効果が出るように設計することと、ガバナンス（安全に使うための社内の決まりと見守り）を一緒に動かすことです。Cowork は使った分だけ費用がかかるので、任せる仕事を選ばずに広げると、費用が思ったより増えることがあります。Microsoft Learn によると、管理者は使った量を確かめ、利用者やグループごとに上限を決められます。</p>
+  </div>
+  <p>Cowork は、メールの送信などの大事な操作の前に、利用者の承認を求めます（Microsoft Learn）。慣れてきても、中身を見ずに承認しないようにしてください。AI はもっともらしい間違い（ハルシネーション）をすることがあります。帳票の数字や宛先は、必ず元の書類と照らし合わせましょう。お客様の情報をどこまで扱わせてよいかも、社内のルールで先に確かめてください。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、「詳しい人が作って渡し、使う人が育てる」という分担です。全員が AI に詳しくなる必要はありません。最初の型は詳しい人が用意し、日々の小さな直しは現場が受け持つ。この形は、経理、人事、総務など、手順の決まった仕事の多い部門にも応用できます。</p>
+  <p>自分の職場に置き換えると、チームで1人だけ AI に詳しい人がいて、その人に頼みごとが集まっている状態が、見直しの候補になりそうです。まずはその人の頼み方を1つだけ手順書にして、別の人が自分で使ってみるところから始めてみてください。</p>
+
+  <footer>
+    <p>出典：クラウド Watch「NTTデータ先端技術、Microsoft 365 Copilot Coworkを活用した営業事務のAI化を社内実証」（2026年7月29日公開）<br>
+    <a href="https://cloud.watch.impress.co.jp/docs/news/2128218.html">https://cloud.watch.impress.co.jp/docs/news/2128218.html</a></p>
+    <p>使うための条件：Microsoft Learn「Get started with Copilot Cowork」「Copilot Cowork common questions」（2026年12月18日・12月25日更新）<br>
+    <a href="https://learn.microsoft.com/en-us/copilot/cowork/get-started">https://learn.microsoft.com/en-us/copilot/cowork/get-started</a><br>
+    <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-faq">https://learn.microsoft.com/en-us/copilot/cowork/cowork-faq</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月28日作成）。</p>
+  </footer>
+
+</div>
+</body>
+</html>
