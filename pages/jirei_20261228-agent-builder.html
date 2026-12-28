@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Agent Builder の活用事例（AstraZeneca）。2026年12月28日作成。公開情報（TechTarget ジャパン）をもとにまとめています。">
+<title>社員が AI エージェントを5万個以上作り、社内の資料を探しやすくしました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Agent Builder</span>2026年12月28日／製薬（AstraZeneca）・社内の資料探しと設計の確認</p>
+
+  <h1>社員が AI エージェントを5万個以上作り、社内の資料を探しやすくしました</h1>
+
+  <div class="lead">
+    <p>製薬大手の AstraZeneca（アストラゼネカ）では、数か月前の仕事の中身を思い出すために、10人もの担当者に話を聞いて回ることがありました。</p>
+    <p>同社は Microsoft Copilot を社内に広げ、社員が Agent Builder を使って、社内の資料を探しやすくする AI エージェントを自分たちで作っています。</p>
+    <p>作られたエージェントは5万個以上です。Copilot 全体についての社内アンケートでは、80％の社員が「複雑で退屈な作業を減らせた」と答えました。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>「この件、前はどう決めたんだっけ」。資料の置き場所が分からず、詳しそうな人に順番に聞いて回る。聞かれた人も手を止めて、昔のメールを探す。答えにたどり着くまでに、何人もの時間を使ってしまいます。</p>
+  <p>出典によると、AstraZeneca も同じでした。職場環境と法人サービスの部門を率いる責任者は、以前は数か月前の業務の内容を思い出すために、10人もの担当者に話を聞いて回る必要があったと話しています。業務の手順書も、Web サイト、スライド、文書などに散らばっていました。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>使ったのは Agent Builder（エージェント ビルダー：Microsoft 365 Copilot の中で、ふだんのことばで指示を書くだけで、専用の AI アシスタント＝エージェントを作れる機能）です。AstraZeneca では、現場の社員が自分たちでエージェントを作っています。</p>
+  <p>5万個以上のエージェントの大半は、社内のナレッジライブラリ（仕事の知識や資料をためておく場所）を探しやすくするための、基本的な一問一答型です。そのうえで、もう一歩進んだ使い方も出てきました。その1つが、新しい技術の設計を社内のルールと照らし合わせるエージェントです。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="設計の内容を AI エージェントがルールと照らし合わせる流れ">
+      <li><div class="box">新しい技術の<br>設計ができる</div></li>
+      <li><div class="box">エージェントが<br>ルールと照らす</div></li>
+      <li><div class="box">合う点・合わない点<br>残るリスクを示す</div></li>
+      <li><div class="box">技術チームが<br>結果を確かめる</div></li>
+    </ol>
+    <figcaption>設計の内容をルールと照らし合わせるエージェントの流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>社員が Agent Builder で、社内の資料を探すための一問一答型のエージェントを作ります。これが全体の大半です。</li>
+    <li>新しい技術の設計については、サイバーセキュリティ、法務、プライバシー、コンプライアンス（法律や社内ルールを守ること）の要件と照らし合わせるエージェントを使います。要件に合う点と合わない点、残っているリスクを示します。</li>
+    <li>散らばった業務の手順書は、AI が確実に処理できるように、同じ書き方にそろえるエージェントで変換します。</li>
+  </ol>
+  <p class="src-note">※ 手順2・3のエージェントをどのツールで作ったかは、出典に書かれていません。図の最後の「技術チームが結果を確かめる」は、一般的な使い方で補っています。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>数か月前の仕事の内容を知るために、10人もの担当者に聞いて回ることがありました。設計がルールに合うかどうかは、技術チームがそれぞれ要件を読み解く手間がありました。</p></div>
+    <div class="after"><h3>いま</h3><p>Copilot で、必要な情報を手元ですぐに引き出せるようになりました。設計の確認では、合う点・合わない点・残るリスクをエージェントが示すので、要件を独自に読み解く手間が省けています。</p></div>
+  </div>
+  <p>5万個以上という数は、AstraZeneca の責任者の話として TechTarget ジャパンが報じたものです。同社の社内アンケートでは、80％が「複雑で退屈な作業を減らせた」と答えました。同じくらいの割合の人が「仕事の成果が上がった」、約70～75％が「仕事の余力が生まれた」と答えています。</p>
+  <p>このアンケートと「10人に聞いて回る」の話は、Microsoft Copilot 全体についてのものです。エージェントだけでどれだけ時間が減ったかは、公表されていません。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>「何度も同じことを聞かれる」「いつも人に聞いて回る」ことを1つ選びます。申請のしかた、過去の決定の経緯などが候補です。</li>
+    <li>その答えが書いてある資料を1〜3個だけ選びます。古い版が混ざっていないかも、ここで確かめます。</li>
+    <li>Microsoft 365 Copilot で「新しいエージェント」を選び、「この資料をもとに、○○の質問に答えてください」とふだんのことばで伝えます。答えが分かっている質問で試してから、近くの同僚に使ってもらいます。</li>
+  </ol>
+  <p>準備するもの：Microsoft 365 Copilot の Agent Builder が使える環境と、読ませてよい資料です。読ませられる資料の種類や共有できる範囲は、ライセンスや会社の設定で変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>作った数と、役に立っている数は別のものです</strong>
+    <p>出典が示しているのは、作られたエージェントの数です。そのうち、いま何個が使われているかは書かれていません。大半は基本的な一問一答型だとも説明しています。同社の責任者は、仕事の進め方を根本から組み直すことが価値の源になると話しています（意訳）。社内で広げるときは、数を目標にせず、「誰のどの手間が減ったか」を確かめるのがおすすめです。</p>
+  </div>
+  <p>資料の渡し方にも注意してください。Microsoft Learn によると、Agent Builder に直接アップロードしたファイルの中身は、そのエージェントを使える人なら誰でも見られる状態になります。見せる相手を限りたい資料は、アップロードしないでください。</p>
+  <p>AI はもっともらしい間違い（ハルシネーション）を答えることもあります。法務やセキュリティの確認に使うときは、エージェントの結果を下調べとして扱い、最後は担当の部署に確かめてください。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、「社内の資料に答えさせる」という小さなエージェントから始めて、「ルールと照らし合わせる」仕事へ広げていることです。探す、照らす、そろえる。この3つは、経費の規程の確認、契約書のチェック項目の確認、部署ごとにばらばらなマニュアルの整理などにも応用できます。</p>
+  <p>自分の職場に置き換えると、「あの人に聞けば分かる」で回っている仕事が、最初の候補になりそうです。よく聞かれる質問を3つ書き出し、答えの載った資料を1つ読ませるところから始めてみてください。</p>
+
+  <footer>
+    <p>出典：TechTarget ジャパン「Microsoft Copilot使い倒し術　「5万超のAIエージェント」を内製開発した製薬会社：研究開発からビジネス領域へ」（2026年12月22日公開。全文を読むには会員登録が必要です）<br>
+    <a href="https://techtarget.itmedia.co.jp/tt/article/2612/22/2000004262/">https://techtarget.itmedia.co.jp/tt/article/2612/22/2000004262/</a></p>
+    <p>資料の渡し方：Microsoft Learn「Add knowledge sources to an agent in Agent Builder」（2026年12月15日更新）<br>
+    <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-add-knowledge">https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder-add-knowledge</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月28日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>

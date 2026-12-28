@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Copilot Studio の活用事例（Asurion）。2026年12月28日作成。公開情報（Microsoft の顧客事例）をもとにまとめています。">
+<title>請求書のくい違いを AI エージェントが直し、北米・南米で人の手がいらない処理が7割を超えました</title>
+<style>
+  :root{
+    --ink:#1f2933;
+    --ink-soft:#54626f;
+    --accent:#2563a8;
+    --accent-soft:#eaf1f9;
+    --tool:#1f7a6d;
+    --tool-soft:#e4f3f0;
+    --line:#dbe3ec;
+    --bg:#ffffff;
+    --bg-soft:#f5f8fb;
+    --warn-bg:#fff8e8;
+    --warn-line:#e8c980;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+      --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+      --warn-bg:#2b2413; --warn-line:#7a6531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e6ebf0; --ink-soft:#a3afbb; --accent:#7fb0e6; --accent-soft:#1b2a3b;
+    --tool:#6cc7b8; --tool-soft:#16302c; --line:#2e3a46; --bg:#12171c; --bg-soft:#19212a;
+    --warn-bg:#2b2413; --warn-line:#7a6531;
+  }
+  *{box-sizing:border-box;}
+  html{color-scheme:light dark;}
+  body{
+    margin:0;
+    padding:32px 16px 64px;
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+    color:var(--ink);
+    line-height:1.85;
+    background:var(--bg);
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+  .meta{font-size:13px;color:var(--ink-soft);letter-spacing:.04em;}
+  .badge{
+    display:inline-block;padding:3px 10px;margin-right:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;font-size:12px;font-weight:700;
+  }
+  .badge.tool{background:var(--tool-soft);color:var(--tool);}
+  h1{
+    font-size:27px;line-height:1.5;margin:14px 0 18px;
+    letter-spacing:.01em;
+  }
+  .lead{
+    background:var(--bg-soft);border-left:4px solid var(--accent);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:18px 20px;margin:0 0 40px;font-size:15.5px;
+  }
+  .lead p{margin:0 0 8px;}
+  .lead p:last-child{margin-bottom:0;}
+  h2{
+    font-size:20px;margin:44px 0 14px;padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  h2 .num{color:var(--accent);margin-right:10px;font-size:16px;}
+  h3.sub{font-size:16px;margin:28px 0 10px;}
+  p{margin:0 0 16px;}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;}
+  li{margin-bottom:8px;}
+  .figure{
+    margin:24px 0 28px;padding:22px 18px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    text-align:center;
+  }
+  .figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);}
+  .flow{
+    list-style:none;margin:0;padding:0;
+    display:flex;align-items:stretch;justify-content:center;gap:0;
+  }
+  .flow li{display:flex;align-items:center;margin:0;flex:1 1 0;}
+  .flow .box{
+    flex:1;min-height:76px;display:flex;align-items:center;justify-content:center;
+    padding:10px 8px;border:1.5px solid var(--accent);border-radius:8px;
+    background:var(--bg);font-size:14px;font-weight:700;line-height:1.5;
+  }
+  .flow li:last-child .box{background:var(--accent-soft);}
+  .flow li + li::before{
+    content:"→";flex:0 0 auto;padding:0 6px;color:var(--accent);font-weight:700;
+  }
+  @media (max-width:560px){
+    .flow{flex-direction:column;}
+    .flow li{flex-direction:column;}
+    .flow li + li::before{content:"↓";padding:4px 0;}
+    .flow .box{width:100%;min-height:0;}
+  }
+  .ba{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;}
+  .ba > div{
+    flex:1 1 240px;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;
+  }
+  .ba .after{border-color:var(--accent);background:var(--accent-soft);}
+  .ba h3{margin:0 0 10px;font-size:15px;color:var(--ink-soft);}
+  .ba .after h3{color:var(--accent);}
+  .ba p{margin:0;font-size:15px;}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0 0 20px;}
+  .steps li{
+    counter-increment:step;position:relative;padding-left:42px;margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--accent);color:var(--bg);font-size:14px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    background:var(--warn-bg);border:1px solid var(--warn-line);
+    border-radius:var(--radius);padding:16px 18px;margin:0 0 20px;font-size:15px;
+  }
+  .note strong{display:block;margin-bottom:6px;}
+  .note p:last-child{margin-bottom:0;}
+  .src-note{font-size:13px;color:var(--ink-soft);}
+  footer{
+    margin-top:56px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:14px;color:var(--ink-soft);
+  }
+  footer a{color:var(--accent);word-break:break-all;}
+  @media print{
+    body{padding:0;font-size:12pt;}
+    h2{page-break-after:avoid;}
+    .figure,.ba,.note{page-break-inside:avoid;}
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <p class="meta"><span class="badge">AI活用事例</span><span class="badge tool">Copilot Studio</span>2026年12月28日／機器の保証・修理サービス（Asurion）・請求書の処理</p>
+
+  <h1>請求書のくい違いを AI エージェントが直し、北米・南米で人の手がいらない処理が7割を超えました</h1>
+
+  <div class="lead">
+    <p>スマートフォンや家電の保証・修理を手がけるアメリカの Asurion（アシュリオン）では、請求書を自動で処理するしくみを入れたのに、くい違いが多く、人の手がいらない処理は20％未満にとどまっていました。</p>
+    <p>そこで Microsoft と一緒に、Copilot Studio で作った AI エージェントを請求書の処理の流れに組み込み、よくあるくい違いを自動で直すようにしました。</p>
+    <p>その結果、北米・南米では、人の手がいらない処理が70％を超えたと公表しています。</p>
+  </div>
+
+  <h2><span class="num">01</span>こんな場面、ありませんか</h2>
+  <p>届いた請求書を発注の記録と見比べると、品番の書き方が少し違う。発注番号のうしろに、余計な文字が付いている。中身は合っているのに、システムは「一致しません」と止まってしまう。結局、1件ずつ人が直している。そんな経験はないでしょうか。</p>
+  <p>出典によると、Asurion の経理の担当者も同じでした。発注書にもとづく直接の仕入れの請求書は年に約3万件あり、その約90％に1つ以上のくい違いがありました。それ以外の間接的な費用の請求書も年に約2万5千件あり、75％以上で、請求書の上のほうに書く基本情報に問題がありました。明細が何百行もある請求書もあります。担当者は、読み取りのツールで直したあと、会計のシステムでも同じ直しをくり返すことがありました。</p>
+
+  <h2><span class="num">02</span>やってみたこと</h2>
+  <p>はじめは、ほかの会社の読み取りツールへの乗りかえも検討しました。しかし、品番の読みかえやくい違いへの対応は、どの製品を選んでも必要になると分かりました。そこで今のしくみを残し、つまずいている部分だけを AI エージェントに任せることにしました。</p>
+  <p>使ったのは Copilot Studio（専用の AI アシスタント＝エージェントを作り、社内のシステムにつなげられるマイクロソフトのツール）です。これを Power Automate（決まった作業を自動で順番に動かすツール）の流れの中に組み込みました。担当者がチャットで話しかけるのではなく、エラーが出たときに裏側で動くエージェントです。</p>
+
+  <figure class="figure">
+    <ol class="flow" aria-label="請求書のくい違いをエージェントが直す流れ">
+      <li><div class="box">請求書の<br>読み取りでエラー</div></li>
+      <li><div class="box">Power Automate が<br>情報を渡す</div></li>
+      <li><div class="box">エージェントが<br>くい違いを直す</div></li>
+      <li><div class="box">もう一度<br>処理する</div></li>
+      <li><div class="box">会計システムへ<br>進む</div></li>
+    </ol>
+    <figcaption>請求書のくい違いをエージェントが直す流れ（公開記事をもとに作図しました）</figcaption>
+  </figure>
+
+  <ol class="steps">
+    <li>請求書のデータがエラーになると、Power Automate が必要な情報を取り出して、エージェントに渡します。</li>
+    <li>エージェントは、あらかじめ決めた指示にそって直します。たとえば、仕入れ先の品番が発注の記録と合わないときは、品番を整えて発注書と照らし合わせ、正しい品目を見つけます。</li>
+    <li>発注番号に余計な文字が付いていて一致しないときは、番号を直します。</li>
+    <li>別の流れが請求書をもう一度処理し、内容がそろったものが Dynamics 365 Finance（マイクロソフトの会計システム）に進みます。</li>
+  </ol>
+  <p>とりかかってから約1週間で、大きな問題4つに対応できることを確かめられたとしています。</p>
+
+  <h2><span class="num">03</span>どう変わったか</h2>
+  <div class="ba">
+    <div class="before"><h3>これまで</h3><p>人の手がいらない処理は20％未満でした。くい違いのある請求書は、担当者が1行ずつ直し、会計システムでも直しをくり返すことがありました。</p></div>
+    <div class="after"><h3>いま</h3><p>よくあるくい違いは、会計システムに入る前にエージェントが直します。人の手がいらない処理は、北米・南米で70％を超えました。</p></div>
+  </div>
+  <p>数字は、出典の顧客事例で Asurion と Microsoft が公表したものです。はじめは2つの仕入れ先で、20％未満から最初の1週間で55％超になりました。その後の改良で、北米・南米全体で70％を超えました。今後は85％以上を目指していますが、これはまだ見通しです。減った時間や費用は公表されていません。</p>
+
+  <h2><span class="num">04</span>明日から試すには</h2>
+  <ol class="steps">
+    <li>システムで止まってしまう書類を20件ほど集め、「なぜ止まったか」を書き出します。書き出したら、多い順に並べます。</li>
+    <li>その中から、直し方を1〜2文で説明できるものを1つ選びます。「発注番号の後ろの文字を取る」のように、誰がやっても同じ答えになるものが向いています。</li>
+    <li>答えが分かっている過去の書類で試します。はじめはエージェントに「直した案」だけを出させ、人が確かめてから反映します。</li>
+  </ol>
+  <p class="src-note">※ この3ステップは、出典の内容をもとに、小さく始めるための一般的な進め方として補ったものです。</p>
+  <p>準備するもの：Copilot Studio と Power Automate が使える環境、請求書や発注のデータを扱う権限です。会計システムにつなぐには、管理者や情報システム部門の協力が必要です。使える機能は、ライセンスや会社の設定で変わります。</p>
+
+  <h2><span class="num">05</span>つまずきやすいところ</h2>
+  <div class="note">
+    <strong>ツールを替えても、くい違いの原因は残ります</strong>
+    <p>出典によると、同じ品目でも仕入れ先によって品番の対応が変わることがあります。Asurion は、どの読み取りツールを選んでも、この問題は残ると判断しました。また、エージェントには適切な権限を与え、できるだけ読み取りだけにとどめ、必要な場所で人が確認することが大切だとしています。大きな PDF の処理や税金の区分の割り当て、単位の換算は、これから取り組む課題です。担当の責任者は、手の届く使い方から始めて信頼を得てから広げるよう勧めています（意訳）。</p>
+  </div>
+  <p>社内で真似するときは、エージェントが自動で直してよいものと、人に回すものを先に分けてください。金額、振込先、仕入れ先の名前は、自動で書きかえないほうが安心です。AI はもっともらしい間違い（ハルシネーション）をすることがあります。何をどう直したかの記録を残し、あとから確かめられるようにしましょう。</p>
+
+  <h2><span class="num">06</span>おわりに</h2>
+  <p>この事例のポイントは、しくみを丸ごと入れかえず、止まっていた場所にだけエージェントを置いたことです。「自動化したのに、例外のせいで結局は人が見ている」という仕事は、経費の精算、受注の入力、申込書の受付などにもあります。例外の理由を調べて、多いものから1つずつ任せる進め方は、そのまま応用できます。</p>
+  <p>自分の職場に置き換えると、毎月「また同じ理由で差し戻し」と感じている書類が、最初の候補になりそうです。まずは止まった理由を1週間だけ記録するところから始めてみてください。</p>
+
+  <footer>
+    <p>出典：Microsoft Customer Stories「Asurion gets invoice automation back on track with Microsoft Copilot Studio」（ページ表示日 2026年10月8日）<br>
+    <a href="https://www.microsoft.com/en/customers/story/27456-asurion-insurance-services-microsoft-copilot-studio">https://www.microsoft.com/en/customers/story/27456-asurion-insurance-services-microsoft-copilot-studio</a></p>
+    <p>相談窓口：○○（社内で共有するときに記入してください）</p>
+    <p>この記事は、公開情報をもとに Claude がまとめました（2026年12月28日作成）。数字は出典元の公表値です。</p>
+  </footer>
+
+</div>
+</body>
+</html>
