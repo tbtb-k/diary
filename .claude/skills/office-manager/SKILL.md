@@ -28,7 +28,7 @@ AI社員オフィス（https://tbtb-k.github.io/diary/pages/office_ai-shain.html
 | `.claude/skills/office-manager/office.py` | 道具箱。受付トレイを見る・連絡帳を書く・Issue にコメントする・閉じる |
 | `.claude/skills/office-manager/check.js` | オフィスのページの通しチェック（エラー・依頼ボード・会話・朝会）とスクリーンショット |
 | `.claude/skills/office-manager/log.md` | 見回りの記録 |
-| `.claude/skills/office-manager/talks/` | エージェント同士のやりとりの記録（1回1ファイル）。校閲したエージェントや会議の司会が `office.py talk-save` で増やし、`office.py collect` で連絡帳に集める |
+| `.claude/skills/office-manager/talks/` | エージェント同士のやりとりの記録（1回1ファイル）。校閲したエージェントや会議の司会が `office.py talk-save` で増やし、`office.py collect` で連絡帳に集める。冊子（`pages/books/`）の作業の記録は、持ち主の希望で連絡帳に集めない（`collect` が自動で外す。回数は週の上限に数える） |
 | `.claude/skills/office-manager/meeting.md` | 編集会議の進め方と、会議に呼ぶサブエージェント（ニュース・コラム素材・事例リサーチ）の役 |
 | `.claude/skills/reviewer/SKILL.md` | 校閲エージェントの手順と、オフィス全体の「使用量を節約するきまり」 |
 | `.claude/agents/reviewer.md` | 校閲エージェント本人の設定（使える道具は読む・探す・出典を開くだけ、モデル、考える深さ）と仕事の中身。`subagent_type: reviewer` で呼ぶと自動で読み込まれる |
