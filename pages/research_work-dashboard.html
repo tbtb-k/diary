@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="時計・予定・フォルダ・Webツールを1画面に集める「仕事用ダッシュボード」の正体と作り方を調べたメモ。中身はHTMLファイル1つ。予定は手入力、共有フォルダの開き方にはくせがある。さわれる見本とAIへの依頼文つき。2026年12月28日調査。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>1画面の「仕事用ダッシュボード」の正体と作り方</title>
+<meta name="claude:search" content="時計・予定・フォルダ・Webツールを1画面に集める仕事用ダッシュボードの調査メモ。元ネタの記事の確認、作り方4通りの比較、共有フォルダの開き方、AIへの依頼文、さわれる見本がのっている。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --sunk:#ECEFF3;
+  --ink:#171C24; --muted:#59626F; --line:#D7DCE3;
+  --accent:#1F5FAE; --accent-soft:#E2ECF8;
+  --gpt:#0B6E64;    --gpt-soft:#DCF2EE;
+  --cl:#A64B12;     --cl-soft:#FCEADC;
+  --ok:#276F43;     --ok-soft:#E1F1E6;
+  --warn:#8A5700;   --warn-soft:#FAEED6;
+  --ng:#A3291F;     --ng-soft:#F8E2DF;
+  --info:#46525D;   --info-soft:#E6EBEE;
+  --hl:#FFF5D3;
+  --f-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1318; --surface:#171C23; --sunk:#1E252E;
+    --ink:#E6EAF0; --muted:#9DA7B4; --line:#2C3541;
+    --accent:#7DB2F0; --accent-soft:#16283D;
+    --gpt:#5CCDBF;    --gpt-soft:#0F2B28;
+    --cl:#F0A06A;     --cl-soft:#3A2416;
+    --ok:#74C795;     --ok-soft:#14301F;
+    --warn:#E5AE52;   --warn-soft:#382811;
+    --ng:#F19087;     --ng-soft:#3B1916;
+    --info:#B3C0CA;   --info-soft:#24313A;
+    --hl:#2C2914;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1318; --surface:#171C23; --sunk:#1E252E;
+  --ink:#E6EAF0; --muted:#9DA7B4; --line:#2C3541;
+  --accent:#7DB2F0; --accent-soft:#16283D;
+  --gpt:#5CCDBF;    --gpt-soft:#0F2B28;
+  --cl:#F0A06A;     --cl-soft:#3A2416;
+  --ok:#74C795;     --ok-soft:#14301F;
+  --warn:#E5AE52;   --warn-soft:#382811;
+  --ng:#F19087;     --ng-soft:#3B1916;
+  --info:#B3C0CA;   --info-soft:#24313A;
+  --hl:#2C2914;
+}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.85;-webkit-text-size-adjust:100%;overflow-x:hidden}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 72px}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+p{margin:.6em 0}
+.ref{font-size:.78em;color:var(--muted);white-space:nowrap}
+.ref a{color:inherit;text-decoration:none}
+.ref a:hover{color:var(--accent);text-decoration:underline}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--sunk);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+
+/* ヘッダー */
+.hero{padding:40px 0 18px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);font-weight:700;margin:0 0 10px}
+.hero h1{font-family:var(--f-display);font-size:clamp(26px,5.6vw,38px);line-height:1.35;margin:0 0 14px}
+.hero h1 .nb{display:inline-block}
+.lead{font-size:16px;margin:0 0 16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--muted);padding:12px 0 0;border-top:1px solid var(--line)}
+.meta b{color:var(--ink);margin-right:6px}
+
+/* 結論 */
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:var(--r);padding:20px 20px 16px;margin:18px 0 10px}
+.verdict h2{margin:0 0 6px;font-size:14px;letter-spacing:.12em;color:var(--accent)}
+.verdict .big{font-family:var(--f-display);font-size:clamp(19px,3.8vw,23px);line-height:1.6;margin:4px 0 12px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.three .c{background:var(--sunk);border-radius:12px;padding:12px 14px}
+.three .c h3{font-size:15px;margin:6px 0 4px;line-height:1.5}
+.three .c p{font-size:14px;margin:0;line-height:1.7}
+.terms{margin:14px 0 0;padding:10px 14px;background:var(--hl);border-radius:10px;font-size:14px}
+.terms dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:2px 12px}
+.terms dt{font-weight:700}
+.terms dd{margin:0}
+
+/* セクション */
+section{margin:46px 0 0}
+section > h2{font-family:var(--f-display);font-size:clamp(21px,4.4vw,26px);line-height:1.45;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+section > h2 .en{font-family:var(--f-body);font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.1em}
+h3{font-size:17px;line-height:1.55;margin:22px 0 6px}
+.note{font-size:14px;color:var(--muted);background:var(--sunk);border-radius:10px;padding:10px 14px;margin:12px 0}
+.note b{color:var(--ink)}
+
+/* ピル */
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.7}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.ng{background:var(--ng-soft);color:var(--ng)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 8px;margin-right:4px;white-space:nowrap}
+.tag.off{background:var(--accent-soft);color:var(--accent)}
+.tag.third{background:var(--warn-soft);color:var(--warn)}
+.tag.sure{background:var(--ok-soft);color:var(--ok)}
+.tag.guess{background:var(--info-soft);color:var(--info)}
+
+/* 図 */
+figure{margin:18px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 12px}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+.ftitle{font-weight:700;font-size:15px;margin:0 0 12px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lane{border-radius:12px;padding:12px 14px;border:2px solid var(--line)}
+.lane.gpt{background:var(--gpt-soft);border-color:var(--gpt)}
+.lane.cl{background:var(--cl-soft);border-color:var(--cl)}
+.lane h4{margin:0 0 8px;font-size:15.5px}
+.lane.gpt h4{color:var(--gpt)}
+.lane.cl h4{color:var(--cl)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{background:var(--surface);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.6;display:flex;gap:8px;align-items:flex-start}
+.steps li .mk{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:1px}
+.steps li .mk.y{background:var(--ok-soft);color:var(--ok)}
+.steps li .mk.n{background:var(--ng-soft);color:var(--ng)}
+.steps li small{display:block;color:var(--muted);font-size:12px}
+
+/* 表 */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px;line-height:1.65}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead th{background:var(--sunk);font-size:13px;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.asked td{background:var(--hl)}
+tr.asked td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+td.j{white-space:nowrap}
+td.r{white-space:nowrap;font-size:13px;color:var(--muted)}
+td.r a{color:inherit}
+.grp td{background:var(--sunk);font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding:6px 12px}
+
+/* 代替手段 */
+.alts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.alt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.alt h3{margin:0 0 6px;font-size:16px}
+.alt p{font-size:14px;margin:4px 0;line-height:1.7}
+.alt .cost{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+
+/* 注意点 */
+.cautions{margin:8px 0;padding-left:1.3em}
+.cautions li{margin:8px 0}
+
+/* 根拠 */
+.src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.src li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.src .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.src .no{font-weight:700;color:var(--accent);flex:none}
+.src .tt{font-weight:700}
+.src .dt{font-size:13px;color:var(--muted);margin:4px 0 2px}
+.src p{font-size:14px;margin:4px 0;line-height:1.7}
+.src .url{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.src li.hot{border-color:var(--warn);border-width:2px}
+
+footer{margin:52px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer ul{margin:6px 0 0;padding-left:1.2em}
+
+@media (max-width:640px){
+  .three,.alts,.vs{grid-template-columns:1fr}
+  .terms dl{grid-template-columns:1fr}
+  .terms dt{margin-top:4px}
+}
+
+/* さわれる見本 */
+.demo{background:linear-gradient(135deg,#7FB6E6,#9FE0D6);border-radius:var(--r);padding:14px;color:#16202B}
+.demo .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.demo .card{background:#FFFFFFEE;border-radius:12px;padding:12px 14px;min-width:0}
+.demo h4{margin:0 0 6px;font-size:14px}
+.demo .clock{font-size:clamp(38px,10vw,58px);line-height:1.1;text-align:center;font-variant-numeric:tabular-nums;font-weight:500}
+.demo .date,.demo .left{text-align:center;font-size:14px}
+.demo .left{font-weight:700;margin-top:6px}
+.demo .left.over{color:#A3291F}
+.demo .bar{height:8px;border-radius:99px;background:#DCE5EC;overflow:hidden;margin:8px 0 0}
+.demo .bar i{display:block;height:100%;background:#1F5FAE}
+.demo ul{list-style:none;margin:0;padding:0}
+.demo .plan li{display:flex;gap:10px;font-size:14px;padding:5px 8px;border-radius:8px}
+.demo .plan li.next{background:#FFF1BF;font-weight:700}
+.demo .plan li.done{opacity:.5}
+.demo .plan b{font-variant-numeric:tabular-nums}
+.demo .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demo .btns a,.demo .btns button{display:grid;place-items:center;min-height:44px;padding:6px;border:1px solid #C9D6E0;border-radius:10px;background:#fff;color:#16202B;font:700 13.5px/1.4 var(--f-body);text-decoration:none;text-align:center;cursor:pointer}
+.demo .btns :is(a,button):focus-visible,.demo input:focus-visible,.copy:focus-visible{outline:3px solid #1F5FAE;outline-offset:2px}
+.demo .msg{font-size:12.5px;margin:8px 0 0;min-height:1.6em;overflow-wrap:anywhere}
+.demo .set{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;background:#FFFFFFEE;border-radius:12px;padding:10px 14px;font-size:14px}
+.demo .set label{display:flex;align-items:center;gap:6px}
+.demo input{font:16px var(--f-body);padding:6px 8px;border:1px solid #9DB0BF;border-radius:8px;background:#fff;color:#16202B;color-scheme:light}
+
+.swipe{display:none;font-size:13px;color:var(--muted);margin:10px 0 -6px}
+@media (max-width:640px){.swipe{display:block}}
+
+/* 手順・依頼文 */
+.flow{margin:12px 0;padding-left:1.4em}
+.flow li{margin:10px 0}
+.prompt{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.prompt pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 var(--f-body)}
+.copy{min-height:44px;padding:6px 18px;border:0;border-radius:10px;background:var(--accent);color:var(--surface);font:700 14px var(--f-body);cursor:pointer;margin:0 0 10px}
+@media (max-width:640px){.demo .g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">調べもの ／ 仕事の道具</p>
+  <h1>1画面の「仕事用ダッシュボード」の<span class="nb">正体と作り方</span></h1>
+  <p class="lead">時計・予定・フォルダ・Web ツールを、ブラウザの1画面に集める「仕事用ダッシュボード」。紹介画像のもとになった記事を読み、どういう仕組みか、自分でも作れるかを調べました。</p>
+  <div class="meta">
+    <span><b>調査日</b>2026年12月28日</span>
+    <span><b>調査対象</b>「Windows仕事用ダッシュボード」（note の記事）と、よく似た作例</span>
+  </div>
+</header>
+
+<div class="verdict">
+  <h2>結論</h2>
+  <p class="big">正体は「<strong>HTML ファイル1つ</strong>」。ソフトのインストールもサーバーもいらず、AI に頼めば自分用を作れます。</p>
+  <p>むずかしい技術ではなく、「自分専用のスタートページ」を1枚作ってブラウザで開いておくだけです <span class="ref"><a href="#s1">[1]</a><a href="#s2">[2]</a></span>。ただし、画像から受ける印象とちがう点が2つあります。</p>
+  <div class="three">
+    <div class="c"><span class="pill warn">△ 手入力</span><h3>予定は自動で出てこない</h3><p>元ネタは、曜日ごとの予定を自分で登録する作りです <span class="ref"><a href="#s1">[1]</a></span>。</p></div>
+    <div class="c"><span class="pill warn">△ くせあり</span><h3>共有フォルダは素直に開かない</h3><p>ブラウザの安全のための決まりで、エクスプローラーと同じ動きになりません <span class="ref"><a href="#s3">[3]</a><a href="#s6">[6]</a></span>。</p></div>
+    <div class="c"><span class="pill ok">おすすめ</span><h3>まず小さく作って試す</h3><p>時計＋よく使うリンクだけでも役に立ちます。下に見本と依頼文があります。</p></div>
+  </div>
+  <div class="terms"><dl>
+    <dt>HTML ファイル</dt><dd>Web ページの元になるファイル。ダブルクリックすると Edge や Chrome で開きます。</dd>
+    <dt>localStorage</dt><dd>ブラウザの中にある小さなメモ帳。設定を覚えさせておく場所です。</dd>
+    <dt>JSON</dt><dd>設定をまとめて書き出した文字だけのファイル。引っこし用の荷物のようなものです。</dd>
+    <dt>パス</dt><dd>フォルダの住所。<code>\\server\共有\議事録</code> のような文字です。</dd>
+  </dl></div>
+</div>
+
+<section id="demo">
+  <h2>さわれる見本</h2>
+  <p>仕組みがわかるように、小さく作った見本です。予定とフォルダは架空です。定時を変えると残り時間が変わり、次に開いたときも覚えています（このブラウザの中だけ）。</p>
+  <div class="demo">
+    <div class="g">
+      <div class="card"><h4>時計</h4><div class="clock" id="clk">--:--</div><div class="date" id="dt"></div><div class="left" id="left"></div><div class="bar"><i id="bar" style="width:0"></i></div></div>
+      <div class="card"><h4>今日の予定</h4><ul class="plan" id="plan"></ul></div>
+      <div class="card"><h4>共有フォルダ（押すとパスをコピー）</h4><div class="btns" id="fol"></div><p class="msg" id="msg" role="status"></p></div>
+      <div class="card"><h4>Web ツール</h4><div class="btns">
+        <a href="https://outlook.office.com/calendar/" target="_blank" rel="noopener">Outlook 予定表</a>
+        <a href="https://teams.microsoft.com/" target="_blank" rel="noopener">Teams</a>
+        <a href="https://m365.cloud.microsoft/" target="_blank" rel="noopener">Microsoft 365</a>
+        <a href="https://calendar.google.com/" target="_blank" rel="noopener">Google カレンダー</a></div></div>
+    </div>
+    <div class="set"><label for="st">始業 <input type="time" id="st" value="09:00"></label><label for="en">定時 <input type="time" id="en" value="17:30"></label></div>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2>画像と実物をくらべると</h2>
+  <p>網かけは、画像の印象と実物に差があったところです。画像の右下には「Gemini Notebook」とあり、画面の文字もくずれているので、<span class="tag guess">推測</span>実物の写真ではなく AI が描いたイメージ図と思われます。</p>
+  <p class="swipe">← 表は横にスクロールできます</p>
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>判定</th><th>わかったこと</th><th>根拠</th></tr></thead>
+    <tbody><tr class="grp"><td colspan="4">画像に描かれていること</td></tr><tr><td>時計・定時までのカウントダウン</td><td class="j"><span class="pill ok">○ ある</span></td><td>勤務時間を登録すると「定時まで」「定時超過」などに自動で切り替わります。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr class=asked><td>「本日の予定」が自動で出る</td><td class="j"><span class="pill warn">△ 手入力</span></td><td><strong>曜日ごとの予定を自分で登録する形</strong>です。作者は「予定の自動取得は中心に置いていない」と書いていて、Google カレンダーや Outlook とつなぐ説明はありません。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr class=asked><td>共有フォルダをワンクリックで開く</td><td class="j"><span class="pill warn">△ くせあり</span></td><td>リンクとして登録できます。ただしブラウザの決まりで、エクスプローラーと同じようには開きません（次の章）。</td><td class="r"><span class="ref"><a href="#s1">[1]</a><a href="#s3">[3]</a><a href="#s6">[6]</a></span></td></tr><tr><td>Web ツールへのリンク</td><td class="j"><span class="pill ok">○ できる</span></td><td>追加・削除・並べ替えが設定画面からできます。ふつうの Web のリンクなので、いちばん確実に動く部分です。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr><td>コードを書きかえずに設定できる</td><td class="j"><span class="pill ok">○ できる</span></td><td>設定は使っているブラウザの中に保存。JSON という設定ファイルに書き出して、別のパソコンへ移せます。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr><td>「1秒で起動」「探す時間ゼロ」「定時退勤率 UP」</td><td class="j"><span class="pill ng">✕ 根拠なし</span></td><td>記事の本文に、これを裏づける数字は見当たりません。画像の宣伝文句と受けとめるのが安全です。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr class="grp"><td colspan="4">気になるところ</td></tr><tr><td>外にデータを送る？</td><td class="j"><span class="pill ok">天気だけ</span></td><td>初期状態では通信なし。天気をオンにしたときだけ、地点の情報を Open-Meteo という天気サービスに送ります。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr><td>元ネタのファイルは無料でもらえる？</td><td class="j"><span class="pill warn">△ 書籍の特典</span></td><td>書籍（1,980円・記事内の Amazon 表示、2026-04-03 時点）の QR コードから入る「追加コンテンツページ」で配布しています。</td><td class="r"><span class="ref"><a href="#s1">[1]</a></span></td></tr><tr><td>本当に流行っている？</td><td class="j"><span class="pill info">数字は未確認</span></td><td>似た作例は複数見つかり、日付がわかるものは 2026年5月と10月の公開でした。ただ、元ネタの「スキ」は45件（12/28時点）で、「大流行」を示すデータは見つかっていません。</td><td class="r"><span class="ref"><a href="#s1">[1]</a><a href="#s2">[2]</a><a href="#s3">[3]</a><a href="#s4">[4]</a><a href="#s5">[5]</a></span></td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="ways">
+  <h2>作り方は4通り</h2>
+  <p>どれを選ぶかは「予定を自動で出したいか」と「自分だけで使うか」で決まります。迷ったら A です。</p>
+  <p class="swipe">← 表は横にスクロールできます</p>
+  <div class="tbl"><table>
+    <thead><tr><th>作り方</th><th>向いている人</th><th>予定の自動表示</th><th>設定の保存場所</th><th>難しさ</th><th>根拠</th></tr></thead>
+    <tbody>
+        <tr class="asked"><td><strong>A. HTML ファイル1つ</strong><br>（元ネタと同じ）</td><td>まず試したい人。会社のパソコンにソフトを入れられない人</td><td>✕ 手入力</td><td>そのブラウザの中＋JSON で控え</td><td><span class="pill ok">低</span></td><td class="r"><span class="ref"><a href="#s1">[1]</a><a href="#s2">[2]</a><a href="#s4">[4]</a></span></td></tr>
+        <tr><td><strong>B. Google Apps Script</strong><br>（Google の中で動く小さなプログラム）</td><td>Google Workspace を使う職場。予定や未読メールも自動で出したい人</td><td>○ Google カレンダー</td><td>Google 側</td><td><span class="pill warn">中</span></td><td class="r"><span class="ref"><a href="#s3">[3]</a><a href="#s10">[10]</a></span></td></tr>
+        <tr><td><strong>C. SharePoint の HTML ページ</strong></td><td>チーム全員に同じ入口を見せたい人</td><td>△ リストに入れた予定なら</td><td>✕ 個人ごとの保存はできない</td><td><span class="pill warn">中</span></td><td class="r"><span class="ref"><a href="#s14">[14]</a></span></td></tr>
+        <tr><td><strong>D. Outlook の予定とつなぐアプリ</strong></td><td>情報システム部門と一緒に作れる人</td><td>○ Outlook</td><td>作り方しだい</td><td><span class="pill ng">高</span></td><td class="r"><span class="ref"><a href="#s11">[11]</a><a href="#s12">[12]</a></span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b>Outlook の予定を出したいとき</b>：自動で取ってくるには、会社の Microsoft Entra へのアプリ登録と予定を読む許可が要ります <span class="ref"><a href="#s11">[11]</a><a href="#s12">[12]</a></span>。個人で試す段階では、見本のように「Outlook 予定表を開くボタン」を置くのが現実的です。</div>
+  <div class="note"><b>Google カレンダーの埋め込み</b>：カレンダーの画面をそのまま貼る方法もあります。仕事の予定を出したいからといって<b>「一般公開」にしないでください</b>。予定が誰にでも見える状態になります <span class="ref"><a href="#s9">[9]</a></span>。</div>
+</section>
+
+<section id="folder">
+  <h2>いちばんの落とし穴は「共有フォルダ」</h2>
+  <p>ブラウザは、Web ページが勝手にパソコンの中を開かないように止めています。実際に試すと、次のようになりました。</p>
+  <p class="swipe">← 表は横にスクロールできます</p>
+  <div class="tbl"><table>
+    <thead><tr><th>試したこと</th><th>結果</th><th>困ること</th></tr></thead>
+    <tbody>
+      <tr><td>パソコンに置いた HTML から、フォルダへのリンクを押す</td><td>エクスプローラーではなく、<strong>ブラウザのタブにファイル名の一覧</strong>が出る</td><td>コピーや名前の変更など、いつもの操作ができない</td></tr>
+      <tr class="asked"><td>同じく、Excel ファイルへのリンクを押す</td><td>元のファイルは開かず、<strong>コピーがダウンロードされる</strong></td><td>コピーのほうを直してしまい、共有フォルダの元ファイルが古いままになる</td></tr>
+      <tr><td>Web サイト（http）に置いたページから、フォルダへのリンクを押す</td><td><strong>何も起きない</strong>（ブラウザが止める）</td><td>社内サイトに置くと、フォルダのリンクが全部動かない</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>試した環境</b>：Edge や Chrome の土台になっている Chromium（バージョン159、Linux）で 2026-12-28 に確認しました。Windows の Edge の実機と、本物の共有フォルダでは試していません。</p>
+  <h3>現実的な解決策</h3>
+  <div class="alts">
+    <div class="alt"><h3>① パスをコピーするボタン</h3><div class="cost"><span class="pill ok">難しさ：低</span><span class="pill ok">費用なし</span></div><p>押すとフォルダの住所がコピーされます。<kbd>Windows</kbd>＋<kbd>E</kbd> でエクスプローラーを開き、上の住所欄に貼って Enter。同じ方法の作例もあります <span class="ref"><a href="#s3">[3]</a></span>。</p></div>
+    <div class="alt"><h3>② SharePoint／OneDrive のリンク</h3><div class="cost"><span class="pill ok">難しさ：低</span><span class="pill ok">費用なし</span></div><p>ファイルがクラウドにあるなら、これが一番です。ふつうの https のリンクなので止められません。<code>ms-excel:ofe|u|</code> を頭につけると、パソコンの Excel で直接開く書き方もあります <span class="ref"><a href="#s7">[7]</a></span>。</p></div>
+    <div class="alt"><h3>③ 会社の設定で開けるようにする</h3><div class="cost"><span class="pill ng">難しさ：高</span><span class="pill info">情シスに相談</span></div><p>Edge の会社向け設定 <span class="ref"><a href="#s6">[6]</a></span> や、独自リンクの登録 <span class="ref"><a href="#s8">[8]</a></span> があります。前者は<strong>社内サイトのページ専用</strong>で、パソコンに置いた HTML は対象に書かれていません。安全面の確認も必要なので、個人でやるのはおすすめしません。</p></div>
+  </div>
+</section>
+
+<section id="howto">
+  <h2>自分用を作る手順（作り方 A）</h2>
+  <ol class="flow">
+    <li><strong>毎日見るもの・開くものを5つだけ書き出す。</strong>元ネタの作者も「最初から全部を設定しようとしない」ことをすすめています <span class="ref"><a href="#s1">[1]</a></span>。</li>
+    <li><strong>下の依頼文を AI に渡す。</strong>Claude や Copilot など、HTML を書ける AI に貼りつけます。</li>
+    <li><strong><code>dashboard.html</code> として保存する。</strong>保存する場所は、あとで動かさないフォルダにします。</li>
+    <li><strong>ダブルクリックして開き、歯車から自分のリンクを登録する。</strong>終わったら JSON に書き出して控えを取ります。</li>
+    <li><strong>Edge を開いたら自動で出るようにする。</strong>Edge の 設定 →［スタート、ホーム、新しいタブ ページ］→［起動時］→［カスタム サイトを開く］で、ダッシュボードの住所（開いたときに上に出る <code>file:///…</code>）を登録します <span class="ref"><a href="#s13">[13]</a></span>。会社の設定で変えられないこともあります。</li>
+  </ol>
+  <h3>AI への依頼文</h3>
+  <div class="prompt"><button class="copy" id="cp" type="button">依頼文をコピー</button><pre id="pr">個人用の「仕事用ダッシュボード」を、HTMLファイル1つ（dashboard.html）で作ってください。
+パソコンのEdgeでファイルをダブルクリックして開き、1日中表示しておく使い方です。
+
+■ 画面（カードを2列に並べる。せまい画面では1列）
+・時計：今の時刻、日付と曜日、定時までの残り時間。定時を過ぎたら「定時超過」と赤で表示
+・今日の予定：曜日ごとに登録した予定を表示。次の予定に色をつけ、あと何分かも出す
+・フォルダ：名前とパスを登録。クリックしたらパスをコピーし、「コピーしました」と表示
+・Webツール：名前とURLを登録。クリックしたら新しいタブで開く
+
+■ 設定
+・右上の歯車から、勤務時間・予定・フォルダ・Webツールを追加、修正、削除、並べ替えできる
+・設定はlocalStorageに保存。JSONファイルへの書き出しと読み込みもつける
+
+■ 守ってほしいこと
+・外部との通信はしない（外部のフォント・画像・部品も使わない）
+・登録した文字は、必ずただの文字として表示する（HTMLとして動かさない）
+・URLは https:// で始まるものだけ登録できるようにする
+・見本のデータは架空の名前にする
+・プログラムの中に、どこを直せば何が変わるか、日本語の説明を入れる</pre></div>
+  <p class="note"><b>考察</b>：この依頼文は、今回の調査で見つけた落とし穴をさけるように組み立てたものです。AI によって出来ばえは変わるので、できたら見本のデータで動きを確かめてから使ってください。</p>
+</section>
+
+<section id="caution">
+  <h2>使う前の注意点</h2>
+  <ul class="cautions">
+    <li><strong>パスワードや個人情報は入れない。</strong>localStorage は鍵のかかった金庫ではありません。試したところ、<strong>同じブラウザで開いた、別のフォルダの HTML ファイルからも中身が読めました</strong>。出どころのわからない HTML ファイルを開かないことも大切です。</li>
+    <li><strong>設定は消えることがある。</strong>ブラウザのデータを消したり、別のブラウザやパソコンで開いたりすると引きつがれません <span class="ref"><a href="#s1">[1]</a><a href="#s4">[4]</a></span>。JSON の控えを取っておきます。</li>
+    <li><strong>もらった HTML ファイルは、会社のルールを確かめてから。</strong>中にプログラムが入っているので、会社のパソコンで使う前に、持ちこんでよいか確認すると安心です。</li>
+    <li><strong>情報を増やしすぎない。</strong>元ネタの作者も、常に出しておく画面では「情報を増やすことよりも、迷わず見られること」を大切にしていると書いています <span class="ref"><a href="#s1">[1]</a></span>。</li>
+    <li><strong>SharePoint にそのまま置くと、同じようには動かない。</strong>SharePoint の HTML ページでは localStorage が使えず、設定を覚えられません <span class="ref"><a href="#s14">[14]</a></span>。</li>
+  </ul>
+</section>
+
+<section id="evidence">
+  <h2>根拠</h2>
+  <p>どのページも、2026年12月28日に本文を開いて確認しました。[14] はこのサイトの過去の調査メモです。</p>
+  <ol class="src">
+    <li id="s1">
+      <div class="hd"><span class="no">[1]</span><a class="tt" href="https://note.com/yamahachi_sensei/n/nede9114f47d8">Windowsの仕事環境を効率化！時計・予定・フォルダ・ツールを1画面に集約する仕事用ダッシュボード（八重山智也さんの note）</a><span class="tag third">元ネタの記事（作者本人）</span></div>
+      <p class="dt">公開 2026-10-16 ／ 更新 2026-12-25</p>
+      <p>画像のもとになった記事。HTML ファイルをダウンロードしてブラウザで開くこと、設定は localStorage に保存して JSON で書き出せること、天気だけが外と通信すること、<strong>予定の自動取得は中心に置いていない</strong>ことを説明しています。</p>
+      <p class="url">https://note.com/yamahachi_sensei/n/nede9114f47d8</p>
+    </li>
+    <li id="s2">
+      <div class="hd"><span class="no">[2]</span><a class="tt" href="https://qiita.com/nakamura0713/items/9c0a45d61aa72384a584">自分用のダッシュボード（ホームページ）（Qiita）</a><span class="tag third">第三者</span></div>
+      <p class="dt">公開 2026-05-26</p>
+      <p>「Claude に作成させた記事」と明記された、よく似た作例。外部通信なし・HTML 1ファイルで、TODO・予定・ブックマーク・メモが入っています。ソースコードも載っています。</p>
+      <p class="url">https://qiita.com/nakamura0713/items/9c0a45d61aa72384a584</p>
+    </li>
+    <li id="s3">
+      <div class="hd"><span class="no">[3]</span><a class="tt" href="https://github.com/hoshinoatsunori-ui/mywork-dashboard">mywork-dashboard（GitHub）</a><span class="tag third">第三者</span></div>
+      <p class="dt">日付不明</p>
+      <p>Google Apps Script 版の作例。今日の予定・未読メール・ToDo を自動で表示します。フォルダは「ブラウザからは PC のフォルダを開けないため、クリックするとパスをコピー」という作りです。</p>
+      <p class="url">https://github.com/hoshinoatsunori-ui/mywork-dashboard</p>
+    </li>
+    <li id="s4">
+      <div class="hd"><span class="no">[4]</span><a class="tt" href="https://github.com/liliels2/deskboard">deskboard（GitHub・韓国語）</a><span class="tag third">第三者</span></div>
+      <p class="dt">日付不明</p>
+      <p>HTML 1ファイルの個人用ダッシュボードのひな形。「ブラウザのデータを消すと中身も消える」「ほかの端末とは同期しない」と注意しています。</p>
+      <p class="url">https://github.com/liliels2/deskboard</p>
+    </li>
+    <li id="s5">
+      <div class="hd"><span class="no">[5]</span><a class="tt" href="https://note.com/phonet_dx/n/nfa690ac16a2a">アプリじゃないのに動く、超軽量ダッシュボードを作ってみた（note）</a><span class="tag third">第三者</span></div>
+      <p class="dt">公開 2026-10-31 ／ 更新 2026-11-30</p>
+      <p>会議用の進み具合の表を HTML 1枚で作った例。直すのも AI に頼む、という使い方です。</p>
+      <p class="url">https://note.com/phonet_dx/n/nfa690ac16a2a</p>
+    </li>
+    <li id="s6">
+      <div class="hd"><span class="no">[6]</span><a class="tt" href="https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/intranetfilelinksenabled">IntranetFileLinksEnabled（Microsoft Edge のポリシー）</a><span class="tag off">公式</span></div>
+      <p class="dt">最終更新 2026-10-01</p>
+      <p>社内サイト（イントラネットゾーンの HTTPS ページ）にある共有フォルダのリンクを、エクスプローラーで開けるようにする会社向けの設定。<strong>設定しなければ開きません。</strong></p>
+      <p class="url">https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/intranetfilelinksenabled</p>
+    </li>
+    <li id="s7">
+      <div class="hd"><span class="no">[7]</span><a class="tt" href="https://learn.microsoft.com/en-us/office/client-developer/office-uri-schemes">Office URI Schemes</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2016-01-14 ／ 更新 2022-06-28</p>
+      <p><code>ms-excel:ofe|u|https://…</code> のような書き方で、クラウド上のファイルをパソコンの Excel などで直接開けるという仕様。</p>
+      <p class="url">https://learn.microsoft.com/en-us/office/client-developer/office-uri-schemes</p>
+    </li>
+    <li id="s8">
+      <div class="hd"><span class="no">[8]</span><a class="tt" href="https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa767914(v=vs.85)">Registering an Application to a URI Scheme</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2016-07-13 ／ 更新 2021-10-22</p>
+      <p>Windows に独自のリンク（例：<code>alert:</code>）を登録してアプリを起動する方法。悪意のある文字列が渡されるおそれがあると注意しています。</p>
+      <p class="url">https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa767914(v=vs.85)</p>
+    </li>
+    <li id="s9">
+      <div class="hd"><span class="no">[9]</span><a class="tt" href="https://support.google.com/calendar/answer/41207?hl=ja">ウェブサイトにカレンダーを追加する（Google カレンダー ヘルプ）</a><span class="tag off">公式</span></div>
+      <p class="dt">日付不明（2026-12-28 閲覧）</p>
+      <p>Google カレンダーの埋め込み方。埋め込んだカレンダーは共有相手にだけ表示され、誰にでも見せるには一般公開が必要です。</p>
+      <p class="url">https://support.google.com/calendar/answer/41207?hl=ja</p>
+    </li>
+    <li id="s10">
+      <div class="hd"><span class="no">[10]</span><a class="tt" href="https://developers.google.com/apps-script/reference/calendar/calendar-app?hl=ja">Class CalendarApp／ウェブアプリ（Google Apps Script）</a><span class="tag off">公式</span></div>
+      <p class="dt">最終更新 2026-04-13（ウェブアプリのガイドは 2026-04-23）</p>
+      <p>指定した日の予定をまとめて取り出す命令（<code>getEventsForDay</code>）の説明。<a href="https://developers.google.com/apps-script/guides/web?hl=ja">ウェブアプリのガイド</a>では、画面つきのページとして公開する方法を説明しています。</p>
+      <p class="url">https://developers.google.com/apps-script/reference/calendar/calendar-app?hl=ja</p>
+    </li>
+    <li id="s11">
+      <div class="hd"><span class="no">[11]</span><a class="tt" href="https://learn.microsoft.com/en-us/graph/api/user-list-calendarview?view=graph-rest-1.0">List calendarView（Microsoft Graph）</a><span class="tag off">公式</span></div>
+      <p class="dt">ms.date 2024-06-21 ／ 更新 2026-06-19</p>
+      <p>Outlook の予定を取り出す窓口。最低でも <code>Calendars.ReadBasic</code> という許可が必要です。</p>
+      <p class="url">https://learn.microsoft.com/en-us/graph/api/user-list-calendarview?view=graph-rest-1.0</p>
+    </li>
+    <li id="s12">
+      <div class="hd"><span class="no">[12]</span><a class="tt" href="https://learn.microsoft.com/en-us/graph/auth-register-app-v2">Register an application with the Microsoft identity platform</a><span class="tag off">公式</span></div>
+      <p class="dt">最終更新 2026-01-22</p>
+      <p>Outlook などの保護されたデータを使うアプリは、先に会社の Microsoft Entra に登録が必要。この手順には「クラウド アプリケーション管理者」以上の役割が要ります。</p>
+      <p class="url">https://learn.microsoft.com/en-us/graph/auth-register-app-v2</p>
+    </li>
+    <li id="s13">
+      <div class="hd"><span class="no">[13]</span><a class="tt" href="https://support.microsoft.com/ja-jp/edge/change-your-browser-home-page">ブラウザーのホーム ページを変更する</a><span class="tag off">公式</span></div>
+      <p class="dt">2026-11-05（ページの表示情報は 2026-12-01）</p>
+      <p>Edge の「起動時」の設定で、決まったページを開く方法。</p>
+      <p class="url">https://support.microsoft.com/ja-jp/edge/change-your-browser-home-page</p>
+    </li>
+    <li id="s14">
+      <div class="hd"><span class="no">[14]</span><a class="tt" href="https://tbtb-k.github.io/diary/pages/research_sharepoint-html-pages.html">SharePoint HTMLページ：最新情報と事例共有ページの作り方（このサイトの調査メモ）</a><span class="tag third">このサイト</span></div>
+      <p class="dt">調査 2026-11-27</p>
+      <p>SharePoint に HTML をページとして置く新機能の整理。localStorage が使えない、外部へのリンクは許可が要る、などの制限をまとめています（公式の出典はそちらに記載）。</p>
+      <p class="url">https://tbtb-k.github.io/diary/pages/research_sharepoint-html-pages.html</p>
+    </li>
+  </ol>
+</section>
+
+<footer>
+  <p>調査日：2026年12月28日。製品の画面や決まりは変わることがあります。</p>
+</footer>
+</div>
+<script>
+{
+  const $=id=>document.getElementById(id), KEY='work-dashboard-demo-v1';
+  // 見本のデータ（架空）。ここを変えると画面の中身が変わります
+  const PLAN=[['09:30','朝の打ち合わせ'],['11:00','資料づくり'],['13:30','A社と打ち合わせ'],['16:00','週報を書く']];
+  const FOLDERS=[['議事録','\\\\server-sample\\共有\\01_議事録'],['見積書','\\\\server-sample\\共有\\02_見積書'],['ひな形','\\\\server-sample\\共有\\03_ひな形'],['プロジェクトC','\\\\server-sample\\共有\\04_プロジェクトC']];
+  const min=t=>{const [h,m]=t.split(':').map(Number);return h*60+m}, two=n=>String(n).padStart(2,'0');
+  const span=n=>(n>=60?Math.floor(n/60)+'時間':'')+(n%60||n<60?n%60+'分':'');
+  // 設定を思い出す（保存できない環境でも止まらないようにする）
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.st)$('st').value=s.st;if(s.en)$('en').value=s.en}catch(e){}
+  const draw=()=>{
+    const d=new Date(), now=d.getHours()*60+d.getMinutes();
+    $('clk').textContent=two(d.getHours())+':'+two(d.getMinutes());
+    $('dt').textContent=d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+    const a=$('st').value, b=$('en').value, L=$('left');
+    if(a&&b&&min(b)>min(a)){
+      const s=min(a), e=min(b);
+      L.textContent=now<s?'始業まで '+span(s-now):now<e?'定時まで '+span(e-now):'定時を '+span(now-e)+' 過ぎています';
+      L.classList.toggle('over',now>=e);
+      $('bar').style.width=Math.max(0,Math.min(100,(now-s)/(e-s)*100))+'%';
+    }else{L.textContent='始業より後の定時を入れてください';L.classList.remove('over');$('bar').style.width='0'}
+    const next=PLAN.findIndex(p=>min(p[0])>now);
+    $('plan').replaceChildren(...PLAN.map((p,i)=>{
+      const li=document.createElement('li'), t=document.createElement('b'), s=document.createElement('span');
+      t.textContent=p[0]; s.textContent=p[1]+(i===next?'（あと'+span(min(p[0])-now)+'）':'');
+      li.className=i===next?'next':min(p[0])<=now?'done':''; li.append(t,s); return li;
+    }));
+  };
+  const copy=async(text,ok,ng)=>{try{await navigator.clipboard.writeText(text);ok()}catch(e){ng()}};
+  FOLDERS.forEach(([name,path])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=name;
+    b.onclick=()=>copy(path,()=>$('msg').textContent='コピーしました：'+path,()=>$('msg').textContent='このパスを選んでコピーしてください：'+path);
+    $('fol').append(b);
+  });
+  ['st','en'].forEach(id=>$(id).addEventListener('input',()=>{draw();try{localStorage.setItem(KEY,JSON.stringify({st:$('st').value,en:$('en').value}))}catch(e){}}));
+  $('cp').onclick=()=>copy($('pr').textContent,()=>{$('cp').textContent='コピーしました';setTimeout(()=>$('cp').textContent='依頼文をコピー',2000)},()=>{const r=document.createRange();r.selectNodeContents($('pr'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cp').textContent='文章を選びました。コピーしてください'});
+  draw();setInterval(draw,1000);
+}
+</script>
+</body>
+</html>
