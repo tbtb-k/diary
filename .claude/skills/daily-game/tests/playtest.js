@@ -25,6 +25,8 @@ async function open(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: opts.dpr || 2, isMobile: !!opts.mobile, hasTouch: !!opts.mobile });
   if (opts.noStorage) await ctx.addInitScript(() => { const no = () => { throw new Error('storage blocked'); }; Storage.prototype.getItem = no; Storage.prototype.setItem = no; });
   if (opts.seenHow) await ctx.addInitScript(() => { try { localStorage.setItem('hs-seen-how', 'true'); } catch (_) {} });
+  // 画面の書きかわりを、テストから1コマずつ進める（window.__raf(時刻ms)。Day 58）
+  if (opts.stepFrames) await ctx.addInitScript(() => { window.requestAnimationFrame = cb => { window.__raf = cb; return 1; }; });
   // 今日のステージ（Day 54）は日付で変わるので、テストはいつも「いつもの星空」で。stage: 'today' のときだけ本物の日付で動かす
   if (opts.stage !== 'today') await ctx.addInitScript(id => { window.__hsStage = id; }, opts.stage || 'sky');
   await ctx.route(SITE + '**', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: HTML }));
@@ -1295,6 +1297,42 @@ let browser;
     check('結果画面が出た瞬間の「もう1回」は効かず（うっかり防止）、0.42秒たてば押せる（Day 56）', g0.tap === 'result' && g0.scene === 'result' && g1 === 'play', JSON.stringify({ g0, g1 }));
     await ctx.close();
   };
+  // なめらかな描画（Day 58）：画面の書きかわりを1コマずつ進めて、実際に描かれた位置が毎コマ同じだけ動くかを計る
+  const smooth = async () => {
+    const { ctx: bctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'smooth', dpr: 1, seenHow: true, stepFrames: true });
+    const r = await page.evaluate(() => {
+      const G = window.__game, out = {}; let now = 1000;
+      // 描かれた場所（世界の座標）を記録する。SPR・ctx・OX・K はゲームの中の値
+      let cur = {}; const draw = ctx.drawImage.bind(ctx);
+      ctx.drawImage = (s, ...a) => { const x = (ctx.getTransform().e - OX) / K; if (s === SPR.player.c) cur.p = x; if (s === SPR.brute.c) cur.e = x; if (s === SPR.bullet.c) cur.b = x; if (s === SPR.orb.c && cur.o == null) cur.o = x; return draw(s, ...a); };
+      const step = (hz, i, t0) => { cur = {}; window.__raf(Math.floor(t0 + i * 1000 / hz)); return cur; }; // iPhone と同じく、時刻は1ミリ秒きざみ
+      const begin = () => { G.start(3, false); const g = G.world(); g.god = true; g.nextRush = 1e9; g.spawnAcc = -1e9; g.weapons = {}; g.enemies.length = 0; botMove = [1, 0]; now += 1000; window.__raf(now); return g; };
+      const count = d => { const m = d.reduce((a, x) => a + x, 0) / d.length; return { m: +m.toFixed(2), stop: d.filter(x => Math.abs(x) < Math.abs(m) * 0.5).length, jump: d.filter(x => Math.abs(x) > Math.abs(m) * 1.5).length }; };
+      const diff = (rec, k) => rec.slice(1).map((c, i) => c[k] - rec[i][k]);
+      for (const [name, hz, slow] of [['60', 60], ['90', 90], ['120', 120], ['slow', 60, true]]) {
+        const g = begin(), p = g.player; G.debug.spawn('brute', 1); const e = g.enemies[0]; e.x = 240; e.y = 0; e.kx = e.ky = 0;
+        g.bullets.push({ x: 0, y: 60, vx: 90, vy: 0, r: 4, dmg: 1, life: 99, pierce: 0, dead: false }); // ゆっくりの弾（画面に長くいるように）
+        const rec = []; let exact = true;
+        for (let i = 1; i <= hz; i++) { if (slow) g.slow = 1; rec.push(step(hz, i, now)); const k = p.x / 2.5; if (Math.abs(k - Math.round(k)) > 1e-6) exact = false; } // 描いたあとは、計算どおりの位置（1回 2.5 ずつ）にもどっている
+        now += 1000;
+        out[name] = { p: count(diff(rec, 'p').slice(5)), e: count(diff(rec.filter(c => c.e != null), 'e').slice(5)), b: count(diff(rec.filter(c => c.b != null), 'b').slice(5)), exact };
+      }
+      // オービットの玉も、毎コマ同じだけ回る（真横のあたりで上下が切りかわるので、輪の中の横の位置から角度を出す）
+      { const g = begin(); G.debug.give('orbit', 1); const R = orbitShape(1).R, rec = []; for (let i = 1; i <= 40; i++) rec.push(Math.acos(clamp((step(60, i, now).o - cur.p) / R, -1, 1))); now += 1000; out.orbit = count(rec.slice(1).map((a, i) => Math.abs(a - rec[i])).slice(5, 35)); }
+      // 遠くへ置き直された敵は、あいだ（画面のまん中あたり）を通って見えない
+      { const g = begin(); botMove = [0, 0]; G.debug.spawn('brute', 1); const e = g.enemies[0]; e.x = 60; e.y = 100; e.spd = 0; for (let i = 1; i <= 3; i++) step(120, i, now); e.kx = -180 * 60; const seen = []; for (let i = 4; i <= 12; i++) { seen.push(Math.round(step(120, i, now).e)); if (e.x !== 60) e.kx = 0; } now += 1000; out.warp = seen; }
+      // 一時停止をはさんでも、もどったときに後ろへ動いて見えない
+      { const g = begin(); const rec = []; let i = 1; for (; i <= 41; i++) rec.push(step(120, i, now).p); document.getElementById('b-pause').click(); const a = step(120, i++, now).p; for (let j = 0; j < 9; j++) step(120, i++, now); const b = cur.p; document.getElementById('b-resume').click(); for (let j = 0; j < 20; j++) rec.push(step(120, i++, now).p); now += 1000; const d = rec.slice(1).map((x, k) => x - rec[k]); out.pause = { still: Math.abs(a - b) < 0.01, back: d.filter(x => x < -0.01).length, max: +Math.max(...d).toFixed(2), scene: G.scene }; }
+      delete ctx.drawImage; botMove = null;
+      return out;
+    });
+    const even = o => o.stop === 0 && o.jump === 0;
+    check('自機・敵・弾・オービットが、画面の書きかわり（60・90・120回／秒、スロー中）ごとに同じだけ動いて描かれる。「止まって、とぶ」コマがない（Day 58）',
+      ['60', '90', '120', 'slow'].every(k => even(r[k].p) && even(r[k].e) && even(r[k].b)) && Math.abs(r['60'].p.m - 2.5) < 0.05 && Math.abs(r['120'].p.m - 1.25) < 0.05 && Math.abs(r.slow.p.m - 0.75) < 0.05 && even(r.orbit) && r.orbit.m > 0, JSON.stringify(r));
+    check('描いたあとは計算どおりの位置にもどる（強さや当たりは変わらない）・置き直された敵はあいだを通らない・一時停止からもどっても後ろへ動かない（Day 58）',
+      ['60', '90', '120', 'slow'].every(k => r[k].exact) && r.warp.every(x => x === 60 || x === -120) && r.warp[r.warp.length - 1] === -120 && r.pause.still && r.pause.back === 0 && r.pause.max < 2 && r.pause.scene === 'play', JSON.stringify({ warp: r.warp, pause: r.pause }));
+    await bctx.close();
+  };
   const noStorage = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'nostorage', dpr: 1, noStorage: true });
     await page.click('#b-start');
@@ -1326,7 +1364,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, noStorage, armor, laser, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, smooth, noStorage, armor, laser, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 

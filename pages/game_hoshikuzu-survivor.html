@@ -391,8 +391,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 57, date: '2026-12-28' };
+const GAME = { day: 58, date: '2026-12-29' };
 const PATCH_NOTES = [
+  { day: 58, date: '2026-12-29', title: '動きが、ぬるっとなめらかになったよ🫧',
+    items: ['機体も敵も弾もほしくずも、前よりなめらかに動くよ。今までは画面の書きかわりと動きの計算がずれて、ほんの一瞬「止まって、とぶ」ことがよくあったんだ', 'やられたときのスローも、カクカクしなくなったよ', '速さや強さは、今までと同じだよ'],
+    ask: '指をすべらせて、大きく円をかくように動いてみてね。なめらかになった？ 「変わらないよ」でも教えてくれるとうれしいな' },
   { day: 57, date: '2026-12-28', title: '新しい武器「レーザー」が出たよ🔦',
     items: ['5つ目の武器だよ。進む向きと後ろへ、敵を何体でもつらぬく青い光線を撃つよ。Lv5で左右にも出て、十字になるよ', '撃つ少し前に細い線が光るから、そのあいだに向きを変えて、敵がならんだところをねらってね', '武器は1回に4つまで。好きな4つをえらんでね'],
     ask: '3択に「レーザー」が出たら取ってみてね。敵を後ろに引きつれて、まとめてつらぬけるかな？ 当てやすさも教えてくれるとうれしいな' },
@@ -480,9 +483,6 @@ const PATCH_NOTES = [
   { day: 29, date: '2026-11-30', title: 'ノヴァも「進化」するよ！',
     items: ['ノヴァをLv6にして、出力アップも持っていると「スーパーノヴァ」に進化！', '光の輪がひとまわり大きくなって、少しあとに金色の「2つ目の輪」がもう一度広がるよ（2つ目の輪はザコ用で、ボスには当たらないよ）'],
     ask: 'ノヴァ＋出力アップで進化させて、2重の輪で群れをなぎ払う気持ちよさを教えてね！' },
-  { day: 28, date: '2026-11-29', title: 'ダメージの数字が、画面の端で切れないよ！',
-    items: ['画面の左右ぎりぎりの敵に当てた数字も、画面の内がわに寄せて全部見えるようにしたよ', 'ボスの横に大きな黄色い数字が出ても、ちゃんと読めるよ'],
-    ask: 'ボスを画面の端に置いたまま攻撃して、数字が最後まで読めるか見てみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -2185,7 +2185,7 @@ function startGame(seed) {
   newGame(seed == null ? (Date.now() ^ (Math.random() * 1e9)) >>> 0 : seed);
   FX.parts.length = FX.nums.length = FX.rings.length = FX.bolts.length = FX.lasers.length = FX.shells.length = 0; FX.shake = FX.hurt = FX.flash = 0;
   setSky(G.stage);
-  cam.x = 0; cam.y = 0; acc = 0; hold = false;
+  cam.x = 0; cam.y = 0; acc = 0; between = 1; hold = false;
   input.active = false; input.dx = input.dy = 0;
   scene = 'play'; show(null); el.hud.hidden = false; el.bossbar.hidden = true;
   Snd.init(); Bgm.reset(); Snd.play('start');
@@ -2254,7 +2254,7 @@ function pickLevel(i) {
   burst(G.player.x, G.player.y, (UPG[o.id] || EXTRA[o.id]).color, 24, 220, 3.5);
   if (G.fxOn) FX.rings.push({ x: G.player.x, y: G.player.y, r: 10, max: 90, t: 0, dur: 0.4, color: '#ffd84a' });
   if (G.pendingLevels > 0) openLevelUp();
-  else { show(null); scene = 'play'; acc = 0; }
+  else { show(null); scene = 'play'; }
 }
 function pauseGame() {
   if (scene !== 'play' || !G || G.ending) return;
@@ -2263,7 +2263,7 @@ function pauseGame() {
   renderBuild($('pause-build'));
   show('pause');
 }
-function resumeGame() { if (scene !== 'pause') return; show(null); scene = 'play'; acc = 0; }
+function resumeGame() { if (scene !== 'pause') return; show(null); scene = 'play'; }
 function toTitle() { clearAchToast(); $('banner').classList.remove('on'); scene = 'title'; G = null; el.hud.hidden = true; hideHint(); refreshTitle(); show('title'); }
 // 結果画面が出た直後は、よけていた指で「もう1回」を押してしまわないように、少しだけ待つ（Day 56。3択の画面と同じ長さ）
 const RESULT_GUARD = 420;
@@ -2526,6 +2526,35 @@ function trackFps(dt) {
     else lowFpsStreak = 0;
   }
 }
+// なめらかな描画（Day 58）：動きの計算は1秒に60回きっかり。画面の書きかわりとはぴったり合わないので、そのまま描くと
+// 「止まって、とぶ」コマがまざる。描くあいだだけ、前の計算と今の計算のあいだの位置に置き、描いたら元の位置にもどす（強さや当たりは変わらない）
+const WARP = 60;      // 1回の計算でこれより遠くへ動いたもの（置き直し）は、あいだを描かない
+let between = 1;      // 0 = 前の計算の位置、1 = 今の計算の位置
+const shifted = [], turned = []; // 描くあいだだけ動かしているもの（位置・回る角度）
+const movers = g => [[g.player], g.enemies, g.bullets, g.ebullets, g.gems, g.items];
+const turners = g => g.boss ? [[g.wt, 'orbitAng'], [g.boss, 'ba'], [g.boss, 'rot']] : [[g.wt, 'orbitAng']];
+let angs = [];        // 前の計算での角度
+function markPos() {
+  for (const a of movers(G)) for (const o of a) { o.px = o.x; o.py = o.y; }
+  angs = turners(G).map(([o, key]) => o[key]);
+}
+function toBetween(k) {
+  if (k >= 1) return;
+  for (const a of movers(G)) for (const o of a) {
+    const dx = o.x - o.px, dy = o.y - o.py; // 出たばかりのもの（px がない）は NaN になり、動かさない
+    if (!(dx || dy) || Math.abs(dx) > WARP || Math.abs(dy) > WARP) continue;
+    o.rx = o.x; o.ry = o.y; o.x = o.px + dx * k; o.y = o.py + dy * k; shifted.push(o);
+  }
+  turners(G).forEach(([o, key], i) => {
+    const d = o[key] - angs[i];
+    if (d && Math.abs(d) < 0.5) { turned.push([o, key, o[key]]); o[key] = angs[i] + d * k; }
+  });
+}
+function fromBetween() {
+  for (const o of shifted) { o.x = o.rx; o.y = o.ry; }
+  for (const [o, key, v] of turned) o[key] = v;
+  shifted.length = turned.length = 0;
+}
 function frame(ts) {
   requestAnimationFrame(frame);
   const now = ts / 1000;
@@ -2539,18 +2568,22 @@ function frame(ts) {
     if (G.slow > 0) { G.slow -= dt; sdt = dt * 0.3; }
     acc += sdt;
     let n = 0;
-    while (acc >= STEP && n < 6) { update(STEP); acc -= STEP; n++; if (G.pendingLevels > 0 || G.done) break; }
-    if (n >= 6) acc = 0;
+    while (acc >= STEP && n < 6) { markPos(); update(STEP); acc -= STEP; n++; if (G.pendingLevels > 0 || G.done) break; }
+    if (n >= 6) acc = 0; else if (acc > STEP) acc = STEP;
+    between = acc / STEP;
     stepFx(sdt);
     if (G.done) finish();
     else if (G.pendingLevels > 0 && !G.ending) openLevelUp();
   }
-  if (G) {
-    const f = Math.min(1, dt * 8);
-    cam.x += (G.player.x - cam.x) * f; cam.y += (G.player.y - cam.y) * f;
-  } else { cam.x += dt * 14; cam.y -= dt * 8; }
   Bgm.tick();
-  render();
+  try {
+    if (G) {
+      if (!hold) toBetween(between);
+      const f = Math.min(1, dt * 8);
+      cam.x += (G.player.x - cam.x) * f; cam.y += (G.player.y - cam.y) * f;
+    } else { cam.x += dt * 14; cam.y -= dt * 8; }
+    render();
+  } finally { fromBetween(); }
   if (G && scene !== 'title' && scene !== 'result') updateHud();
 }
 
@@ -2584,7 +2617,7 @@ window.__game = {
           applyOption(opts[k] || opts[0]); g.pendingLevels--; if (g.chestPending > 0) g.chestPending--;
         }
       }
-    } finally { simMode = false; botMove = null; g.fxOn = true; }
+    } finally { simMode = false; botMove = null; g.fxOn = true; markPos(); }
     return this.state();
   },
   debug: {
