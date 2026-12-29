@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="データの会社「Snowflake（スノーフレーク）」が何なのかを、図書館のたとえと早見表で非エンジニア向けに整理した調査メモ。料金の目安計算、Microsoft 365 Copilot とのつながり、日本の事例つき（2026年12月30日調べ・出典43件）。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>Snowflake（スノーフレーク）ってなに？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+:root{
+  --bg:#F3F6F9;
+  --surface:#FFFFFF;
+  --sunk:#E8EEF3;
+  --ink:#1A1C1E;
+  --muted:#5C6168;
+  --line:#D3DDE6;
+  --line-strong:#AFBECB;
+  --accent:#175F8F;
+  --accent-soft:#DDECF7;
+  --accent-ink:#0F4567;
+  --warm:#A9501A;
+  --warm-soft:#F7E6D9;
+  --ok:#24704B;   --ok-soft:#DCEFE3;
+  --cond:#855700; --cond-soft:#F6EBCF;
+  --no:#9A3A3A;   --no-soft:#F4E0E0;
+  --hl:#FFF6CF;
+  --font-display:"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --font-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121416;
+    --surface:#1A1D20;
+    --sunk:#16181B;
+    --ink:#E6E8EA;
+    --muted:#9BA1A8;
+    --line:#2B3035;
+    --line-strong:#3B4249;
+    --accent:#7FC5F2;
+    --accent-soft:#15303F;
+    --accent-ink:#ACDBFA;
+    --warm:#F0A06E;
+    --warm-soft:#33241A;
+    --ok:#86D3A6;   --ok-soft:#18291F;
+    --cond:#E8C26E; --cond-soft:#2C2515;
+    --no:#EE9A9A;   --no-soft:#2E1C1C;
+    --hl:#2B2814;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121416;
+  --surface:#1A1D20;
+  --sunk:#16181B;
+  --ink:#E6E8EA;
+  --muted:#9BA1A8;
+  --line:#2B3035;
+  --line-strong:#3B4249;
+  --accent:#7FC5F2;
+  --accent-soft:#15303F;
+  --accent-ink:#ACDBFA;
+  --warm:#F0A06E;
+  --warm-soft:#33241A;
+  --ok:#86D3A6;   --ok-soft:#18291F;
+  --cond:#E8C26E; --cond-soft:#2C2515;
+  --no:#EE9A9A;   --no-soft:#2E1C1C;
+  --hl:#2B2814;
+  color-scheme:dark;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.85;
+  -webkit-text-size-adjust:100%;
+  overflow-wrap:anywhere;
+}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{color:var(--accent-ink)}
+.wrap{max-width:780px;margin:0 auto;padding:0 20px 72px}
+
+/* ヘッダー */
+header.top{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.eyebrow b{color:var(--accent);font-weight:700}
+h1{font-family:var(--font-display);font-size:clamp(28px,6vw,40px);line-height:1.3;margin:0 0 14px;letter-spacing:.01em}
+h1 .yomi{font-size:.55em;color:var(--muted);font-weight:700;display:inline-block}
+.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.meta li{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.meta li b{color:var(--ink);font-weight:500}
+
+/* セクション */
+section{padding-top:44px}
+h2{font-family:var(--font-display);font-size:clamp(21px,4.4vw,25px);line-height:1.4;margin:0 0 16px;display:flex;align-items:baseline;gap:12px}
+h2 .no{font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:0 9px;line-height:1.7;flex:none;transform:translateY(-3px)}
+h3{font-size:17px;margin:26px 0 8px;line-height:1.5}
+p{margin:0 0 14px}
+.note{font-size:13.5px;color:var(--muted)}
+sup.ref{font-size:11px;line-height:0;margin-left:1px;white-space:nowrap}
+sup.ref a{text-decoration:none;font-weight:700}
+
+/* 結論 */
+.answer{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:14px;padding:22px 22px 8px;margin-top:28px}
+.answer .label{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 10px;margin-bottom:10px}
+.answer .big{font-size:clamp(18px,3.8vw,21px);font-weight:700;line-height:1.65;margin:0 0 14px}
+.answer ul{margin:0 0 14px;padding-left:1.2em}
+.answer li{margin-bottom:6px}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+
+/* たとえ話の表 */
+.analogy{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0 8px}
+.an-row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.an-row .k{font-weight:700;display:flex;align-items:center;gap:8px;line-height:1.5}
+.an-row .k small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.an-row .v{font-size:15px}
+.shape{flex:none;width:18px;height:18px;border:2.5px solid var(--accent);background:var(--accent-soft)}
+.shape.circle{border-radius:50%;border-color:var(--warm);background:var(--warm-soft)}
+.shape.line{border:none;background:none;height:auto;width:18px;font-size:15px;color:var(--muted);text-align:center}
+
+/* 流れ図 */
+.flowbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px 18px;margin:22px 0 8px}
+.flowbox .cap{font-size:13px;color:var(--muted);margin:0 0 14px}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.node{flex:1 1 0;min-width:0;text-align:center;font-size:13px;line-height:1.45;font-weight:500;padding:12px 4px;display:flex;align-items:center;justify-content:center;min-height:72px}
+.node.data{border:2.5px solid var(--accent);background:var(--accent-soft);border-radius:6px}
+.node.recipe{border:2.5px solid var(--warm);background:var(--warm-soft);border-radius:50%;aspect-ratio:1/1;max-width:92px;min-height:0;padding:6px}
+.node.out{border:2px dashed var(--line-strong);border-radius:10px}
+.edge{flex:none;color:var(--muted);font-size:15px;width:14px;text-align:center}
+.gov{margin-top:14px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);padding:10px 14px;font-size:13.5px;text-align:center}
+.gov b{color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);background:var(--accent-soft);border-radius:2px}
+.legend i.c{border-color:var(--warm);background:var(--warm-soft);border-radius:50%}
+@media (max-width:600px){
+  .flow{flex-direction:column;align-items:stretch;gap:2px}
+  .node{flex:none;min-height:0;padding:10px 12px;font-size:14px}
+  .node br{display:none}
+  .node.recipe{aspect-ratio:auto;max-width:none;border-radius:999px;margin:0 28px;padding:8px 12px}
+  .edge{width:auto;transform:rotate(90deg);line-height:1;padding:2px 0}
+  .an-row{grid-template-columns:1fr;gap:4px}
+}
+
+/* 豆知識 */
+.aside{display:flex;gap:14px;align-items:flex-start;background:var(--warm-soft);border-radius:12px;padding:14px 16px;margin:18px 0 0;font-size:14.5px}
+.aside .ic{flex:none;font-family:var(--font-display);font-size:13px;color:var(--warm);border:1.5px solid var(--warm);border-radius:999px;padding:0 9px;line-height:1.8;margin-top:1px}
+.aside p{margin:0}
+
+/* 機能カード */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px}
+.card .n{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.card h3{margin:2px 0 6px;font-size:16px}
+.card p{font-size:14.5px;margin:0 0 6px}
+.card .term{font-size:12.5px;color:var(--muted)}
+
+/* 早見表 */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+thead th{font-size:12.5px;color:var(--muted);font-weight:700;background:var(--sunk);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.focus td{background:var(--hl)}
+td.q{font-weight:700;width:36%}
+td.j{white-space:nowrap;width:1%}
+td.r{white-space:nowrap;width:1%}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 11px;white-space:nowrap}
+.pill.ok{color:var(--ok);background:var(--ok-soft)}
+.pill.cond{color:var(--cond);background:var(--cond-soft)}
+.pill.no{color:var(--no);background:var(--no-soft)}
+.pill-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:10px}
+/* スマホでは表を1行ずつのカードに組み替える（疑問 → 判定と根拠 → ひとこと） */
+@media (max-width:600px){
+  .table-wrap{overflow-x:visible}
+  table{min-width:0}
+  thead{display:none}
+  table,tbody{display:block}
+  tbody tr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr.focus{background:var(--hl)}
+  tbody tr.focus td{background:none}
+  td{display:block;padding:0;border:none;width:auto}
+  td.q{grid-row:1;grid-column:1 / -1;width:auto}
+  td.j{grid-row:2;grid-column:1;width:auto}
+  td.r{grid-row:2;grid-column:2;width:auto;font-size:12.5px}
+  td:nth-child(3){grid-row:3;grid-column:1 / -1}
+}
+
+/* タイムライン */
+.tl{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 18px 30px}
+.tl li::before{content:"";position:absolute;left:1px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.tl li.big::before{background:var(--accent)}
+.tl .d{display:block;font-size:13px;font-weight:700;color:var(--accent)}
+.tl .t{display:block;font-weight:700;line-height:1.55}
+.tl .s{display:block;font-size:14.5px;color:var(--ink)}
+
+/* 比較（Copilot Studio） */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.vs > div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.vs h3{margin:0 0 6px;font-size:15.5px}
+.vs p{font-size:14.5px;margin:0}
+@media (max-width:600px){.vs{grid-template-columns:1fr}}
+.guess{display:inline-block;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line-strong);border-radius:6px;padding:0 7px;line-height:1.8;vertical-align:1px}
+
+/* 事例 */
+.cases{display:grid;gap:10px;margin-top:16px}
+.case{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.case .who{font-weight:700;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.case .who small{font-weight:400;color:var(--muted);font-size:12.5px}
+.case p{font-size:14.5px;margin:4px 0 0}
+
+/* 基本情報 */
+dl.facts{display:grid;grid-template-columns:130px 1fr;margin:16px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+dl.facts dt,dl.facts dd{padding:10px 14px;border-bottom:1px solid var(--line);margin:0;font-size:14.5px}
+dl.facts dt{font-weight:700;background:var(--sunk)}
+dl.facts dt:last-of-type,dl.facts dd:last-of-type{border-bottom:none}
+@media (max-width:600px){
+  dl.facts{grid-template-columns:1fr}
+  dl.facts dt{border-bottom:none;padding-bottom:2px}
+  dl.facts dd{padding-top:2px}
+}
+
+/* 用語 */
+dl.glossary{margin:16px 0 0}
+dl.glossary dt{font-weight:700;margin-top:12px}
+dl.glossary dt small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
+dl.glossary dd{margin:2px 0 0;font-size:14.5px;padding-left:14px;border-left:3px solid var(--accent-soft)}
+
+/* 注意 */
+.caution{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.caution li{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--cond);border-radius:10px;padding:12px 16px;font-size:14.5px}
+.caution b{display:block;margin-bottom:2px}
+
+/* 根拠 */
+ol.src{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+ol.src li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;scroll-margin-top:16px}
+ol.src li:target{outline:2px solid var(--accent);outline-offset:2px}
+.src .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.src .num{font-weight:700;color:var(--accent)}
+.src .title{font-weight:700}
+.src .tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:0 8px;line-height:1.9;border:1px solid var(--line-strong);color:var(--muted)}
+.tag.official{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.tag.third{color:var(--warm);border-color:var(--warm);background:var(--warm-soft)}
+.tag.date{color:var(--ink)}
+.tag.read{color:var(--ok);border-color:var(--ok)}
+.tag.search{color:var(--cond);border-color:var(--cond)}
+.src .sum{font-size:14px;margin:2px 0 4px}
+.src .url{font-size:12px;color:var(--muted);word-break:break-all}
+
+footer{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer p{margin:0 0 8px}
+footer ul{margin:6px 0 0;padding-left:1.2em}
+
+/* このページだけの部品 */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.toc a{display:block;font-size:13px;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 13px;color:var(--accent-ink)}
+.toc a:hover{border-color:var(--accent)}
+.lib{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 18px 16px;margin:22px 0 8px}
+.lib .cap{font-size:13px;color:var(--muted);margin:0 0 14px}
+.lib .desk{border:1.5px solid var(--line-strong);background:var(--sunk);border-radius:10px;padding:9px 12px;text-align:center;font-size:13.5px}
+.lib .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.lib .room{border:2px solid var(--warm);background:var(--warm-soft);border-radius:10px;padding:12px 8px;text-align:center;font-size:13.5px;line-height:1.5}
+.lib .room.off{border-style:dashed;border-color:var(--line-strong);background:none;color:var(--muted)}
+.lib .room b{display:block}
+.lib .stack{border:2.5px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:14px 12px;text-align:center;font-size:14px}
+.lib small{color:var(--muted);font-size:12px}
+.lib .room small,.lib .stack small{color:inherit}
+@media (max-width:480px){.lib .rooms{grid-template-columns:1fr}}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.calc h3{margin:0 0 10px}
+.calc .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.calc label{font-size:13px;color:var(--muted);display:block}
+.calc select,.calc input{width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:7px 9px}
+.calc select:focus-visible,.calc input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.calc .out{margin-top:14px;background:var(--accent-soft);border-radius:10px;padding:12px 14px}
+.calc .out strong{font-size:22px;font-family:var(--font-display);font-variant-numeric:tabular-nums}
+.calc .out span{display:block;font-size:13.5px}
+.cmp td:first-child{font-weight:700;white-space:nowrap}
+@media (max-width:600px){
+  .cmp tbody tr{display:block}
+  .cmp td{margin-bottom:4px}
+  .cmp td[data-l]::before{content:attr(data-l) "：";font-size:12px;color:var(--muted);font-weight:700}
+}
+td .guess{margin-left:4px}
+.caution b{display:inline}
+.caution b:first-child{display:block}
+h3 .guess{font-family:var(--font-body);margin-left:4px}
+.calc .w2{grid-column:span 2}
+@media (max-width:480px){.aside{flex-direction:column;gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow"><b>調査メモ</b>　2026年12月30日 調べ</p>
+  <h1>Snowflake<span class="yomi">（スノーフレーク）</span>ってなに？</h1>
+  <p class="lead">「データの会社らしいけど、結局なにをしてくれるの？」を、プログラミングを知らない人でも読めるように整理しました。たとえ話 → できること → 早見表 → Microsoft とのつながり → 料金 → 注意点、の順に読めば全体がつかめます。</p>
+  <ul class="meta">
+    <li>対象：<b>Snowflake</b>（米 Snowflake 社のデータとAIのクラウドサービス）</li>
+    <li>出典：<b>43件</b>（公式29・第三者14）</li>
+    <li>うち<b>37件</b>は本文を確認</li>
+  </ul>
+  <ul class="toc" aria-label="目次">
+    <li><a href="#lib">図書館のたとえ</a></li><li><a href="#can">できること</a></li><li><a href="#quick">早見表</a></li><li><a href="#ai">2つのAI</a></li><li><a href="#ms">Microsoft とのつながり</a></li><li><a href="#jirei">日本の事例</a></li><li><a href="#money">料金の目安</a></li><li><a href="#other">ほかの製品との違い</a></li><li><a href="#news">最近の動き</a></li><li><a href="#caution">注意点</a></li><li><a href="#words">用語</a></li><li><a href="#src">根拠</a></li>
+  </ul>
+</header>
+
+<section class="answer" aria-label="結論">
+  <span class="label">ひとことで言うと</span>
+  <p class="big">Snowflake は、<mark>会社中に散らばったデータを1か所に集めて、みんなが同時に調べたり、AIに質問したりできるようにする“データの図書館”</mark>のようなクラウドサービスです。</p>
+  <ul>
+    <li><b>強みは「しまう場所」と「調べる力」を分けていること</b>です。経理が重い集計をしていても、営業の画面は遅くなりません。料金も、調べる力を動かした時間のぶんだけかかります。<sup class="ref"><a href="#s1">[1]</a><a href="#s4">[4]</a></sup></li>
+    <li>2026年は<b>AIが前面に出てきました</b>。ふだんの言葉でデータに質問できる「CoWork」と、開発者を手伝う「CoCo」が2本柱です。<sup class="ref"><a href="#s27">[27]</a><a href="#s13">[13]</a><a href="#s14">[14]</a></sup></li>
+    <li><b>Microsoft 365 Copilot や Teams、Excel からも Snowflake のデータに質問できる</b>ようになっています。ただし、どれも管理者の準備が必要です。<sup class="ref"><a href="#s23">[23]</a><a href="#s18">[18]</a><a href="#s15">[15]</a></sup></li>
+  </ul>
+  <p class="note">個人が1人で使う道具というより、<b>会社のデータの“土台”</b>です。いちばん効果が出やすいのは、「データが部署ごとにバラバラで、集めるだけで時間がかかる」会社だと考えられます。<span class="guess">このページの整理</span></p>
+</section>
+
+<section id="lib">
+  <h2><span class="no">1</span>図書館にたとえると</h2>
+  <p>Snowflake は、大きく3つの層でできています。<sup class="ref"><a href="#s1">[1]</a></sup> 図書館に置きかえると、こうなります。</p>
+
+  <div class="lib" role="figure" aria-label="Snowflakeの3つの層。受付の下に部署ごとの閲覧室があり、全員が同じ1つの書庫を使う">
+    <p class="cap">部署ごとに部屋は別々。でも、見ている本棚は同じ1つです</p>
+    <div class="desk"><b>受付と司書</b>　入館チェック・本の場所の案内・ルールの管理<br><small>＝ クラウドサービスの層</small></div>
+    <div class="rooms">
+      <div class="room"><b>経理の閲覧室</b>月末の重い集計中<br><small>明かりON＝料金がかかる</small></div>
+      <div class="room"><b>営業の閲覧室</b>今日の売上を確認<br><small>明かりON＝料金がかかる</small></div>
+      <div class="room off"><b>企画の閲覧室</b>だれもいない<br><small>自動で消灯＝料金なし</small></div>
+    </div>
+    <div class="stack"><b>共通の書庫</b>（会社のデータが1か所に）<br><small>＝ 保存の層。しまっている量のぶんだけ料金がかかる</small></div>
+  </div>
+
+  <div class="analogy">
+    <div class="an-row">
+      <div class="k"><span>書庫<small>データベースストレージ</small></span></div>
+      <div class="v"><b>データをしまう場所</b>です。表のデータだけでなく、文書・画像・音声も置けます。圧縮や並べ方は Snowflake が自動で面倒を見ます。<sup class="ref"><a href="#s1">[1]</a></sup></div>
+    </div>
+    <div class="an-row">
+      <div class="k"><span>閲覧室<small>仮想ウェアハウス</small></span></div>
+      <div class="v"><b>調べたり計算したりする力</b>です。部屋ごとに独立しているので、となりが混んでも影響を受けません。使う人がいなければ自動で止まり、必要になれば自動で動きます。<sup class="ref"><a href="#s1">[1]</a><a href="#s4">[4]</a></sup></div>
+    </div>
+    <div class="an-row">
+      <div class="k"><span>受付と司書<small>クラウドサービス</small></span></div>
+      <div class="v"><b>だれが何を見てよいかの確認</b>や、データの目録づくりなど、全体をまとめる係です。<sup class="ref"><a href="#s1">[1]</a></sup></div>
+    </div>
+  </div>
+
+  <div class="aside"><span class="ic">まぎらわしい</span><p>「ウェアハウス」は英語で“倉庫”という意味ですが、Snowflake では<b>しまう場所ではなく「計算する力」のこと</b>を指します。打ち合わせで話がかみ合わなくなりやすいので、ここだけ覚えておくと安心です。</p></div>
+</section>
+
+<section id="can">
+  <h2><span class="no">2</span>できること6つ</h2>
+  <div class="cards">
+    <div class="card"><div class="n">1　集める</div><h3>バラバラのデータを1か所に</h3><p>基幹システム、売上、アンケート、SharePoint の文書などを取り込めます。<sup class="ref"><a href="#s1">[1]</a></sup></p></div>
+    <div class="card"><div class="n">2　調べる</div><h3>大量でも速く集計</h3><p>重い処理のときだけ大きい“部屋”に変えて、終わったら小さく戻せます。<sup class="ref"><a href="#s4">[4]</a></sup></p></div>
+    <div class="card"><div class="n">3　聞く</div><h3>ふだんの言葉で質問</h3><p>「先月の売上が落ちた理由は？」のように聞くと、答えやグラフが返ります。<sup class="ref"><a href="#s13">[13]</a></sup></p></div>
+    <div class="card"><div class="n">4　読ませる</div><h3>文書や音声もAIで整理</h3><p>要約・翻訳・分類・文字起こし・個人情報の伏せ字などを、たまったデータにまとめてかけられます。<sup class="ref"><a href="#s16">[16]</a></sup></p></div>
+    <div class="card"><div class="n">5　分け合う</div><h3>コピーせずに他社へ見せる</h3><p>相手は“読むだけのカード”を受け取るイメージです。元データを直せば、相手側にもすぐ反映されます。<sup class="ref"><a href="#s8">[8]</a></sup></p></div>
+    <div class="card"><div class="n">6　守る・戻す</div><h3>見せる範囲の管理と復元</h3><p>人や役割ごとに見せる範囲を決められます。まちがって消したデータも、期間内なら戻せます。<sup class="ref"><a href="#s2">[2]</a><a href="#s9">[9]</a></sup></p></div>
+  </div>
+</section>
+
+<section id="quick">
+  <h2><span class="no">3</span>これってできる？ 早見表</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>疑問</th><th>判定</th><th>ひとこと</th><th>根拠</th></tr></thead>
+      <tbody>
+        <tr><td class="q">プログラミングなしで、データに質問できる？</td><td class="j"><span class="pill ok">○ 可</span></td><td>CoWork という画面で、ふだんの言葉のまま聞けます。質問に答えるAIの設定は、先に社内の担当者が行います。</td><td class="r"><sup class="ref"><a href="#s13">[13]</a></sup></td></tr>
+        <tr><td class="q">Microsoft 365 Copilot から聞ける？</td><td class="j"><span class="pill cond">△ 条件つき</span></td><td>Microsoft 公式の一覧に Snowflake 用のコネクタがあります。管理者が接続先とサインイン方法を設定して公開します。</td><td class="r"><sup class="ref"><a href="#s23">[23]</a><a href="#s22">[22]</a></sup></td></tr>
+        <tr><td class="q">Teams から聞ける？</td><td class="j"><span class="pill cond">△ 条件つき</span></td><td>専用アプリがあります。Microsoft と Snowflake の両方の管理者の設定が必要です。</td><td class="r"><sup class="ref"><a href="#s18">[18]</a></sup></td></tr>
+        <tr><td class="q">Copilot Studio や Power Automate から使える？</td><td class="j"><span class="pill cond">△ 条件つき</span></td><td>コネクタがあります。Premium という区分なので、使う製品や契約によって追加のライセンスが必要になることがあります。</td><td class="r"><sup class="ref"><a href="#s24">[24]</a></sup></td></tr>
+        <tr><td class="q">Excel の中で使える？</td><td class="j"><span class="pill cond">△ お試し</span></td><td>となりにチャット欄が出るアドインがあります。まだプレビューで、手動での組み込みが必要です。</td><td class="r"><sup class="ref"><a href="#s15">[15]</a></sup></td></tr>
+        <tr><td class="q">データを日本国内に置ける？</td><td class="j"><span class="pill ok">○ 可</span></td><td>AWS の東京・大阪、Azure の東日本から選べます。Google Cloud 東京は発表ずみですが、公式の一覧にはまだ載っていません。</td><td class="r"><sup class="ref"><a href="#s10">[10]</a><a href="#s29">[29]</a></sup></td></tr>
+        <tr><td class="q">AIの処理も日本国内だけにできる？</td><td class="j"><span class="pill cond">△ 設定しだい</span></td><td>設定で制限できます。ただし<b>2026年3月9日より後に作った新しい組織は「どの地域でも可」が初期値</b>なので、確認が必要です。</td><td class="r"><sup class="ref"><a href="#s11">[11]</a><a href="#s12">[12]</a></sup></td></tr>
+        <tr><td class="q">入れたデータが、他社も使うAIの学習に使われる？</td><td class="j"><span class="pill ok">使われない</span></td><td>公式ドキュメントに「ほかの顧客に提供するモデルの学習には使わない」と書かれています。</td><td class="r"><sup class="ref"><a href="#s17">[17]</a></sup></td></tr>
+        <tr><td class="q">まちがって消したデータを戻せる？</td><td class="j"><span class="pill ok">○ 可</span></td><td>標準で1日前まで。上位の Enterprise 版以上なら最大90日前まで設定できます。</td><td class="r"><sup class="ref"><a href="#s9">[9]</a><a href="#s2">[2]</a></sup></td></tr>
+        <tr><td class="q">自社のサーバーに入れて使える？</td><td class="j"><span class="pill no">✕ 不可</span></td><td>クラウド専用です。公式に「自社サーバーやプライベートクラウドでは動かせない」と明記されています。</td><td class="r"><sup class="ref"><a href="#s1">[1]</a></sup></td></tr>
+        <tr><td class="q">無料で試せる？</td><td class="j"><span class="pill ok">○ 可</span></td><td>30日間、または無料ぶんを使い切るまで。登録に必要なのはメールアドレスだけで、支払い情報はいりません。</td><td class="r"><sup class="ref"><a href="#s7">[7]</a></sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pill-legend"><span>○＝公式情報で確認できた</span><span>△＝条件や設定が必要</span><span>✕＝公式に「できない」と明記</span></div>
+  <p class="note" style="margin-top:10px"><span class="guess">このページの整理</span> と付いた文は、出典にそのまま書かれた事実ではなく、調べた内容をもとにまとめた考えです。</p>
+</section>
+
+<section id="ai">
+  <h2><span class="no">4</span>2つのAI「CoWork」と「CoCo」</h2>
+  <p>名前が似ていますが、使う人が違います。2026年6月の年次イベントで、いまの名前に変わりました。<sup class="ref"><a href="#s30">[30]</a><a href="#s27">[27]</a></sup></p>
+  <div class="vs">
+    <div><h3>CoWork ＝ ふつうの社員向け</h3><p>旧名は Snowflake Intelligence。データに質問して、グラフ・定期レポート・Word・PowerPoint・PDF までつくれます。iPhone と iPad のアプリもあります。<sup class="ref"><a href="#s13">[13]</a><a href="#s30">[30]</a></sup></p></div>
+    <div><h3>CoCo ＝ データ担当・開発者向け</h3><p>旧名は Cortex Code。プログラムを書いたり、データの流れを組んだり、料金の使われ方を調べたりを手伝います。<sup class="ref"><a href="#s14">[14]</a><a href="#s30">[30]</a></sup></p></div>
+  </div>
+  <p style="margin-top:16px"><b>CoWork のよいところは、根拠をたどれること</b>です。答えのもとになったデータや集計のしかたを見られて、社内の担当者が「この質問の正解はこれ」と確認ずみの答えを登録しておけます。見られる範囲も、その人の権限どおりです。<sup class="ref"><a href="#s13">[13]</a></sup></p>
+  <div class="aside"><span class="ic">名前に注意</span><p><b>Snowflake CoWork と、Microsoft の「Copilot Cowork」は別の製品</b>です。社内で話すときは「Snowflake の CoWork」と会社名を付けると、取りちがえを防げます。</p></div>
+</section>
+
+<section id="ms">
+  <h2><span class="no">5</span>Microsoft とのつながり</h2>
+  <p>すでに Microsoft 365 を使っている会社なら、Snowflake の画面を開かなくても使える入口が5つあります。</p>
+  <div class="cases">
+    <div class="case"><div class="who">Microsoft 365 Copilot のコネクタ <small>管理者が公開</small></div><p>Copilot が質問を受けたその場で Snowflake を見にいきます。<b>データを Microsoft 365 側にためこまず、本人の権限で見える範囲だけ</b>を使うのが特徴です。<sup class="ref"><a href="#s22">[22]</a><a href="#s23">[23]</a></sup> Snowflake も2026年12月1日のブログで、この新しいコネクタを紹介しています。<sup class="ref"><a href="#s40">[40]</a></sup></p></div>
+    <div class="case"><div class="who">Teams・Copilot 用の専用アプリ <small>Cortex Agents</small></div><p>Snowflake 側でつくったエージェントに、Teams のチャットから聞けます。CoWork と同じエージェントを使い回せます。<b>途中の処理は、契約の地域に関係なくアメリカ（Azure 米国東部2）を通る</b>と明記されています。保存はされません。<sup class="ref"><a href="#s18">[18]</a></sup></p></div>
+    <div class="case"><div class="who">Copilot Studio・Power Automate・Power Apps <small>Premium コネクタ</small></div><p>自分たちでつくるエージェントや自動化の中から、Snowflake のデータを使えます。<sup class="ref"><a href="#s24">[24]</a></sup></p></div>
+    <div class="case"><div class="who">Excel のアドイン <small>プレビュー</small></div><p>言葉で頼むと、データを探してシートに入れ、ピボットテーブルやグラフまでつくります。変更は1つずつ確認してから反映できます。<sup class="ref"><a href="#s15">[15]</a></sup></p></div>
+    <div class="case"><div class="who">Microsoft Fabric（OneLake） <small>データの土台どうしの連携</small></div><p>同じデータを、コピーせずに Snowflake と Fabric の両方から使えます。Azure 上の Snowflake で、Fabric と同じ地域にあることが条件です。閉じたネットワーク（プライベートリンク）には対応していません。<sup class="ref"><a href="#s25">[25]</a><a href="#s26">[26]</a></sup></p></div>
+  </div>
+  <p class="note" style="margin-top:12px">どの入口も、地域・契約・管理者の設定によって使えるかどうかが変わります。</p>
+</section>
+
+<section id="jirei">
+  <h2><span class="no">6</span>日本での使われ方</h2>
+  <div class="cases">
+    <div class="case"><div class="who">パナソニック コネクト <small>製造業・2026年2月の記事</small></div><p>お客様アンケートの分析が<b>200時間 → 20時間</b>、部品図面の照合が<b>1回50分 → 10分</b>、技術仕様書の照合が<b>340分 → 10分</b>になったと説明しています。46のシステムをつなぎ、グラフで見せる部分には Tableau と Power BI を組み合わせています。<sup class="ref"><a href="#s31">[31]</a><a href="#s32">[32]</a></sup></p></div>
+    <div class="case"><div class="who">日清食品ホールディングス <small>食品・2026年4月の記事</small></div><p>商品の配合や原料の情報を Snowflake に集め、「こんな味わいを強くしたい」と聞くとAIが社内の情報から答える仕組みを、商品開発で使っています。<sup class="ref"><a href="#s33">[33]</a></sup></p></div>
+    <div class="case"><div class="who">ヤオコー <small>スーパー・2026年5月の記事</small></div><p>Snowflake をもとにした分析ツールを自社でつくり、2026年4月に全店舗へ広げました。店舗ごとの売上や在庫を見られます。<sup class="ref"><a href="#s34">[34]</a></sup></p></div>
+    <div class="case"><div class="who">コクヨ <small>オフィス用品・Snowflake 社の紹介</small></div><p>2025年11月から、通販「カウネット」の売上分析に、言葉で聞けるエージェントを使っています。効果の数字は確認できていません。<sup class="ref"><a href="#s42">[42]</a></sup></p></div>
+  </div>
+  <p class="note" style="margin-top:12px">数字は各社やSnowflake社の説明によるもので、第三者が測ったものではありません。</p>
+</section>
+
+<section id="money">
+  <h2><span class="no">7</span>料金の考え方と目安</h2>
+  <p>人数ぶんの月額ではなく、<b>使ったぶんだけ払う</b>方式です。中心は次の3つの合計です。<sup class="ref"><a href="#s3">[3]</a></sup></p>
+  <dl class="facts">
+    <dt>計算する力</dt><dd>“部屋”を動かした時間のぶん。「クレジット」という単位で数えます。1秒単位で、動かすたびに最低60秒ぶんかかります。<sup class="ref"><a href="#s4">[4]</a></sup></dd>
+    <dt>しまう量</dt><dd>1か月の平均の保存量に応じて、1TB（テラバイト）あたり定額です。<sup class="ref"><a href="#s3">[3]</a></sup></dd>
+    <dt>外への持ち出し</dt><dd>入れるのは無料。別の地域や別のクラウドへ出すときに料金がかかります。<sup class="ref"><a href="#s3">[3]</a></sup></dd>
+    <dt>AI機能</dt><dd>上の3つとは別の数え方で、追加でかかります。<sup class="ref"><a href="#s3">[3]</a></sup></dd>
+  </dl>
+
+  <div class="calc">
+    <h3>ざっくり計算してみる</h3>
+    <div class="in">
+      <label class="w2">エディション（版と1クレジットの単価）
+        <select id="c-ed"><option value="2.85">Standard（2.85ドル）</option><option value="4.3">Enterprise（4.30ドル）</option><option value="5.7">Business Critical（5.70ドル）</option></select></label>
+      <label>部屋の大きさ
+        <select id="c-sz"><option value="1">XS（1時間 1）</option><option value="2">S（1時間 2）</option><option value="4">M（1時間 4）</option><option value="8">L（1時間 8）</option></select></label>
+      <label>1日に動かす時間<input id="c-h" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="2"></label>
+      <label>1か月の日数<input id="c-d" type="number" inputmode="numeric" min="0" max="31" step="1" value="20"></label>
+      <label>しまう量（TB）<input id="c-t" type="number" inputmode="decimal" min="0" step="0.5" value="1"></label>
+    </div>
+    <div class="out" aria-live="polite"><span>1か月の目安（AI機能・持ち出し・税は含みません）</span><strong id="c-r">約139ドル</strong><span id="c-b">計算 40クレジット＝114ドル ＋ 保存 25ドル</span></div>
+    <p class="note" style="margin:10px 0 0">単価は AWS 東京・契約なしの従量払い、保存は1TBあたり月25ドルで計算しています。<sup class="ref"><a href="#s41">[41]</a></sup> 公式の価格表は開けなかったため、<b>検討のときは必ず公式の見積もりで確かめてください</b>。クレジット数は標準の部屋（第1世代）の値です。<sup class="ref"><a href="#s4">[4]</a></sup></p>
+  </div>
+
+  <div class="aside"><span class="ic">消し忘れ</span><p>いちばん小さい XS でも、<b>1か月つけっぱなしにすると720クレジット、約2,050ドル</b>になります（Standard の目安単価で計算）。自動停止は最初からオンなので、<b>オフにしない</b>ことが節約の第一歩です。<sup class="ref"><a href="#s4">[4]</a></sup></p></div>
+
+  <h3>版の違いは「守りの強さ」</h3>
+  <p>版は4つあります。次の表で下にいくほど守りの機能が増えて、単価も上がります。<sup class="ref"><a href="#s2">[2]</a></sup></p>
+  <dl class="facts">
+    <dt>Standard</dt><dd>基本機能がひととおり。消したデータは1日前まで戻せます。</dd>
+    <dt>Enterprise</dt><dd>列や行ごとに「見せる・隠す」を決められます。復元は最大90日前まで。</dd>
+    <dt>Business Critical</dt><dd>とても大事なデータ向け。閉じた専用回線での接続や、災害時の切りかえに対応します。</dd>
+    <dt>VPS</dt><dd>ほかの会社とまったく分かれた専用環境。金融機関など向けです。</dd>
+  </dl>
+</section>
+
+<section id="other">
+  <h2><span class="no">8</span>ほかの製品とどう違う？</h2>
+  <p>まず、よく並べて比べられる「データの土台」どうしの違いです。<sup class="ref"><a href="#s43">[43]</a></sup></p>
+  <div class="table-wrap cmp">
+    <table>
+      <thead><tr><th>製品</th><th>得意なこと</th><th>向いている会社</th></tr></thead>
+      <tbody>
+        <tr><td>Snowflake</td><td data-l="得意">集計・分析、会社をまたいだデータの共有、運用の手軽さ</td><td data-l="向き">クラウドを1社にしぼりたくない、管理の手間を減らしたい</td></tr>
+        <tr><td>Databricks</td><td data-l="得意">AIや機械学習の開発、大がかりなデータ加工</td><td data-l="向き">データの専門家やエンジニアが多い</td></tr>
+        <tr><td>Google BigQuery</td><td data-l="得意">準備いらずの大量集計</td><td data-l="向き">Google Cloud を中心に使っている</td></tr>
+        <tr><td>Microsoft Fabric</td><td data-l="得意">Power BI まで一体で使えること</td><td data-l="向き">Microsoft 365 や Azure を中心に使っている</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:12px">どれも機能を広げ続けていて、できることは重なってきています。数える単位も違うため、単価だけでは比べられません。<span class="guess">このページの整理</span></p>
+
+  <h3>役割で見ると、組み合わせて使うもの <span class="guess">このページの整理</span></h3>
+  <dl class="facts">
+    <dt>Snowflake</dt><dd>データを<b>ためて、計算する</b>土台</dd>
+    <dt>Power BI など</dt><dd>グラフにして<b>見せる</b></dd>
+    <dt>Dataiku</dt><dd>予測やAIを<b>つくる作業場</b>。くわしくは <a href="research_dataiku.html">Dataiku ってなに？</a></dd>
+    <dt>Copilot Studio</dt><dd>社員が話しかける<b>エージェントをつくる</b></dd>
+  </dl>
+  <p style="margin-top:14px">実際に、6番の事例のパナソニック コネクトも Snowflake と Power BI を一緒に使っています。<sup class="ref"><a href="#s31">[31]</a></sup></p>
+</section>
+
+<section id="news">
+  <h2><span class="no">9</span>会社のことと、最近の動き</h2>
+  <ol class="tl">
+    <li><span class="d">2012年</span><span class="t">アメリカで設立</span><span class="s">最初からクラウド専用のデータサービスとして育ちました。<sup class="ref"><a href="#s37">[37]</a></sup></span></li>
+    <li><span class="d">2019年11月</span><span class="t">日本法人の設立を発表<sup class="ref"><a href="#s38">[38]</a></sup></span></li>
+    <li><span class="d">2020年9月</span><span class="t">ニューヨーク証券取引所に上場</span><span class="s">集めた資金は、当時のソフトウェア会社の上場として過去最高額でした。<sup class="ref"><a href="#s37">[37]</a></sup></span></li>
+    <li><span class="d">2024年春</span><span class="t">顧客のアカウントへの不正アクセスが発生</span><span class="s">くわしくは「注意点」で説明します。<sup class="ref"><a href="#s35">[35]</a></sup></span></li>
+    <li class="big"><span class="d">2026年6月</span><span class="t">CoWork と CoCo を発表</span><span class="s">「AIエージェントが働く会社」を打ち出し、年次イベントには2万人以上が参加しました。<sup class="ref"><a href="#s27">[27]</a><a href="#s30">[30]</a></sup></span></li>
+    <li><span class="d">2026年8月</span><span class="t">AIモデルを自動で選ぶ機能を発表</span><span class="s">簡単な仕事は安いモデル、難しい仕事は賢いモデル、と振り分けて費用をおさえます。<sup class="ref"><a href="#s28">[28]</a></sup></span></li>
+    <li><span class="d">2026年9月</span><span class="t">Google Cloud 東京への対応を発表</span><span class="s">2026年11月〜2027年1月に始める予定です。<sup class="ref"><a href="#s29">[29]</a></sup></span></li>
+    <li class="big"><span class="d">2026年12月</span><span class="t">決算と、新機能の追加が続く</span><span class="s">8〜10月の売上高は約17.4億ドルで、前の年より43％増。CoWork を使うアカウントは8,500を超えました。<sup class="ref"><a href="#s39">[39]</a></sup> 12月には Slack から聞ける連携などのプレビューも始まっています。<sup class="ref"><a href="#s21">[21]</a></sup></span></li>
+  </ol>
+  <p class="note">顧客数は、2026年8月の記事の時点で世界1万3,900社以上です。<sup class="ref"><a href="#s30">[30]</a></sup></p>
+</section>
+
+<section id="caution">
+  <h2><span class="no">10</span>注意点</h2>
+  <ul class="caution">
+    <li><b>2024年の不正アクセスは「合いかぎの盗難」でした</b>約165の組織に影響のおそれが通知されました。調査した会社は、Snowflake 自体が破られた証拠はなく、<b>盗まれた利用者のIDとパスワード</b>が使われたと説明しています。破られた顧客は、多要素認証（スマホなどでの2つ目の確認）を使っていませんでした。<sup class="ref"><a href="#s35">[35]</a></sup> そのあと、2024年10月からの新しい契約では多要素認証が標準になりました。<sup class="ref"><a href="#s36">[36]</a></sup></li>
+    <li><b>いまはパスワードだけでは入れない方向です</b>2025年9月から段階的に切りかえ、2026年8〜10月に全利用者へ広げる計画が公表されています。実際の時期は契約ごとに違い、延長されることもあります。<b>無料トライアルは対象外</b>なので、自分で多要素認証をオンにするのが安心です。<sup class="ref"><a href="#s20">[20]</a></sup></li>
+    <li><b>AIの処理がどの国で行われるかは、設定で決まります</b>データの保存場所は契約した地域のままですが、AIへの質問と答えは、ほかの地域に一時的に送られることがあります。AWS の東京・大阪なら「日本国内だけ」を選べます。<b>Azure 東日本には国内だけの選択肢が見当たらず</b>、国内にとどめるなら地域をまたぐ処理をオフにする形です。その場合、使えるAIは減ります。<sup class="ref"><a href="#s11">[11]</a><a href="#s12">[12]</a></sup></li>
+    <li><b>使いすぎの見張りは2種類いります</b>“部屋”の使いすぎを止める機能は、<b>AIの費用を対象にしていません</b>。AIのぶんは「予算」の機能で別に見張ります。<sup class="ref"><a href="#s5">[5]</a><a href="#s6">[6]</a></sup></li>
+    <li><b>入れるだけでは、かしこくなりません</b>「売上」に返品を含むかどうかなど、言葉の決まりがそろっていないと、AIもまちがえます。CoWork でも、言葉とデータの対応表を先につくる仕組みになっています。<sup class="ref"><a href="#s13">[13]</a></sup></li>
+    <li><b>情報の入れかわりが早い製品です</b>2026年だけで主なAIの名前が2つとも変わりました。古い記事の「Snowflake Intelligence」は CoWork、「Cortex Code」は CoCo と読みかえてください。<sup class="ref"><a href="#s30">[30]</a></sup></li>
+  </ul>
+
+  <h3>試してみるなら <span class="guess">このページの整理</span></h3>
+  <ol>
+    <li>無料トライアルに登録します。地域は日本、版は Standard から始めるのが手軽です。<sup class="ref"><a href="#s7">[7]</a></sup></li>
+    <li><b>会社のデータは入れず</b>、公開データか見本データで試します。</li>
+    <li>部屋の大きさは XS、自動停止は5分以内にしておくと、無料ぶんが長もちします。<sup class="ref"><a href="#s7">[7]</a></sup></li>
+  </ol>
+</section>
+
+<section id="words">
+  <h2><span class="no">11</span>ミニ用語集</h2>
+  <dl class="glossary">
+    <dt>データウェアハウス<small>DWH</small></dt><dd>分析のために、会社中のデータを整理してためておく場所。Snowflake の出発点です。</dd>
+    <dt>仮想ウェアハウス</dt><dd>Snowflake の「計算する力」。図書館の閲覧室にあたります。</dd>
+    <dt>クレジット</dt><dd>料金を数える単位。1クレジットの値段は、版と地域で変わります。</dd>
+    <dt>SQL<small>エスキューエル</small></dt><dd>データに質問するための専用の言葉。CoWork では、AIが代わりに書いてくれます。</dd>
+    <dt>Cortex<small>コーテックス</small></dt><dd>Snowflake のAI機能をまとめた呼び名です。</dd>
+    <dt>Marketplace<small>マーケットプレイス</small></dt><dd>天気や人の流れなど、他社のデータを探して使える市場。日本企業も35社が110以上のデータを出しています（2026年7月時点）。<sup class="ref"><a href="#s27">[27]</a></sup></dd>
+    <dt>Iceberg<small>アイスバーグ</small></dt><dd>会社の違うサービスどうしで、同じ表を読み書きするための共通の形式です。</dd>
+    <dt>MCP<small>エムシーピー</small></dt><dd>AIとほかのサービスをつなぐ共通の差し込み口。Snowflake にも用意されています。<sup class="ref"><a href="#s19">[19]</a></sup></dd>
+  </dl>
+</section>
+
+<section id="src">
+  <h2><span class="no">12</span>根拠</h2>
+  <p class="note">「本文を確認」は、ページを開いて中身を読んだものです。「検索経由で確認」は、ページが開けず、検索結果に出た内容で確かめたものです（6件）。</p>
+  <ol class="src">
+    <li id="s1">
+      <div class="head"><span class="num">[1]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/intro-key-concepts" target="_blank" rel="noopener">Snowflakeの重要な概念およびアーキテクチャ</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">「保存」「計算」「クラウドサービス」の3つの層でできていること、自社サーバーやプライベートクラウドには入れられないことの説明です。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/intro-key-concepts</div>
+    </li>
+    <li id="s2">
+      <div class="head"><span class="num">[2]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/intro-editions" target="_blank" rel="noopener">Snowflakeエディション</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">4つのエディション（版）の違いと、機能の一覧表です。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/intro-editions</div>
+    </li>
+    <li id="s3">
+      <div class="head"><span class="num">[3]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/cost-understanding-overall" target="_blank" rel="noopener">総コストについて</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">料金が「計算・保存・データの持ち出し」の合計で決まること、月額の計算例が載っています。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/cost-understanding-overall</div>
+    </li>
+    <li id="s4">
+      <div class="head"><span class="num">[4]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/warehouses-overview" target="_blank" rel="noopener">ウェアハウスの概要</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">サイズごとのクレジット数、秒単位の請求（最低60秒）、自動停止と自動再開の説明です。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/warehouses-overview</div>
+    </li>
+    <li id="s5">
+      <div class="head"><span class="num">[5]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/resource-monitors" target="_blank" rel="noopener">リソースモニターの操作</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">使いすぎを見張って止める機能です。AIなどの費用は対象外だと明記されています。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/resource-monitors</div>
+    </li>
+    <li id="s6">
+      <div class="head"><span class="num">[6]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/budgets" target="_blank" rel="noopener">Monitor credit usage with budgets</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">毎月の予算を決めて、超えそうなときに知らせる機能の説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/budgets</div>
+    </li>
+    <li id="s7">
+      <div class="head"><span class="num">[7]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/admin-trial-account" target="_blank" rel="noopener">トライアルアカウント</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">30日間の無料トライアルの条件です。登録に必要なのはメールアドレスだけです。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/admin-trial-account</div>
+    </li>
+    <li id="s8">
+      <div class="head"><span class="num">[8]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/data-sharing-intro" target="_blank" rel="noopener">Secure Data Sharingについて</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">データをコピーせずに、読み取り専用で他社や他部署に見せる仕組みの説明です。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/data-sharing-intro</div>
+    </li>
+    <li id="s9">
+      <div class="head"><span class="num">[9]</span><a class="title" href="https://docs.snowflake.com/ja/user-guide/data-time-travel" target="_blank" rel="noopener">Time Travelの理解と使用</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">消したり書きかえたりしたデータを、決められた期間だけ元に戻せる機能の説明です。</p>
+      <div class="url">https://docs.snowflake.com/ja/user-guide/data-time-travel</div>
+    </li>
+    <li id="s10">
+      <div class="head"><span class="num">[10]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/intro-regions" target="_blank" rel="noopener">Supported cloud regions</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">選べる地域の一覧です。日本は AWS 東京・AWS 大阪・Azure 東日本が載っています。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/intro-regions</div>
+    </li>
+    <li id="s11">
+      <div class="head"><span class="num">[11]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference" target="_blank" rel="noopener">Cross-region inference</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">AIの処理をどの地域で行うかの設定と、新しい組織の初期値についての説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference</div>
+    </li>
+    <li id="s12">
+      <div class="head"><span class="num">[12]</span><a class="title" href="https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_06/bcr-2376" target="_blank" rel="noopener">Enable Cross-Region Inference Globally（2026_06 の動作変更）</a></div>
+      <div class="tags"><span class="tag official">公式リリースノート</span><span class="tag date">日付不明（2026年の変更）</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">まだ設定していない契約に入る初期値の一覧です。AWS 東京・大阪は「AWS_JP」、Azure 東日本は「変更なし」です。</p>
+      <div class="url">https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_06/bcr-2376</div>
+    </li>
+    <li id="s13">
+      <div class="head"><span class="num">[13]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork" target="_blank" rel="noopener">Overview of Snowflake CoWork</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">一般の社員が、ふだんの言葉でデータに質問できる画面の説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork</div>
+    </li>
+    <li id="s14">
+      <div class="head"><span class="num">[14]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code" target="_blank" rel="noopener">Overview of Snowflake CoCo</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">開発者・データ担当者向けのAIエージェントの説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code</div>
+    </li>
+    <li id="s15">
+      <div class="head"><span class="num">[15]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-excel-integration" target="_blank" rel="noopener">Snowflake CoCo for Microsoft Excel</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Excel のとなりにチャット欄を出すアドインの説明です。プレビュー（お試し提供）と明記されています。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-excel-integration</div>
+    </li>
+    <li id="s16">
+      <div class="head"><span class="num">[16]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql" target="_blank" rel="noopener">Snowflake Cortex AI Functions</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">要約・翻訳・分類・文字起こし・個人情報の伏せ字などを、データに直接かけられる機能の一覧です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql</div>
+    </li>
+    <li id="s17">
+      <div class="head"><span class="num">[17]</span><a class="title" href="https://docs.snowflake.com/en/guides-overview-ai-features" target="_blank" rel="noopener">Snowflake AI and ML</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">「お客様のデータを、ほかの顧客も使うモデルの学習には使わない」と書かれています。</p>
+      <div class="url">https://docs.snowflake.com/en/guides-overview-ai-features</div>
+    </li>
+    <li id="s18">
+      <div class="head"><span class="num">[18]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-teams-integration" target="_blank" rel="noopener">Cortex Agents for Microsoft Teams and Microsoft 365 Copilot</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Teams と Microsoft 365 Copilot から Snowflake のエージェントに聞ける連携の、準備と制限の説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-teams-integration</div>
+    </li>
+    <li id="s19">
+      <div class="head"><span class="num">[19]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp" target="_blank" rel="noopener">Snowflake-managed MCP server</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">ほかのAIから Snowflake を安全に呼び出すための窓口（MCP サーバー）の説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp</div>
+    </li>
+    <li id="s20">
+      <div class="head"><span class="num">[20]</span><a class="title" href="https://docs.snowflake.com/en/user-guide/security-mfa-rollout" target="_blank" rel="noopener">Planning for the deprecation of single-factor password sign-ins</a></div>
+      <div class="tags"><span class="tag official">公式ドキュメント</span><span class="tag date">日付不明</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">パスワードだけのサインインを3段階でなくす計画と、対象外の契約の説明です。</p>
+      <div class="url">https://docs.snowflake.com/en/user-guide/security-mfa-rollout</div>
+    </li>
+    <li id="s21">
+      <div class="head"><span class="num">[21]</span><a class="title" href="https://docs.snowflake.com/en/release-notes/new-features" target="_blank" rel="noopener">Snowflake server release notes and feature updates</a></div>
+      <div class="tags"><span class="tag official">公式リリースノート</span><span class="tag date">2026-12-15 の項目まで掲載</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">2026年12月に追加された機能の一覧です。</p>
+      <div class="url">https://docs.snowflake.com/en/release-notes/new-features</div>
+    </li>
+    <li id="s22">
+      <div class="head"><span class="num">[22]</span><a class="title" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/federated-connectors-overview" target="_blank" rel="noopener">Federated Copilot connectors overview</a></div>
+      <div class="tags"><span class="tag official">公式（Microsoft Learn）</span><span class="tag date">最終更新 2026-12-04</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Copilot が外部のデータを、コピーせずその場で読みにいく「フェデレーション コネクタ」の説明です。</p>
+      <div class="url">https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/federated-connectors-overview</div>
+    </li>
+    <li id="s23">
+      <div class="head"><span class="num">[23]</span><a class="title" href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/admin-published-federated-connectors" target="_blank" rel="noopener">Admin-published federated connectors</a></div>
+      <div class="tags"><span class="tag official">公式（Microsoft Learn）</span><span class="tag date">更新 2026-11-16</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">管理者が設定して公開するコネクタの一覧です。Snowflake と、その接続先の形が載っています。</p>
+      <div class="url">https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/admin-published-federated-connectors</div>
+    </li>
+    <li id="s24">
+      <div class="head"><span class="num">[24]</span><a class="title" href="https://learn.microsoft.com/en-us/connectors/snowflakev2/" target="_blank" rel="noopener">Snowflake コネクタ（Power Platform）</a></div>
+      <div class="tags"><span class="tag official">公式（Microsoft Learn）</span><span class="tag date">最終更新 2026-12-18</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Copilot Studio・Power Automate・Power Apps では Premium 扱いだとわかります。</p>
+      <div class="url">https://learn.microsoft.com/en-us/connectors/snowflakev2/</div>
+    </li>
+    <li id="s25">
+      <div class="head"><span class="num">[25]</span><a class="title" href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-snowflake" target="_blank" rel="noopener">Use Snowflake with Iceberg tables in OneLake</a></div>
+      <div class="tags"><span class="tag official">公式（Microsoft Learn）</span><span class="tag date">最終更新 2026-08-31</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Azure 上の Snowflake と Microsoft Fabric の OneLake で、同じ表を読み書きする手順と条件です。</p>
+      <div class="url">https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-snowflake</div>
+    </li>
+    <li id="s26">
+      <div class="head"><span class="num">[26]</span><a class="title" href="https://learn.microsoft.com/en-us/fabric/onelake/snowflake/create-snowflake-database-item" target="_blank" rel="noopener">Write Iceberg tables from Snowflake to OneLake</a></div>
+      <div class="tags"><span class="tag official">公式（Microsoft Learn）</span><span class="tag date">更新 2026-11-10</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">Snowflake で作った表を自動で OneLake に置く方法です。通信は公開ネットワーク経由だと明記されています。</p>
+      <div class="url">https://learn.microsoft.com/en-us/fabric/onelake/snowflake/create-snowflake-database-item</div>
+    </li>
+    <li id="s27">
+      <div class="head"><span class="num">[27]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/2122265.html" target="_blank" rel="noopener">Snowflake、AIを“動かす”「エージェンティックエンタープライズ」実現に向けた最新の取り組みを説明</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2026-07-06</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">売上高、CoWork と CoCo の発表、国内パートナーとデータ市場の状況がまとまっています。</p>
+      <div class="url">https://cloud.watch.impress.co.jp/docs/news/2122265.html</div>
+    </li>
+    <li id="s28">
+      <div class="head"><span class="num">[28]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/2133829.html" target="_blank" rel="noopener">Snowflake、「Cortex AI Gateway」や動的モデルルーティング機能を発表</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2026-08-20（発表 8/18）</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">仕事の難しさに合わせて、使うAIモデルを自動で選ぶ機能の記事です。</p>
+      <div class="url">https://cloud.watch.impress.co.jp/docs/news/2133829.html</div>
+    </li>
+    <li id="s29">
+      <div class="head"><span class="num">[29]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/2140271.html" target="_blank" rel="noopener">Snowflake、Google Cloud東京リージョンでのサポートを2026年度第4四半期に開始</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2026-09-14（発表 9/11）</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">開始時期は2026年11月〜2027年1月とされています。</p>
+      <div class="url">https://cloud.watch.impress.co.jp/docs/news/2140271.html</div>
+    </li>
+    <li id="s30">
+      <div class="head"><span class="num">[30]</span><a class="title" href="https://www.itmedia.co.jp/enterprise/articles/2608/24/news009.html" target="_blank" rel="noopener">Snowflakeが過去最高業績　CEOが「他社との差別化は容易になった」と語るワケ</a></div>
+      <div class="tags"><span class="tag third">第三者（ITmedia）</span><span class="tag date">掲載 2026-08-21</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">名前を変えた理由、CoCo の利用アカウント数、顧客数などが載っています。</p>
+      <div class="url">https://www.itmedia.co.jp/enterprise/articles/2608/24/news009.html</div>
+    </li>
+    <li id="s31">
+      <div class="head"><span class="num">[31]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/news/2087881.html" target="_blank" rel="noopener">Snowflakeとパナソニック コネクトが語る、製造業DXの核心</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2026-02-24</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">作業時間の削減の数字と、つないでいるシステムの数、BIツールとの組み合わせが載っています。</p>
+      <div class="url">https://cloud.watch.impress.co.jp/docs/news/2087881.html</div>
+    </li>
+    <li id="s32">
+      <div class="head"><span class="num">[32]</span><a class="title" href="https://xtech.nikkei.com/atcl/nxt/column/18/00001/11524/" target="_blank" rel="noopener">パナソニックコネクトがSnowflakeで顧客満足度を分析、作業時間9割減</a></div>
+      <div class="tags"><span class="tag third">第三者（日経クロステック）</span><span class="tag date">掲載 2026-02-25</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">無料で読める1ページ目を確認しました。200時間→20時間という数字がクラウド Watch の記事と一致します。</p>
+      <div class="url">https://xtech.nikkei.com/atcl/nxt/column/18/00001/11524/</div>
+    </li>
+    <li id="s33">
+      <div class="head"><span class="num">[33]</span><a class="title" href="https://xtech.nikkei.com/atcl/nxt/column/18/00001/11655/" target="_blank" rel="noopener">日清食品HDが商品開発にAIエージェント、「味わい」の理解に工夫</a></div>
+      <div class="tags"><span class="tag third">第三者（日経クロステック）</span><span class="tag date">掲載 2026-04-10</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">無料で読める1ページ目を確認しました。</p>
+      <div class="url">https://xtech.nikkei.com/atcl/nxt/column/18/00001/11655/</div>
+    </li>
+    <li id="s34">
+      <div class="head"><span class="num">[34]</span><a class="title" href="https://xtech.nikkei.com/atcl/nxt/column/18/00678/042100180/" target="_blank" rel="noopener">ベンダー丸投げから自前開発へ、ヤオコーがIT組織を抜本改革</a></div>
+      <div class="tags"><span class="tag third">第三者（日経クロステック）</span><span class="tag date">掲載 2026-05-07</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">無料で読める1ページ目を確認しました。</p>
+      <div class="url">https://xtech.nikkei.com/atcl/nxt/column/18/00678/042100180/</div>
+    </li>
+    <li id="s35">
+      <div class="head"><span class="num">[35]</span><a class="title" href="https://www.theregister.com/2024/06/11/crims_targeting_snowflake_customers/" target="_blank" rel="noopener">Snowflake customers not using MFA are not unique – over 165 of them have been compromised</a></div>
+      <div class="tags"><span class="tag third">第三者（The Register）</span><span class="tag date">掲載 2024-06-11</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">2024年の不正アクセスについて、調査した Mandiant の説明をまとめた記事です。</p>
+      <div class="url">https://www.theregister.com/2024/06/11/crims_targeting_snowflake_customers/</div>
+    </li>
+    <li id="s36">
+      <div class="head"><span class="num">[36]</span><a class="title" href="https://www.theregister.com/2025/05/15/snowflake_ciso_interview" target="_blank" rel="noopener">Snowflake CISO talks lessons learned from breaches</a></div>
+      <div class="tags"><span class="tag third">第三者（The Register）</span><span class="tag date">掲載 2025-05-15</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">事件のあとに多要素認証を標準にした経緯が載っています。</p>
+      <div class="url">https://www.theregister.com/2025/05/15/snowflake_ciso_interview</div>
+    </li>
+    <li id="s37">
+      <div class="head"><span class="num">[37]</span><a class="title" href="https://cloud.watch.impress.co.jp/docs/column/infostand/1278372.html" target="_blank" rel="noopener">クラウドDWHで急成長　大型IPOのSnowflake</a></div>
+      <div class="tags"><span class="tag third">第三者（クラウド Watch）</span><span class="tag date">掲載 2020-09-23</span><span class="tag read">本文を確認</span></div>
+      <p class="sum">2012年設立であることと、2020年9月の上場の様子が載っています。</p>
+      <div class="url">https://cloud.watch.impress.co.jp/docs/column/infostand/1278372.html</div>
+    </li>
+    <li id="s38">
+      <div class="head"><span class="num">[38]</span><a class="title" href="https://it.impress.co.jp/articles/-/18917" target="_blank" rel="noopener">Snowflake の日本法人設立の記事（IT Leaders）</a></div>
+      <div class="tags"><span class="tag third">第三者（IT Leaders）</span><span class="tag date">2019年11月の発表</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">日本法人の設立が2019年11月26日に発表されたという内容です。</p>
+      <div class="url">https://it.impress.co.jp/articles/-/18917</div>
+    </li>
+    <li id="s39">
+      <div class="head"><span class="num">[39]</span><a class="title" href="https://www.businesswire.com/news/home/20261202305340/en/Snowflake-Reports-Financial-Results-for-the-Third-Quarter-of-Fiscal-2027" target="_blank" rel="noopener">Snowflake Reports Financial Results for the Third Quarter of Fiscal 2027</a></div>
+      <div class="tags"><span class="tag official">公式発表（Business Wire）</span><span class="tag date">発表 2026-12-02</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">2026年8〜10月の決算です。発表元のページが開けず、検索結果に出た内容と複数の報道の一致で確かめました。</p>
+      <div class="url">https://www.businesswire.com/news/home/20261202305340/en/Snowflake-Reports-Financial-Results-for-the-Third-Quarter-of-Fiscal-2027</div>
+    </li>
+    <li id="s40">
+      <div class="head"><span class="num">[40]</span><a class="title" href="https://www.snowflake.com/en/blog/snowflake-microsoft-ignite-2026-recap/" target="_blank" rel="noopener">Snowflake and Microsoft Bring Trusted AI to Every User（Ignite 2026 のまとめ）</a></div>
+      <div class="tags"><span class="tag official">公式ブログ</span><span class="tag date">2026-12-01</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">Microsoft 365 Copilot 用の新しいコネクタと、Work IQ との連携の発表です。</p>
+      <div class="url">https://www.snowflake.com/en/blog/snowflake-microsoft-ignite-2026-recap/</div>
+    </li>
+    <li id="s41">
+      <div class="head"><span class="num">[41]</span><a class="title" href="https://blog.usize-tech.com/snowflake-price-guide-202610/" target="_blank" rel="noopener">Snowflake の料金ガイド（2026年10月版）</a></div>
+      <div class="tags"><span class="tag third">第三者（技術ブログ）</span><span class="tag date">2026年10月（価格表は 2026-08-07 版）</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">AWS 東京の1クレジットあたりの単価と、保存料金の目安です。公式の価格表は開けませんでした。</p>
+      <div class="url">https://blog.usize-tech.com/snowflake-price-guide-202610/</div>
+    </li>
+    <li id="s42">
+      <div class="head"><span class="num">[42]</span><a class="title" href="https://www.snowflake.com/about/webinars/snowflake-discover-ai-japan/" target="_blank" rel="noopener">Snowflake Discover AI - Japan</a></div>
+      <div class="tags"><span class="tag official">公式（ウェビナー案内）</span><span class="tag date">日付不明</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">コクヨが2025年11月から、カウネットの売上分析に使っているという紹介です。</p>
+      <div class="url">https://www.snowflake.com/about/webinars/snowflake-discover-ai-japan/</div>
+    </li>
+    <li id="s43">
+      <div class="head"><span class="num">[43]</span><a class="title" href="https://www.infoworld.com/article/4137452/buyers-guide-comparing-the-leading-cloud-data-platforms.html" target="_blank" rel="noopener">Buyer’s guide: Comparing the leading cloud data platforms</a></div>
+      <div class="tags"><span class="tag third">第三者（InfoWorld）</span><span class="tag date">日付不明</span><span class="tag search">検索経由で確認</span></div>
+      <p class="sum">Snowflake・Databricks・BigQuery・Fabric などの得意分野の比較です。</p>
+      <div class="url">https://www.infoworld.com/article/4137452/buyers-guide-comparing-the-leading-cloud-data-platforms.html</div>
+    </li>
+  </ol>
+</section>
+
+<footer>
+  <p>調査日：2026年12月30日。公開情報（公式発表・公式ドキュメント・ニュース記事）だけをもとにしています。提供状況と料金は契約・地域・時期で変わるため、導入の判断には最新の公式情報を確認してください。</p>
+  <p>出典の日付一覧：</p>
+  <ul>
+    <li>2026年12月：[24] 12-18 ／ [21] 12-15 ／ [22] 12-04 ／ [39] 12-02 ／ [40] 12-01</li>
+    <li>2026年8〜11月：[23] 11-16 ／ [26] 11-10 ／ [41] 10月 ／ [29] 09-14 ／ [25] 08-31 ／ [30] 08-21 ／ [28] 08-20</li>
+    <li>2026年2〜7月：[27] 07-06 ／ [34] 05-07 ／ [33] 04-10 ／ [32] 02-25 ／ [31] 02-24</li>
+    <li>それより前：[36] 2025-05-15 ／ [35] 2024-06-11 ／ [37] 2020-09-23 ／ [38] 2019-11</li>
+    <li>日付不明（2026年12月30日に閲覧）：[1][2][3][4][5][6][7][8][9][10][11][12][13][14][15][16][17][18][19][20][42][43]</li>
+  </ul>
+</footer>
+
+</div>
+<script>
+(function(){
+  var g=function(i){return document.getElementById(i)},
+      n=function(i,max){var v=parseFloat(g(i).value);return isNaN(v)||v<0?0:Math.min(v,max)},
+      f=function(x){return Math.round(x).toLocaleString('ja-JP')};
+  function run(){
+    var cr=parseFloat(g('c-sz').value)*n('c-h',24)*n('c-d',31), a=cr*parseFloat(g('c-ed').value), b=n('c-t',100000)*25;
+    g('c-r').textContent='約'+f(a+b)+'ドル';
+    g('c-b').textContent='計算 '+(Math.round(cr*10)/10).toLocaleString('ja-JP')+'クレジット＝'+f(a)+'ドル ＋ 保存 '+f(b)+'ドル';
+  }
+  ['c-ed','c-sz','c-h','c-d','c-t'].forEach(function(i){g(i).addEventListener('input',run)});
+  run();
+})();
+</script>
+</body>
+</html>
