@@ -636,7 +636,7 @@ let browser;
     });
     check('オービットLv6＋推進エンジンで進化する（推進なしでは進化しない）', oe.e0 === false && oe.e1 === true && oe.n0 === 4 && oe.n1 === 6 && oe.other === true, `玉 ${oe.n0} → ${oe.n1}`);
     // 輪の上に硬い敵を置き、進化した玉が当たるかを数える（他の武器で倒れないよう、HPを大きくする）
-    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + 54 * 1.3 * 1.15; e.y = g.player.y; e.speed = 0; e.kx = e.ky = 0; window.__orbE = e; });
+    await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.spawn('brute', 1); const e = g.enemies[g.enemies.length - 1]; e.hp = e.maxHp = 1e6; e.x = g.player.x + orbitShape(6).R; e.y = g.player.y; e.speed = 0; e.kx = e.ky = 0; window.__orbE = e; });
     await wait(700);
     await shot(page, '04c_galaxy_390');
     const oh = await page.evaluate(() => { const e = window.__orbE; const hit = e.hp < e.maxHp; e.dead = true; return hit; });
@@ -856,6 +856,32 @@ let browser;
     await shot(n.page, '04n_armor_card_360');
     check('360px でも装甲のカードに「8%へる」が出て、はみ出さない（Day 52）', /8%へる/.test(card.text) && card.ok, card.text);
     await n.ctx.close();
+  };
+
+  // ---- オービット（Day 59 で底上げ）：玉の当たる大きさ・強さ・回る速さが、決めた数字どおりか ----
+  const orbit = async () => {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'orbit', seenHow: true });
+    const r = await page.evaluate(() => {
+      const G = window.__game, out = {};
+      // 玉のすぐ外がわに動かない敵を置いて1コマ進める。gap：玉のふちと敵のふちの間（マイナスなら重なっている）
+      const touch = (lv, gap) => {
+        G.start(5, true); G.debug.god(true); const g = G.world(); g.weapons = { orbit: lv }; g.spawnAcc = -999; g.enemies.length = 0; g.wt.orbitAng = -orbitShape(lv).spin / 60; // 1コマ後に、1つ目の玉がちょうど真右に来る
+        G.debug.spawn('brute', 1); const e = g.enemies[0]; Object.assign(e, { x: g.player.x + orbitShape(lv).R + 12 + e.r + gap, y: g.player.y, spd: 0, hp: 1e5, maxHp: 1e5 });
+        G.sim(1 / 60, () => [0, 0]); return Math.round((1e5 - e.hp) * 10) / 10;
+      };
+      out.near = touch(1, -2); out.far = touch(1, 2); out.lv3 = touch(3, -2);
+      // Lv1の玉が1秒で回る角度と、同じ敵に当たりつづけたときの1秒あたりの回数
+      G.start(5, true); G.debug.god(true); const g = G.world(); g.weapons = { orbit: 1 }; g.spawnAcc = -999; g.enemies.length = 0; const a0 = g.wt.orbitAng; G.sim(1, () => [0, 0]); out.turn = Math.round((g.wt.orbitAng - a0) * 100) / 100;
+      out.R = [1, 4].map(L => Math.round(orbitShape(L).R)); return out;
+    });
+    check('オービットの玉は、見た目の大きさのぶん敵に当たる（少しはなれていれば当たらない）。Lv3で強くなり、輪はLv4で広がる（Day 59）',
+      r.near >= 6.7 && r.near <= 8.3 && r.far === 0 && r.lv3 > r.near * 1.05 && r.lv3 <= 11.2 && r.turn === 3 && r.R.join() === '60,78', JSON.stringify(r));
+    // 画面：Lv1・Lv4・進化後。玉のうしろに光の尾
+    for (const [name, lv, thrust] of [['26_orbit_lv1_390', 1, 0], ['26_orbit_lv4_390', 4, 0], ['26_orbit_evo_390', 6, 1]]) {
+      await page.evaluate(([lv, thrust]) => { const G = window.__game; G.start(7, false); G.debug.god(true); G.debug.setTime(100); const g = G.world(); g.xpNeed = 1e9; g.weapons = { orbit: lv }; if (thrust) G.debug.give('thrust', 1); G.debug.spawn('drifter', 26); g.enemies.forEach((e, i) => { const a = i * 2.4, R = 70 + i * 6; e.x = Math.cos(a) * R; e.y = Math.sin(a) * R; e.hp = e.maxHp = 60; }); }, [lv, thrust]);
+      await wait(900); await page.evaluate(() => window.__game.hold(true)); await drawn(page); await shot(page, name);
+    }
+    await ctx.close();
   };
 
   // ---- レーザー（Day 57）：進む向きと後ろをつらぬく光線。武器は1回に4つまで ----
@@ -1364,7 +1390,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, smooth, noStorage, armor, laser, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 
