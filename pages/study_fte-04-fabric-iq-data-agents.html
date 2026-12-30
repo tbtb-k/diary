@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="ja" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Frontier Transformation Engineer（FTE）バッジのテスト対策ノート第4章。Fabric IQ の3つの層、セマンティック モデルとオントロジーの使い分け、データ エージェントの作り方と直し方、Copilot・Copilot Studio・Foundry・MCP へのつなぎ方、共有と権限、CI/CD、費用の要点と、日英の用語52語、まぎらわしい組み合わせ、英語でも解ける練習問題20問を、出典つきでまとめた非公式の教材です（2026年12月30日確認）。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>FTE バッジ自習ノート 第4章 Fabric IQ とデータ エージェント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<script>
+  /* 一覧ページ（Learning Shelf）で選んだライト／ダークを引き継ぐ */
+  try{ const t = localStorage.getItem("ls-theme"); if(t === "light" || t === "dark") document.documentElement.dataset.theme = t; }catch(_){}
+  document.documentElement.classList.remove("no-js");
+</script>
+<style>
+:root{
+  --bg:#F0F2F4; --surface:#FFFFFF; --sunk:#E5E9ED; --ink:#18222F; --sub:#475463; --faint:#5C6876; --line:#D0D7DE;
+  --rail:#C4351D; --rail-soft:#FBE8E3;
+  --link:#1E4C92;
+  --btn:#18222F; --btn-ink:#FFFFFF;
+  --mark:#FFE58A;
+  --ok:#17693F; --ok-soft:#DDF1E5; --ng:#874600; --ng-soft:#FBECD4;
+  --work:#2858B8; --work-soft:#E3EBFA;
+  --fabric:#0B6B50; --fabric-soft:#DBF0E8;
+  --foundry:#7438AD; --foundry-soft:#EFE5FA;
+  --web:#994C00; --web-soft:#FBEAD6;
+  --watch:#3F4F63; --watch-soft:#E1E7EE;
+  --bar:rgba(240,242,244,.94);
+  --f-num:"Barlow","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E131A; --surface:#161D26; --sunk:#1E2732; --ink:#E7ECF2; --sub:#AEB9C6; --faint:#94A1B0; --line:#2D3845;
+    --rail:#FF7F65; --rail-soft:#3A1F1A;
+    --link:#9CC0F5;
+    --btn:#E7ECF2; --btn-ink:#0E131A;
+    --mark:rgba(255,205,80,.32);
+    --ok:#74D6A0; --ok-soft:#15311F; --ng:#F2B76F; --ng-soft:#36260F;
+    --work:#92B6FF; --work-soft:#1A2946; --fabric:#66D2B0; --fabric-soft:#113029; --foundry:#CDA6F6; --foundry-soft:#2C1E40;
+    --web:#F3B06A; --web-soft:#38260F; --watch:#AEBDCF; --watch-soft:#212C39;
+    --bar:rgba(14,19,26,.94);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#161D26; --sunk:#1E2732; --ink:#E7ECF2; --sub:#AEB9C6; --faint:#94A1B0; --line:#2D3845;
+  --rail:#FF7F65; --rail-soft:#3A1F1A;
+  --link:#9CC0F5;
+  --btn:#E7ECF2; --btn-ink:#0E131A;
+  --mark:rgba(255,205,80,.32);
+  --ok:#74D6A0; --ok-soft:#15311F; --ng:#F2B76F; --ng-soft:#36260F;
+  --work:#92B6FF; --work-soft:#1A2946; --fabric:#66D2B0; --fabric-soft:#113029; --foundry:#CDA6F6; --foundry-soft:#2C1E40;
+  --web:#F3B06A; --web-soft:#38260F; --watch:#AEBDCF; --watch-soft:#212C39;
+  --bar:rgba(14,19,26,.94);
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:4.2rem}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:1rem; line-height:1.85;
+  --pl:max(16px, env(safe-area-inset-left, 0px)); --pr:max(16px, env(safe-area-inset-right, 0px));
+  padding:clamp(16px, 4vw, 40px) var(--pr) 64px var(--pl);
+}
+.wrap{max-width:53rem; margin:0 auto}
+.wrap > * + *{margin-top:clamp(40px, 7vw, 64px)}
+h1,h2,h3,h4{margin:0; line-height:1.45; text-wrap:balance; word-break:auto-phrase}
+p{margin:0} ul,ol,dl,dd{margin:0; padding:0}
+p,li,dd{text-wrap:pretty}
+a{color:var(--link); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--link); outline-offset:3px; border-radius:4px}
+.num,.en,.ref,small[lang=en]{font-family:var(--f-num)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+mark{background:linear-gradient(transparent 58%, var(--mark) 58%); color:inherit}
+.nb{white-space:nowrap}
+.ref{font-size:.75rem; margin-left:2px; text-decoration:none; padding:2px 1px}
+.ref:hover{text-decoration:underline}
+
+.sec{display:grid; gap:20px; grid-template-columns:minmax(0,1fr)}
+.sec > *{min-width:0}
+.sec-head{display:grid; gap:6px; max-width:44rem}
+.sec-head h2{font-size:clamp(1.3rem, 4.6vw, 1.7rem); font-weight:700; display:flex; gap:.55em; align-items:baseline}
+.sec-head h2 .num{color:var(--rail); font-weight:700; font-size:1.15em; line-height:1}
+.sec-head p{color:var(--sub)}
+.read{max-width:44rem}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:clamp(16px, 4vw, 24px)}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.4em; min-height:44px; padding:8px 18px; border-radius:8px;
+  border:1px solid var(--btn); background:var(--btn); color:var(--btn-ink); font-weight:700; font-size:.95rem; line-height:1.4; text-decoration:none; cursor:pointer;
+}
+.btn:hover{opacity:.88}
+.btn.sub{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn.sub:hover{border-color:var(--ink); opacity:1}
+.btns{display:flex; flex-wrap:wrap; gap:10px}
+.tag{display:inline-block; font-family:var(--f-num); font-weight:600; font-size:.82rem; line-height:1.5; padding:1px 9px; border-radius:5px; white-space:nowrap}
+.tag.work{background:var(--work-soft); color:var(--work)} .tag.fabric{background:var(--fabric-soft); color:var(--fabric)}
+.tag.foundry{background:var(--foundry-soft); color:var(--foundry)} .tag.web{background:var(--web-soft); color:var(--web)}
+.tag.a365{background:var(--watch-soft); color:var(--watch)} .tag.all{background:var(--sunk); color:var(--ink)}
+
+/* 合格スタンプ */
+.stamp{
+  width:84px; height:84px; flex:none; border-radius:50%; border:2px dashed var(--faint); background:transparent; color:var(--faint);
+  display:grid; place-content:center; text-align:center; font-size:.75rem; line-height:1.45; cursor:pointer; padding:0; transition:transform .18s ease;
+}
+.stamp:hover{border-color:var(--rail); color:var(--rail)}
+.stamp b{display:block; font-size:1.35rem; line-height:1.15; letter-spacing:.06em}
+.stamp i{display:block; font-style:normal; font-family:var(--f-num); font-weight:600; font-size:.7rem; line-height:1.2}
+.stamp[aria-pressed=true]{border:3px double var(--rail); outline:2px solid var(--rail); outline-offset:-7px; color:var(--rail); transform:rotate(-9deg)}
+.stamp[aria-pressed=true]:focus-visible{outline:2px solid var(--link); outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){ .stamp.pop{animation:pop .32s ease} @keyframes pop{0%{transform:rotate(-9deg) scale(1.5); opacity:.2} 100%{transform:rotate(-9deg) scale(1); opacity:1}} }
+
+/* 出典 */
+.src{list-style:none; display:grid; gap:14px; counter-reset:s}
+.src li{counter-increment:s; display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:0 8px; font-size:.9rem; line-height:1.75}
+.src li::before{content:"[" counter(s) "]"; font-family:var(--f-num); color:var(--sub)}
+.src li > div{min-width:0; overflow-wrap:anywhere}
+.src .m{display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:.8rem}
+.src .n{color:var(--sub); font-size:.85rem}
+.src li:target{background:var(--rail-soft); border-radius:6px}
+footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px solid var(--line); padding-top:20px}
+.no-js .js{display:none!important}
+/* 駅名標ふうの見出し */
+.sign{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; text-align:center}
+.sign-top{padding:clamp(18px, 4.5vw, 34px) 16px clamp(16px, 4vw, 26px); display:grid; gap:10px; justify-items:center}
+.sign-series{font-size:.88rem; color:var(--sub)}
+.sign h1{font-size:clamp(2.1rem, 9.5vw, 3.7rem); line-height:1.15; font-family:var(--f-num); font-weight:700; letter-spacing:.01em}
+.sign-kana{font-size:.95rem; letter-spacing:.14em; color:var(--sub)}
+.sign-lead{font-size:1.05rem; max-width:34rem; margin-top:2px}
+.sign-band{height:30px; background:var(--rail); position:relative}
+.sign-band::after{content:"4"; position:absolute; left:50%; top:50%; translate:-50% -50%; width:44px; height:44px; border-radius:10px; background:var(--surface); border:4px solid var(--rail); color:var(--rail); display:grid; place-content:center; font:700 1.35rem/1 var(--f-num)}
+.sign-nav{display:flex; justify-content:space-between; gap:36px; padding:16px 18px 14px; font-size:.88rem; line-height:1.55}
+.sign-nav > *{flex:1 1 0; min-width:0}
+.sign-nav > :first-child{text-align:left} .sign-nav > :last-child{text-align:right; color:var(--sub)}
+.facts{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1px; background:var(--line); border-top:1px solid var(--line)}
+.facts div{background:var(--surface); padding:12px 8px; display:grid; gap:0; align-content:center}
+.facts dt{font-size:.78rem; color:var(--sub)} .facts dd{font-weight:700; font-size:1rem; line-height:1.5}
+@media (max-width:560px){ .facts{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+/* ページ内の道案内 */
+.steps{position:sticky; top:0; z-index:5; margin:clamp(40px, 7vw, 64px) calc(-1 * var(--pr)) clamp(40px, 7vw, 64px) calc(-1 * var(--pl)); background:var(--bar); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.steps ul{list-style:none; display:flex; gap:2px; overflow-x:auto; max-width:55rem; margin:0 auto; padding:0 12px; scrollbar-width:none}
+.steps ul::-webkit-scrollbar{display:none}
+.steps a{display:block; padding:12px 10px 10px; font-size:.85rem; line-height:1.4; color:var(--sub); text-decoration:none; white-space:nowrap; border-bottom:3px solid transparent}
+.steps a:hover{color:var(--ink)}
+.steps a[aria-current]{color:var(--ink); font-weight:700; border-bottom-color:var(--rail)}
+
+/* 図：4つの IQ */
+.one{font-size:clamp(1.25rem, 5vw, 1.6rem); font-weight:700; line-height:1.65; word-break:auto-phrase; text-wrap:balance}
+.map{border:2px solid var(--watch); border-radius:14px; background:var(--surface); overflow:hidden}
+.map figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.map-watch{display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline; background:var(--watch-soft); color:var(--ink); padding:10px 16px; font-size:.9rem; line-height:1.6}
+.map-watch .n{font-family:var(--f-num); font-size:1.12rem; color:var(--watch)}
+.map-body{padding:clamp(14px, 4vw, 24px); display:grid; gap:12px; justify-items:center}
+.map-q{background:var(--sunk); border-radius:12px; padding:12px 18px; font-weight:700; text-align:center; max-width:32rem; line-height:1.7}
+.map-q small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+.map-arrow{color:var(--faint); font-size:.82rem; line-height:1.4; text-align:center}
+.map-arrow svg{display:block; margin:0 auto 2px}
+.iqs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; width:100%}
+.iq{border-radius:10px; padding:12px; display:grid; gap:6px; align-content:start; font-size:.88rem; line-height:1.65; color:var(--ink)}
+.iq.work{background:var(--work-soft)} .iq.fabric{background:var(--fabric-soft)} .iq.foundry{background:var(--foundry-soft)} .iq.web{background:var(--web-soft)}
+.iq b.n{font-family:var(--f-num); font-size:1.12rem; line-height:1.3}
+.iq.work b.n{color:var(--work)} .iq.fabric b.n{color:var(--fabric)} .iq.foundry b.n{color:var(--foundry)} .iq.web b.n{color:var(--web)}
+.iq span{font-weight:700} .iq p{font-size:.84rem}
+.map-out{border:2px solid var(--ink); border-radius:12px; padding:10px 18px; text-align:center; line-height:1.7; max-width:32rem}
+.map-out small{display:block; color:var(--sub); font-size:.84rem}
+@media (max-width:760px){ .iqs{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+/* 要点 */
+.pts{display:grid; gap:14px}
+.pt{display:grid; gap:12px}
+.pt h3{font-size:1.12rem; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center}
+.pt h3 .tag{font-size:.95rem}
+.pt ul,.pt ol{padding-left:1.25em; display:grid; gap:8px; max-width:46rem}
+.pt li::marker{color:var(--faint)}
+.cue{font-size:.88rem; color:var(--sub); border-top:1px dashed var(--line); padding-top:10px; max-width:46rem}
+.flow{list-style:none; padding:0!important; display:grid!important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px!important; max-width:none!important}
+.flow li{background:var(--sunk); border-radius:8px; padding:10px 12px; font-size:.88rem; line-height:1.65}
+.flow b{display:block}
+@media (max-width:700px){ .flow{grid-template-columns:1fr; } .flow li{display:grid; grid-template-columns:8.2rem minmax(0,1fr); gap:10px} }
+.tbl{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+.tbl table{border-collapse:collapse; width:100%; font-size:.92rem; line-height:1.7}
+.tbl th,.tbl td{text-align:left; vertical-align:top; padding:11px 14px; border-bottom:1px solid var(--line)}
+.tbl tr:last-child > *{border-bottom:0}
+.tbl thead th{font-size:.82rem; color:var(--sub); font-weight:400; background:var(--sunk)}
+.tbl td .en{font-size:1rem; font-weight:500; line-height:1.55}
+
+/* これから変わりそうな所 */
+.news{list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.news li{background:var(--surface); padding:13px 16px 14px; display:grid; gap:4px; font-size:.94rem; line-height:1.75}
+.news .nh{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 14px}
+.news .nh b{font-size:1.06rem}
+.news .state{font-size:.8rem; color:var(--sub); background:var(--sunk); border-radius:5px; padding:1px 9px}
+
+/* 用語 */
+.tools{display:grid; gap:10px; grid-template-columns:minmax(0,1fr)}
+.search{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:0 14px}
+.search:focus-within{border-color:var(--link)}
+.search input{flex:1; min-width:0; border:0; background:transparent; color:inherit; font:inherit; font-size:1rem; padding:11px 0; outline:0}
+.row{display:flex; flex-wrap:wrap; gap:8px}
+.chip{min-height:40px; padding:5px 13px; border-radius:20px; border:1px solid var(--line); background:var(--surface); font-size:.86rem; cursor:pointer; line-height:1.4}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn); color:var(--btn-ink); border-color:var(--btn)}
+.count{font-size:.88rem; color:var(--sub)}
+.count b{color:var(--ink); font-family:var(--f-num); font-size:1.05rem}
+.grp{display:grid; gap:10px} .grps{display:grid; gap:26px}
+.grp > h3{font-size:1rem}
+.terms{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+@media (max-width:720px){ .terms{grid-template-columns:1fr} }
+.term{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px 12px; display:grid; gap:6px; align-content:start; grid-template-rows:auto auto 1fr}
+.term h4{font-size:1.04rem; line-height:1.5}
+.term h4 small{display:block; font-weight:500; color:var(--sub); font-size:.9rem}
+.term .star{color:var(--rail); font-size:.78rem; font-weight:700; margin-left:.5em; white-space:nowrap}
+.term .def{font-size:.94rem; line-height:1.8}
+.term .tip{font-size:.86rem; line-height:1.75; color:var(--sub)}
+.t-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; align-self:end}
+.got,.peek{min-height:40px; padding:4px 14px; border-radius:20px; border:1px solid var(--line); background:transparent; font-size:.84rem; cursor:pointer}
+.got:hover,.peek:hover{border-color:var(--ink)}
+.got[aria-pressed=true]{background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:700}
+.peek{display:none}
+.hide .term:not(.open) .def,.hide .term:not(.open) .tip{display:none}
+.hide .peek{display:inline-block}
+.empty{padding:22px; text-align:center; color:var(--sub); border:1px dashed var(--line); border-radius:10px}
+
+/* まぎらわしい組み合わせ */
+.pairs{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+@media (max-width:760px){ .pairs{grid-template-columns:1fr} }
+.pair{background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:grid; grid-template-rows:auto 1fr}
+.vs{display:grid; grid-template-columns:1fr 1fr}
+.vs > div{padding:12px 14px; display:grid; gap:4px; align-content:start; font-size:.88rem; line-height:1.65}
+.vs > div + div{border-left:1px solid var(--line)}
+.vs h3{font-size:.98rem; line-height:1.45; overflow-wrap:anywhere}
+.pair > p{border-top:1px solid var(--line); background:var(--sunk); padding:11px 14px; font-size:.9rem; line-height:1.75}
+
+/* 練習問題 */
+.qset > * + *{margin-top:14px}
+.q-tools{display:grid; gap:12px; grid-template-columns:minmax(0,1fr)}
+.seg{display:grid; gap:6px} .seg > span{font-size:.84rem; color:var(--sub)}
+.q{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:clamp(14px, 3.6vw, 22px); display:grid; gap:12px}
+.q > *{min-width:0}
+.q-head{display:flex; gap:10px; align-items:center; font-size:.95rem}
+.q-head .num{font-weight:700; font-size:1.15rem}
+.q-text{font-size:1.02rem; line-height:1.8; max-width:46rem}
+.opts{list-style:none; display:grid; gap:8px}
+.opts > li{border:1px solid var(--line); border-radius:8px; padding:11px 14px; font-size:.95rem; line-height:1.65}
+.opts > li.has-btn{padding:0; border:0}
+.opt{width:100%; min-height:48px; text-align:left; border:1px solid var(--line); border-radius:8px; background:transparent; padding:11px 14px; line-height:1.65; cursor:pointer; display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:8px}
+.opt:hover{border-color:var(--ink)}
+.opt .mk{width:1.1rem; height:1.1rem; border-radius:50%; border:2px solid var(--faint); margin-top:.28em; display:grid; place-content:center; font:700 .8rem/1 var(--f-num)}
+.opt[aria-pressed=true]{border-color:var(--ink); background:var(--sunk)}
+.opt[aria-pressed=true] .mk{border-color:var(--ink); background:var(--ink); box-shadow:inset 0 0 0 3px var(--surface)}
+.opt[aria-disabled=true]{cursor:default} .opt[aria-disabled=true]:hover{border-color:var(--line)}
+.opt.ok,.opt.ok:hover{border-color:var(--ok); background:var(--ok-soft)} .opt.ng,.opt.ng:hover{border-color:var(--ng); background:var(--ng-soft)}
+.opt.ok .mk,.opt.ng .mk{border:0; background:none; box-shadow:none; font:700 1.15rem/1 var(--f-body)} .opt.ok .mk{color:var(--ok)} .opt.ng .mk{color:var(--ng)}
+.exp{font-size:.93rem; line-height:1.8; max-width:46rem}
+.exp summary{cursor:pointer; font-weight:700}
+.exp > * + *{margin-top:8px}
+.exp .alt{background:var(--sunk); border-radius:8px; padding:10px 14px; font-size:.9rem; line-height:1.75}
+.exp .alt b:first-child{display:block; font-size:.8rem; font-weight:400; color:var(--sub)}
+.exp-g{font-size:.85rem; color:var(--sub)}
+.exp .v{font-weight:700} .exp .v.ok{color:var(--ok)} .exp .v.ng{color:var(--ng)}
+.qset [lang=en]{font-family:var(--f-num); font-weight:500}
+.qset .t[lang=en]{display:none}
+.qset[data-lang=ja] .t2[data-for=en],.qset[data-lang=en] .t2[data-for=ja]{display:none}
+.qset[data-lang=en] .t[lang=en]{display:inline; font-size:1.06em} .qset[data-lang=en] .t[lang=ja]{display:none}
+.qbar{position:sticky; bottom:0; z-index:4; display:flex; align-items:center; gap:12px; justify-content:space-between; background:var(--bar); backdrop-filter:blur(8px); border-top:1px solid var(--line); margin-inline:-16px; padding:8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); font-size:.9rem}
+.qbar .count{line-height:1.5}
+.qbar .btn{min-height:42px; padding:6px 14px; font-size:.88rem; flex:none}
+.result{display:grid; gap:14px; border-width:2px}
+.result.pass{border-color:var(--ok)} .result .big{font-family:var(--f-num); font-weight:700; font-size:clamp(2.2rem, 11vw, 3.4rem); line-height:1.1}
+.result .big small{font-size:.4em; font-weight:600; margin-left:.4em}
+.byg{list-style:none; display:flex; flex-wrap:wrap; gap:8px 14px; font-size:.9rem}
+
+/* 手を動かす・本番 */
+.prac{display:grid; gap:14px}
+.prac h3{font-size:1.08rem}
+.prac .card{display:grid; gap:12px}
+.sort{list-style:none; display:grid; gap:8px}
+.sort details{border:1px solid var(--line); border-radius:8px; padding:10px 14px; font-size:.95rem; line-height:1.7}
+.sort summary{cursor:pointer}
+.sort details p{padding-top:6px}
+.links{list-style:none; display:grid; gap:10px}
+.links li{display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:10px; font-size:.95rem; line-height:1.65}
+.links .num{color:var(--sub); font-weight:600; white-space:nowrap}
+.say{list-style:none; display:grid; gap:8px} .say li{background:var(--sunk); border-radius:8px; padding:10px 14px; font-size:.95rem; line-height:1.7}
+.final{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 24px; align-items:center}
+.final > div{display:grid; gap:14px; min-width:0}
+.ready{list-style:none; display:grid; gap:8px; font-size:.95rem; line-height:1.7}
+.ready li{display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:10px}
+.ready [data-v]{white-space:nowrap}
+.ready .st{font-size:.8rem; text-align:center; border-radius:5px; background:var(--sunk); color:var(--sub); line-height:1.7; align-self:start; margin-top:.15em}
+.ready .st.on{background:var(--ok-soft); color:var(--ok); font-weight:700}
+@media (max-width:560px){ .final{grid-template-columns:1fr} .final .stamp{justify-self:center} }
+
+/* 図：路線図（デザイン思考と RPI の乗りかえ） */
+.rmap{margin:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden}
+.rmap figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.rm-body{padding:clamp(16px, 4vw, 26px); display:grid; gap:18px; grid-template-columns:minmax(0,1fr)}
+.rm-ask{background:var(--sunk); border-radius:12px; padding:12px 18px; font-weight:700; text-align:center; line-height:1.7; word-break:auto-phrase}
+.rm-ask small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+.rm-line{display:grid; gap:14px; grid-template-columns:minmax(0,1fr)}
+.rm-line.dt{--c:var(--web); --n:3} .rm-line.rpi{--c:var(--work); --n:5}
+.rm-name{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:.92rem; line-height:1.6}
+.rm-name .tag{font-size:.95rem}
+.rm-line ol{list-style:none; display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr))}
+.rm-line li{position:relative; padding:32px 14px 0 0; font-size:.86rem; line-height:1.65}
+.rm-line li::before{content:""; position:absolute; top:8px; left:4px; right:-4px; height:6px; background:var(--c)}
+.rm-line li::after{content:""; box-sizing:border-box; position:absolute; top:0; left:0; width:22px; height:22px; border-radius:50%; background:var(--surface); border:5px solid var(--c)}
+.rm-line li:last-child::before{display:none}
+.rm-line li b{display:block; font-size:.96rem; line-height:1.5; word-break:auto-phrase}
+.rm-line li small{display:block; color:var(--sub); font-size:.78rem}
+.rm-line li p{color:var(--sub); padding-top:3px}
+.rm-line li.goal::after{border-color:var(--rail); border-radius:6px} .rm-line li.goal b{color:var(--rail)}
+.sig{display:inline-block; margin-top:6px; padding:1px 9px; border-radius:5px; background:var(--watch-soft); color:var(--watch); font-size:.78rem; font-weight:700; line-height:1.6; white-space:nowrap}
+.rm-change,.rm-loop{display:flex; align-items:center; gap:10px; color:var(--sub); font-size:.88rem; line-height:1.6}
+.rm-change svg,.rm-loop svg{flex:none; color:var(--faint)}
+.rm-gear{list-style:none; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+.rm-gear li{border-radius:10px; padding:11px 14px; font-size:.88rem; line-height:1.65}
+.rm-gear b{display:block; font-size:.96rem}
+.rm-gear .tool{background:var(--foundry-soft)} .rm-gear .tool b{color:var(--foundry)}
+.rm-gear .acc{background:var(--fabric-soft)} .rm-gear .acc b{color:var(--fabric)}
+.rm-gear .team{background:var(--watch-soft)} .rm-gear .team b{color:var(--watch)}
+@media (max-width:720px){
+  .rm-line ol{grid-template-columns:minmax(0,1fr)}
+  .rm-line li{padding:0 0 16px 36px; font-size:.9rem} .rm-line li:last-child{padding-bottom:0}
+  .rm-line li::before{top:14px; bottom:-14px; left:8px; right:auto; width:6px; height:auto}
+  .rm-line li::after{top:3px}
+  .rm-gear{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 6つの原則 */
+.pt .six{list-style:none; padding:0; max-width:none; grid-template-columns:repeat(2, minmax(0,1fr)); counter-reset:x}
+.six li{position:relative; counter-increment:x; background:var(--sunk); border-radius:8px; padding:10px 14px 11px 44px; font-size:.9rem; line-height:1.65}
+.six li::before{content:counter(x); position:absolute; left:15px; top:8px; font:700 1.25rem/1.5 var(--f-num); color:var(--rail)}
+.six b{display:block; font-size:1rem} .six .en{display:block; color:var(--sub); font-size:.88rem; line-height:1.5}
+@media (max-width:640px){ .pt .six{grid-template-columns:minmax(0,1fr)} }
+
+/* 名前と説明の一覧（デザイン思考の9つの方法・AI の道具） */
+.nine{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface)}
+.nine h4{background:var(--web-soft); color:var(--web); font-size:.95rem; padding:7px 14px; display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline}
+.nine h4 span{font-weight:400; font-size:.88rem}
+.pt .nine ol,.pt .nine ul{list-style:none; padding:0; gap:0; max-width:none}
+.nine li{display:grid; grid-template-columns:14.5rem minmax(0,1fr); gap:2px 16px; padding:11px 14px; border-bottom:1px solid var(--line); font-size:.92rem; line-height:1.7}
+.nine ol:last-child li:last-child,.nine ul:last-child li:last-child{border-bottom:0}
+.nine li b i{font-style:normal; font-family:var(--f-num); color:var(--web); margin-right:.5em; font-size:1.1em}
+.nine li b small{display:block; font-weight:500; color:var(--sub); font-size:.88rem; line-height:1.4}
+.nine:not(.kit) li b small{padding-left:1.15em}
+@media (max-width:640px){
+  .nine li{grid-template-columns:minmax(0,1fr)}
+  .nine li b small,.nine:not(.kit) li b small{display:inline-block; padding-left:.4em}
+}
+.rhyme{display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:.92rem; line-height:1.6}
+.rhyme b{font-size:.84rem; font-weight:400; color:var(--sub)}
+.rhyme span{border:1px solid var(--web); color:var(--web); border-radius:20px; padding:2px 13px; font-weight:700}
+.cmd{display:inline-block; font-family:var(--f-num); font-weight:600; background:var(--sunk); border-radius:4px; padding:0 7px; line-height:1.55}
+.nine .cmd{line-height:1.45}
+
+/* 紙1枚のシート・4つの頼み方 */
+.sheet{list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; counter-reset:y}
+.sheet li{counter-increment:y; position:relative; background:var(--surface); padding:12px 16px 13px 48px; display:grid; gap:4px; font-size:.95rem; line-height:1.7}
+.sheet li::before,.num4 li::before{position:absolute; left:16px; top:10px; font:700 1.25rem/1.5 var(--f-num); color:var(--rail)}
+.sheet li::before{content:counter(y)}
+.sheet .ex{background:var(--web-soft); border-radius:6px; padding:5px 12px; font-size:.9rem}
+.num4{counter-reset:z} .num4 li{counter-increment:z; position:relative; padding-left:46px} .num4 li::before{content:counter(z); top:8px}
+.num4 b{display:block}
+.extra{list-style:none; display:grid; gap:10px; max-width:46rem}
+.extra li{font-size:.95rem; line-height:1.75}
+.extra li > b{display:inline-block; font-size:.82rem; line-height:1.6; background:var(--sunk); border-radius:5px; padding:1px 9px; margin-right:.6em}
+.src .more a{display:inline-block; min-width:1.5rem; text-align:center; font-family:var(--f-num); font-weight:600}
+@media (max-width:560px){ .tbl th,.tbl td{padding-inline:11px; word-break:auto-phrase} }
+.src .k2{background:var(--sunk); color:var(--ink); border-radius:4px; padding:0 7px}
+
+/* 第2章だけで使う色 */
+:root{--rose:#A12A5E; --rose-soft:#FBE3EC}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--rose:#F59ABF; --rose-soft:#3D1A2A} }
+:root[data-theme="dark"]{--rose:#F59ABF; --rose-soft:#3D1A2A}
+.tag.rose{background:var(--rose-soft); color:var(--rose)}
+
+/* 図：7つの駅（7つのモジュール） */
+.tour{margin:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden}
+.tour figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.tour-body{padding:clamp(16px, 4vw, 26px); display:grid; gap:18px; grid-template-columns:minmax(0,1fr)}
+.tour ol{list-style:none; display:grid}
+.tour li{position:relative; display:grid; grid-template-columns:44px 11.5rem minmax(0,1fr); gap:0 14px; padding-bottom:18px; align-items:start; --c:var(--ink)}
+.tour li:last-child{padding-bottom:0}
+.tour li::before{content:""; position:absolute; left:19px; top:22px; bottom:-22px; width:6px; background:var(--c)}
+.tour li:last-child::before{display:none}
+.tour .no{position:relative; width:44px; height:44px; border-radius:50%; background:var(--surface); border:5px solid var(--c); color:var(--c); display:grid; place-content:center; font:700 1.2rem/1 var(--f-num)}
+.tour .nm{display:grid; gap:2px; justify-items:start; padding-top:3px}
+.tour .nm b{font-size:1.15rem; line-height:1.4}
+.tour li p{font-size:.92rem; line-height:1.75; padding-top:6px}
+.tour .use{--c:var(--work)} .tour .price{--c:var(--web)} .tour .safe{--c:var(--fabric)} .tour .extend{--c:var(--foundry)}
+.tour .studio{--c:var(--ink)} .tour .connect{--c:var(--rose)} .tour .govern{--c:var(--watch)}
+@media (max-width:720px){
+  .tour li{grid-template-columns:44px minmax(0,1fr); padding-bottom:20px}
+  .tour .nm{display:flex; flex-wrap:wrap; gap:2px 10px; align-items:center; min-height:44px; padding-top:0}
+  .tour li p{grid-column:2; padding-top:2px}
+}
+
+/* 3つ並びの流れ・値段の表 */
+.flow.three{grid-template-columns:repeat(3, minmax(0,1fr))}
+.flow .ref{white-space:nowrap}
+.yen{display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; max-width:46rem}
+.yen div{background:var(--surface); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 14px; align-items:baseline; padding:9px 14px; font-size:.92rem; line-height:1.6}
+.yen dd{font-family:var(--f-num); font-weight:600; font-size:1.08rem; text-align:right}
+.yen dd small{display:block; font-weight:500; font-size:.8rem; color:var(--sub); line-height:1.4}
+.yen dt small{display:block; color:var(--sub); font-size:.8rem}
+.pt .small{font-size:.86rem; color:var(--sub); max-width:46rem}
+@media (min-width:701px){ .nine.when li{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)} }
+.nine.when li b{font-weight:400}
+.nine.when li span{font-weight:700}
+.nine.when li span small{display:block; font-weight:400; color:var(--sub); font-size:.86rem}
+@media (max-width:700px){ .flow.three{grid-template-columns:1fr} }
+.rates{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; list-style:none}
+.rates li{background:var(--sunk); border-radius:8px; padding:10px 12px; font-size:.86rem; line-height:1.6}
+.rates b{display:block; font:700 1.5rem/1.3 var(--f-num)}
+.rates b small{font-size:.8rem; font-weight:500; color:var(--sub); margin-left:.25em}
+@media (max-width:640px){ .rates{grid-template-columns:repeat(2, minmax(0,1fr))} }
+.sign-lead{word-break:auto-phrase}
+
+/* 図：データの駅ビル（4つの階と、管理室） */
+.bldg{margin:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden}
+.bldg figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.bl-body{padding:clamp(16px, 4vw, 26px); display:grid; gap:16px; grid-template-columns:minmax(0,1fr)}
+.bl-main{display:grid; grid-template-columns:minmax(0,1fr) 13.5rem; gap:12px}
+.bl-fl{list-style:none; display:grid; border:2px solid var(--ink); border-radius:12px 12px 4px 4px; overflow:hidden; align-content:stretch}
+.bl-fl li{--c:var(--ink); display:grid; grid-template-columns:64px minmax(0,1fr); border-bottom:2px solid var(--ink)}
+.bl-fl li:last-child{border-bottom:0}
+.bl-fl .no{background:var(--c); color:var(--surface); display:grid; place-content:center; justify-items:center; font:700 1.55rem/1 var(--f-num)}
+.bl-fl .no small{font:700 .72rem/1.5 var(--f-body)}
+.bl-fl .in{padding:12px 16px 13px; display:grid; gap:2px; align-content:center}
+.bl-fl b,.bl-side b{font-size:1.08rem; line-height:1.5; word-break:auto-phrase}
+.bl-fl .r{font-size:.84rem; color:var(--c); font-weight:700; line-height:1.6}
+.bl-fl p,.bl-side li{font-size:.9rem; line-height:1.75}
+.bl-fl .lay{--c:var(--fabric)} .bl-fl .build{--c:var(--foundry)} .bl-fl .chat{--c:var(--work)}
+.bl-side{border:2px solid var(--watch); border-radius:12px 12px 4px 4px; padding:14px 16px; display:grid; gap:8px; grid-template-rows:auto auto 1fr}
+.bl-side .r{font-size:.84rem; color:var(--watch); font-weight:700; line-height:1.6}
+.bl-side ul{list-style:none; display:grid; gap:12px; padding-top:4px; align-content:space-evenly}
+.bl-side li b{display:block; font-size:.95rem}
+.bl-way{display:flex; flex-wrap:wrap; gap:4px 18px; font-size:.88rem; line-height:1.7; color:var(--sub)}
+.bl-way b{color:var(--ink)}
+.bl-ans{border:2px solid var(--ink); border-radius:12px; padding:10px 18px 12px; font-weight:700; text-align:center; line-height:1.7; word-break:auto-phrase}
+.bl-ans small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+@media (max-width:720px){
+  .bl-main{grid-template-columns:minmax(0,1fr)}
+  .bl-fl li{grid-template-columns:52px minmax(0,1fr)}
+  .bl-fl .no{font-size:1.35rem}
+  .bl-side{border-radius:4px}
+}
+
+/* データ源と、クエリの言葉の組 */
+.langs{list-style:none; padding:0!important; display:grid!important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px!important; max-width:none!important}
+.langs li{background:var(--sunk); border-radius:8px; padding:10px 12px; font-size:.86rem; line-height:1.65}
+.langs b{display:block; font:700 1.25rem/1.4 var(--f-num); color:var(--foundry)}
+@media (max-width:700px){ .langs{grid-template-columns:repeat(2, minmax(0,1fr))} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="sign">
+  <div class="sign-top">
+    <p class="sign-series"><a href="study_fte-00-guide.html">FTE バッジ自習ノート</a>　第4章</p>
+    <h1>Fabric IQ &amp; Data Agents</h1>
+    <p class="sign-kana"><span class="nb">ファブリック アイキュー</span>・<wbr><span class="nb">データ エージェント</span></p>
+    <p class="sign-lead">会社のデータに、ふだんの言葉で質問して、同じ意味の正しい数字を受け取れるようにするまでを学ぶ章です。</p>
+  </div>
+  <div class="sign-band" aria-hidden="true"></div>
+  <nav class="sign-nav" aria-label="章の移動"><a href="study_fte-02-work-iq-copilot-agents.html">第2章<br>Work IQ・Copilot</a><span>つぎは第5章<br>Agent 365（準備中）</span></nav>
+  <dl class="facts">
+    <div><dt>元になる講座</dt><dd>8時間</dd></div>
+    <div><dt>バッジのテスト</dt><dd>1時間・80%以上</dd></div>
+    <div><dt>この章の用語</dt><dd>52語（★35語）</dd></div>
+    <div><dt>練習問題</dt><dd>20問</dd></div>
+  </dl>
+</header>
+
+</div>
+<nav class="steps" aria-label="この章の中身"><ul>
+  <li><a href="#one">ひとことで</a></li><li><a href="#points">要点</a></li><li><a href="#words">用語</a></li><li><a href="#pairs">まぎらわしい組</a></li><li><a href="#quiz">練習問題</a></li><li><a href="#hands">手を動かす</a></li><li><a href="#next">変わりそうな所</a></li><li><a href="#final">本番へ</a></li>
+</ul></nav>
+<div class="wrap">
+
+<section class="sec" id="one" aria-labelledby="h-one">
+  <div class="sec-head"><h2 id="h-one"><span class="num">1</span>ひとことで言うと</h2></div>
+  <p class="one read"><mark>会社のデータに「言葉の意味」を付けて、だれでも、ふだんの言葉で質問できるようにする</mark>章です。</p>
+  <p class="read">店長が「先月の売上は？」と聞いても、レジの表には「TBL_SLS_01」のような名前しかありません。返品を引くのか、税を入れるのかも、表だけではわかりません。そこで、先に言葉の意味と計算のしかたを決めておきます（<b>Fabric IQ</b>）。そのうえで、質問を受けてデータを調べる係を置きます（<b>データ エージェント</b>）。</p>
+  <figure class="bldg">
+    <div class="bl-body">
+      <p class="rm-ask"><small>架空のカフェの話です</small>店長「先月、駅前店でいちばん売れた焼き菓子は？」</p>
+      <div class="bl-main">
+        <ol class="bl-fl">
+          <li class="chat"><span class="no">4<small>階</small></span><div class="in"><span class="r">受付</span><b>聞く場所</b><p>店長は、Teams の中の Copilot で聞きます。Copilot Studio や自作のアプリからも聞けます。</p></div></li>
+          <li class="build"><span class="no">3<small>階</small></span><div class="in"><span class="r">案内係</span><b>データ エージェント</b><p>質問を読み、見るデータを選び、調べるための文（クエリ）を書きます。読むだけで、書きかえません。</p></div></li>
+          <li class="lay"><span class="no">2<small>階</small></span><div class="in"><span class="r">辞書と計算室</span><b>オントロジー・セマンティック モデル</b><p>「焼き菓子」にはどの商品が入るか、「売れた」は個数か金額かを、ここで決めておきます。</p></div></li>
+          <li class="lay"><span class="no">1<small>階</small></span><div class="in"><span class="r">倉庫</span><b>OneLake</b><p>全部の店の売上データがあります。レジのデータベースの中身は、ミラーリングで写しつづけます。</p></div></li>
+        </ol>
+        <div class="bl-side">
+          <span class="r">となりの管理室</span><b>配る・守る・育てる</b>
+          <ul><li><b>配る</b>新しい版は、開発、テスト、本番の順に進めて、試してから出します</li><li><b>守る</b>見てよい人にだけ見せます。案内係とデータの、両方の権限を決めます</li><li><b>育てる</b>答えを確かめて、案内係にわたす手がかりを直します</li></ul>
+        </div>
+      </div>
+      <p class="bl-way"><span><b>質問</b>は、4階から1階へ下ります。</span><span><b>答え</b>は、同じ道を上がってきます。</span></p>
+      <p class="bl-ans"><small>返ってくる答え</small>「フィナンシェです。返品を引いて、320個売れました」</p>
+    </div>
+    <figcaption>4階・3階・1〜2階・管理室が、公式の講座の4つのモジュールに、だいたい当てはまります<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> 店長の質問は、説明のために日本語で書きました。いまのデータ エージェントは、英語で聞くようにすすめられています<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a></span> 駅ビルのたとえは、このノートで作ったものです。</figcaption>
+  </figure>
+</section>
+
+<section class="sec" id="points" aria-labelledby="h-points">
+  <div class="sec-head"><h2 id="h-points"><span class="num">2</span>要点</h2>
+  <p>公式の目次の4つのモジュールを、2つずつに分けました<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a><a class="ref" href="#s-courseja" aria-label="出典3">[3]</a></span> 「ここに注意」は、テストで取りちがえやすそうだと筆者が考えた所です。</p></div>
+  <div class="pts">
+    <article class="card pt" id="p-iq"><h3><span class="tag fabric">Fabric IQ と意味の型</span>土台のデータが先、AI はそのあと</h3>
+      <p><b>Fabric IQ</b> は、Microsoft IQ の1つで、<b>会社のものごととデータの文脈</b>をわたします。人の働き方は Work IQ、決まりや文書は Foundry IQ、世の中の情報は Web IQ の受け持ちです<span class="nb">。<a class="ref" href="#s-iqov" aria-label="出典4">[4]</a></span> 中身は3つの層です。</p>
+      <ol class="flow three">
+        <li><b>1. 統合されたデータ</b><span>OneLake。あちこちのデータを1か所で使えるようにする</span></li>
+        <li><b>2. ビジネス インテリジェンス</b><span>セマンティック モデル。計算のしかたをそろえる</span></li>
+        <li><b>3. オペレーショナル インテリジェンス</b><span>オントロジー。業務の言葉とつながりをそろえる</span></li>
+      </ol>
+      <ul>
+        <li>公式は「IQ の層から始めることはできない」と書いています<span class="nb">。<a class="ref" href="#s-iqov" aria-label="出典4">[4]</a></span> 先に、データを OneLake に集めます。</li>
+        <li>集め方は主に2つです。元の場所のまま指し示す<b>ショートカット</b><a class="ref" href="#s-short" aria-label="出典5">[5]</a>と、データベースの中身を写しつづける<b>ミラーリング</b><a class="ref" href="#s-mir" aria-label="出典6">[6]</a>です。</li>
+        <li>ミラーリングは、Azure SQL Database・SQL Server・Oracle・Snowflake などに対応します。写したデータベースは、そのままデータ エージェントのデータ源にできます<span class="nb">。<a class="ref" href="#s-mir" aria-label="出典6">[6]</a><a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>ミラーリングには3つの種類があります。データを写すのは「データベース ミラーリング」と「オープン ミラーリング」です。「メタデータ ミラーリング」は、表の名前などだけを合わせ、データは元の場所に残します<span class="nb">。<a class="ref" href="#s-mir" aria-label="出典6">[6]</a></span></p></article>
+
+    <article class="card pt" id="p-iq2"><h3><span class="tag fabric">Fabric IQ と意味の型</span>やりたいことで、作る物を選ぶ</h3>
+      <div class="nine kit when"><ul>
+          <li><b>決まった計算で、レポートと数字を出す</b><span>セマンティック モデ<span class="nb">ル<a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></span></span></li>
+          <li><b>部署をまたいで言葉の意味をそろえ、AI にもわたす</b><span>オントロジー<small>プレビュ<span class="nb">ー<a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></span></small></span></li>
+          <li><b>計算の定義だけを、データのそばに置いて使い回す</b><span>セマンティック ビュー<small>プレビュ<span class="nb">ー<a class="ref" href="#s-semv" aria-label="出典9">[9]</a></span></small></span></li>
+          <li><b>つながりをたどって、影響の広がりを調べる</b><span>グラ<span class="nb">フ<a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></span></span></li>
+          <li><b>決まった分野のデータに、言葉で質問する</b><span>データ エージェン<span class="nb">ト<a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></span></span></li>
+          <li><b>データを見張り、変化を知らせる</b><span>オペレーション エージェン<span class="nb">ト<a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a><a class="ref" href="#s-opag" aria-label="出典10">[10]</a></span></span></li>
+      </ul></div>
+      <ul>
+        <li>オントロジーに入れるのは、<b>意味が固まっていて、ほかのチームも使う</b>言葉です。1つのレポートの中だけで使う物は、セマンティック モデルに残します<span class="nb">。<a class="ref" href="#s-psl5" aria-label="出典11">[11]</a></span></li>
+        <li>オントロジーは、セマンティック モデルから自動で作るか、はじめから自分で決めて作ります。会話で手伝う<b>オントロジー エージェント</b>もいます<span class="nb">。<a class="ref" href="#s-ont" aria-label="出典12">[12]</a><a class="ref" href="#s-ontag" aria-label="出典13">[13]</a></span></li>
+        <li>自動で作ったあとも、キーの見直し、時刻つきデータの結びつけ、リレーションシップとデータの結びつけは、人がします<span class="nb">。<a class="ref" href="#s-ontgen" aria-label="出典14">[14]</a></span></li>
+        <li>オントロジーは、データをコピーしません。元のデータの上に、意味の層を重ねます<span class="nb">。<a class="ref" href="#s-ont" aria-label="出典12">[12]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>オントロジーに書いたルールは、AI への手がかりです。自動で見張って動く物ではありません<span class="nb">。<a class="ref" href="#s-fiq1" aria-label="出典15">[15]</a></span> グラフも、はじめから付いてくるわけではなく、必要なときに選んで作ります<span class="nb">。<a class="ref" href="#s-ontgraph" aria-label="出典16">[16]</a></span></p></article>
+
+    <article class="card pt" id="p-build"><h3><span class="tag foundry">データ エージェントを作る</span>質問が、答えになるまで</h3>
+      <ol class="flow">
+        <li><b>1. 読む</b><span>質問が、決まりや権限に合うかを確かめる</span></li>
+        <li><b>2. 選ぶ</b><span>つながっているデータ源から、答えのありそうな所を選ぶ</span></li>
+        <li><b>3. 書く</b><span>質問を、データ源に合う言葉のクエリに直す</span></li>
+        <li><b>4. 調べて答える</b><span>質問した人の権限でクエリを動かし、表や文にまとめる</span></li>
+      </ol>
+      <p>データ源によって、書くクエリの言葉が変わります<span class="nb">。<a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span></p>
+      <ul class="langs">
+        <li><b>SQL</b>レイクハウス、ウェアハウス、SQL データベース、ミラー化されたデータベース</li>
+        <li><b>DAX</b>Power BI のセマンティック モデル</li>
+        <li><b>KQL</b>イベントハウスの KQL データベース</li>
+        <li><b>GQL</b>グラフ（プレビュー）</li>
+      </ul>
+      <ul>
+        <li>データ源は、1つのエージェントに<b>5つまで</b>です。種類は自由に組み合わせられます<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></li>
+        <li><b>オントロジー</b>もつなげます（プレビュー）。オントロジーは意味をわたすだけで、クエリは元のデータ源が動かします<span class="nb">。<a class="ref" href="#s-daont" aria-label="出典17">[17]</a></span></li>
+        <li>得意なのは「カリフォルニアの2023年の売上は？」のように、データに答えがある質問です。「なぜ下がった？」のような原因さがしは、対象外です<span class="nb">。<a class="ref" href="#s-dahow" aria-label="出典18">[18]</a></span></li>
+        <li>決まりがぶつかったら、会社の決まり → 役割の決まり → 作った人の指示 → 使う人の質問、の順に優先されます<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>公式の制限の欄には「英語以外の言葉には、いまは対応していない」とあり、質問も指示もクエリ例も、英語をすすめています。1回の答えは、25行・25列までです。データ エージェントと、データ源の容量の地域は、そろえます<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></p></article>
+
+    <article class="card pt" id="p-build2"><h3><span class="tag foundry">データ エージェントを作る</span>答えがずれたら、どこに書く？</h3>
+      <p>AI にわたす手がかりは、書く場所ごとに役割がちがいます<span class="nb">。<a class="ref" href="#s-dabp" aria-label="出典19">[19]</a><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a></span></p>
+      <div class="nine kit when"><ul>
+          <li><b>よけいな表まで見てしまう</b><span>スキーマの選択<small>使わせる表と列をしぼる</small></span></li>
+          <li><b>見るデータ源をまちがえる</b><span>データ ソースの説明<small>何が入っていて、何に答えられるか</small></span></li>
+          <li><b>計算の決まりや、表のつなぎ方がちがう</b><span>データ ソースの指示<small>そのデータ源で毎回守ること</small></span></li>
+          <li><b>むずかしい質問で、クエリがくずれる</b><span>クエリ例<small>質問と、正しいクエリの組</small></span></li>
+          <li><b>答え方がばらばら。会社の略語が通じない</b><span>データ エージェントの指示<small>全体の目的、言葉、答え方</small></span></li>
+          <li><b>列の名前の意味を取りちがえる</b><span>スキーマ オブジェクトの説明<small>SQL のデータ源だけ</small></span></li>
+          <li><b>題目ごとに、長い手引きがある</b><span>トピック<small>SQL のデータ源だけ。関係する所だけを使<span class="nb">う<a class="ref" href="#s-datop" aria-label="出典21">[21]</a></span></small></span></li>
+      </ul></div>
+      <ul>
+        <li>データ源をまちがえるときは、①表をしぼる　②データ ソースの説明を足す　③クエリ例を足す　④エージェントの指示にルールを書く、の順で直します<span class="nb">。<a class="ref" href="#s-darou" aria-label="出典22">[22]</a></span></li>
+        <li>はじめに、質問・正しいクエリ・正しい答えを組にした表を作ります。直したら同じ質問で確かめて、くり返します<span class="nb">。<a class="ref" href="#s-dait" aria-label="出典23">[23]</a></span> Python を使うと、まとめて採点できます（プレビュー）<span class="nb">。<a class="ref" href="#s-daeval" aria-label="出典24">[24]</a></span></li>
+        <li>土台（ランタイム）は、本番なら<b>標準</b>、新しい機能をためすなら<b>プレビュー</b>です<span class="nb">。<a class="ref" href="#s-darun" aria-label="出典25">[25]</a></span></li>
+        <li>指示やクエリ例の下書きは、「<span lang="en">Build agent with AI</span>」というモードが手伝ってくれます（プレビュー）<span class="nb">。<a class="ref" href="#s-daai" aria-label="出典26">[26]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>セマンティック モデルだけは、手がかりを書く場所が2つあります。モデルの側の「<span lang="en">Prep data for AI</span>」と、データ エージェントの側（プレビュー）です。いちどデータ エージェントに取りこむと、それからはモデルの側の設定を読まなくなります<span class="nb">。<a class="ref" href="#s-dasem" aria-label="出典27">[27]</a></span></p></article>
+
+    <article class="card pt" id="p-chat"><h3><span class="tag work">聞く場所につなぐ</span>公開してから、聞く場所につなぐ</h3>
+      <div class="nine kit"><ul>
+          <li><b>Microsoft Copilot</b><span>公開するときに Agent Store に出す。直接話すか、@ で呼<span class="nb">ぶ<a class="ref" href="#s-dam365" aria-label="出典28">[28]</a></span></span></li>
+          <li><b>Copilot Studio</b><span>自分のエージェントに、ツールとして足す。画面での名前は「<span lang="en">Fabric IQ Data MCP</span><span class="nb">」<a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span></span></li>
+          <li><b>Microsoft Foundry</b><span>「<span lang="en">Fabric IQ (OneLake Catalog)</span>」のツールで足す。いくつも足せる。プレビュ<span class="nb">ー<a class="ref" href="#s-dafiq" aria-label="出典30">[30]</a></span></span></li>
+          <li><b>VS Code・自作のアプリ</b><span>MCP サーバーとしてつなぐ。見えるツールは1<span class="nb">つ<a class="ref" href="#s-damcp" aria-label="出典31">[31]</a></span></span></li>
+      </ul></div>
+      <ul>
+        <li>どこにつなぐときも、条件は同じです。<b>①公開ずみ　②同じテナント　③同じアカウント　④エージェントと、元のデータを読む権限</b><span class="nb">。<a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a><a class="ref" href="#s-dafiq" aria-label="出典30">[30]</a><a class="ref" href="#s-dam365" aria-label="出典28">[28]</a></span></li>
+        <li>公開するときの<b>説明</b>は、くわしく書きます。Copilot Studio などの AI は、この説明を読んで、呼ぶかどうかを決めます<span class="nb">。<a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a><a class="ref" href="#s-damcp" aria-label="出典31">[31]</a></span></li>
+        <li>Copilot は、もらった答えを自分の言葉でまとめ直します。変えてほしくないときは、説明に「<span lang="en" class="en">as-is</span>（そのまま）」と書きます。それでも、少しは変わります<span class="nb">。<a class="ref" href="#s-dam365" aria-label="出典28">[28]</a></span></li>
+        <li>Fabric の外につなぐと、答えが Fabric の決まりや地域の外へ出て、つないだ先の決まりで処理・保存されることがあります<span class="nb">。<a class="ref" href="#s-dats" aria-label="出典32">[32]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>Copilot Studio へのつなぎ方は2つあります。前からあるのは「接続エージェント」として足す方法（プレビュー<span class="nb">）<a class="ref" href="#s-dacps" aria-label="出典33">[33]</a></span>、新しいのは「ツール」として足す方法です<span class="nb">。<a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span></p></article>
+
+    <article class="card pt" id="p-chat2"><h3><span class="tag work">聞く場所につなぐ</span>Power BI のデータに聞く、もう1つの道</h3>
+      <p>データ エージェントを作らなくても、Power BI のレポートとセマンティック モデルになら、いつもの AI から質問できます。これは <b>Fabric IQ の連携</b>と呼ばれます<span class="nb">。<a class="ref" href="#s-iqconn" aria-label="出典34">[34]</a></span></p>
+      <ul>
+        <li>使える場所は、Microsoft 365 Copilot Chat、Copilot Cowork、Excel、Agent Builder、Copilot Studio、Foundry などです。プレビューの物もあります<span class="nb">。<a class="ref" href="#s-iqconn" aria-label="出典34">[34]</a></span></li>
+        <li>自分の道具からは、<b>Fabric IQ MCP サーバー</b>につなぎます。中身をさがす、値をさがす、DAX を動かす、といった道具が並びます。質問に直接答える道具はなく、答えは、つないだ側の AI が組み立てます<span class="nb">。<a class="ref" href="#s-iqmcp" aria-label="出典35">[35]</a></span></li>
+        <li>この MCP サーバーは、オントロジーとデータ エージェントには対応していません<span class="nb">。<a class="ref" href="#s-iqmcp" aria-label="出典35">[35]</a></span></li>
+        <li>プログラムを書く人は、<b>Python SDK</b> でデータ エージェントを作り、設定し、公開できます。公開したあとの質問は、SDK ではなく <b>MCP エンドポイント</b>（つなぎ先の URL）へ送ります<span class="nb">。<a class="ref" href="#s-dasdk" aria-label="出典36">[36]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>「Fabric IQ の MCP」と「データ エージェントの MCP」は別の物です。名前がよく似ているので、<a href="#pairs">まぎらわしい組</a>でも取り上げました。</p></article>
+
+    <article class="card pt" id="p-life"><h3><span class="tag a365">配る・守る・育てる</span>試してから配る。データも共有する</h3>
+      <ol class="flow three">
+        <li><b>開発</b><span>直す人だけが入れるワークスペース。ここで作って直す</span></li>
+        <li><b>テスト</b><span>同じ質問で確かめる</span></li>
+        <li><b>本番</b><span>ここから公開した物だけを、みんなが使う</span></li>
+      </ol>
+      <ul>
+        <li>変更の記録は <b>Git 統合</b>、つぎの環境へ進めるのは<b>デプロイ パイプライン</b>です。Git は Azure DevOps か GitHub で、ワークスペースごとにつなぎます。データ エージェントの Git での記録は、プレビューです<span class="nb">。<a class="ref" href="#s-dalm" aria-label="出典37">[37]</a><a class="ref" href="#s-git" aria-label="出典38">[38]</a></span></li>
+        <li>Git には、エージェントの設定が、ファイルとして残ります。<code class="cmd">draft</code>（ドラフト版）と <code class="cmd">published</code>（公開版）のフォルダーがあり、published は直接さわりません<span class="nb">。<a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span></li>
+        <li>環境ごとに変わる接続先などは、<b>変数ライブラリ</b>にまとめると、書きかえずに進められます<span class="nb">。<a class="ref" href="#s-cicd" aria-label="出典39">[39]</a><a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span></li>
+        <li>共有の権限は3段階です。何も選ばなければ、公開版に質問するだけ。<span lang="en" class="en">View details</span> は設定も見られ、<span lang="en" class="en">Edit and view details</span> は変えられます<span class="nb">。<a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span></li>
+        <li><b>エージェントを共有しても、データの権限は付いてきません。</b>データ源の側でも、読む権限をわたします。行や列ごとの制限（RLS・CLS）は、そのまま効きます<span class="nb">。<a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>Copilot への公開は、はじめに公開した人だけが持ち主になります。ほかの人も公開し直せるように、<b>共同の公開者</b>を登録しておきます<span class="nb">。<a class="ref" href="#s-dacop" aria-label="出典41">[41]</a></span></p></article>
+
+    <article class="card pt" id="p-life2"><h3><span class="tag a365">配る・守る・育てる</span>費用と、日本で使うときの設定</h3>
+      <ul>
+        <li>データ エージェントには、有料の <b>F2 以上</b>の Fabric 容量か、Power BI Premium の P1 以上が要ります<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></li>
+        <li>使った量は、<b>CU 秒</b>で数えます。1,000トークンあたり、入力が100、くり返しの入力（キャッシュ）が10、出力が400です。できたクエリを動かす分は、別に数えます<span class="nb">。<a class="ref" href="#s-dause" aria-label="出典42">[42]</a></span></li>
+        <li>EU のデータ境界と米国の外にある容量では、管理者が2つの設定をオンにします。AI に送るデータを、地域の外で<b>処理</b>してよいという設定と、<b>保存</b>してよいという設定です<span class="nb">。<a class="ref" href="#s-dats" aria-label="出典32">[32]</a></span> 日本の容量も、これにあたります。</li>
+        <li>会話の記録は、最長28日残ります。使う人が自分で消すこともできます<span class="nb">。<a class="ref" href="#s-dats" aria-label="出典32">[32]</a></span></li>
+        <li>動きや不具合は Application Insight<span class="nb">s<a class="ref" href="#s-daapp" aria-label="出典43">[43]</a></span>、だれが何を聞いたかは Microsoft Purvie<span class="nb">w<a class="ref" href="#s-dapur" aria-label="出典44">[44]</a></span> で見ます。どちらもプレビューです。</li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>プログラム用の ID（サービス プリンシパル）は、公式ページの説明が分かれています。「Git やパイプラインの作業だけ」と書いたペー<span class="nb">ジ<a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span>と、「公開したエージェントへの質問にも使える（プレビュー）」と書いたペー<span class="nb">ジ<a class="ref" href="#s-dasp" aria-label="出典45">[45]</a></span>があります。</p></article>
+  </div>
+
+  <div class="sec-head" style="margin-top:12px"><h3 id="cues">英語の問題文で見かけたら</h3><p>公式の説明に出てくる言い回しです。左の言葉を見たら、右を思い出してください。</p></div>
+  <div class="tbl"><table><thead><tr><th scope="col">英語の言い回し</th><th scope="col">思い出すもの</th></tr></thead><tbody>
+    <tr><td><span lang="en" class="en">context on business entities and data</span><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></td><td><span class="tag fabric">Fabric IQ と意味の型</span><br>Fabric IQ</td></tr>
+    <tr><td><span lang="en" class="en">cannot start at the IQ layer</span><a class="ref" href="#s-iqov" aria-label="出典4">[4]</a></td><td><span class="tag fabric">Fabric IQ と意味の型</span><br>先に、OneLake でデータをまとめる</td></tr>
+    <tr><td><span lang="en" class="en">curated analytics with trusted measures, hierarchies, and key performance indicators</span><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></td><td><span class="tag fabric">Fabric IQ と意味の型</span><br>セマンティック モデル</td></tr>
+    <tr><td><span lang="en" class="en">shared business vocabulary</span><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></td><td><span class="tag fabric">Fabric IQ と意味の型</span><br>オントロジー</td></tr>
+    <tr><td><span lang="en" class="en">impact and dependency analysis / shortest paths</span><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a><a class="ref" href="#s-iqov" aria-label="出典4">[4]</a></td><td><span class="tag fabric">Fabric IQ と意味の型</span><br>グラフ</td></tr>
+    <tr><td><span lang="en" class="en">monitor live data, detect anomalies</span><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></td><td><span class="tag fabric">Fabric IQ と意味の型</span><br>オペレーション エージェント</td></tr>
+    <tr><td><span lang="en" class="en">natural-language Q&amp;A over a specific data domain</span><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></td><td><span class="tag foundry">データ エージェントを作る</span><br>データ エージェント</td></tr>
+    <tr><td><span lang="en" class="en">limit which data the agent can query</span><a class="ref" href="#s-dabp" aria-label="出典19">[19]</a></td><td><span class="tag foundry">データ エージェントを作る</span><br>スキーマの選択</td></tr>
+    <tr><td><span lang="en" class="en">must apply to every question sent to the data source</span><a class="ref" href="#s-datop" aria-label="出典21">[21]</a></td><td><span class="tag foundry">データ エージェントを作る</span><br>データ ソースの指示</td></tr>
+    <tr><td><span lang="en" class="en">exposes a single MCP tool</span><a class="ref" href="#s-damcp" aria-label="出典31">[31]</a></td><td><span class="tag work">聞く場所につなぐ</span><br>公開したデータ エージェント</td></tr>
+    <tr><td><span lang="en" class="en">management-plane tool</span><a class="ref" href="#s-dasdk" aria-label="出典36">[36]</a></td><td><span class="tag work">聞く場所につなぐ</span><br>Python SDK</td></tr>
+    <tr><td><span lang="en" class="en">promote content between separate workspaces</span><a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></td><td><span class="tag a365">配る・守る・育てる</span><br>デプロイ パイプライン</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" id="words" aria-labelledby="h-words">
+  <div class="sec-head"><h2 id="h-words"><span class="num">3</span>用語</h2>
+  <p>52語を、日本語と英語の組で並べました。時間がないときは、★の35語からどうぞ。MCP・グラウンディング・Purview など、ほかの章と共通の言葉は<a href="study_fte-01-microsoft-iq.html#words">第1章の用語</a>にあります。</p></div>
+  <div class="tools js">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg><span class="sr">用語をさがす</span><input id="q" type="search" placeholder="日本語でも英語でもさがせます" autocomplete="off"></label>
+    <div class="row" role="group" aria-label="分野でしぼる"><button type="button" class="chip" data-gsel="every" aria-pressed="true">すべて</button><button type="button" class="chip" data-gsel="iq" aria-pressed="false">Fabric IQ と意味の型</button><button type="button" class="chip" data-gsel="build" aria-pressed="false">データ エージェントを作る</button><button type="button" class="chip" data-gsel="chat" aria-pressed="false">聞く場所につなぐ</button><button type="button" class="chip" data-gsel="life" aria-pressed="false">配る・守る・育てる</button></div>
+    <div class="row" role="group" aria-label="しぼりこみと暗記"><button type="button" class="chip" data-tg="star" aria-pressed="false">★だけ</button><button type="button" class="chip" data-tg="todo" aria-pressed="false">まだの語だけ</button><button type="button" class="chip" data-tg="hide" aria-pressed="false">意味をかくす</button></div>
+    <p class="count" role="status">いま <b id="shown">52</b> 語を表示　覚えた <b id="gotn">0</b> / <b>52</b> 語</p>
+  </div>
+  <div class="grps" id="termbox">
+<section class="grp" aria-labelledby="g-iq"><h3 id="g-iq">Fabric IQ と意味の型</h3><div class="terms">
+<article class="term" id="t-fabric" data-g="iq" data-star><h4>Microsoft Fabric<span class="star">★ 大事</span></h4><div><p class="def">会社のデータを、集める・ためる・整える・分析するまで、1つにまとめたサービスです。</p><p class="tip">この章の道具は、どれも Fabric の上で動きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-fabov" aria-label="出典46">[46]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-layers" data-g="iq" data-star><h4>Fabric IQ の3つの層<span class="star">★ 大事</span><small lang="en">three layers of Fabric IQ</small></h4><div><p class="def">①統合されたデータ（OneLake）　②ビジネス インテリジェンス（セマンティック モデル）　③オペレーショナル インテリジェンス（オントロジー）、の3つです。</p><p class="tip">英語の名前は unified data / business intelligence / operational intelligence です。</p></div><div class="t-foot"><span><a class="ref" href="#s-iqov" aria-label="出典4">[4]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-onelake" data-g="iq" data-star><h4>OneLake<span class="star">★ 大事</span></h4><div><p class="def">会社に1つだけある、データの大きな保管場所です。Fabric を使うと、はじめから付いてきます。</p></div><div class="t-foot"><span><a class="ref" href="#s-onelake" aria-label="出典47">[47]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-stores" data-g="iq" data-star><h4>レイクハウス・ウェアハウス・イベントハウス<span class="star">★ 大事</span><small lang="en">lakehouse / warehouse / eventhouse</small></h4><div><p class="def">OneLake に置く、データの入れ物の種類です。レイクハウスは表とファイル、ウェアハウスは SQL で扱う表、イベントハウスは時刻つきで次々に届くデータに向いています。</p><p class="tip">イベントハウスの中には、KQL データベースが入ります。</p></div><div class="t-foot"><span><a class="ref" href="#s-onelake" aria-label="出典47">[47]</a><a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-shortcut" data-g="iq" data-star><h4>ショートカット<span class="star">★ 大事</span><small lang="en">OneLake shortcut</small></h4><div><p class="def">別の場所にあるデータを、コピーせずに指し示すしくみです。Azure や AWS にあるデータも、OneLake にあるように使えます。</p><p class="tip">消しても、元のデータは消えません。</p></div><div class="t-foot"><span><a class="ref" href="#s-short" aria-label="出典5">[5]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-mirror" data-g="iq" data-star><h4>ミラーリング<span class="star">★ 大事</span><small lang="en">Mirroring</small></h4><div><p class="def">外のデータベースの中身を、OneLake へ写しつづけるしくみです。写した物は「ミラー化されたデータベース」と呼ばれ、データ エージェントのデータ源にもなります。</p><p class="tip">メタデータ ミラーリングという種類だけは、データを写さず、ショートカットを使います。</p></div><div class="t-foot"><span><a class="ref" href="#s-mir" aria-label="出典6">[6]</a><a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-semantic" data-g="iq" data-star><h4>セマンティック モデル<span class="star">★ 大事</span><small lang="en">Power BI semantic model</small></h4><div><p class="def">「売上」「利益率」などの計算のしかたを決めて、だれが見ても同じ数字になるようにした、分析用のモデルです。</p><p class="tip">計算式は、DAX という言葉で書きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-iqov" aria-label="出典4">[4]</a><a class="ref" href="#s-fiq1" aria-label="出典15">[15]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ontology" data-g="iq" data-star><h4>オントロジー<span class="star">★ 大事</span><small lang="en">ontology</small></h4><div><p class="def">「顧客」「注文」などの業務の言葉と、そのつながりやルールを決めた、会社の共通の辞書です。人にも AI にも読めます。</p><p class="tip">2026年12月の時点では、プレビューです。</p></div><div class="t-foot"><span><a class="ref" href="#s-ont" aria-label="出典12">[12]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-entity" data-g="iq" data-star><h4>エンティティ型とインスタンス<span class="star">★ 大事</span><small lang="en">entity type / entity instance</small></h4><div><p class="def">「店」という種類がエンティティ型、「駅前店」という1件1件がインスタンスです。</p><p class="tip">1件ずつを見分ける番号などを、キー（entity type key）といいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontglo" aria-label="出典48">[48]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-rel" data-g="iq"><h4>プロパティとリレーションシップ<small lang="en">property / relationship</small></h4><div><p class="def">プロパティは住所や価格などの特徴、リレーションシップは「店が商品を売る」のようなつながりです。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontglo" aria-label="出典48">[48]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-binding" data-g="iq" data-star><h4>データ バインディング<span class="star">★ 大事</span><small lang="en">data binding</small></h4><div><p class="def">オントロジーの言葉と、本物のデータの表や列を結びつける設定です。元のデータは動かしません。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontglo" aria-label="出典48">[48]</a><a class="ref" href="#s-ont" aria-label="出典12">[12]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-metric" data-g="iq"><h4>メトリック<small lang="en">metric</small></h4><div><p class="def">セマンティック モデルの計算（メジャー）を、オントロジーからも使えるようにした物です。計算式の持ち主は、セマンティック モデルのままです。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontmet" aria-label="出典49">[49]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-rule" data-g="iq"><h4>ビジネス ルール<small lang="en">business rule</small></h4><div><p class="def">「検査は90日に1回以上」のような仕事の決まりを、ふだんの言葉で書いて、オントロジーに結びつけた物です。</p><p class="tip">AI への手がかりです。自動で見張ってはくれません。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontrule" aria-label="出典50">[50]</a><a class="ref" href="#s-fiq1" aria-label="出典15">[15]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ontagent" data-g="iq"><h4>オントロジー エージェント<small lang="en">ontology agent</small></h4><div><p class="def">オントロジーの中にいる助っ人です。会話で頼むと、下書きを作り、変える前に中身を見せてくれます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontag" aria-label="出典13">[13]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-graph" data-g="iq"><h4>グラフとマテリアル化<small lang="en">graph / materialize</small></h4><div><p class="def">つながりを点と線で持ち、「故障の影響がどこまで届くか」のような質問に答えるしくみです。オントロジーからグラフを作ることを、マテリアル化といいます。</p><p class="tip">必要なときだけ選んで作ります。はじめから作られるわけではありません。</p></div><div class="t-foot"><span><a class="ref" href="#s-ontgraph" aria-label="出典16">[16]</a><a class="ref" href="#s-graph" aria-label="出典51">[51]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-semview" data-g="iq"><h4>セマンティック ビュー<small lang="en">semantic view</small></h4><div><p class="def">計算や言葉の意味の定義だけを、データのそばに置いて使い回すしくみです。プレビューです。</p><p class="tip">セマンティック モデルの代わりではなく、助ける役です。</p></div><div class="t-foot"><span><a class="ref" href="#s-semv" aria-label="出典9">[9]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-opsagent" data-g="iq" data-star><h4>オペレーション エージェント<span class="star">★ 大事</span><small lang="en">operations agent</small></h4><div><p class="def">データを見張り、決めた条件になったら Teams で知らせ、つぎの行動を提案するエージェントです。</p><p class="tip">日本語の公式ページでは「操作エージェント」とも書かれています。</p></div><div class="t-foot"><span><a class="ref" href="#s-opag" aria-label="出典10">[10]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-build"><h3 id="g-build">データ エージェントを作る</h3><div class="terms">
+<article class="term" id="t-dataagent" data-g="build" data-star><h4>Fabric データ エージェント<span class="star">★ 大事</span><small lang="en">Fabric data agent</small></h4><div><p class="def">ふだんの言葉で聞くと、Fabric のデータから答えを探してくるエージェントです。読むだけで、データを書きかえることはありません。</p><p class="tip">一般提供（GA）です。</p></div><div class="t-foot"><span><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-sources" data-g="build" data-star><h4>データ源は5つまで<span class="star">★ 大事</span><small lang="en">up to five data sources</small></h4><div><p class="def">1つのエージェントに、データ源を5つまでつなげます。種類は、自由に組み合わせられます。</p><p class="tip">つなぐのは表です。PDF などの文書は、Azure AI Search の索引を通します（プレビュー）。</p></div><div class="t-foot"><span><a class="ref" href="#s-da" aria-label="出典2">[2]</a><a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-nl2" data-g="build" data-star><h4>NL2SQL・NL2DAX・NL2KQL<span class="star">★ 大事</span><small lang="en">NL2SQL / NL2DAX / NL2KQL</small></h4><div><p class="def">ふだんの言葉（NL）を、データへの質問文（クエリ）に直すしくみです。レイクハウスやウェアハウスは SQL、セマンティック モデルは DAX、KQL データベースは KQL です。</p></div><div class="t-foot"><span><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-schema" data-g="build" data-star><h4>スキーマの選択<span class="star">★ 大事</span><small lang="en">schema selection</small></h4><div><p class="def">データ源の中の、どの表や列を使わせるかを選ぶ設定です。必要な物だけにしぼると、まちがいが減ります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a><a class="ref" href="#s-dabp" aria-label="出典19">[19]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-agentins" data-g="build" data-star><h4>データ エージェントの指示<span class="star">★ 大事</span><small lang="en">data agent instructions</small></h4><div><p class="def">エージェント全体への指示です。目的、データ源の優先順位、会社の言葉の意味、答え方を書きます。</p><p class="tip">英語で、15,000文字までです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a><a class="ref" href="#s-dahow" aria-label="出典18">[18]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-srcdesc" data-g="build" data-star><h4>データ ソースの説明<span class="star">★ 大事</span><small lang="en">data source description</small></h4><div><p class="def">そのデータ源に何が入っていて、どんな質問に答えられるかを、短く書いた物です。どのデータ源を見るかを決める手がかりになります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a><a class="ref" href="#s-darou" aria-label="出典22">[22]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-srcins" data-g="build" data-star><h4>データ ソースの指示<span class="star">★ 大事</span><small lang="en">data source instructions</small></h4><div><p class="def">そのデータ源を使うたびに守ってほしい決まりです。「会計年度は7月に始まる」「この2つの表は店番号でつなぐ」などを書きます。</p><p class="tip">日本語の公式ページでは「データ ソースの説明書」とも訳されています。</p></div><div class="t-foot"><span><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a><a class="ref" href="#s-datop" aria-label="出典21">[21]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-example" data-g="build" data-star><h4>クエリ例<span class="star">★ 大事</span><small lang="en">example queries (few-shot examples)</small></h4><div><p class="def">質問と、正しいクエリの組です。似た質問が来たときのお手本になります。</p><p class="tip">1つのデータ源に、100個まで登録できます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-topics" data-g="build"><h4>トピックとスキーマ オブジェクトの説明<small lang="en">topics / schema object descriptions</small></h4><div><p class="def">どちらも、SQL のデータ源だけの設定です。トピックは、大きな手引きを題目ごとに分け、関係する所だけを使わせます。もう1つは、表や列の意味を1つずつ書きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-datop" aria-label="出典21">[21]</a><a class="ref" href="#s-dabp" aria-label="出典19">[19]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-routing" data-g="build" data-star><h4>ルーティング<span class="star">★ 大事</span><small lang="en">data source routing</small></h4><div><p class="def">データ源がいくつもあるときに、どれを見るかを決めることです。</p></div><div class="t-foot"><span><a class="ref" href="#s-darou" aria-label="出典22">[22]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-steps" data-g="build"><h4>実行手順<small lang="en">run steps</small></h4><div><p class="def">答えの裏側の記録です。どのデータ源を選び、どんなクエリを書いたかを確かめられます。</p></div><div class="t-foot"><span><a class="ref" href="#s-darou" aria-label="出典22">[22]</a><a class="ref" href="#s-daont" aria-label="出典17">[17]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-runtime" data-g="build"><h4>標準ランタイムとプレビュー ランタイム<small lang="en">standard runtime / preview runtime</small></h4><div><p class="def">エージェントを動かす土台です。標準は安定していて本番向き、プレビューは新しい機能を先にためす物です。</p><p class="tip">どちらを選んでも、LLM（言葉をあつかう AI）は選べません。</p></div><div class="t-foot"><span><a class="ref" href="#s-darun" aria-label="出典25">[25]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-groundtruth" data-g="build" data-star><h4>正解つきの質問集<span class="star">★ 大事</span><small lang="en">ground truth / benchmark set</small></h4><div><p class="def">質問と、正しい答えを組にした表です。直すたびに同じ質問で確かめて、よくなったかを比べます。</p><p class="tip">Python の evaluate_data_agent で、まとめて確かめられます（プレビュー）。</p></div><div class="t-foot"><span><a class="ref" href="#s-dait" aria-label="出典23">[23]</a><a class="ref" href="#s-daeval" aria-label="出典24">[24]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-codeint" data-g="build"><h4>コード インタープリター<small lang="en">code interpreter tool</small></h4><div><p class="def">データ エージェントが Python のプログラムを書いて、計算やグラフ作りをする道具です。プレビューです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dacode" aria-label="出典52">[52]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-chat"><h3 id="g-chat">聞く場所につなぐ</h3><div class="terms">
+<article class="term" id="t-publish" data-g="chat" data-star><h4>公開（ドラフト版と公開版）<span class="star">★ 大事</span><small lang="en">publish (draft / published version)</small></h4><div><p class="def">公開すると、直しつづけるドラフト版と、みんなが使う公開版に分かれます。ドラフト版を直しても、公開版は変わりません。</p><p class="tip">Copilot などから使えるのは、公開したエージェントだけです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dashare" aria-label="出典40">[40]</a><a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-pubdesc" data-g="chat" data-star><h4>公開するときの説明<span class="star">★ 大事</span><small lang="en">publishing description</small></h4><div><p class="def">エージェントが何に答えられるかを書いた文です。人だけでなく、ほかの AI も、これを読んで呼ぶかどうかを決めます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dashare" aria-label="出典40">[40]</a><a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-store" data-g="chat" data-star><h4>Agent Store<span class="star">★ 大事</span></h4><div><p class="def">Microsoft Copilot の中の、エージェントの置き場です。公開するときに「Publish to Agent Store」を選ぶと並び、直接話すか、@ で呼べます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dam365" aria-label="出典28">[28]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-damcp" data-g="chat" data-star><h4>データ エージェントの MCP サーバー<span class="star">★ 大事</span><small lang="en">data agent as an MCP server</small></h4><div><p class="def">公開したデータ エージェントは、そのまま MCP サーバーになります。見えるツールは1つだけで、質問を送ると、答えが返ってきます。</p><p class="tip">MCP は、AI と外の道具をつなぐ共通の決まりです。</p></div><div class="t-foot"><span><a class="ref" href="#s-damcp" aria-label="出典31">[31]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-fiqmcp" data-g="chat" data-star><h4>Fabric IQ MCP サーバー<span class="star">★ 大事</span><small lang="en">Fabric IQ MCP server</small></h4><div><p class="def">Power BI のレポートとセマンティック モデルを、MCP に対応したアプリから使う入口です。さがす・中身を調べる・DAX を動かす道具が並び、答えの文は、つないだ側の AI が作ります。</p><p class="tip">一般提供（GA）です。</p></div><div class="t-foot"><span><a class="ref" href="#s-iqmcp" aria-label="出典35">[35]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cpstool" data-g="chat"><h4>Fabric IQ Data MCP</h4><div><p class="def">Copilot Studio で、データ エージェントをツールとして足すときに選ぶ物の名前です。</p></div><div class="t-foot"><span><a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-fdytool" data-g="chat"><h4>Fabric IQ（OneLake Catalog）ツール<small lang="en">Fabric IQ (OneLake Catalog) tool</small></h4><div><p class="def">Microsoft Foundry のエージェントに、データ エージェントを足すときに選ぶ物の名前です。いくつも足せます。</p><p class="tip">プレビューです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dafiq" aria-label="出典30">[30]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-pbicop" data-g="chat"><h4>Power BI と Fabric の中の Microsoft Copilot<small lang="en">Microsoft Copilot in Power BI and Fabric</small></h4><div><p class="def">いつもの Microsoft Copilot を、Power BI と Fabric の画面の中で使えるようにした物です。プレビューです。</p><p class="tip">2027年1月15日に終わる「単独の Power BI Copilot」と入れかわります。</p></div><div class="t-foot"><span><a class="ref" href="#s-iqpbi" aria-label="出典53">[53]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-sdk" data-g="chat" data-star><h4>Fabric データ エージェント Python SDK<span class="star">★ 大事</span><small lang="en">Fabric data agent Python SDK</small></h4><div><p class="def">データ エージェントを、プログラムで作る・設定する・公開するための部品です。プレビューです。</p><p class="tip">管理のための道具です。公開したあとの質問は、MCP エンドポイントに送ります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dasdk" aria-label="出典36">[36]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-life"><h3 id="g-life">配る・守る・育てる</h3><div class="terms">
+<article class="term" id="t-git" data-g="life" data-star><h4>Git 統合<span class="star">★ 大事</span><small lang="en">Git integration</small></h4><div><p class="def">ワークスペースの中身を、Azure DevOps か GitHub に記録するしくみです。だれが何を変えたかが残り、前の状態にもどせます。</p><p class="tip">設定は、データ エージェントごとではなく、ワークスペースごとです。</p></div><div class="t-foot"><span><a class="ref" href="#s-git" aria-label="出典38">[38]</a><a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-pipeline" data-g="life" data-star><h4>デプロイ パイプライン<span class="star">★ 大事</span><small lang="en">deployment pipeline</small></h4><div><p class="def">開発・テスト・本番のワークスペースの間で、確かめた物を順番に進めるしくみです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cicd" data-g="life" data-star><h4>CI/CD<span class="star">★ 大事</span><small lang="en">continuous integration / continuous delivery</small></h4><div><p class="def">小さな変更をこまめに合わせ（CI）、決まった手順で安全に配りつづける（CD）やり方です。</p><p class="tip">Fabric では、Git 統合とデプロイ パイプラインが受け持ちます。</p></div><div class="t-foot"><span><a class="ref" href="#s-cicd" aria-label="出典39">[39]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-varlib" data-g="life"><h4>変数ライブラリ<small lang="en">variable library</small></h4><div><p class="def">「開発ではこのデータ、本番ではこのデータ」のように、場所ごとに変わる値をまとめておく物です。</p></div><div class="t-foot"><span><a class="ref" href="#s-cicd" aria-label="出典39">[39]</a><a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-share3" data-g="life" data-star><h4>共有の3つの段階<span class="star">★ 大事</span><small lang="en">no permission selected / View details / Edit and view details</small></h4><div><p class="def">①何も選ばない：公開版に質問するだけ　②View details：設定も見られる　③Edit and view details：設定を変えられる、の3つです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-rls" data-g="life" data-star><h4>行レベル・列レベルのセキュリティ<span class="star">★ 大事</span><small lang="en">Row-Level Security (RLS) / Column-Level Security (CLS)</small></h4><div><p class="def">同じ表でも、人によって見える行や列を変えるしくみです。データ エージェントの答えにも、そのまま効きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-capacity" data-g="life" data-star><h4>Fabric 容量<span class="star">★ 大事</span><small lang="en">Fabric capacity (F SKU)</small></h4><div><p class="def">Fabric を動かす力を、大きさで買う物です。データ エージェントには、有料の F2 以上か、Power BI Premium の P1 以上が要ります。</p></div><div class="t-foot"><span><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cu" data-g="life" data-star><h4>CU と CU 秒<span class="star">★ 大事</span><small lang="en">Capacity Unit (CU) / CU seconds</small></h4><div><p class="def">CU は、Fabric の計算の力の単位です。使った量は、CU × 秒で数えます。</p><p class="tip">AI の分はトークン（文字を細かく分けた単位）の量で決まり、クエリの実行は別に数えます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dause" aria-label="出典42">[42]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-geo" data-g="life" data-star><h4>地域をまたぐ処理と保存の設定<span class="star">★ 大事</span><small lang="en">cross-geo processing / storing</small></h4><div><p class="def">AI に送るデータを、自分の容量の地域の外で処理・保存してよい、と認める管理者の設定です。</p><p class="tip">EU と米国の外にある容量では必須です。日本の容量も、これにあたります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dats" aria-label="出典32">[32]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-spn" data-g="life"><h4>サービス プリンシパル<small lang="en">service principal (SPN)</small></h4><div><p class="def">人ではなく、プログラムが使う ID です。自動の処理から、公開したデータ エージェントに質問するときに使えます（プレビュー）。</p></div><div class="t-foot"><span><a class="ref" href="#s-dasp" aria-label="出典45">[45]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-monitor" data-g="life"><h4>Application Insights と Purview<small lang="en">Application Insights / Microsoft Purview</small></h4><div><p class="def">Application Insights は、エージェントの動きや不具合を見る所です。Purview は、だれが何を聞いたかなどを、監査のために見る所です。</p><p class="tip">データ エージェントでの利用は、どちらもプレビューです。</p></div><div class="t-foot"><span><a class="ref" href="#s-daapp" aria-label="出典43">[43]</a><a class="ref" href="#s-dapur" aria-label="出典44">[44]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-copub" data-g="life"><h4>共同の公開者<small lang="en">co-publishers</small></h4><div><p class="def">Copilot への公開は、はじめに公開した人だけが持ち主になります。ほかの人も公開し直せるように、登録しておく設定です。</p></div><div class="t-foot"><span><a class="ref" href="#s-dacop" aria-label="出典41">[41]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+  </div>
+  <p class="empty" id="empty" hidden>あてはまる用語がありません。言葉を短くするか、しぼりこみを外してください。</p>
+  <p class="read" style="font-size:.92rem;color:var(--sub)">公式の日本語ページは自動翻訳が多く、同じ物の名前がそろっていない所があります（例：「オントロジ」と「オントロジー」）。このノートでは、1つにそろえました。テストでは英語の名前で出るかもしれないので、組で覚えるのがおすすめです。</p>
+</section>
+
+<section class="sec" id="pairs" aria-labelledby="h-pairs">
+  <div class="sec-head"><h2 id="h-pairs"><span class="num">4</span>まぎらわしい組み合わせ</h2><p>名前や役割が似ていて、選択肢に並ぶと迷いやすい10組です。</p></div>
+  <div class="pairs">
+<article class="pair"><div class="vs"><div><h3>セマンティック モデル</h3><p>決まった計算と、レポートのための型</p></div><div><h3>オントロジー</h3><p>業務の言葉と、つながりのための型</p></div></div><p><b>見分け方：</b>「正しい数字」「レポート」なら前者、「部署をまたいで、同じ意味」「つながり」なら後者です。どちらかを捨てる物ではなく、いっしょに使います<span class="nb">。<a class="ref" href="#s-fiq1" aria-label="出典15">[15]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>オントロジー</h3><p>何と何が、なぜつながるかを決める</p></div><div><h3>グラフ</h3><p>つながりを実際にたどって、答えを出す</p></div></div><p><b>見分け方：</b>「意味を決める」ならオントロジー、「たどる・最短の道・影響の広がり」ならグラフです<span class="nb">。<a class="ref" href="#s-ontfaq" aria-label="出典54">[54]</a><a class="ref" href="#s-ontgraph" aria-label="出典16">[16]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>データ エージェント</h3><p>人が聞いたら答える</p></div><div><h3>オペレーション ​エージェント</h3><p>自分で見張って、知らせる</p></div></div><p><b>見分け方：</b>「質問に答える」なら前者、「見張る・知らせる・行動をすすめる」なら後者です<span class="nb">。<a class="ref" href="#s-ontconag" aria-label="出典55">[55]</a><a class="ref" href="#s-iqstart" aria-label="出典8">[8]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>データ エージェント</h3><p>自分たちで指示や例を足して育てる、独立した部品</p></div><div><h3>Fabric の Copilot</h3><p>はじめから決まっている、画面の中の手伝い役</p></div></div><p><b>見分け方：</b>「指示やクエリ例を足せる」「Fabric の外でも使える」と出たら、データ エージェントです<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>ショートカット</h3><p>データは元の場所のまま。指し示すだけ</p></div><div><h3>ミラーリング</h3><p>データベースの中身を、写しつづける</p></div></div><p><b>見分け方：</b>「コピーしない」なら前者、「データベースを、ほぼそのときのまま写す」なら後者です<span class="nb">。<a class="ref" href="#s-short" aria-label="出典5">[5]</a><a class="ref" href="#s-mir" aria-label="出典6">[6]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>データ ソースの説明</h3><p>どのデータ源を見るかを決めるための、短い紹介文</p></div><div><h3>データ ソースの指示</h3><p>選ばれたあとに守る、クエリの書き方の決まり</p></div></div><p><b>見分け方：</b>「選ばれない」なら説明、「選ばれたけれど、数え方がちがう」なら指示を直します<span class="nb">。<a class="ref" href="#s-dactx" aria-label="出典20">[20]</a><a class="ref" href="#s-dasem" aria-label="出典27">[27]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>データ エージェントの ​MCP サーバー</h3><p>道具は1つ。質問すると、答えが返る</p></div><div><h3>Fabric IQ の ​MCP サーバー</h3><p>道具はいくつも。答えは、つないだ AI が組み立てる</p></div></div><p><b>見分け方：</b>「1つのツール」なら前者、「Power BI のセマンティック モデル」「DAX は呼ぶ側が書く」なら後者です<span class="nb">。<a class="ref" href="#s-damcp" aria-label="出典31">[31]</a><a class="ref" href="#s-iqmcp" aria-label="出典35">[35]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Python SDK</h3><p>作る・設定する・公開する</p></div><div><h3>MCP エンドポイント</h3><p>公開したエージェントに質問する</p></div></div><p><b>見分け方：</b>管理は SDK、質問は MCP と覚えます<span class="nb">。<a class="ref" href="#s-dasdk" aria-label="出典36">[36]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Git 統合</h3><p>変更の記録。もどせる</p></div><div><h3>デプロイ パイプライン</h3><p>開発 → テスト → 本番へ、進める</p></div></div><p><b>見分け方：</b>「履歴」「もどす」なら Git、「つぎの環境へ配る」ならパイプラインです<span class="nb">。<a class="ref" href="#s-git" aria-label="出典38">[38]</a><a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>エージェントの共有</h3><p>エージェントを開いて、質問できる</p></div><div><h3>データの共有</h3><p>元のデータを読める</p></div></div><p><b>見分け方：</b>片方だけでは足りません。エージェントを共有しても、データの権限は付いてきません<span class="nb">。<a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span></p></article>
+  </div>
+</section>
+
+<section class="sec" id="quiz" aria-labelledby="h-quiz">
+  <div class="sec-head"><h2 id="h-quiz"><span class="num">5</span>練習問題</h2>
+  <p>公開されている文書をもとに、このノートのために作った20問です。4つのモジュールの全部から出しています。本番の問題は見ていないので、同じ問題が出るわけではありません。合格の目安は、本番の合格ラインと同じ80%（20問のうち16問）です<span class="nb">。<a class="ref" href="#s-badge" aria-label="出典56">[56]</a></span></p></div>
+  <div class="q-tools js">
+    <div class="seg"><span id="l-lang">問題文</span><div class="row" role="group" aria-labelledby="l-lang"><button type="button" class="chip" data-lang-sel="ja" aria-pressed="true">日本語</button><button type="button" class="chip" data-lang-sel="en" aria-pressed="false">English</button></div></div>
+    <div class="seg"><span id="l-mode">答え合わせ</span><div class="row" role="group" aria-labelledby="l-mode"><button type="button" class="chip" data-mode="one" aria-pressed="true">1問ずつ、すぐ見る</button><button type="button" class="chip" data-mode="all" aria-pressed="false">最後にまとめて（本番ふう）</button></div></div>
+    <p class="count">切りかえると、問題ははじめからになります。解説はどちらも日本語です。</p>
+  </div>
+  <div class="qset" id="qset" data-lang="ja">
+<article class="q" id="q1" data-g="iq"><h3 class="q-head"><span class="num">問1</span></h3>
+<p class="q-text"><span class="t" lang="ja">いくつもの部署のセマンティック モデルを見て、オントロジーに入れる物を選んでいます。いちばん向いているのはどれですか。</span><span class="t" lang="en">You review semantic models from several departments and decide what belongs in a shared ontology. Which item is the best candidate?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">1つのレポートだけで使う、日付のしぼりこみ</span><span class="t" lang="en">A date filter that is used in only one report</span></li>
+<li data-i="2"><span class="t" lang="ja">まだ意味を話し合っている、試作中の新しい指標</span><span class="t" lang="en">A new trial metric whose meaning is still being discussed</span></li>
+<li data-i="3"><span class="t" lang="ja">営業部のレポートの、グラフの色と並べ方</span><span class="t" lang="en">The chart colors and layout of the sales report</span></li>
+<li data-i="0"><span class="t" lang="ja">意味が固まっていて、いくつもの部署が使う「顧客」</span><span class="t" lang="en">“Customer”, which has a stable definition and is used by several departments</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「意味が固まっていて、いくつもの部署が使う「顧客」」。条件は2つです。<b>意味が安定していること</b>と、<b>ほかのチームも必要としていること</b>です。レポートの中だけで意味を持つ物は、セマンティック モデルに残します<span class="nb">。<a class="ref" href="#s-psl5" aria-label="出典11">[11]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You review semantic models from several departments and decide what belongs in a shared ontology. Which item is the best candidate? → “Customer”, which has a stable definition and is used by several departments</span></span><span class="t2" data-for="en"><b>日本語にすると</b>いくつもの部署のセマンティック モデルを見て、オントロジーに入れる物を選んでいます。いちばん向いているのはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-iq">Fabric IQ と意味の型</a></p></details></article>
+<article class="q" id="q2" data-g="iq"><h3 class="q-head"><span class="num">問2</span></h3>
+<p class="q-text"><span class="t" lang="ja">AWS にあるファイルを、コピーを作らずに、OneLake の中にあるように使いたいと考えています。使う機能はどれですか。</span><span class="t" lang="en">You want to use files stored in AWS as if they were in OneLake, without copying them. Which feature should you use?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">データベース ミラーリング</span><span class="t" lang="en">Database mirroring</span></li>
+<li data-i="2"><span class="t" lang="ja">デプロイ パイプライン</span><span class="t" lang="en">Deployment pipelines</span></li>
+<li data-i="0"><span class="t" lang="ja">OneLake のショートカット</span><span class="t" lang="en">OneLake shortcuts</span></li>
+<li data-i="3"><span class="t" lang="ja">コード インタープリター</span><span class="t" lang="en">The code interpreter tool</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「OneLake のショートカット」。ショートカットは、別の場所を<b>指し示すだけ</b>です。データベース ミラーリングは、データベースの中身を OneLake に写しつづけるしくみなので、コピーができます<span class="nb">。<a class="ref" href="#s-short" aria-label="出典5">[5]</a><a class="ref" href="#s-mir" aria-label="出典6">[6]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want to use files stored in AWS as if they were in OneLake, without copying them. Which feature should you use? → OneLake shortcuts</span></span><span class="t2" data-for="en"><b>日本語にすると</b>AWS にあるファイルを、コピーを作らずに、OneLake の中にあるように使いたいと考えています。使う機能はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-iq">Fabric IQ と意味の型</a></p></details></article>
+<article class="q" id="q3" data-g="iq"><h3 class="q-head"><span class="num">問3</span></h3>
+<p class="q-text"><span class="t" lang="ja">オントロジーから、グラフをマテリアル化する価値がいちばんあるのは、どの質問に答えたいときですか。</span><span class="t" lang="en">For which question is it most worthwhile to materialize a graph from your ontology?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">先月の、全部の店を合わせた売上は、合計でいくらだったか</span><span class="t" lang="en">What was the total sales amount across all of our stores last month?</span></li>
+<li data-i="2"><span class="t" lang="ja">いま売っている商品のうち、値段がいちばん高い物はどれか</span><span class="t" lang="en">Which of the products that we sell today has the highest list price?</span></li>
+<li data-i="0"><span class="t" lang="ja">ある仕入れ先が止まると、どの商品を通して、どの店まで影響が届くか</span><span class="t" lang="en">If one supplier stops, which products and stores are affected along the chain?</span></li>
+<li data-i="3"><span class="t" lang="ja">就業規則には、休みを取るときの手続きが、どう書かれているか</span><span class="t" lang="en">What does the employee handbook say about how to request time off?</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「ある仕入れ先が止まると、どの商品を通して、どの店まで影響が届くか」。グラフは、<b>つながりの道すじそのもの</b>が答えになる質問に向いています。合計や最大は、元のデータ源で足ります。就業規則のような文書は、Foundry IQ などの出番です<span class="nb">。<a class="ref" href="#s-ontgraph" aria-label="出典16">[16]</a><a class="ref" href="#s-iqov" aria-label="出典4">[4]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">For which question is it most worthwhile to materialize a graph from your ontology? → If one supplier stops, which products and stores are affected along the chain?</span></span><span class="t2" data-for="en"><b>日本語にすると</b>オントロジーから、グラフをマテリアル化する価値がいちばんあるのは、どの質問に答えたいときですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-iq">Fabric IQ と意味の型</a></p></details></article>
+<article class="q" id="q4" data-g="iq"><h3 class="q-head"><span class="num">問4</span></h3>
+<p class="q-text"><span class="t" lang="ja">セマンティック モデルから、オントロジーを自動で作りました。そのあとに、人がする作業はどれですか。</span><span class="t" lang="en">You generated an ontology from a semantic model. Which task do you still need to do yourself?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">モデルの表を1つずつ見ながら、エンティティ型を全部、手で作っていく</span><span class="t" lang="en">Create every entity type by hand while looking at each table in the model</span></li>
+<li data-i="0"><span class="t" lang="ja">エンティティ型のキーを見直して、リレーションシップをデータに結びつける</span><span class="t" lang="en">Review the entity type keys and bind the relationship types to data</span></li>
+<li data-i="2"><span class="t" lang="ja">DAX の計算式を全部写して、オントロジーの中で管理しなおす</span><span class="t" lang="en">Copy all of the DAX formulas and manage them inside the ontology</span></li>
+<li data-i="3"><span class="t" lang="ja">元のデータを、オントロジーの中へコピーしておく</span><span class="t" lang="en">Copy the source data into the ontology in advance</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「エンティティ型のキーを見直して、リレーションシップをデータに結びつける」。エンティティ型・プロパティ・リレーションシップ・メトリックは、自動でできます。<b>キーの見直し</b>と、<b>リレーションシップのデータへの結びつけ</b>は、人の仕事です。計算式の持ち主はセマンティック モデルのままで、データもコピーしません<span class="nb">。<a class="ref" href="#s-ontgen" aria-label="出典14">[14]</a><a class="ref" href="#s-ontmet" aria-label="出典49">[49]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You generated an ontology from a semantic model. Which task do you still need to do yourself? → Review the entity type keys and bind the relationship types to data</span></span><span class="t2" data-for="en"><b>日本語にすると</b>セマンティック モデルから、オントロジーを自動で作りました。そのあとに、人がする作業はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-iq">Fabric IQ と意味の型</a></p></details></article>
+<article class="q" id="q5" data-g="iq"><h3 class="q-head"><span class="num">問5</span></h3>
+<p class="q-text"><span class="t" lang="ja">冷蔵庫の温度を見張り、高くなりすぎたら、担当者に Teams で知らせたいと考えています。合うものはどれですか。</span><span class="t" lang="en">You want to monitor refrigerator temperatures and alert staff in Teams when they get too high. What should you use?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">オペレーション エージェント</span><span class="t" lang="en">An operations agent</span></li>
+<li data-i="1"><span class="t" lang="ja">Fabric データ エージェント</span><span class="t" lang="en">A Fabric data agent</span></li>
+<li data-i="2"><span class="t" lang="ja">Power BI セマンティック モデル</span><span class="t" lang="en">A Power BI semantic model</span></li>
+<li data-i="3"><span class="t" lang="ja">オントロジーのビジネス ルール</span><span class="t" lang="en">A business rule in an ontology</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「オペレーション エージェント」。<b>見張って、知らせる</b>のはオペレーション エージェントです。データ エージェントは、人に聞かれたときに答えます。ビジネス ルールは AI への手がかりで、自動では見張りません<span class="nb">。<a class="ref" href="#s-opag" aria-label="出典10">[10]</a><a class="ref" href="#s-fiq1" aria-label="出典15">[15]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want to monitor refrigerator temperatures and alert staff in Teams when they get too high. What should you use? → An operations agent</span></span><span class="t2" data-for="en"><b>日本語にすると</b>冷蔵庫の温度を見張り、高くなりすぎたら、担当者に Teams で知らせたいと考えています。合うものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-iq">Fabric IQ と意味の型</a></p></details></article>
+<article class="q" id="q6" data-g="build"><h3 class="q-head"><span class="num">問6</span></h3>
+<p class="q-text"><span class="t" lang="ja">Fabric データ エージェントに向いている質問はどれですか。</span><span class="t" lang="en">Which question is a good fit for a Fabric data agent?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">先月の売上が多かった焼き菓子を、上から5つ教えて</span><span class="t" lang="en">What were the top 5 baked goods by sales last month?</span></li>
+<li data-i="1"><span class="t" lang="ja">先月の売上が落ちた、いちばん根本の原因を教えて</span><span class="t" lang="en">What was the root cause of our drop in sales last month?</span></li>
+<li data-i="2"><span class="t" lang="ja">機械学習で、来年の店ごとの売上を予測して</span><span class="t" lang="en">Use machine learning to predict next year’s sales by store.</span></li>
+<li data-i="3"><span class="t" lang="ja">システムの在庫の数を、120個に書きかえて</span><span class="t" lang="en">Change the stock count in the system to 120.</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「先月の売上が多かった焼き菓子を、上から5つ教えて」。データ エージェントは、<b>データに書いてある事実</b>を取り出す役です。原因さがし、機械学習の予測、書きかえは、対象外です<span class="nb">。<a class="ref" href="#s-dahow" aria-label="出典18">[18]</a><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which question is a good fit for a Fabric data agent? → What were the top 5 baked goods by sales last month?</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Fabric データ エージェントに向いている質問はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-build">データ エージェントを作る</a></p></details></article>
+<article class="q" id="q7" data-g="build"><h3 class="q-head"><span class="num">問7</span></h3>
+<p class="q-text"><span class="t" lang="ja">データ源を3つつないだデータ エージェントが、よくちがうデータ源を見てしまいます。公式の手順で、はじめにすることはどれですか。</span><span class="t" lang="en">A data agent with three data sources often picks the wrong one. According to Microsoft’s guidance, what should you do first?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">エージェントの指示に、振り分けのルールを長く書き足す</span><span class="t" lang="en">Add a long list of routing rules to the agent instructions</span></li>
+<li data-i="2"><span class="t" lang="ja">エージェントが使っている LLM を、別のモデルに変える</span><span class="t" lang="en">Change the LLM that the data agent uses</span></li>
+<li data-i="3"><span class="t" lang="ja">データ エージェントの公開を取り消して、はじめから作り直す</span><span class="t" lang="en">Unpublish the data agent and rebuild it from scratch</span></li>
+<li data-i="0"><span class="t" lang="ja">それぞれのデータ源で、選ぶ表や列を、必要な物だけにしぼる</span><span class="t" lang="en">Tighten the schema selection in each source</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「それぞれのデータ源で、選ぶ表や列を、必要な物だけにしぼる」。順番は、①<b>表をしぼる</b>　②データ ソースの説明を足す　③クエリ例を足す　④それでもだめなら、エージェントの指示にルールを書く、です。指示は最後の手段（<b lang="en">last resort</b>）です。LLM は変えられません<span class="nb">。<a class="ref" href="#s-darou" aria-label="出典22">[22]</a><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">A data agent with three data sources often picks the wrong one. According to Microsoft’s guidance, what should you do first? → Tighten the schema selection in each source</span></span><span class="t2" data-for="en"><b>日本語にすると</b>データ源を3つつないだデータ エージェントが、よくちがうデータ源を見てしまいます。公式の手順で、はじめにすることはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-build">データ エージェントを作る</a></p></details></article>
+<article class="q" id="q8" data-g="build"><h3 class="q-head"><span class="num">問8</span></h3>
+<p class="q-text"><span class="t" lang="ja">「会計年度は7月に始まる」という決まりを、ある SQL のデータ源への、すべてのクエリで守らせたいと考えています。どこに書きますか。</span><span class="t" lang="en">Every query against one SQL data source must follow this rule: the fiscal year starts in July. Where should you put it?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">そのデータ源の、データ ソースの説明</span><span class="t" lang="en">The data source description for that source</span></li>
+<li data-i="2"><span class="t" lang="ja">そのデータ源の、トピックの1つ</span><span class="t" lang="en">One of the topics for that source</span></li>
+<li data-i="0"><span class="t" lang="ja">そのデータ源の、データ ソースの指示</span><span class="t" lang="en">The data source instructions for that source</span></li>
+<li data-i="3"><span class="t" lang="ja">公開するときの、エージェントの説明</span><span class="t" lang="en">The description you enter when you publish</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「そのデータ源の、データ ソースの指示」。データ ソースの指示は、そのデータ源を使う<b>たびに毎回</b>わたされます。トピックは、質問に関係する所だけがわたされます。説明は、どのデータ源を見るかを決めるための物です<span class="nb">。<a class="ref" href="#s-datop" aria-label="出典21">[21]</a><a class="ref" href="#s-dactx" aria-label="出典20">[20]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Every query against one SQL data source must follow this rule: the fiscal year starts in July. Where should you put it? → The data source instructions for that source</span></span><span class="t2" data-for="en"><b>日本語にすると</b>「会計年度は7月に始まる」という決まりを、ある SQL のデータ源への、すべてのクエリで守らせたいと考えています。どこに書きますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-build">データ エージェントを作る</a></p></details></article>
+<article class="q" id="q9" data-g="build"><h3 class="q-head"><span class="num">問9</span></h3>
+<p class="q-text"><span class="t" lang="ja">データ エージェントに、データ源としてオントロジーをつなぎました。質問が来たとき、実際にクエリを動かすのはどれですか。</span><span class="t" lang="en">You add an ontology as a source for a data agent. When a user asks a question, what actually runs the query?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">オントロジーの中に、コピーされたデータ</span><span class="t" lang="en">A copy of the data stored inside the ontology</span></li>
+<li data-i="2"><span class="t" lang="ja">オントロジーから自動で作られるグラフ</span><span class="t" lang="en">A graph that is created from the ontology automatically</span></li>
+<li data-i="0"><span class="t" lang="ja">オントロジーに結びついた、元のデータ源</span><span class="t" lang="en">The underlying data source that is bound to the ontology</span></li>
+<li data-i="3"><span class="t" lang="ja">公開するときに書いた、エージェントの説明</span><span class="t" lang="en">The description that you wrote when you published the agent</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「オントロジーに結びついた、元のデータ源」。オントロジーは<b>意味</b>をわたし、データ エージェントがクエリを書き、<b>元のデータ源</b>が、質問した人の権限で動かします。英語では <b lang="en">It provides semantic meaning but isn’t the query execution endpoint</b> と説明されています<span class="nb">。<a class="ref" href="#s-daont" aria-label="出典17">[17]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You add an ontology as a source for a data agent. When a user asks a question, what actually runs the query? → The underlying data source that is bound to the ontology</span></span><span class="t2" data-for="en"><b>日本語にすると</b>データ エージェントに、データ源としてオントロジーをつなぎました。質問が来たとき、実際にクエリを動かすのはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-build">データ エージェントを作る</a></p></details></article>
+<article class="q" id="q10" data-g="build"><h3 class="q-head"><span class="num">問10</span></h3>
+<p class="q-text"><span class="t" lang="ja">データ エージェントの答えを、直すたびに同じ条件で比べたいと考えています。公式の進め方で、はじめに用意する物はどれですか。</span><span class="t" lang="en">You want to compare a data agent’s answers under the same conditions every time you improve it. What should you prepare first?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">できるだけ大きな Fabric 容量</span><span class="t" lang="en">The largest Fabric capacity that you can buy</span></li>
+<li data-i="0"><span class="t" lang="ja">質問と、正しいクエリや答えを組にした表</span><span class="t" lang="en">A set of questions with the expected queries and answers</span></li>
+<li data-i="2"><span class="t" lang="ja">全社員に送る、満足度のアンケート</span><span class="t" lang="en">A satisfaction survey for all employees</span></li>
+<li data-i="3"><span class="t" lang="ja">いつも最新の機能を使える、プレビュー ランタイム</span><span class="t" lang="en">The preview runtime, so that you always have the latest features</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「質問と、正しいクエリや答えを組にした表」。公式の進め方は、<b>正解つきの質問集</b>（<b lang="en">benchmark set</b>）から始まります。まちがいの原因を調べて直し、同じ質問でもう一度確かめます<span class="nb">。<a class="ref" href="#s-dait" aria-label="出典23">[23]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want to compare a data agent’s answers under the same conditions every time you improve it. What should you prepare first? → A set of questions with the expected queries and answers</span></span><span class="t2" data-for="en"><b>日本語にすると</b>データ エージェントの答えを、直すたびに同じ条件で比べたいと考えています。公式の進め方で、はじめに用意する物はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-build">データ エージェントを作る</a></p></details></article>
+<article class="q" id="q11" data-g="build"><h3 class="q-head"><span class="num">問11</span></h3>
+<p class="q-text"><span class="t" lang="ja">データ源が KQL データベースのとき、データ エージェントは、ふだんの言葉の質問を何に直しますか。</span><span class="t" lang="en">When the source is a KQL database, what does the data agent translate a natural-language question into?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">KQL のクエリ</span><span class="t" lang="en">A KQL query</span></li>
+<li data-i="1"><span class="t" lang="ja">DAX のクエリ</span><span class="t" lang="en">A DAX query</span></li>
+<li data-i="2"><span class="t" lang="ja">T-SQL のクエリ</span><span class="t" lang="en">A T-SQL query</span></li>
+<li data-i="3"><span class="t" lang="ja">GQL のクエリ</span><span class="t" lang="en">A GQL query</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「KQL のクエリ」。データ源と言葉の組で覚えます。レイクハウスやウェアハウスは <b>SQL</b>、セマンティック モデルは <b>DAX</b>、KQL データベースは <b>KQL</b>、グラフは <b>GQL</b> です<span class="nb">。<a class="ref" href="#s-da" aria-label="出典2">[2]</a><a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">When the source is a KQL database, what does the data agent translate a natural-language question into? → A KQL query</span></span><span class="t2" data-for="en"><b>日本語にすると</b>データ源が KQL データベースのとき、データ エージェントは、ふだんの言葉の質問を何に直しますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-build">データ エージェントを作る</a></p></details></article>
+<article class="q" id="q12" data-g="chat"><h3 class="q-head"><span class="num">問12</span></h3>
+<p class="q-text"><span class="t" lang="ja">作ったデータ エージェントを Copilot Studio につなごうとしましたが、一覧に出てきません。はじめに確かめることはどれですか。</span><span class="t" lang="en">You want to add your data agent to a Copilot Studio agent, but it doesn’t appear in the list. What should you check first?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">データ エージェントを公開したか</span><span class="t" lang="en">Whether the data agent is published</span></li>
+<li data-i="1"><span class="t" lang="ja">クエリ例を100個登録したか</span><span class="t" lang="en">Whether you added 100 example queries</span></li>
+<li data-i="2"><span class="t" lang="ja">データ源を5つつないだか</span><span class="t" lang="en">Whether you connected five data sources</span></li>
+<li data-i="3"><span class="t" lang="ja">Git とつないだか</span><span class="t" lang="en">Whether the workspace is connected to Git</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「データ エージェントを公開したか」。一覧に出るのは、<b>公開した</b>エージェントだけです。同じテナントで、同じアカウントを使うことと、エージェントと元のデータを読む権限も要ります<span class="nb">。<a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want to add your data agent to a Copilot Studio agent, but it doesn’t appear in the list. What should you check first? → Whether the data agent is published</span></span><span class="t2" data-for="en"><b>日本語にすると</b>作ったデータ エージェントを Copilot Studio につなごうとしましたが、一覧に出てきません。はじめに確かめることはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-chat">聞く場所につなぐ</a></p></details></article>
+<article class="q" id="q13" data-g="chat"><h3 class="q-head"><span class="num">問13</span></h3>
+<p class="q-text"><span class="t" lang="ja">公開したデータ エージェントは、MCP サーバーとしても使えます。つないだ相手には、どう見えますか。</span><span class="t" lang="en">A published data agent also works as an MCP server. What does an MCP client see?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">選んだ表の数だけ並んだ、表ごとのツール</span><span class="t" lang="en">One tool for each table that you selected</span></li>
+<li data-i="2"><span class="t" lang="ja">データを足す・直す・消すための、3つのツール</span><span class="t" lang="en">Three tools to add, change, and delete data</span></li>
+<li data-i="3"><span class="t" lang="ja">ワークスペースの中の、すべての項目のツール</span><span class="t" lang="en">Tools for all of the items in the workspace</span></li>
+<li data-i="0"><span class="t" lang="ja">データ エージェントそのものを表す、1つのツール</span><span class="t" lang="en">One tool that represents the data agent itself</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「データ エージェントそのものを表す、1つのツール」。見えるのは<b>1つのツール</b>です。公開するときに書いた説明が、ツールの説明になります。相手はそれを読んで、呼ぶかどうかを決めるので、くわしく書きます<span class="nb">。<a class="ref" href="#s-damcp" aria-label="出典31">[31]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">A published data agent also works as an MCP server. What does an MCP client see? → One tool that represents the data agent itself</span></span><span class="t2" data-for="en"><b>日本語にすると</b>公開したデータ エージェントは、MCP サーバーとしても使えます。つないだ相手には、どう見えますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-chat">聞く場所につなぐ</a></p></details></article>
+<article class="q" id="q14" data-g="chat"><h3 class="q-head"><span class="num">問14</span></h3>
+<p class="q-text"><span class="t" lang="ja">Microsoft Copilot で使うと、データ エージェントの答えが、要約や言いかえをされて出てきます。なるべくそのまま出すには、どうしますか。</span><span class="t" lang="en">In Microsoft Copilot, your data agent’s answers are summarized or rephrased. How can you reduce these changes?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">データ エージェントを、Git のリポジトリとつなぐ</span><span class="t" lang="en">Connect the data agent to a Git repository</span></li>
+<li data-i="2"><span class="t" lang="ja">データ エージェントの容量を、F64 以上に上げる</span><span class="t" lang="en">Upgrade the data agent’s capacity to F64 or higher</span></li>
+<li data-i="0"><span class="t" lang="ja">公開するときの説明に「出力をそのまま伝える」と書く</span><span class="t" lang="en">Say in the publishing description that the output should be delivered as-is</span></li>
+<li data-i="3"><span class="t" lang="ja">セマンティック モデルの Build 権限を、全員にわたす</span><span class="t" lang="en">Give everyone Build permission on the semantic model</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「公開するときの説明に「出力をそのまま伝える」と書く」。Copilot の側にも、答えをまとめる役（オーケストレーター）がいます。説明に<b lang="en">as-is</b>（そのまま）と書くと、変わり方が減ります。ただし、まったく変わらないようにはできません<span class="nb">。<a class="ref" href="#s-dam365" aria-label="出典28">[28]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">In Microsoft Copilot, your data agent’s answers are summarized or rephrased. How can you reduce these changes? → Say in the publishing description that the output should be delivered as-is</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Microsoft Copilot で使うと、データ エージェントの答えが、要約や言いかえをされて出てきます。なるべくそのまま出すには、どうしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-chat">聞く場所につなぐ</a></p></details></article>
+<article class="q" id="q15" data-g="chat"><h3 class="q-head"><span class="num">問15</span></h3>
+<p class="q-text"><span class="t" lang="ja">自分の会社の Web アプリから、公開したデータ エージェントに質問を送りたいと考えています。いまの公式の説明に合うのはどれですか。</span><span class="t" lang="en">You want your own web app to send questions to a published data agent. Which approach matches the current documentation?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">OpenAI Assistants API を使いつづけて送る</span><span class="t" lang="en">Keep sending them through the OpenAI Assistants API</span></li>
+<li data-i="2"><span class="t" lang="ja">Git の published フォルダーを読んで、答えを作る</span><span class="t" lang="en">Read the published folder in Git to build the answer</span></li>
+<li data-i="0"><span class="t" lang="ja">データ エージェントの MCP エンドポイントに送る</span><span class="t" lang="en">Send them to the data agent’s MCP endpoint</span></li>
+<li data-i="3"><span class="t" lang="ja">デプロイ パイプラインに、質問を登録しておく</span><span class="t" lang="en">Register the questions in a deployment pipeline</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「データ エージェントの MCP エンドポイントに送る」。Python SDK は、作る・設定する・公開するための<b>管理の道具</b>です。公開したあとの質問は、<b>MCP エンドポイント</b>に送ります。SDK での問い合わせは、Assistants API から Responses API に変わりました<span class="nb">。<a class="ref" href="#s-dasdk" aria-label="出典36">[36]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want your own web app to send questions to a published data agent. Which approach matches the current documentation? → Send them to the data agent’s MCP endpoint</span></span><span class="t2" data-for="en"><b>日本語にすると</b>自分の会社の Web アプリから、公開したデータ エージェントに質問を送りたいと考えています。いまの公式の説明に合うのはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-chat">聞く場所につなぐ</a></p></details></article>
+<article class="q" id="q16" data-g="life"><h3 class="q-head"><span class="num">問16</span></h3>
+<p class="q-text"><span class="t" lang="ja">同僚にデータ エージェントを共有しました。開いて質問はできるのに、エラーになったり、答えが空だったりします。いちばんありそうな原因はどれですか。</span><span class="t" lang="en">You shared a data agent with a colleague. They can open it and ask questions, but they get errors or empty results. What is the most likely cause?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">エージェントの設定を変える権限が、同僚にない</span><span class="t" lang="en">The colleague has no permission to edit the agent’s configuration</span></li>
+<li data-i="0"><span class="t" lang="ja">元のデータ源を読む権限が、同僚にない</span><span class="t" lang="en">The colleague has no permission to read the underlying data source</span></li>
+<li data-i="2"><span class="t" lang="ja">同僚の質問が、クエリ例に1つも登録されていない</span><span class="t" lang="en">The colleague’s question isn’t registered as an example query</span></li>
+<li data-i="3"><span class="t" lang="ja">エージェントが、プレビュー ランタイムで動いていない</span><span class="t" lang="en">The agent isn’t running on the preview runtime</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「元のデータ源を読む権限が、同僚にない」。エージェントを共有しても、<b>元のデータの権限は付いてきません</b>。データ源の側でも、読む権限をわたします。編集の権限は、質問するだけなら要りません<span class="nb">。<a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You shared a data agent with a colleague. They can open it and ask questions, but they get errors or empty results. What is the most likely cause? → The colleague has no permission to read the underlying data source</span></span><span class="t2" data-for="en"><b>日本語にすると</b>同僚にデータ エージェントを共有しました。開いて質問はできるのに、エラーになったり、答えが空だったりします。いちばんありそうな原因はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-life">配る・守る・育てる</a></p></details></article>
+<article class="q" id="q17" data-g="life"><h3 class="q-head"><span class="num">問17</span></h3>
+<p class="q-text"><span class="t" lang="ja">使う人には公開版への質問だけを許して、設定は見せたくありません。共有するとき、どうしますか。</span><span class="t" lang="en">You want users to query only the published version, without seeing its configuration. What do you do when you share the data agent?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">追加の権限を、何も選ばずに共有する</span><span class="t" lang="en">Share it without selecting any additional permission</span></li>
+<li data-i="1"><span class="t" lang="ja">「View details」を選んで共有する</span><span class="t" lang="en">Select “View details” and share it</span></li>
+<li data-i="2"><span class="t" lang="ja">「Edit and view details」を選んで共有する</span><span class="t" lang="en">Select “Edit and view details” and share it</span></li>
+<li data-i="3"><span class="t" lang="ja">ワークスペースの管理者に追加する</span><span class="t" lang="en">Add the users as admins of the workspace</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「追加の権限を、何も選ばずに共有する」。何も選ばないのが、いちばん小さい権限です。<b lang="en">View details</b> は設定を見られ、<b lang="en">Edit and view details</b> は変えられます。先に公開しておかないと、何も選ばずに共有した人は質問できません<span class="nb">。<a class="ref" href="#s-dashare" aria-label="出典40">[40]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want users to query only the published version, without seeing its configuration. What do you do when you share the data agent? → Share it without selecting any additional permission</span></span><span class="t2" data-for="en"><b>日本語にすると</b>使う人には公開版への質問だけを許して、設定は見せたくありません。共有するとき、どうしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-life">配る・守る・育てる</a></p></details></article>
+<article class="q" id="q18" data-g="life"><h3 class="q-head"><span class="num">問18</span></h3>
+<p class="q-text"><span class="t" lang="ja">データ エージェントを直して、利用者に届けます。公式のすすめる進め方はどれですか。</span><span class="t" lang="en">You improve a data agent and deliver it to users. Which approach follows Microsoft’s best practices?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">開発で直し、テストで確かめ、本番のワークスペースから公開する</span><span class="t" lang="en">Change it in development, validate it in test, and publish it from the production workspace</span></li>
+<li data-i="1"><span class="t" lang="ja">早く届けるため、開発のワークスペースから、全社員に公開する</span><span class="t" lang="en">Publish it to all employees from the development workspace to deliver it sooner</span></li>
+<li data-i="2"><span class="t" lang="ja">Git の published フォルダーの中身を、直接書きかえて反映する</span><span class="t" lang="en">Edit the files in the published folder in Git directly to apply the change</span></li>
+<li data-i="3"><span class="t" lang="ja">本番のワークスペースで直しながら、利用者の反応を見て決める</span><span class="t" lang="en">Change it in the production workspace while you watch how users react</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「開発で直し、テストで確かめ、本番のワークスペースから公開する」。利用者が使うのは、<b>本番のワークスペースから公開した物だけ</b>にします。開発のワークスペースに入れる人は、しぼります。published フォルダーは、直接さわりません<span class="nb">。<a class="ref" href="#s-dalm" aria-label="出典37">[37]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You improve a data agent and deliver it to users. Which approach follows Microsoft’s best practices? → Change it in development, validate it in test, and publish it from the production workspace</span></span><span class="t2" data-for="en"><b>日本語にすると</b>データ エージェントを直して、利用者に届けます。公式のすすめる進め方はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-life">配る・守る・育てる</a></p></details></article>
+<article class="q" id="q19" data-g="life"><h3 class="q-head"><span class="num">問19</span></h3>
+<p class="q-text"><span class="t" lang="ja">日本にある Fabric 容量で、データ エージェントを使います。管理者が用意する設定として、正しいものはどれですか。</span><span class="t" lang="en">You use data agents on a Fabric capacity located in Japan. Which setting does the administrator need?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">自分で用意した Azure OpenAI のキーを登録する設定</span><span class="t" lang="en">A setting to register your own Azure OpenAI key</span></li>
+<li data-i="2"><span class="t" lang="ja">データ エージェントに、データの書きこみを許す設定</span><span class="t" lang="en">A setting that allows data agents to write data</span></li>
+<li data-i="3"><span class="t" lang="ja">会社の全員に、ワークスペースの編集を許す設定</span><span class="t" lang="en">A setting that lets everyone in the company edit the workspace</span></li>
+<li data-i="0"><span class="t" lang="ja">地域の外で AI がデータを処理・保存することを認める設定</span><span class="t" lang="en">Settings that allow AI data to be processed and stored outside the region</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「地域の外で AI がデータを処理・保存することを認める設定」。EU のデータ境界と米国の<b>外にある容量</b>では、地域をまたぐ処理と保存の2つの設定が必須です。Azure OpenAI のキーは要りません。データ エージェントは、読み取り専用です<span class="nb">。<a class="ref" href="#s-dats" aria-label="出典32">[32]</a><a class="ref" href="#s-dahow" aria-label="出典18">[18]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You use data agents on a Fabric capacity located in Japan. Which setting does the administrator need? → Settings that allow AI data to be processed and stored outside the region</span></span><span class="t2" data-for="en"><b>日本語にすると</b>日本にある Fabric 容量で、データ エージェントを使います。管理者が用意する設定として、正しいものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-life">配る・守る・育てる</a></p></details></article>
+<article class="q" id="q20" data-g="life"><h3 class="q-head"><span class="num">問20</span></h3>
+<p class="q-text"><span class="t" lang="ja">データ エージェントに1回質問したときの費用の数え方として、正しいものはどれですか。</span><span class="t" lang="en">Which statement about the cost of one question to a data agent is correct?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">質問の長さに関係なく、1回いくらと決まっている</span><span class="t" lang="en">Each question has a fixed price, regardless of its length</span></li>
+<li data-i="2"><span class="t" lang="ja">クエリを動かす分だけが数えられ、AI の処理は無料になる</span><span class="t" lang="en">Only query execution is counted, and AI processing is free</span></li>
+<li data-i="0"><span class="t" lang="ja">AI の処理の分と、クエリを動かす分が、別々に数えられる</span><span class="t" lang="en">AI processing and query execution are counted separately</span></li>
+<li data-i="3"><span class="t" lang="ja">公開する前の質問だけに費用がかかり、公開後は無料になる</span><span class="t" lang="en">Only questions before publishing are charged, and it is free after that</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「AI の処理の分と、クエリを動かす分が、別々に数えられる」。AI の処理は、トークンの量で数えます（<b>入力より出力のほうが高い</b>）。できたクエリを動かす分は、ウェアハウスなど、動かした側の費用になります<span class="nb">。<a class="ref" href="#s-dause" aria-label="出典42">[42]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which statement about the cost of one question to a data agent is correct? → AI processing and query execution are counted separately</span></span><span class="t2" data-for="en"><b>日本語にすると</b>データ エージェントに1回質問したときの費用の数え方として、正しいものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-life">配る・守る・育てる</a></p></details></article>
+  <div class="card result" id="result" tabindex="-1" hidden aria-live="polite">
+    <p class="big" id="rbig"></p><p id="rmsg"></p><ul class="byg" id="rby"></ul>
+    <div class="btns"><button type="button" class="btn" id="rwrong">まちがえた問題だけ、もう一度</button><button type="button" class="btn sub" id="rretry">はじめから、もう一度</button></div>
+  </div>
+  <div class="qbar js"><p class="count">回答 <b id="qa">0</b> / <b id="qt">20</b><span id="qokw" hidden>　正解 <b id="qok">0</b></span></p><button type="button" class="btn" id="qnext">つぎの問題へ</button></div>
+  </div>
+  <p class="sr" id="live" role="status"></p>
+  <script type="application/json" id="gnames">{"iq": "Fabric IQ と意味の型", "build": "データ エージェントを作る", "chat": "聞く場所につなぐ", "life": "配る・守る・育てる"}</script>
+</section>
+
+<section class="sec" id="hands" aria-labelledby="h-hands">
+  <div class="sec-head"><h2 id="h-hands"><span class="num">6</span>手を動かす練習</h2><p>講座の中身は、サインインの先にあります<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> データ エージェントを本当に作るには有料の容量が要るので、ここでは、紙と頭だけでできる物を中心に用意しました。</p></div>
+  <div class="prac">
+    <article class="card"><h3>頭の体操：データ エージェントに聞ける？（5分）</h3><p>カフェの売上データにつないだデータ エージェントがあります。つぎの質問には、答えられそうですか。押すと答えが出ます<span class="nb">。<a class="ref" href="#s-dahow" aria-label="出典18">[18]</a><a class="ref" href="#s-da" aria-label="出典2">[2]</a></span></p>
+      <ul class="sort">
+        <li><details><summary>先月、いちばん売れた飲み物は何？</summary><p><b>聞けます。</b>データに答えがあり、クエリに直せます。</p></details></li>
+        <li><details><summary>売上が落ちた、いちばんの原因は何？</summary><p><b>対象外です。</b>「なぜ」を考える質問は、データを取り出すだけでは答えられません。「先月と先々月の、商品ごとの売上の差は？」に言いかえると、聞けます。</p></details></li>
+        <li><details><summary>一度も売れていない商品はどれ？</summary><p><b>聞けます。</b>公式の「うまくいく質問」の例にも、似た質問があります。</p></details></li>
+        <li><details><summary>牛乳の在庫を、20本に直しておいて</summary><p><b>できません。</b>データ エージェントは、読むだけです。</p></details></li>
+        <li><details><summary>去年の売上の明細を、全部の行で出して</summary><p><b>全部は出ません。</b>1回の答えは、25行・25列までです。一覧がほしいときは、レポートや Excel の出番です。</p></details></li>
+        <li><details><summary>苦情メールの Word ファイルを読んで、多い不満をまとめて</summary><p><b>そのままでは読めません。</b>文書は、Azure AI Search の索引を作ってつなぐ方法があります（プレビュー）<span class="nb">。<a class="ref" href="#s-dasrc" aria-label="出典7">[7]</a></span> 文書が中心なら、Foundry IQ のほうが向いています。</p></details></li>
+      </ul></article>
+
+    <article class="card"><h3>頭の体操：どこに書く？（5分）</h3><p>つぎの手がかりは、「データ エージェントの指示」「データ ソースの説明」「データ ソースの指示」「クエリ例」「スキーマの選択」の、どれで教えますか。</p>
+      <ul class="sort">
+        <li><details><summary>答えは、短いまとめのあとに、表を付ける</summary><p><span class="tag foundry">データ エージェントを作る</span> データ エージェントの指示です。どのデータ源でも同じ、答え方の決まりです。</p></details></li>
+        <li><details><summary>「売上の表。店・商品・日ごとの売上と返品。在庫は入っていない」</summary><p><span class="tag foundry">データ エージェントを作る</span> データ ソースの説明です。どんなときに見るデータ源かが、ひと目でわかります。</p></details></li>
+        <li><details><summary>売上の表と店の表は、店番号でつなぐ。閉店した店は除く</summary><p><span class="tag foundry">データ エージェントを作る</span> データ ソースの指示です。このデータ源を使うたびに守る決まりです。</p></details></li>
+        <li><details><summary>「常連さんは何人？」に、いつも使っている正しい SQL</summary><p><span class="tag foundry">データ エージェントを作る</span> クエリ例です。「常連」の数え方のお手本になります。</p></details></li>
+        <li><details><summary>3年前に使っていた、古い売上の表は見せない</summary><p><span class="tag foundry">データ エージェントを作る</span> スキーマの選択です。はじめから外しておけば、まちがえて見ることもありません。</p></details></li>
+      </ul></article>
+
+    <article class="card"><h3>CU 秒の計算（10分）</h3><p>公式の数え方で練習します<span class="nb">。<a class="ref" href="#s-dause" aria-label="出典42">[42]</a></span> どれも、1,000トークンあたりの数字です。紙に書いてから、答えを開いてください。</p>
+      <ul class="rates">
+        <li><b>100</b>入力<br><span lang="en" class="en">input prompt</span></li>
+        <li><b>10</b>くり返しの入力<br><span lang="en" class="en">cached input prompt</span></li>
+        <li><b>400</b>出力<br><span lang="en" class="en">output completion</span></li>
+        <li><b>別</b>クエリを動かす分<br><span lang="en" class="en">query execution</span></li>
+      </ul>
+      <ul class="sort">
+        <li><details><summary>入力が2,000トークン、出力が500トークンの質問は、何 CU 秒ですか。</summary><p>入力 2 × 100 ＝ 200、出力 0.5 × 400 ＝ 200。合わせて <b>400 CU 秒</b>です。公式の計算例と同じです。</p></details></li>
+        <li><details><summary>その質問が1日に100回あると、何 CU 時間ですか。</summary><p>400 × 100 ＝ 40,000 CU 秒。1時間は3,600秒なので、<b>約11.1 CU 時間</b>です。F2 は1日に 2 × 24 ＝ 48 CU 時間なので、4分の1ほどを使います。</p></details></li>
+        <li><details><summary>同じ質問で、入力2,000トークンのうち1,500が「くり返しの入力」になると、何 CU 秒ですか。</summary><p>0.5 × 100 ＝ 50、1.5 × 10 ＝ 15、出力が 200。合わせて <b>265 CU 秒</b>です。</p></details></li>
+      </ul>
+      <p>これは AI の処理の分だけです。クエリを動かす分は、質問やデータの大きさで変わります。</p></article>
+
+    <article class="card"><h3>小さなオントロジーを、紙で設計する（15分）</h3><p>身近な場面を1つ選んで、5つの欄をうめてください。色のついた所は、架空のカフェの例です。</p>
+      <ol class="sheet">
+        <li><b>答えたい質問</b><p class="ex">仕入れ先のA社が休むと、どの店の、どの商品が困る？</p></li>
+        <li><b>ものの種類（エンティティ型）と、見分ける番号（キー）</b><p class="ex">仕入れ先（仕入れ先番号）、材料（材料番号）、商品（商品番号）、店（店番号）</p></li>
+        <li><b>特徴（プロパティ）</b><p class="ex">材料：名前、残りの量。店：名前、住所、開店日</p></li>
+        <li><b>つながり（リレーションシップ）</b><p class="ex">仕入れ先 が 材料を<b>届ける</b>。商品 が 材料を<b>使う</b>。店 が 商品を<b>売る</b></p></li>
+        <li><b>言葉の決まり（ルール）</b><p class="ex">「常連」は、3か月に6回以上来た人。残りが3日分を切ったら「不足」</p></li>
+      </ol>
+      <p>1の質問が、2と4の線をたどって答えにたどり着ければ、よい設計です。たどれないときは、足りない「もの」か「つながり」があります。会社の題材で考えるときは、紙やメモの置き場所に気をつけてください。</p></article>
+
+    <article class="card"><h3>公式の無料の読み物</h3><p>どれも Microsoft Learn の日本語版で、読むだけならサインインは要りません。時間は公式の目安です。1つだけ選ぶなら、講座の内容にいちばん近い「データ エージェントを実装する」がおすすめです。</p>
+      <ul class="links">
+        <li><span class="num">55分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/implement-fabric-data-agents/" target="_blank" rel="noopener">データ エージェントを実装する</a><br>作り方、公開、つなぎ方まで</span></li>
+        <li><span class="num">40分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/understand-fabric-iq-fundamentals/" target="_blank" rel="noopener">Fabric IQ の基礎を理解する</a></span></li>
+        <li><span class="num">65分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/build-fabric-data-agent-ontology/" target="_blank" rel="noopener">オントロジーを使って、データ エージェントを作る</a></span></li>
+        <li><span class="num">143分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/create-ontology-with-fabric-iq/" target="_blank" rel="noopener">Fabric IQ でオントロジーを作る</a></span></li>
+        <li><span class="num">50分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/fabric-prepare-semantic-layer/" target="_blank" rel="noopener">AI のためにセマンティック モデルを準備する</a></span></li>
+      </ul>
+      <p>会社に F2 以上の容量があって、使ってよい人は、公式の<a href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-end-to-end-tutorial" target="_blank" rel="noopener">データ エージェントのチュートリアル</a>と<a href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/tutorial-0-introduction" target="_blank" rel="noopener">オントロジーのチュートリアル</a>で、見本のデータを使って1つ作れます。</p></article>
+  </div>
+</section>
+
+<section class="sec" id="next" aria-labelledby="h-next">
+  <div class="sec-head"><h2 id="h-next">変わりそうな所</h2>
+  <p>講座の更新日は2026年5月11日です<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> それから7か月あまりで、つなぎ方と画面がいくつも変わりました。古い言い方で出てきても、右の物だとわかれば大丈夫です。</p></div>
+  <div class="tbl"><table><thead><tr><th scope="col">前からある物</th><th scope="col">新しい物</th></tr></thead><tbody>
+    <tr><td>Power BI の単独の Copilot<br><b>2027年1月15日に終了</b></td><td>Power BI と Fabric の中の Microsoft Copilot（プレビュー）<br>レポートの横に出る Copilot は、そのまま残<span class="nb">る<a class="ref" href="#s-iqpbi" aria-label="出典53">[53]</a></span></td></tr>
+    <tr><td>オントロジーの、前の画面<br><b>2027年3月31日に終了の予定</b></td><td>新しいオントロジーの画面。作った物は、期限までに移<span class="nb">す<a class="ref" href="#s-ont" aria-label="出典12">[12]</a></span></td></tr>
+    <tr><td>Power BI の Q&amp;A<br><b>2027年2月に終了の予定</b></td><td>Copilo<span class="nb">t<a class="ref" href="#s-qna" aria-label="出典57">[57]</a></span><br><small>はじめの予定は2026年12月でした。まだそう書いてあるページもありま<span class="nb">す<a class="ref" href="#s-dasem" aria-label="出典27">[27]</a></span></small></td></tr>
+    <tr><td>Assistants API での問い合わせ</td><td><b>MCP エンドポイント</b>か、Responses AP<span class="nb">I<a class="ref" href="#s-dasdk" aria-label="出典36">[36]</a></span></td></tr>
+    <tr><td>Copilot Studio の「接続エージェント」として足す</td><td>「<b>ツール</b>」として足す。Microsoft Copilot ハーネス（前の名前は GitHub Copilot ハーネス）で使<span class="nb">う<a class="ref" href="#s-dacpst" aria-label="出典29">[29]</a></span></td></tr>
+  </tbody></table></div>
+  <p class="read">パートナー向けの講座カタログには、同じ名前の講座の新しい版が「見直し中・2027年1月31日から利用可能」と出ています。Excel、GitHub Copilot、ChatGPT、Claude とつなぐ話と、Azure SQL のミラーリングや、Teams へつなぐ演習が加わる予定です<span class="nb">。<a class="ref" href="#s-catnew" aria-label="出典58">[58]</a></span> バッジのテストも変わるのかは、書かれていません。いまの版で受けたい人は、1月中が目安になりそうです（筆者の推測）。</p>
+</section>
+
+<section class="sec" id="final" aria-labelledby="h-final">
+  <div class="sec-head"><h2 id="h-final">本番のテストへ</h2><p>名前の終わりが <b lang="en">Frontier Engineer Assessment</b> のほうを開いてください。講座の中の「<span lang="en">Project-Ready Skills Assessment</span>」は講座を終えた印で、バッジのテストとは別の物です<span class="nb">。<a class="ref" href="#s-test" aria-label="出典59">[59]</a><a class="ref" href="#s-course" aria-label="出典1">[1]</a></span></p></div>
+  <div class="card final">
+    <div>
+      <ul class="ready js" aria-label="受ける前のチェック">
+        <li><span class="st" id="r-star">まだ</span><span>★の用語を「覚えた」にした（<span data-v></span>）</span></li>
+        <li><span class="st" id="r-ja">まだ</span><span>練習問題を日本語で80%以上（<span data-v></span>）</span></li>
+        <li><span class="st" id="r-en">まだ</span><span>練習問題を英語で80%以上（<span data-v></span>）</span></li>
+      </ul>
+      <p>テストは1時間、合格ラインは80%、受け直しは10回までです。サインインが必要です<span class="nb">。<a class="ref" href="#s-test" aria-label="出典59">[59]</a><a class="ref" href="#s-badge" aria-label="出典56">[56]</a></span> テストの更新日は2026年5月11日と、この章の公式文書より前です<span class="nb">。<a class="ref" href="#s-test" aria-label="出典59">[59]</a></span> 新しい説明と合わない問題が出たら、講座の説明のほうに合わせて考えると、選びやすいと思います（筆者の考え）。</p>
+      <div class="btns"><a class="btn" href="https://skillupwithlevelup.com/course-detail/2431757" target="_blank" rel="noopener">本番のテストのページを開く</a><a class="btn sub" href="study_fte-00-guide.html">表紙にもどる</a></div>
+    </div>
+    <button type="button" class="stamp js" id="stamp" aria-pressed="false" aria-label="第4章の本番のテストに合格した">合格したら<br>押す</button>
+  </div>
+  <div class="sec-head"><h3>もう少しくわしく知りたい人へ</h3></div>
+  <ul class="extra">
+    <li><b>ノート</b><a href="study_fte-01-microsoft-iq.html#p-fabric">第1章の Fabric IQ</a>　4つの IQ の中での役割を、短くまとめています</li>
+    <li><b>録画</b>日本語の研修の録画（無料・サインインが必要）は、<a href="study_fte-00-guide.html#ja">表紙の「日本語で学べるもの」</a>にあります。</li>
+  </ul>
+</section>
+
+<section class="sec" id="src" aria-labelledby="h-src">
+  <div class="sec-head"><h2 id="h-src">出典</h2><p>すべて、Microsoft のページか、Microsoft のパートナー向け学習サイトです。2026年12月30日に本文を確かめました。日付は、ページに書かれている日です。</p>
+  <p>この分野は動きが速く、公式のページどうしでも説明がそろっていない所があります。そのときは、更新日の新しいほうに合わせるか、分かれていることをそのまま書きました。</p></div>
+  <ol class="src">
+<li id="s-course"><div><a href="https://skillupwithlevelup.com/course-detail/2430362" target="_blank" rel="noopener">Microsoft Fabric IQ &amp; Data Agents（講座・英語版）</a><div class="m"><span>公式</span><span>更新 2026-05-11</span><span>本文を確認</span></div><div class="n">第4章の元になる講座の紹介と、4つのモジュールの目次。8時間。</div></div></li>
+<li id="s-da"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent" target="_blank" rel="noopener">Fabric data agent concepts</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/concept-data-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">データ エージェントのしくみ、データ源は5つまで、読み取り専用、英語以外は未対応などの制限。</div></div></li>
+<li id="s-courseja"><div><a href="https://skillupwithlevelup.com/course-detail/2671388" target="_blank" rel="noopener">Microsoft Fabric IQとデータエージェント - JP（講座・日本語版）</a><div class="m"><span>公式</span><span>更新 2026-12-18</span><span>本文を確認</span></div><div class="n">日本語版の目次。</div></div></li>
+<li id="s-iqov"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/overview" target="_blank" rel="noopener">What is Fabric IQ?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-07-08（更新 2026-11-20）</span><span>本文を確認</span></div><div class="n">3つの層、IQ ワークロードの項目、先にデータの土台が要ること。</div></div></li>
+<li id="s-short"><div><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts" target="_blank" rel="noopener">OneLake shortcuts</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/onelake/onelake-shortcuts" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-05（更新 2026-11-08）</span><span>本文を確認</span></div><div class="n">ショートカットは、別の場所を指し示すだけであること。</div></div></li>
+<li id="s-mir"><div><a href="https://learn.microsoft.com/en-us/fabric/mirroring/overview" target="_blank" rel="noopener">What is Mirroring in Fabric?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/mirroring/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-19（更新 2026-12-02）</span><span>本文を確認</span></div><div class="n">写しつづけるしくみと、3つの種類。</div></div></li>
+<li id="s-dasrc"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-add-datasources" target="_blank" rel="noopener">Add and configure data sources in Fabric data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-add-datasources" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">データ源の種類と、それぞれで使える設定の表。</div></div></li>
+<li id="s-iqstart"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/get-started-with-fabric-iq" target="_blank" rel="noopener">Get Started with Fabric IQ</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/get-started-with-fabric-iq" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-07-24（更新 2026-11-26）</span><span>本文を確認</span></div><div class="n">やりたいことから、使う機能を選ぶ表。</div></div></li>
+<li id="s-semv"><div><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/semantic-views-overview" target="_blank" rel="noopener">Semantic views (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/fundamentals/semantic-views-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-14（更新 2026-12-17）</span><span>本文を確認</span></div><div class="n">定義だけを、データのそばに置くこと。セマンティック モデルとの違い。</div></div></li>
+<li id="s-opag"><div><a href="https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent" target="_blank" rel="noopener">Create and Configure Operations Agents</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/real-time-intelligence/operations-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-21（更新 2026-10-23）</span><span>本文を確認</span></div><div class="n">見張り、Teams への知らせ、人の承認。作った人の権限で動くこと。</div></div></li>
+<li id="s-psl5"><div><a href="https://learn.microsoft.com/en-us/training/modules/fabric-prepare-semantic-layer/5-enterprise-ontology" target="_blank" rel="noopener">Decide when to extend a semantic model with Fabric IQ（Microsoft Learn の無料教材）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/training/modules/fabric-prepare-semantic-layer/5-enterprise-ontology" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-19（更新 2026-08-21）</span><span>本文を確認</span></div><div class="n">オントロジーに入れる物の2つの条件。</div></div></li>
+<li id="s-ont"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/overview" target="_blank" rel="noopener">What Is Ontology (Preview)?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-14（更新 2026-12-29）</span><span>本文を確認</span></div><div class="n">オントロジーの定義、データをコピーしないこと、前の画面の終わりの日。</div></div></li>
+<li id="s-ontag"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-agent" target="_blank" rel="noopener">Use the ontology agent (preview) in Fabric</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/how-to-use-ontology-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-17）</span><span>本文を確認</span></div><div class="n">作るのを手伝い、変える前に見せてくれること。</div></div></li>
+<li id="s-ontgen"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-generate-from-semantic-models" target="_blank" rel="noopener">Generate an ontology (preview) from semantic models</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/how-to-generate-from-semantic-models" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-17）</span><span>本文を確認</span></div><div class="n">自動でできる物と、あとから手でする作業。</div></div></li>
+<li id="s-fiq1"><div><a href="https://learn.microsoft.com/en-us/training/modules/understand-fabric-iq-fundamentals/2-get-started-with-fabric-iq" target="_blank" rel="noopener">Get started with Fabric IQ（Microsoft Learn の無料教材）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/training/modules/understand-fabric-iq-fundamentals/2-get-started-with-fabric-iq" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-05（更新 2026-11-11）</span><span>本文を確認</span></div><div class="n">セマンティック モデルとオントロジーの使い分け。ルールは、見張りのプログラムではないこと。</div></div></li>
+<li id="s-ontgraph"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-graph" target="_blank" rel="noopener">Materialize a graph from an ontology (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/how-to-use-ontology-graph" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-17）</span><span>本文を確認</span></div><div class="n">グラフ化は、必要なときだけ選ぶこと。</div></div></li>
+<li id="s-daont"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources" target="_blank" rel="noopener">Use Ontology as context in Fabric data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-ontology-sources" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-13（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">オントロジーは意味をわたし、クエリは元のデータ源が動かすこと。</div></div></li>
+<li id="s-dahow"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent" target="_blank" rel="noopener">Create a Fabric data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/how-to-create-data-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">得意な質問と、対象外の質問の例。</div></div></li>
+<li id="s-dabp"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-configuration-best-practices" target="_blank" rel="noopener">Best practices for improving data agent query generation</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-configuration-best-practices" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-27（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">目的ごとに、どの設定を使うか。</div></div></li>
+<li id="s-dactx"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-context" target="_blank" rel="noopener">Data agent context</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-context" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">文脈をわたす場所の一覧。</div></div></li>
+<li id="s-datop"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-topics" target="_blank" rel="noopener">Use topics in a Fabric data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-topics" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-31（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">トピックと、データ ソースの指示の違い。</div></div></li>
+<li id="s-darou"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-routing" target="_blank" rel="noopener">Improve data source routing</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-routing" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-06-02（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">データ源の選びまちがいを直す、4つの順番。</div></div></li>
+<li id="s-dait"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/develop-iterative-process-data-agent" target="_blank" rel="noopener">Adopting an iterative process for improving your data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/develop-iterative-process-data-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2025-06-12（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">正解つきの質問集から始めて、直していく進め方。</div></div></li>
+<li id="s-daeval"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/evaluate-data-agent" target="_blank" rel="noopener">Evaluate your data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/evaluate-data-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-09-01（更新 2026-11-30）</span><span>本文を確認</span></div><div class="n">Python で、まとめて確かめる方法。プレビュー。</div></div></li>
+<li id="s-darun"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-runtime" target="_blank" rel="noopener">Fabric data agent runtime</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-runtime" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">標準とプレビューの違い。LLM は選べないこと。</div></div></li>
+<li id="s-daai"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-creator-agent-overview" target="_blank" rel="noopener">Build agent with AI for data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-creator-agent-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">設定づくりを手伝うモード。プレビュー。</div></div></li>
+<li id="s-dasem"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-semantic-model-sources" target="_blank" rel="noopener">Configure semantic model sources in Fabric data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-semantic-model-sources" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">セマンティック モデルをつなぐときの、2つの設定場所。Q&amp;A の終わりを、2026年12月と書いていること。</div></div></li>
+<li id="s-dam365"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-microsoft-365-copilot" target="_blank" rel="noopener">Consume a data agent from Microsoft Copilot</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-microsoft-365-copilot" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-26（更新 2026-11-30）</span><span>本文を確認</span></div><div class="n">Agent Store への公開、共有するときの注意、「そのまま返す」の書き方。</div></div></li>
+<li id="s-dacpst"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-microsoft-copilot-studio-tool" target="_blank" rel="noopener">Consume a Fabric data agent as a tool in Microsoft Copilot Studio</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-microsoft-copilot-studio-tool" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-30（更新 2026-12-01）</span><span>本文を確認</span></div><div class="n">ツールとして足す方法。説明を見て、呼ぶかどうかを決めること。</div></div></li>
+<li id="s-dafiq"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-foundry-fabric-iq" target="_blank" rel="noopener">Consume Fabric data agent from Microsoft Foundry via Fabric IQ (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-foundry-fabric-iq" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-26（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">Fabric IQ（OneLake Catalog）ツールで足す方法。プレビュー。</div></div></li>
+<li id="s-damcp"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-mcp-server" target="_blank" rel="noopener">Data agent as Model Context Protocol server</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-mcp-server" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-09-03（更新 2026-09-04）</span><span>本文を確認</span></div><div class="n">公開すると MCP サーバーになること。ツールは1つであること。</div></div></li>
+<li id="s-dats"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-tenant-settings" target="_blank" rel="noopener">Configure Fabric data agent tenant settings</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-tenant-settings" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-04-20（更新 2026-11-30）</span><span>本文を確認</span></div><div class="n">地域の外で処理・保存することを認める設定。</div></div></li>
+<li id="s-dacps"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-microsoft-copilot-studio" target="_blank" rel="noopener">Consume a data agent in Microsoft Copilot Studio (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-microsoft-copilot-studio" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-30（更新 2026-12-01）</span><span>本文を確認</span></div><div class="n">接続エージェントとして足す方法。プレビュー。</div></div></li>
+<li id="s-iqconn"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/connectors/overview" target="_blank" rel="noopener">Fabric IQ integrations overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/connectors/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-09（更新 2026-12-16）</span><span>本文を確認</span></div><div class="n">Power BI のデータを使える場所と、ライセンス・料金の表。</div></div></li>
+<li id="s-iqmcp"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp" target="_blank" rel="noopener">Get started with the Fabric IQ MCP server</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/connectors/fabric-iq-mcp" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-10（更新 2026-12-17）</span><span>本文を確認</span></div><div class="n">Power BI のレポートとセマンティック モデル向けの MCP サーバー。答えを作る道具は入っていないこと。</div></div></li>
+<li id="s-dasdk"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/fabric-data-agent-sdk" target="_blank" rel="noopener">Fabric data agent Python SDK (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/fabric-data-agent-sdk" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-06-24（更新 2026-10-14）</span><span>本文を確認</span></div><div class="n">SDK は管理用。質問は MCP エンドポイントへ送ること。プレビュー。</div></div></li>
+<li id="s-dalm"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-source-control" target="_blank" rel="noopener">Source Control, CI/CD, and ALM for Fabric Data Agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-source-control" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">Git と デプロイ パイプライン、フォルダーの中身、公開のしかた。</div></div></li>
+<li id="s-git"><div><a href="https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration" target="_blank" rel="noopener">What is Microsoft Fabric Git integration?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/cicd/git-integration/intro-to-git-integration" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24（更新 2026-12-09）</span><span>本文を確認</span></div><div class="n">ワークスペースごとに、Git とつなぐこと。</div></div></li>
+<li id="s-cicd"><div><a href="https://learn.microsoft.com/en-us/fabric/cicd/cicd-overview" target="_blank" rel="noopener">What is CI/CD in Microsoft Fabric?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/cicd/cicd-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-25（更新 2026-11-17）</span><span>本文を確認</span></div><div class="n">CI/CD の意味と、変数ライブラリ。</div></div></li>
+<li id="s-dashare"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-sharing" target="_blank" rel="noopener">Fabric data agent sharing and permission management</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-sharing" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11</span><span>本文を確認</span></div><div class="n">共有の権限の種類と、データ源ごとの最小の権限。ドラフト版と公開版。</div></div></li>
+<li id="s-dacop"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-enable-co-publishers" target="_blank" rel="noopener">Manage co-publishers for a Fabric data agent in Microsoft Copilot</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-enable-co-publishers" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-26（更新 2026-10-27）</span><span>本文を確認</span></div><div class="n">はじめに公開した人だけが持ち主になること。</div></div></li>
+<li id="s-dause"><div><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/data-agent-consumption" target="_blank" rel="noopener">Data agent consumption</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/fundamentals/data-agent-consumption" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2025-03-20（更新 2026-12-16）</span><span>本文を確認</span></div><div class="n">トークンの量で数えること。400 CU 秒の計算例。</div></div></li>
+<li id="s-daapp"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-application-insights" target="_blank" rel="noopener">Monitor a Fabric data agent with Application Insights (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-application-insights" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-06（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">動きの記録を送る先。プレビュー。</div></div></li>
+<li id="s-dapur"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-purview-governance" target="_blank" rel="noopener">Auditing data agent interactions in Microsoft Purview (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-purview-governance" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-04-28（更新 2026-11-30）</span><span>本文を確認</span></div><div class="n">だれが何を聞いたかを、Purview で見る方法。プレビュー。</div></div></li>
+<li id="s-dasp"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-service-principal" target="_blank" rel="noopener">Use service principal authentication with Fabric data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-service-principal" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-05-12（更新 2026-09-29）</span><span>本文を確認</span></div><div class="n">サービス プリンシパルで質問する方法。プレビュー。</div></div></li>
+<li id="s-fabov"><div><a href="https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview" target="_blank" rel="noopener">What is Microsoft Fabric?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/fundamentals/microsoft-fabric-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-03-18（更新 2026-12-16）</span><span>本文を確認</span></div><div class="n">Fabric でできることと、OneLake・ワークロードの関係。</div></div></li>
+<li id="s-onelake"><div><a href="https://learn.microsoft.com/en-us/fabric/onelake/onelake-overview" target="_blank" rel="noopener">What is OneLake?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/onelake/onelake-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-03-09（更新 2026-11-02）</span><span>本文を確認</span></div><div class="n">会社に1つだけの保管場所。レイクハウスなどの種類。</div></div></li>
+<li id="s-ontglo"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/resources-glossary" target="_blank" rel="noopener">Ontology (preview) glossary</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/resources-glossary" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-09-15（更新 2026-09-29）</span><span>本文を確認</span></div><div class="n">エンティティ型・キー・メトリックなどの言葉の意味。</div></div></li>
+<li id="s-ontmet"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-metrics" target="_blank" rel="noopener">Define business metrics in ontology (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/how-to-use-metrics" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-17）</span><span>本文を確認</span></div><div class="n">計算式の持ち主は、セマンティック モデルのままであること。</div></div></li>
+<li id="s-ontrule"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-rules" target="_blank" rel="noopener">Create and manage business rules in ontology (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/how-to-use-rules" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-17）</span><span>本文を確認</span></div><div class="n">ルールを、ふだんの言葉で書くこと。</div></div></li>
+<li id="s-graph"><div><a href="https://learn.microsoft.com/en-us/fabric/graph/overview" target="_blank" rel="noopener">What is graph in Microsoft Fabric?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/graph/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-18（更新 2026-12-01）</span><span>本文を確認</span></div><div class="n">点と線でつながりを持つこと。GQL で聞くこと。</div></div></li>
+<li id="s-dacode"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-code-interpreter" target="_blank" rel="noopener">Enable the code interpreter tool (preview) for your data agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-code-interpreter" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-05-26（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">Python で計算やグラフ作りをする道具。</div></div></li>
+<li id="s-iqpbi"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/connectors/copilot-power-bi-fabric" target="_blank" rel="noopener">Microsoft Copilot in Power BI and Fabric (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/connectors/copilot-power-bi-fabric" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-13（更新 2026-12-03）</span><span>本文を確認</span></div><div class="n">Power BI の中の新しい Copilot と、単独の Copilot が終わる日。</div></div></li>
+<li id="s-ontfaq"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/resources-frequently-asked-questions" target="_blank" rel="noopener">Ontology (Preview) Frequently Asked Questions</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/resources-frequently-asked-questions" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-05</span><span>本文を確認</span></div><div class="n">オントロジーとグラフの違い。</div></div></li>
+<li id="s-ontconag"><div><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/concepts-agent-integration" target="_blank" rel="noopener">Agent Integration Options for Ontology (Preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/iq/ontology/concepts-agent-integration" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-09-15（更新 2026-09-29）</span><span>本文を確認</span></div><div class="n">オントロジーと組み合わせるエージェントの選び方。</div></div></li>
+<li id="s-badge"><div><a href="https://skillupwithlevelup.com/frontier" target="_blank" rel="noopener">Frontier Transformation Engineer（バッジの公式ページ）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">合格ライン80%、受け直し10回まで。</div></div></li>
+<li id="s-qna"><div><a href="https://learn.microsoft.com/en-us/power-bi/natural-language/q-and-a-intro" target="_blank" rel="noopener">Introduction: Use natural language to explore data with Power BI Q&amp;A</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/power-bi/natural-language/q-and-a-intro" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-05-22（更新 2026-09-10）</span><span>本文を確認</span></div><div class="n">Q&amp;A が2027年2月に終わることと、Copilot への置きかえのすすめ。</div></div></li>
+<li id="s-catnew"><div><a href="https://catalog.skillupwithlevelup.com/course/TF-5EAB3D87" target="_blank" rel="noopener">Microsoft Fabric IQ &amp; Data Agents（パートナー向け講座カタログ）</a><div class="m"><span>公式</span><span>更新 2026-12-11</span><span>本文を確認</span></div><div class="n">同じ名前の講座の新しい版。見直し中、2027-01-31 から利用可能と表示。8時間。演習の内容も載っている。</div></div></li>
+<li id="s-test"><div><a href="https://skillupwithlevelup.com/course-detail/2431757" target="_blank" rel="noopener">Microsoft Fabric IQ &amp; Data Agents - Frontier Engineer Assessment</a><div class="m"><span>公式</span><span>更新 2026-05-11</span><span>本文を確認</span></div><div class="n">バッジに数えられるほうのテスト。1時間。</div></div></li>
+</ol>
+</section>
+
+<footer>
+  <p>このページは、公開されている情報をもとに作った非公式の学習ノートです。講座の動画と本番のテストはサインインの先にあるため、中身は見ていません。合格を約束するものではありません。</p>
+  <p>「覚えた」・練習問題の最高点・合格スタンプは、このブラウザの中だけに残ります。</p>
+  <p><a href="study_fte-00-guide.html">FTE バッジ自習ノートの表紙</a>　<a href="../index.html">学習記録の一覧</a></p>
+</footer>
+
+</div>
+<script>
+(() => {
+  /* 進みぐあいは、このブラウザの中だけに残す（表紙と各章で同じ場所を使う） */
+  const KEY = "fte-note:v1";
+  const load = () => {
+    try{ const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.ch && typeof s.ch === "object") return s; }catch(_){}
+    return { ch:{} };
+  };
+  const update = (n, fn) => {
+    const s = load(); const c = (s.ch[n] && typeof s.ch[n] === "object") ? s.ch[n] : {};
+    fn(c); s.ch[n] = c;
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(_){}
+    return c;
+  };
+  const chapter = n => { const c = load().ch[n]; return (c && typeof c === "object") ? c : {}; };
+  const paintStamp = (b, day) => {
+    b.setAttribute("aria-pressed", String(!!day));
+    b.replaceChildren();
+    if(day){
+      const t = document.createElement("b"); t.textContent = "合格";
+      const d = document.createElement("i"); d.textContent = String(day).slice(0, 10);
+      b.append(t, d);
+    }else{ b.append("合格したら", document.createElement("br"), "押す"); }
+  };
+  const wireStamp = (b, n, after) => {
+    b.addEventListener("click", () => {
+      const c = update(n, x => {
+        if(x.stamp) delete x.stamp;
+        else{ const d = new Date(); x.stamp = d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate(); }
+      });
+      paintStamp(b, c.stamp);
+      b.classList.remove("pop"); if(c.stamp){ void b.offsetWidth; b.classList.add("pop"); }
+      if(after) after();
+    });
+  };
+  const CH = "4", $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ── ページ内の道案内：いま見ている所に印 ── */
+  const nav = all(".steps a"), secs = nav.map(a => document.querySelector(a.getAttribute("href")));
+  const mark = () => {
+    let k = -1; secs.forEach((s, i) => { if(s.getBoundingClientRect().top < innerHeight * .35) k = i; });
+    nav.forEach((a, i) => {
+      if(i === k){ if(!a.hasAttribute("aria-current")){ a.setAttribute("aria-current", "true"); const u = a.closest("ul"); u.scrollLeft = a.offsetLeft - u.clientWidth / 2 + a.offsetWidth / 2; } }
+      else a.removeAttribute("aria-current");
+    });
+  };
+  let tick = false;
+  addEventListener("scroll", () => { if(!tick){ tick = true; requestAnimationFrame(() => { tick = false; mark(); }); } }, { passive:true });
+
+  /* ── 用語 ── */
+  const terms = all(".term"), grps = all(".grp"), box = $("termbox");
+  const norm = s => s.normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, " ");
+  const known = () => { const k = chapter(CH).known; return Array.isArray(k) ? k : []; };
+  const f = { q:"", g:"every", star:false, todo:false };
+  const apply = () => {
+    const got = known(), words = norm(f.q).trim().split(" ").filter(Boolean); let n = 0;
+    terms.forEach(t => {
+      const ok = (f.g === "every" || t.dataset.g === f.g) && (!f.star || t.hasAttribute("data-star")) && (!f.todo || !got.includes(t.id)) && words.every(w => t.dataset.text.includes(w));
+      t.hidden = !ok; if(ok) n++;
+    });
+    grps.forEach(g => { g.hidden = !g.querySelector(".term:not([hidden])"); });
+    $("shown").textContent = n; $("gotn").textContent = terms.filter(t => got.includes(t.id)).length; $("empty").hidden = n > 0;
+  };
+  terms.forEach(t => {
+    t.dataset.text = norm(t.querySelector("h4").textContent + " " + t.querySelector(".def").textContent + " " + (t.querySelector(".tip")?.textContent || ""));
+    const got = t.querySelector(".got"), peek = t.querySelector(".peek");
+    got.addEventListener("click", () => {
+      const on = got.getAttribute("aria-pressed") !== "true";
+      update(CH, c => { const s = new Set(Array.isArray(c.known) ? c.known : []); on ? s.add(t.id) : s.delete(t.id); c.known = [...s]; c.terms = terms.length; });
+      paintTerms(); apply(); ready();
+    });
+    peek.addEventListener("click", () => { const o = t.classList.toggle("open"); peek.textContent = o ? "かくす" : "意味を見る"; });
+  });
+  const paintTerms = () => { const got = known(); terms.forEach(t => { const on = got.includes(t.id), b = t.querySelector(".got"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "覚えた ✓" : "覚えた"; }); };
+  $("q").addEventListener("input", e => { f.q = e.target.value; apply(); });
+  all("[data-gsel]").forEach(b => b.addEventListener("click", () => { f.g = b.dataset.gsel; all("[data-gsel]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply(); }));
+  all("[data-tg]").forEach(b => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
+    if(b.dataset.tg === "hide"){ box.classList.toggle("hide", on); terms.forEach(t => { t.classList.remove("open"); t.querySelector(".peek").textContent = "意味を見る"; }); }
+    else f[b.dataset.tg] = on;
+    apply();
+  }));
+
+  /* ── 練習問題 ── */
+  const PASS = 80, qset = $("qset"), qs = all(".q", qset), st = new Map(), G = JSON.parse($("gnames").textContent);
+  let mode = "one", review = false, active = qs.slice();
+  const lang = () => qset.dataset.lang;
+  qs.forEach(q => {
+    st.set(q, { pick:null, done:false });
+    all(".opts > li", q).forEach(li => {
+      const b = document.createElement("button"), mk = document.createElement("span"), tx = document.createElement("span");
+      b.type = "button"; b.className = "opt"; b.dataset.i = li.dataset.i; mk.className = "mk"; mk.setAttribute("aria-hidden", "true");
+      tx.append(...li.childNodes); b.append(mk, tx); li.append(b); li.classList.add("has-btn");
+      b.addEventListener("click", () => pick(q, b));
+    });
+  });
+  const shuffle = q => { const ol = q.querySelector(".opts"), a = [...ol.children]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } ol.append(...a); };
+  const isOk = q => st.get(q).pick === "0";
+  const reset = list => {
+    list.forEach(q => {
+      Object.assign(st.get(q), { pick:null, done:false }); shuffle(q);
+      all(".opt", q).forEach(b => { b.className = "opt"; b.setAttribute("aria-pressed", "false"); b.removeAttribute("aria-disabled"); b.querySelector(".mk").textContent = ""; b.querySelector(".sr")?.remove(); });
+      const e = q.querySelector(".exp"); e.hidden = true; e.open = false;
+    });
+    $("result").hidden = true; status();
+  };
+  const reveal = q => {
+    const s = st.get(q); s.done = true;
+    all(".opt", q).forEach(b => {
+      b.setAttribute("aria-disabled", "true");
+      const right = b.dataset.i === "0", mine = b.dataset.i === s.pick;
+      if(!right && !mine) return;
+      b.classList.add(right ? "ok" : "ng"); b.querySelector(".mk").textContent = right ? "○" : "×";
+      const n = document.createElement("span"); n.className = "sr"; n.textContent = right ? "（正解）" : "（選んだ答え。正解ではありません）"; b.lastElementChild.append(n);
+    });
+    const e = q.querySelector(".exp"), v = e.querySelector(".v"), ok = isOk(q);
+    v.className = "v " + (ok ? "ok" : "ng"); v.textContent = ok ? "○ 正解です。" : s.pick === null ? "× 答えていません。" : "× ちがいます。";
+    e.hidden = false; e.open = true;
+  };
+  function pick(q, b){
+    const s = st.get(q); if(s.done) return;
+    s.pick = b.dataset.i; all(".opt", q).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if(mode === "one"){ reveal(q); $("live").textContent = q.querySelector(".q-head .num").textContent + "：" + (isOk(q) ? "正解" : "ちがいます"); }
+    status(); if(mode === "one" && active.every(x => st.get(x).done)) finish(false);
+  }
+  const answered = () => active.filter(q => st.get(q).pick !== null).length;
+  function status(){
+    const a = answered(), done = active.filter(q => st.get(q).done);
+    $("qa").textContent = a; $("qt").textContent = active.length;
+    $("qok").textContent = done.filter(isOk).length; $("qokw").hidden = !done.length;
+    const all1 = a === active.length, fin = active.every(q => st.get(q).done);
+    $("qnext").textContent = fin ? "結果を見る" : (mode === "all" && all1) ? "採点する" : "つぎの問題へ";
+  }
+  function finish(jump){
+    active.forEach(q => { if(!st.get(q).done) reveal(q); });
+    const n = active.filter(isOk).length, t = active.length, p = Math.round(n / t * 100), ok = p >= PASS, r = $("result");
+    r.classList.toggle("pass", ok);
+    $("rbig").replaceChildren(document.createTextNode(p + "%"), Object.assign(document.createElement("small"), { textContent:n + " / " + t + "問" }));
+    const need = Math.ceil(t * PASS / 100) - n;
+    $("rmsg").textContent = review ? (n === t ? "まちがえた問題も、ぜんぶ正解できました。" : "あと" + (t - n) + "問です。解説を読んで、もう一度ためしてください。")
+      : ok ? "合格ライン（80%）をこえました。" + (lang() === "ja" ? "つぎは、英語の問題文でもためしてみてください。" : "英語の問題文でもこえられたので、本番の準備は順調です。")
+      : "合格ライン（80%）まで、あと" + need + "問です。下の「弱い所」を読み直して、もう一度ためしてください。";
+    const g = $("rby"); g.replaceChildren();
+    Object.keys(G).forEach(k => {
+      const x = active.filter(q => q.dataset.g === k); if(!x.length) return;
+      const y = x.filter(isOk).length, li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#p-" + k; a.textContent = G[k]; li.append(y < x.length ? a : G[k], " " + y + "/" + x.length + (y < x.length ? "（弱い所）" : "")); g.append(li);
+    });
+    $("rwrong").hidden = n === t; r.hidden = false;
+    if(!review) update(CH, c => { const key = lang() === "en" ? "bestEn" : "best"; c[key] = Math.max(Number(c[key]) || 0, p); });
+    status(); ready();
+    if(jump){ r.scrollIntoView({ block:"start" }); r.focus({ preventScroll:true }); }
+  }
+  $("qnext").addEventListener("click", () => {
+    if(active.every(q => st.get(q).done)){ $("result").scrollIntoView({ block:"start" }); return; }
+    const next = active.find(q => st.get(q).pick === null);
+    if(next) next.scrollIntoView({ block:"start" }); else if(mode === "all") finish(true);
+  });
+  const start = list => { active = list; qs.forEach(q => { q.hidden = !active.includes(q); }); reset(active); };
+  $("rretry").addEventListener("click", () => { review = false; start(qs.slice()); $("quiz").scrollIntoView(); });
+  $("rwrong").addEventListener("click", () => { const w = active.filter(q => !isOk(q)); review = true; start(w); w[0].scrollIntoView({ block:"start" }); });
+  all("[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; review = false; all("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); start(qs.slice()); }));
+  all("[data-lang-sel]").forEach(b => b.addEventListener("click", () => { qset.dataset.lang = b.dataset.langSel; review = false; all("[data-lang-sel]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); start(qs.slice()); }));
+
+  /* ── 本番の前のチェックとスタンプ ── */
+  const flag = (id, on, txt) => { const e = $(id); e.classList.toggle("on", on); e.textContent = on ? "できた" : "まだ"; e.nextElementSibling.querySelector("[data-v]").textContent = txt; };
+  const ready = () => {
+    const c = chapter(CH), got = known(), star = terms.filter(t => t.hasAttribute("data-star")), sg = star.filter(t => got.includes(t.id)).length;
+    flag("r-star", sg === star.length, "いま " + sg + " / " + star.length + "語");
+    flag("r-ja", (Number(c.best) || 0) >= PASS, c.best == null ? "まだ解いていません" : "最高 " + Number(c.best) + "%");
+    flag("r-en", (Number(c.bestEn) || 0) >= PASS, c.bestEn == null ? "まだ解いていません" : "最高 " + Number(c.bestEn) + "%");
+  };
+  const sb = $("stamp"); wireStamp(sb, CH);
+  const paint = () => { paintTerms(); apply(); ready(); paintStamp(sb, chapter(CH).stamp); };
+  addEventListener("storage", e => { if(e.key === KEY || e.key === null) paint(); });
+  addEventListener("pageshow", e => { if(e.persisted) paint(); });
+  start(qs.slice()); paint(); mark();
+})();
+</script>
+</body>
+</html>
