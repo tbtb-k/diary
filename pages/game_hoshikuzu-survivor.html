@@ -94,6 +94,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   text-shadow:0 0 8px var(--pink),0 0 26px var(--pink),0 0 60px rgba(255,79,176,.55)}
 .logo .l2{display:block;margin-top:10px;font:900 15px/1 var(--display);letter-spacing:.5em;padding-left:.5em;color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
 .tagline{margin:14px 0 14px;color:var(--dim);font-size:14px;line-height:1.7}
+/* きょうの更新（Day 60）：遊んだことのある人には、説明の2行のかわりにここへ出す。タップで「これまでの更新」のいちばん上（きょうのくわしい中身）へ */
+.t-news{display:block;width:100%;margin:12px 0 10px;padding:7px 12px 8px;border-radius:14px;text-align:left;background:rgba(255,216,74,.08);border:1px solid rgba(255,216,74,.5);transition:transform .08s}
+.t-news:active{transform:scale(.98)}
+.t-news small{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;color:var(--yellow)}
+.t-news b{display:block;margin-top:2px;font-size:14px;line-height:1.4}
 .t-stage{--c:var(--cyan);display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;padding:8px 12px;border-radius:14px;text-align:left;background:rgba(10,8,30,.55);border:1px solid var(--c);box-shadow:0 0 14px -4px var(--c)}
 .t-stage .md{font-size:24px;line-height:1}
 .t-stage small{font-size:10.5px;font-weight:800;color:var(--c);margin-right:8px}
@@ -117,16 +122,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .btn.ghost{border-color:var(--faint);box-shadow:none;background:rgba(255,255,255,.05);font-size:14px;min-height:46px}
 .row{display:flex;gap:8px;margin-top:10px}
 .row .btn{padding-left:6px;padding-right:6px;white-space:nowrap;font-size:15px}
-.best{margin-top:14px;font-size:13px;color:var(--dim);line-height:1.6}
+.t-rec{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:9px}
+.best{font-size:12.5px;color:var(--dim);line-height:1.6;text-align:left}
+.t-ach{flex:none;min-height:44px;padding:0 11px;line-height:1.35;border-radius:14px;border:1px solid rgba(255,216,74,.45);background:rgba(255,216,74,.08);font-size:12px;font-weight:800;white-space:nowrap;color:#fff3c4}
+.t-ach b{display:block;font:700 12px/1.3 var(--display);color:var(--yellow)}
 .best b{color:var(--yellow);font-family:var(--display)}
 .panel{margin-top:16px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid rgba(180,140,255,.32)}
 .panel h3{margin:0 0 6px;font-size:13px;color:var(--violet);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .panel h3 span{font:700 11px/1 var(--display);color:var(--dim);letter-spacing:.04em}
-.panel .pt{margin:0 0 6px;font-weight:800;font-size:15px}
 .panel ul{margin:0;padding-left:1.2em;font-size:13px;line-height:1.65;color:var(--ink)}
 .panel .ask{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,216,74,.08);border:1px dashed rgba(255,216,74,.45);font-size:12.5px;line-height:1.6;color:#fff3c4}
 .linkbtn{background:none;border:none;color:var(--dim);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:10px 6px;margin-top:6px}
-.panel .linkbtn{padding:8px 0 0;margin:0}
 .foot{margin-top:6px;font-size:11px;color:rgba(238,247,255,.4)}
 
 h2.big{margin:0;font:900 clamp(32px,10vw,42px)/1.1 var(--display);letter-spacing:.06em;color:#fff}
@@ -212,7 +218,7 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 .rate small{flex-basis:100%;margin:-2px 0 4px;font-size:11px;color:var(--yellow);text-align:center}
 .rate small:empty{display:none}
 /* タイトルの★の声かけ（Day 46） */
-.trate{margin-top:12px}
+.trate{margin-top:10px}
 .trate p{flex-basis:100%;margin-top:6px;white-space:normal;line-height:1.5}
 .trate p b{color:var(--yellow);font-weight:700}
 .trate.ask{border-color:rgba(255,216,74,.5);box-shadow:0 0 14px rgba(255,216,74,.16)}
@@ -279,20 +285,20 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 <div class="screen" id="title">
   <div class="inner">
     <div class="logo"><span class="l1">ほしくず</span><span class="l2">SURVIVOR</span></div>
-    <p class="tagline">光の武器で、敵の群れをなぎ払え。<br>5分を生き延びて、ボスを倒そう。</p>
+    <p class="tagline" id="t-lead">光の武器で、敵の群れをなぎ払え。<br>5分を生き延びて、ボスを倒そう。</p>
+    <button class="t-news" id="t-news" type="button" hidden></button>
     <div class="t-stage" id="t-stage"></div>
     <div class="ships" id="ships" role="radiogroup" aria-label="機体"></div>
     <p class="ship-d" id="ship-d"></p>
     <button class="btn primary" id="b-start">あそぶ</button>
     <div class="row"><button class="btn ghost" id="b-how">あそびかた</button><button class="btn ghost" id="b-snd">音：ON</button><button class="btn ghost" id="b-vib">振動：ON</button></div>
-    <div class="best" id="best"></div>
+    <div class="t-rec"><div class="best" id="best"></div><button class="t-ach" id="b-ach" type="button"></button></div>
     <div class="rate trate" id="t-rate" hidden>
       <p id="t-rate-q">この前あそんでみて、どうだった？</p>
       <div class="stars" id="t-stars"><button data-n="1" aria-label="★1">★</button><button data-n="2" aria-label="★2">★</button><button data-n="3" aria-label="★3">★</button><button data-n="4" aria-label="★4">★</button><button data-n="5" aria-label="★5">★</button></div>
       <small id="t-rate-msg"></small>
     </div>
-    <button class="linkbtn" id="b-ach" type="button"></button>
-    <section class="panel" id="patch"></section>
+    <button class="linkbtn" id="b-hist" type="button">これまでの更新</button>
     <button class="linkbtn" id="b-fb1">感想を送る（GitHub）</button>
     <div class="foot" id="ver"></div>
   </div>
@@ -391,8 +397,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 59, date: '2026-12-30' };
+const GAME = { day: 60, date: '2026-12-31' };
 const PATCH_NOTES = [
+  { day: 60, date: '2026-12-31', title: 'タイトルがスッキリ！更新がすぐ見えるよ✨',
+    items: ['「きょうの更新」を、ロゴのすぐ下に引っこししたよ。前は下までスクロールしないと見えなかったんだ', 'タップすると、くわしい中身と、これまでの更新が読めるよ', 'はじめての人向けの説明は、1回でも遊んだら消えるよ。実績のボタンは、ベスト記録のとなりにならべたよ'],
+    ask: 'タイトルをパッと見て、きょう何が変わったかわかる？ さがしにくくなったものがあったら教えてね' },
   { day: 59, date: '2026-12-30', title: '「オービット」が、たのもしくなったよ🪐',
     items: ['まわりを回る光の玉が、大きく、速く、強くなったよ。回る輪もひとまわり広くなったよ', '玉のうしろに光の尾がつくよ', '前は育てても、ほかの武器より活躍しにくかったんだ。これからは先に育てても戦えるよ'],
     ask: '3択に「オービット」が出たら、最後まで育ててみてね。推進エンジンもいっしょに取ると「ギャラクシー」に進化するよ' },
@@ -480,9 +489,6 @@ const PATCH_NOTES = [
   { day: 31, date: '2026-12-02', title: '強くなったぶん、ボスも本気！',
     items: ['Lv25をこえて強くなったときのボスが、もっとタフになったよ（1レベルごとにHP+7%→+12%）', 'とても強いビルドでも、ボス戦があっけなく終わらず、最後まで盛り上がるよ（Lv24までのボスは今までどおり）'],
     ask: 'Lv30以上まで育ててボスに挑んで、手ごたえがちょうどいいか教えてね！' },
-  { day: 30, date: '2026-12-01', title: 'ほしくずコンボの「自己ベスト」！',
-    items: ['そのプレイでいちばん長くつづいたほしくずのコンボが、結果画面に出るよ', 'これまでの最高コンボを超えた瞬間、キラッと鳴って数字の上に「BEST!」が出るよ'],
-    ask: '引力フィールドやMAGNETでほしくずをまとめて吸って、自己ベストのコンボをのばしてみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -2430,12 +2436,13 @@ function refreshTitle() {
   const best = store.get('hs-best', null), runs = store.get('hs-runs', 0) || 0, clears = store.get('hs-clears', 0) || 0;
   $('best').innerHTML = best
     ? `ベスト <b>${fmtNum(best.score)}</b> 点（${best.clear ? 'クリア' : fmtTime(best.time)}・Lv${best.level}）<br>あそんだ回数 ${runs}回${clears ? `・クリア ${clears}回` : ''}`
-    : 'まだ記録なし。まずは1回あそんでみよう！';
+    : 'まだ記録なし。<br>まずは1回あそんでみよう！';
   const have = loadAch();
-  $('b-ach').textContent = `🏅 実績 ${ACH.filter(a => have[a.id]).length} / ${ACH.length}`;
+  $('b-ach').innerHTML = `🏅 実績 <b>${ACH.filter(a => have[a.id]).length} / ${ACH.length}</b>`;
+  // Day 60：はじめての人には説明の2行、遊んだことのある人にはその場所に「きょうの更新」。くわしい中身は「これまでの更新」のいちばん上
   const n = PATCH_NOTES[0];
-  $('patch').innerHTML = `<h3>きょうの更新<span>DAY ${n.day} · ${n.date}</span></h3><p class="pt">${n.title}</p><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul>${n.ask ? `<p class="ask">試してほしいこと：${n.ask}</p>` : ''}${PATCH_NOTES.length > 1 ? '<button class="linkbtn" id="b-hist">これまでの更新を見る</button>' : ''}`;
-  const hb = $('b-hist'); if (hb) hb.onclick = () => { renderHistory(); show('history'); };
+  $('t-lead').hidden = !!runs; $('t-news').hidden = !runs; $('b-hist').hidden = !!runs;
+  $('t-news').innerHTML = `<small><span>🆕 きょうの更新・DAY ${n.day}</span><span>くわしく ›</span></small><b>${n.title}</b>`;
   $('ver').textContent = `Day ${GAME.day}（${GAME.date}）・ 毎朝AIが少しずつ改良中`;
   refreshTitleRate(runs);
 }
@@ -2447,14 +2454,15 @@ function refreshTitleRate(runs) {
   const today = ok && rt.day === GAME.day;
   box.classList.toggle('ask', !today);
   $('t-rate-q').innerHTML = today ? `Day ${GAME.day} は <b>★${rt.n}</b> を付けてくれたね。ありがとう！`
-    : ok ? `この前（Day ${rt.day}）は <b>★${rt.n}</b> だったね。<br>きょうの Day ${GAME.day} はどう？`
-      : 'この前あそんでみて、どうだった？<br>★をタップすると感想が送れるよ';
+    : ok ? `この前（Day ${rt.day}）は <b>★${rt.n}</b> だったね。きょうはどう？`
+      : 'この前は、どうだった？ ★をタップで送れるよ';
   setStarsIn('t-stars', today ? rt.n : 0);
   $('t-rate-msg').textContent = '';
 }
 function renderHistory() {
-  $('hist').innerHTML = PATCH_NOTES.map(n => `<section class="panel"><h3>${n.title}<span>DAY ${n.day} · ${n.date}</span></h3><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul></section>`).join('');
+  $('hist').innerHTML = PATCH_NOTES.map((n, i) => `<section class="panel"><h3>${n.title}<span>DAY ${n.day} · ${n.date}</span></h3><ul>${n.items.map(s => `<li>${s}</li>`).join('')}</ul>${i === 0 && n.ask ? `<p class="ask">試してほしいこと：${n.ask}</p>` : ''}</section>`).join('');
 }
+function openHistory() { renderHistory(); show('history'); $('history').scrollTop = 0; }
 function feedbackURL(stars) {
   const r = lastResult, ua = navigator.userAgent;
   const dev = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'PC';
@@ -2499,6 +2507,7 @@ $('b-start').onclick = () => {
 };
 $('b-how').onclick = () => { $('b-how-ok').textContent = 'とじる'; $('b-how-ok').dataset.start = ''; show('how'); };
 $('b-how-ok').onclick = () => { store.set('hs-seen-how', true); if ($('b-how-ok').dataset.start) startGame(); else show('title'); };
+$('t-news').onclick = $('b-hist').onclick = openHistory;
 $('b-hist-close').onclick = () => show('title');
 $('b-ach').onclick = () => { renderAch(); show('ach'); };
 $('b-ach-close').onclick = () => show('title');

@@ -164,6 +164,11 @@ let browser;
     const sp = await page.evaluate(() => { const d = window.__game.debug, g = window.__game.world(); d.god(true); d.spawn('splitter', 1); const ok = d.killOne('splitter'); return { ok, minis: g.enemies.filter(e => e.type === 'mini' && !e.dead).length }; });
     check('分裂する敵を倒すと小さな敵が2体出る', sp.ok && sp.minis === 2, `minis=${sp.minis}`);
     await page.evaluate(() => { const g = window.__game.world(); g.enemies.forEach(e => { if (e.type === 'mini') e.dead = true; }); window.__game.debug.god(false); });
+    // ここから一時停止のチェックまでは、途中でレベルアップさせない（Day 57 に花火から。Day 60 に、ドカンのチェックぜんぶへ広げた：
+    // チェックとチェックのすき間も本当の時間が流れていて、そこでほしくずを拾うと3択が開き、時間が止まったままになることがあった）
+    await page.evaluate(() => { const g = window.__game.world(); window.__xpKeep = [g.xp, g.xpNeed]; g.xpNeed = 1e9; });
+    await drawn(page);
+    if ((await page.evaluate(() => window.__game.scene)) === 'levelup') { await wait(450); await page.evaluate(() => { window.__game.world().pendingLevels = 1; }); await page.click('#choices .choice'); await wait(100); } // もう開いていたら、1つえらんで閉じる
     // 自爆する敵「ドカン」（Day 12）：近づくと点滅して爆発し、まわりの敵と自機にダメージ。爆発の前に倒せば爆発しない
     const bm = await page.evaluate(() => {
       const d = window.__game.debug, g = window.__game.world(), p = g.player;
@@ -317,9 +322,8 @@ let browser;
     });
     check('ドカンの誘爆が5つつながると「ドカン花火！」が1回だけ出る（4つ・3つでは出ない）', fw.five.n === 5 && fw.five.gone && fw.five.fw === 1 && fw.four.n === 4 && fw.four.fw === 0 && fw.three.fw === 0, JSON.stringify(fw));
     // 花火の見た目：本当の時間で動かして、5色の玉が昇って花ひらき、大きな文字が出る
-    // ここから一時停止のチェックまでは、途中でレベルアップさせない（3択が開くと時間が止まり、花火も一時停止も確かめられないため。Day 57）
     await page.evaluate(() => {
-      const d = window.__game.debug, g = window.__game.world(), p = g.player; window.__xpKeep = [g.xp, g.xpNeed]; g.xpNeed = 1e9;
+      const d = window.__game.debug, g = window.__game.world(), p = g.player;
       d.god(true); g.enemies.forEach(e => { e.dead = true; }); g.enemies.length = 0; d.fxArrays()[1].length = 0; d.fxArrays()[4].length = 0;
       const packs0 = g.packs; g.packs = 2; const grp = g.enemies; d.pack(); g.packs = packs0;
       const c = grp[0], ox = p.x + 20 - c.x, oy = p.y - 150 - c.y;
@@ -1323,6 +1327,40 @@ let browser;
     check('結果画面が出た瞬間の「もう1回」は効かず（うっかり防止）、0.42秒たてば押せる（Day 56）', g0.tap === 'result' && g0.scene === 'result' && g1 === 'play', JSON.stringify({ g0, g1 }));
     await ctx.close();
   };
+  // タイトルの引き算（Day 60）：はじめての人には説明の2行、遊んだことのある人にはその場所に「きょうの更新」。スマホのブラウザで見える広さ（390×664・360×640）で、更新も★もスクロールなしで見える
+  const titleView = async () => {
+    const { ctx, page } = await open({ width: 360, height: 640 }, { mobile: true, tag: 'titleView', seenHow: true });
+    const look = () => page.evaluate(() => {
+      const R = id => document.getElementById(id).getBoundingClientRect(), seen = id => { const r = R(id), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && !!e && !!e.closest('#' + id); };
+      const nb = document.querySelector('#t-news b'), o = { lead: seen('t-lead'), news: seen('t-news'), hist: seen('b-hist'), start: seen('b-start'), ach: seen('b-ach'), best: seen('best'), stars: seen('t-stars'), fb: R('b-fb1').height > 0, achH: R('b-ach').height, wide: document.getElementById('title').scrollWidth > innerWidth,
+        titleOk: nb.textContent === PATCH_NOTES[0].title, line1: nb.getBoundingClientRect().height < 14 * 1.4 * 1.5, startTop: Math.round(R('b-start').top) };
+      return o; });
+    await wait(300); const n0 = await look(); await shot(page, '27_title_new_360');
+    // 1回遊んでタイトルへもどると（読み込み直さなくても）、説明が消えて「きょうの更新」に変わる
+    await page.evaluate(() => { const G = window.__game; G.start(3, true); G.debug.hurt(9999); G.sim(6); G.hold(false); });
+    await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
+    await wait(500); await page.click('#b-home'); await wait(200);
+    const n1 = await look();
+    check('はじめての人のタイトルには説明の2行が、1回でも遊んだ人にはその場所に「きょうの更新」が出る。「あそぶ」の場所は変わらない（Day 60）',
+      n0.lead && !n0.news && n0.hist && n0.start && n0.ach && !n0.wide && !n1.lead && n1.news && !n1.hist && n1.start && n1.titleOk && !n1.wide && Math.abs(n0.startTop - n1.startTop) <= 12, JSON.stringify({ n0, n1 }));
+    // 記録の数字が大きくても、更新・あそぶ・ベスト・実績・★がスクロールなしで見える。更新の題名は 360px でも1行
+    const out = {};
+    for (const rate of [null, { day: 45, n: 3 }]) for (const [w, h] of [[390, 664], [360, 640]]) {
+      await page.evaluate(r => { localStorage.setItem('hs-best', JSON.stringify({ score: 114215, time: 343, level: 38, kills: 2500, clear: true, day: 50 })); localStorage.setItem('hs-runs', '1280'); localStorage.setItem('hs-clears', '230'); if (r) localStorage.setItem('hs-rate', JSON.stringify(r)); else localStorage.removeItem('hs-rate'); }, rate);
+      await page.setViewportSize({ width: w, height: h }); await page.reload(); await page.waitForFunction(() => window.__game); await wait(300);
+      out[`${rate ? 'rated' : 'yet'}${w}`] = await look(); await shot(page, `27_title_${rate ? 'rated' : 'yet'}_${w}`);
+    }
+    check('遊んだことのある人のタイトルは、390×664・360×640 でも「きょうの更新」「あそぶ」「ベスト」「実績」★がスクロールなしで見える。更新の題名は1行（Day 60）',
+      Object.values(out).every(o => o.news && o.start && o.best && o.ach && o.achH >= 44 && o.stars && o.fb && o.titleOk && o.line1 && !o.wide), JSON.stringify(out));
+    // タップで「これまでの更新」のいちばん上（きょうの中身と「試してほしいこと」）。下まで見てとじても、次はまた上から
+    await page.click('#t-news'); await wait(200); await shot(page, '27_title_history_360');
+    const hi = await page.evaluate(() => { const h = document.getElementById('history'), a = h.querySelectorAll('.panel'), t = a[0].textContent, r = a[0].getBoundingClientRect(), n = PATCH_NOTES[0];
+      const o = { open: !h.hidden, top: h.scrollTop, first: t.includes(n.title) && n.items.every(x => t.includes(x)) && (!n.ask || t.includes(n.ask)) && r.top >= 0 && r.top < innerHeight / 2, asks: h.querySelectorAll('.ask').length, all: a.length === PATCH_NOTES.length }; h.scrollTop = 1e6; o.down = h.scrollTop; return o; });
+    await page.click('#b-hist-close'); await wait(100); await page.click('#t-news'); await wait(100);
+    const hi2 = await page.evaluate(() => { const o = { top: document.getElementById('history').scrollTop }; document.getElementById('b-hist-close').click(); o.back = !document.getElementById('title').hidden; return o; });
+    check('「きょうの更新」をタップすると、きょうのくわしい中身と「試してほしいこと」が、いつもいちばん上から見られる（Day 60）', hi.open && hi.top === 0 && hi.first && hi.asks === 1 && hi.all && hi.down > 500 && hi2.top === 0 && hi2.back, JSON.stringify({ hi, hi2 }));
+    await ctx.close();
+  };
   // なめらかな描画（Day 58）：画面の書きかわりを1コマずつ進めて、実際に描かれた位置が毎コマ同じだけ動くかを計る
   const smooth = async () => {
     const { ctx: bctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'smooth', dpr: 1, seenHow: true, stepFrames: true });
@@ -1390,7 +1428,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, titleView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
   await heavy();
 
