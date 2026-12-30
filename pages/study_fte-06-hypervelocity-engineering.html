@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="ja" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Frontier Transformation Engineer（FTE）バッジのテスト対策ノート第6章。Hypervelocity Engineering（HVE）の考え方、デザイン思考の9つの方法、RPI、AI の道具、アクセラレーター、人の判断の要点と、日英の用語49語、まぎらわしい組み合わせ、英語でも解ける練習問題20問を、出典つきでまとめた非公式の教材です（2026年12月30日確認）。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>FTE バッジ自習ノート 第6章 Hypervelocity Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<script>
+  /* 一覧ページ（Learning Shelf）で選んだライト／ダークを引き継ぐ */
+  try{ const t = localStorage.getItem("ls-theme"); if(t === "light" || t === "dark") document.documentElement.dataset.theme = t; }catch(_){}
+  document.documentElement.classList.remove("no-js");
+</script>
+<style>
+:root{
+  --bg:#F0F2F4; --surface:#FFFFFF; --sunk:#E5E9ED; --ink:#18222F; --sub:#475463; --faint:#5C6876; --line:#D0D7DE;
+  --rail:#C4351D; --rail-soft:#FBE8E3;
+  --link:#1E4C92;
+  --btn:#18222F; --btn-ink:#FFFFFF;
+  --mark:#FFE58A;
+  --ok:#17693F; --ok-soft:#DDF1E5; --ng:#874600; --ng-soft:#FBECD4;
+  --work:#2858B8; --work-soft:#E3EBFA;
+  --fabric:#0B6B50; --fabric-soft:#DBF0E8;
+  --foundry:#7438AD; --foundry-soft:#EFE5FA;
+  --web:#994C00; --web-soft:#FBEAD6;
+  --watch:#3F4F63; --watch-soft:#E1E7EE;
+  --bar:rgba(240,242,244,.94);
+  --f-num:"Barlow","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E131A; --surface:#161D26; --sunk:#1E2732; --ink:#E7ECF2; --sub:#AEB9C6; --faint:#94A1B0; --line:#2D3845;
+    --rail:#FF7F65; --rail-soft:#3A1F1A;
+    --link:#9CC0F5;
+    --btn:#E7ECF2; --btn-ink:#0E131A;
+    --mark:rgba(255,205,80,.32);
+    --ok:#74D6A0; --ok-soft:#15311F; --ng:#F2B76F; --ng-soft:#36260F;
+    --work:#92B6FF; --work-soft:#1A2946; --fabric:#66D2B0; --fabric-soft:#113029; --foundry:#CDA6F6; --foundry-soft:#2C1E40;
+    --web:#F3B06A; --web-soft:#38260F; --watch:#AEBDCF; --watch-soft:#212C39;
+    --bar:rgba(14,19,26,.94);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#161D26; --sunk:#1E2732; --ink:#E7ECF2; --sub:#AEB9C6; --faint:#94A1B0; --line:#2D3845;
+  --rail:#FF7F65; --rail-soft:#3A1F1A;
+  --link:#9CC0F5;
+  --btn:#E7ECF2; --btn-ink:#0E131A;
+  --mark:rgba(255,205,80,.32);
+  --ok:#74D6A0; --ok-soft:#15311F; --ng:#F2B76F; --ng-soft:#36260F;
+  --work:#92B6FF; --work-soft:#1A2946; --fabric:#66D2B0; --fabric-soft:#113029; --foundry:#CDA6F6; --foundry-soft:#2C1E40;
+  --web:#F3B06A; --web-soft:#38260F; --watch:#AEBDCF; --watch-soft:#212C39;
+  --bar:rgba(14,19,26,.94);
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:4.2rem}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:1rem; line-height:1.85;
+  --pl:max(16px, env(safe-area-inset-left, 0px)); --pr:max(16px, env(safe-area-inset-right, 0px));
+  padding:clamp(16px, 4vw, 40px) var(--pr) 64px var(--pl);
+}
+.wrap{max-width:53rem; margin:0 auto}
+.wrap > * + *{margin-top:clamp(40px, 7vw, 64px)}
+h1,h2,h3,h4{margin:0; line-height:1.45; text-wrap:balance; word-break:auto-phrase}
+p{margin:0} ul,ol,dl,dd{margin:0; padding:0}
+p,li,dd{text-wrap:pretty}
+a{color:var(--link); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--link); outline-offset:3px; border-radius:4px}
+.num,.en,.ref,small[lang=en]{font-family:var(--f-num)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+mark{background:linear-gradient(transparent 58%, var(--mark) 58%); color:inherit}
+.nb{white-space:nowrap}
+.ref{font-size:.75rem; margin-left:2px; text-decoration:none; padding:2px 1px}
+.ref:hover{text-decoration:underline}
+
+.sec{display:grid; gap:20px; grid-template-columns:minmax(0,1fr)}
+.sec > *{min-width:0}
+.sec-head{display:grid; gap:6px; max-width:44rem}
+.sec-head h2{font-size:clamp(1.3rem, 4.6vw, 1.7rem); font-weight:700; display:flex; gap:.55em; align-items:baseline}
+.sec-head h2 .num{color:var(--rail); font-weight:700; font-size:1.15em; line-height:1}
+.sec-head p{color:var(--sub)}
+.read{max-width:44rem}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:clamp(16px, 4vw, 24px)}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.4em; min-height:44px; padding:8px 18px; border-radius:8px;
+  border:1px solid var(--btn); background:var(--btn); color:var(--btn-ink); font-weight:700; font-size:.95rem; line-height:1.4; text-decoration:none; cursor:pointer;
+}
+.btn:hover{opacity:.88}
+.btn.sub{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn.sub:hover{border-color:var(--ink); opacity:1}
+.btns{display:flex; flex-wrap:wrap; gap:10px}
+.tag{display:inline-block; font-family:var(--f-num); font-weight:600; font-size:.82rem; line-height:1.5; padding:1px 9px; border-radius:5px; white-space:nowrap}
+.tag.work{background:var(--work-soft); color:var(--work)} .tag.fabric{background:var(--fabric-soft); color:var(--fabric)}
+.tag.foundry{background:var(--foundry-soft); color:var(--foundry)} .tag.web{background:var(--web-soft); color:var(--web)}
+.tag.a365{background:var(--watch-soft); color:var(--watch)} .tag.all{background:var(--sunk); color:var(--ink)}
+
+/* 合格スタンプ */
+.stamp{
+  width:84px; height:84px; flex:none; border-radius:50%; border:2px dashed var(--faint); background:transparent; color:var(--faint);
+  display:grid; place-content:center; text-align:center; font-size:.75rem; line-height:1.45; cursor:pointer; padding:0; transition:transform .18s ease;
+}
+.stamp:hover{border-color:var(--rail); color:var(--rail)}
+.stamp b{display:block; font-size:1.35rem; line-height:1.15; letter-spacing:.06em}
+.stamp i{display:block; font-style:normal; font-family:var(--f-num); font-weight:600; font-size:.7rem; line-height:1.2}
+.stamp[aria-pressed=true]{border:3px double var(--rail); outline:2px solid var(--rail); outline-offset:-7px; color:var(--rail); transform:rotate(-9deg)}
+.stamp[aria-pressed=true]:focus-visible{outline:2px solid var(--link); outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){ .stamp.pop{animation:pop .32s ease} @keyframes pop{0%{transform:rotate(-9deg) scale(1.5); opacity:.2} 100%{transform:rotate(-9deg) scale(1); opacity:1}} }
+
+/* 出典 */
+.src{list-style:none; display:grid; gap:14px; counter-reset:s}
+.src li{counter-increment:s; display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:0 8px; font-size:.9rem; line-height:1.75}
+.src li::before{content:"[" counter(s) "]"; font-family:var(--f-num); color:var(--sub)}
+.src li > div{min-width:0; overflow-wrap:anywhere}
+.src .m{display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:.8rem}
+.src .n{color:var(--sub); font-size:.85rem}
+.src li:target{background:var(--rail-soft); border-radius:6px}
+footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px solid var(--line); padding-top:20px}
+.no-js .js{display:none!important}
+/* 駅名標ふうの見出し */
+.sign{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; text-align:center}
+.sign-top{padding:clamp(18px, 4.5vw, 34px) 16px clamp(16px, 4vw, 26px); display:grid; gap:10px; justify-items:center}
+.sign-series{font-size:.88rem; color:var(--sub)}
+.sign h1{font-size:clamp(2.1rem, 9.5vw, 3.7rem); line-height:1.15; font-family:var(--f-num); font-weight:700; letter-spacing:.01em}
+.sign-kana{font-size:.95rem; letter-spacing:.14em; color:var(--sub)}
+.sign-lead{font-size:1.05rem; max-width:34rem; margin-top:2px}
+.sign-band{height:30px; background:var(--rail); position:relative}
+.sign-band::after{content:"6"; position:absolute; left:50%; top:50%; translate:-50% -50%; width:44px; height:44px; border-radius:10px; background:var(--surface); border:4px solid var(--rail); color:var(--rail); display:grid; place-content:center; font:700 1.35rem/1 var(--f-num)}
+.sign-nav{display:flex; justify-content:space-between; gap:36px; padding:16px 18px 14px; font-size:.88rem; line-height:1.55}
+.sign-nav > *{flex:1 1 0; min-width:0}
+.sign-nav > :first-child{text-align:left} .sign-nav > :last-child{text-align:right; color:var(--sub)}
+.facts{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1px; background:var(--line); border-top:1px solid var(--line)}
+.facts div{background:var(--surface); padding:12px 8px; display:grid; gap:0; align-content:center}
+.facts dt{font-size:.78rem; color:var(--sub)} .facts dd{font-weight:700; font-size:1rem; line-height:1.5}
+@media (max-width:560px){ .facts{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+/* ページ内の道案内 */
+.steps{position:sticky; top:0; z-index:5; margin:clamp(40px, 7vw, 64px) calc(-1 * var(--pr)) clamp(40px, 7vw, 64px) calc(-1 * var(--pl)); background:var(--bar); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.steps ul{list-style:none; display:flex; gap:2px; overflow-x:auto; max-width:55rem; margin:0 auto; padding:0 12px; scrollbar-width:none}
+.steps ul::-webkit-scrollbar{display:none}
+.steps a{display:block; padding:12px 10px 10px; font-size:.85rem; line-height:1.4; color:var(--sub); text-decoration:none; white-space:nowrap; border-bottom:3px solid transparent}
+.steps a:hover{color:var(--ink)}
+.steps a[aria-current]{color:var(--ink); font-weight:700; border-bottom-color:var(--rail)}
+
+/* 図：4つの IQ */
+.one{font-size:clamp(1.25rem, 5vw, 1.6rem); font-weight:700; line-height:1.65; word-break:auto-phrase; text-wrap:balance}
+.map{border:2px solid var(--watch); border-radius:14px; background:var(--surface); overflow:hidden}
+.map figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.map-watch{display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline; background:var(--watch-soft); color:var(--ink); padding:10px 16px; font-size:.9rem; line-height:1.6}
+.map-watch .n{font-family:var(--f-num); font-size:1.12rem; color:var(--watch)}
+.map-body{padding:clamp(14px, 4vw, 24px); display:grid; gap:12px; justify-items:center}
+.map-q{background:var(--sunk); border-radius:12px; padding:12px 18px; font-weight:700; text-align:center; max-width:32rem; line-height:1.7}
+.map-q small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+.map-arrow{color:var(--faint); font-size:.82rem; line-height:1.4; text-align:center}
+.map-arrow svg{display:block; margin:0 auto 2px}
+.iqs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; width:100%}
+.iq{border-radius:10px; padding:12px; display:grid; gap:6px; align-content:start; font-size:.88rem; line-height:1.65; color:var(--ink)}
+.iq.work{background:var(--work-soft)} .iq.fabric{background:var(--fabric-soft)} .iq.foundry{background:var(--foundry-soft)} .iq.web{background:var(--web-soft)}
+.iq b.n{font-family:var(--f-num); font-size:1.12rem; line-height:1.3}
+.iq.work b.n{color:var(--work)} .iq.fabric b.n{color:var(--fabric)} .iq.foundry b.n{color:var(--foundry)} .iq.web b.n{color:var(--web)}
+.iq span{font-weight:700} .iq p{font-size:.84rem}
+.map-out{border:2px solid var(--ink); border-radius:12px; padding:10px 18px; text-align:center; line-height:1.7; max-width:32rem}
+.map-out small{display:block; color:var(--sub); font-size:.84rem}
+@media (max-width:760px){ .iqs{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+/* 要点 */
+.pts{display:grid; gap:14px}
+.pt{display:grid; gap:12px}
+.pt h3{font-size:1.12rem; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center}
+.pt h3 .tag{font-size:.95rem}
+.pt ul,.pt ol{padding-left:1.25em; display:grid; gap:8px; max-width:46rem}
+.pt li::marker{color:var(--faint)}
+.cue{font-size:.88rem; color:var(--sub); border-top:1px dashed var(--line); padding-top:10px; max-width:46rem}
+.flow{list-style:none; padding:0!important; display:grid!important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px!important; max-width:none!important}
+.flow li{background:var(--sunk); border-radius:8px; padding:10px 12px; font-size:.88rem; line-height:1.65}
+.flow b{display:block}
+@media (max-width:700px){ .flow{grid-template-columns:1fr; } .flow li{display:grid; grid-template-columns:8.2rem minmax(0,1fr); gap:10px} }
+.tbl{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+.tbl table{border-collapse:collapse; width:100%; font-size:.92rem; line-height:1.7}
+.tbl th,.tbl td{text-align:left; vertical-align:top; padding:11px 14px; border-bottom:1px solid var(--line)}
+.tbl tr:last-child > *{border-bottom:0}
+.tbl thead th{font-size:.82rem; color:var(--sub); font-weight:400; background:var(--sunk)}
+.tbl td .en{font-size:1rem; font-weight:500; line-height:1.55}
+
+/* これから変わりそうな所 */
+.news{list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.news li{background:var(--surface); padding:13px 16px 14px; display:grid; gap:4px; font-size:.94rem; line-height:1.75}
+.news .nh{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 14px}
+.news .nh b{font-size:1.06rem}
+.news .state{font-size:.8rem; color:var(--sub); background:var(--sunk); border-radius:5px; padding:1px 9px}
+
+/* 用語 */
+.tools{display:grid; gap:10px; grid-template-columns:minmax(0,1fr)}
+.search{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:0 14px}
+.search:focus-within{border-color:var(--link)}
+.search input{flex:1; min-width:0; border:0; background:transparent; color:inherit; font:inherit; font-size:1rem; padding:11px 0; outline:0}
+.row{display:flex; flex-wrap:wrap; gap:8px}
+.chip{min-height:40px; padding:5px 13px; border-radius:20px; border:1px solid var(--line); background:var(--surface); font-size:.86rem; cursor:pointer; line-height:1.4}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn); color:var(--btn-ink); border-color:var(--btn)}
+.count{font-size:.88rem; color:var(--sub)}
+.count b{color:var(--ink); font-family:var(--f-num); font-size:1.05rem}
+.grp{display:grid; gap:10px} .grps{display:grid; gap:26px}
+.grp > h3{font-size:1rem}
+.terms{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+@media (max-width:720px){ .terms{grid-template-columns:1fr} }
+.term{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px 12px; display:grid; gap:6px; align-content:start; grid-template-rows:auto auto 1fr}
+.term h4{font-size:1.04rem; line-height:1.5}
+.term h4 small{display:block; font-weight:500; color:var(--sub); font-size:.9rem}
+.term .star{color:var(--rail); font-size:.78rem; font-weight:700; margin-left:.5em; white-space:nowrap}
+.term .def{font-size:.94rem; line-height:1.8}
+.term .tip{font-size:.86rem; line-height:1.75; color:var(--sub)}
+.t-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; align-self:end}
+.got,.peek{min-height:40px; padding:4px 14px; border-radius:20px; border:1px solid var(--line); background:transparent; font-size:.84rem; cursor:pointer}
+.got:hover,.peek:hover{border-color:var(--ink)}
+.got[aria-pressed=true]{background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:700}
+.peek{display:none}
+.hide .term:not(.open) .def,.hide .term:not(.open) .tip{display:none}
+.hide .peek{display:inline-block}
+.empty{padding:22px; text-align:center; color:var(--sub); border:1px dashed var(--line); border-radius:10px}
+
+/* まぎらわしい組み合わせ */
+.pairs{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+@media (max-width:760px){ .pairs{grid-template-columns:1fr} }
+.pair{background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:grid; grid-template-rows:auto 1fr}
+.vs{display:grid; grid-template-columns:1fr 1fr}
+.vs > div{padding:12px 14px; display:grid; gap:4px; align-content:start; font-size:.88rem; line-height:1.65}
+.vs > div + div{border-left:1px solid var(--line)}
+.vs h3{font-size:.98rem; line-height:1.45; overflow-wrap:anywhere}
+.pair > p{border-top:1px solid var(--line); background:var(--sunk); padding:11px 14px; font-size:.9rem; line-height:1.75}
+
+/* 練習問題 */
+.qset > * + *{margin-top:14px}
+.q-tools{display:grid; gap:12px; grid-template-columns:minmax(0,1fr)}
+.seg{display:grid; gap:6px} .seg > span{font-size:.84rem; color:var(--sub)}
+.q{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:clamp(14px, 3.6vw, 22px); display:grid; gap:12px}
+.q > *{min-width:0}
+.q-head{display:flex; gap:10px; align-items:center; font-size:.95rem}
+.q-head .num{font-weight:700; font-size:1.15rem}
+.q-text{font-size:1.02rem; line-height:1.8; max-width:46rem}
+.opts{list-style:none; display:grid; gap:8px}
+.opts > li{border:1px solid var(--line); border-radius:8px; padding:11px 14px; font-size:.95rem; line-height:1.65}
+.opts > li.has-btn{padding:0; border:0}
+.opt{width:100%; min-height:48px; text-align:left; border:1px solid var(--line); border-radius:8px; background:transparent; padding:11px 14px; line-height:1.65; cursor:pointer; display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:8px}
+.opt:hover{border-color:var(--ink)}
+.opt .mk{width:1.1rem; height:1.1rem; border-radius:50%; border:2px solid var(--faint); margin-top:.28em; display:grid; place-content:center; font:700 .8rem/1 var(--f-num)}
+.opt[aria-pressed=true]{border-color:var(--ink); background:var(--sunk)}
+.opt[aria-pressed=true] .mk{border-color:var(--ink); background:var(--ink); box-shadow:inset 0 0 0 3px var(--surface)}
+.opt[aria-disabled=true]{cursor:default} .opt[aria-disabled=true]:hover{border-color:var(--line)}
+.opt.ok,.opt.ok:hover{border-color:var(--ok); background:var(--ok-soft)} .opt.ng,.opt.ng:hover{border-color:var(--ng); background:var(--ng-soft)}
+.opt.ok .mk,.opt.ng .mk{border:0; background:none; box-shadow:none; font:700 1.15rem/1 var(--f-body)} .opt.ok .mk{color:var(--ok)} .opt.ng .mk{color:var(--ng)}
+.exp{font-size:.93rem; line-height:1.8; max-width:46rem}
+.exp summary{cursor:pointer; font-weight:700}
+.exp > * + *{margin-top:8px}
+.exp .alt{background:var(--sunk); border-radius:8px; padding:10px 14px; font-size:.9rem; line-height:1.75}
+.exp .alt b:first-child{display:block; font-size:.8rem; font-weight:400; color:var(--sub)}
+.exp-g{font-size:.85rem; color:var(--sub)}
+.exp .v{font-weight:700} .exp .v.ok{color:var(--ok)} .exp .v.ng{color:var(--ng)}
+.qset [lang=en]{font-family:var(--f-num); font-weight:500}
+.qset .t[lang=en]{display:none}
+.qset[data-lang=ja] .t2[data-for=en],.qset[data-lang=en] .t2[data-for=ja]{display:none}
+.qset[data-lang=en] .t[lang=en]{display:inline; font-size:1.06em} .qset[data-lang=en] .t[lang=ja]{display:none}
+.qbar{position:sticky; bottom:0; z-index:4; display:flex; align-items:center; gap:12px; justify-content:space-between; background:var(--bar); backdrop-filter:blur(8px); border-top:1px solid var(--line); margin-inline:-16px; padding:8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); font-size:.9rem}
+.qbar .count{line-height:1.5}
+.qbar .btn{min-height:42px; padding:6px 14px; font-size:.88rem; flex:none}
+.result{display:grid; gap:14px; border-width:2px}
+.result.pass{border-color:var(--ok)} .result .big{font-family:var(--f-num); font-weight:700; font-size:clamp(2.2rem, 11vw, 3.4rem); line-height:1.1}
+.result .big small{font-size:.4em; font-weight:600; margin-left:.4em}
+.byg{list-style:none; display:flex; flex-wrap:wrap; gap:8px 14px; font-size:.9rem}
+
+/* 手を動かす・本番 */
+.prac{display:grid; gap:14px}
+.prac h3{font-size:1.08rem}
+.prac .card{display:grid; gap:12px}
+.sort{list-style:none; display:grid; gap:8px}
+.sort details{border:1px solid var(--line); border-radius:8px; padding:10px 14px; font-size:.95rem; line-height:1.7}
+.sort summary{cursor:pointer}
+.sort details p{padding-top:6px}
+.links{list-style:none; display:grid; gap:10px}
+.links li{display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:10px; font-size:.95rem; line-height:1.65}
+.links .num{color:var(--sub); font-weight:600; white-space:nowrap}
+.say{list-style:none; display:grid; gap:8px} .say li{background:var(--sunk); border-radius:8px; padding:10px 14px; font-size:.95rem; line-height:1.7}
+.final{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 24px; align-items:center}
+.final > div{display:grid; gap:14px; min-width:0}
+.ready{list-style:none; display:grid; gap:8px; font-size:.95rem; line-height:1.7}
+.ready li{display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:10px}
+.ready [data-v]{white-space:nowrap}
+.ready .st{font-size:.8rem; text-align:center; border-radius:5px; background:var(--sunk); color:var(--sub); line-height:1.7; align-self:start; margin-top:.15em}
+.ready .st.on{background:var(--ok-soft); color:var(--ok); font-weight:700}
+@media (max-width:560px){ .final{grid-template-columns:1fr} .final .stamp{justify-self:center} }
+
+/* 図：路線図（デザイン思考と RPI の乗りかえ） */
+.rmap{margin:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden}
+.rmap figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.rm-body{padding:clamp(16px, 4vw, 26px); display:grid; gap:18px; grid-template-columns:minmax(0,1fr)}
+.rm-ask{background:var(--sunk); border-radius:12px; padding:12px 18px; font-weight:700; text-align:center; line-height:1.7; word-break:auto-phrase}
+.rm-ask small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+.rm-line{display:grid; gap:14px; grid-template-columns:minmax(0,1fr)}
+.rm-line.dt{--c:var(--web); --n:3} .rm-line.rpi{--c:var(--work); --n:5}
+.rm-name{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:.92rem; line-height:1.6}
+.rm-name .tag{font-size:.95rem}
+.rm-line ol{list-style:none; display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr))}
+.rm-line li{position:relative; padding:32px 14px 0 0; font-size:.86rem; line-height:1.65}
+.rm-line li::before{content:""; position:absolute; top:8px; left:4px; right:-4px; height:6px; background:var(--c)}
+.rm-line li::after{content:""; box-sizing:border-box; position:absolute; top:0; left:0; width:22px; height:22px; border-radius:50%; background:var(--surface); border:5px solid var(--c)}
+.rm-line li:last-child::before{display:none}
+.rm-line li b{display:block; font-size:.96rem; line-height:1.5; word-break:auto-phrase}
+.rm-line li small{display:block; color:var(--sub); font-size:.78rem}
+.rm-line li p{color:var(--sub); padding-top:3px}
+.rm-line li.goal::after{border-color:var(--rail); border-radius:6px} .rm-line li.goal b{color:var(--rail)}
+.sig{display:inline-block; margin-top:6px; padding:1px 9px; border-radius:5px; background:var(--watch-soft); color:var(--watch); font-size:.78rem; font-weight:700; line-height:1.6; white-space:nowrap}
+.rm-change,.rm-loop{display:flex; align-items:center; gap:10px; color:var(--sub); font-size:.88rem; line-height:1.6}
+.rm-change svg,.rm-loop svg{flex:none; color:var(--faint)}
+.rm-gear{list-style:none; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+.rm-gear li{border-radius:10px; padding:11px 14px; font-size:.88rem; line-height:1.65}
+.rm-gear b{display:block; font-size:.96rem}
+.rm-gear .tool{background:var(--foundry-soft)} .rm-gear .tool b{color:var(--foundry)}
+.rm-gear .acc{background:var(--fabric-soft)} .rm-gear .acc b{color:var(--fabric)}
+.rm-gear .team{background:var(--watch-soft)} .rm-gear .team b{color:var(--watch)}
+@media (max-width:720px){
+  .rm-line ol{grid-template-columns:minmax(0,1fr)}
+  .rm-line li{padding:0 0 16px 36px; font-size:.9rem} .rm-line li:last-child{padding-bottom:0}
+  .rm-line li::before{top:14px; bottom:-14px; left:8px; right:auto; width:6px; height:auto}
+  .rm-line li::after{top:3px}
+  .rm-gear{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 6つの原則 */
+.pt .six{list-style:none; padding:0; max-width:none; grid-template-columns:repeat(2, minmax(0,1fr)); counter-reset:x}
+.six li{position:relative; counter-increment:x; background:var(--sunk); border-radius:8px; padding:10px 14px 11px 44px; font-size:.9rem; line-height:1.65}
+.six li::before{content:counter(x); position:absolute; left:15px; top:8px; font:700 1.25rem/1.5 var(--f-num); color:var(--rail)}
+.six b{display:block; font-size:1rem} .six .en{display:block; color:var(--sub); font-size:.88rem; line-height:1.5}
+@media (max-width:640px){ .pt .six{grid-template-columns:minmax(0,1fr)} }
+
+/* 名前と説明の一覧（デザイン思考の9つの方法・AI の道具） */
+.nine{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface)}
+.nine h4{background:var(--web-soft); color:var(--web); font-size:.95rem; padding:7px 14px; display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline}
+.nine h4 span{font-weight:400; font-size:.88rem}
+.pt .nine ol,.pt .nine ul{list-style:none; padding:0; gap:0; max-width:none}
+.nine li{display:grid; grid-template-columns:14.5rem minmax(0,1fr); gap:2px 16px; padding:11px 14px; border-bottom:1px solid var(--line); font-size:.92rem; line-height:1.7}
+.nine ol:last-child li:last-child,.nine ul:last-child li:last-child{border-bottom:0}
+.nine li b i{font-style:normal; font-family:var(--f-num); color:var(--web); margin-right:.5em; font-size:1.1em}
+.nine li b small{display:block; font-weight:500; color:var(--sub); font-size:.88rem; line-height:1.4}
+.nine:not(.kit) li b small{padding-left:1.15em}
+@media (max-width:640px){
+  .nine li{grid-template-columns:minmax(0,1fr)}
+  .nine li b small,.nine:not(.kit) li b small{display:inline-block; padding-left:.4em}
+}
+.rhyme{display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:.92rem; line-height:1.6}
+.rhyme b{font-size:.84rem; font-weight:400; color:var(--sub)}
+.rhyme span{border:1px solid var(--web); color:var(--web); border-radius:20px; padding:2px 13px; font-weight:700}
+.cmd{display:inline-block; font-family:var(--f-num); font-weight:600; background:var(--sunk); border-radius:4px; padding:0 7px; line-height:1.55}
+.nine .cmd{line-height:1.45}
+
+/* 紙1枚のシート・4つの頼み方 */
+.sheet{list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; counter-reset:y}
+.sheet li{counter-increment:y; position:relative; background:var(--surface); padding:12px 16px 13px 48px; display:grid; gap:4px; font-size:.95rem; line-height:1.7}
+.sheet li::before,.num4 li::before{position:absolute; left:16px; top:10px; font:700 1.25rem/1.5 var(--f-num); color:var(--rail)}
+.sheet li::before{content:counter(y)}
+.sheet .ex{background:var(--web-soft); border-radius:6px; padding:5px 12px; font-size:.9rem}
+.num4{counter-reset:z} .num4 li{counter-increment:z; position:relative; padding-left:46px} .num4 li::before{content:counter(z); top:8px}
+.num4 b{display:block}
+.extra{list-style:none; display:grid; gap:10px; max-width:46rem}
+.extra li{font-size:.95rem; line-height:1.75}
+.extra li > b{display:inline-block; font-size:.82rem; line-height:1.6; background:var(--sunk); border-radius:5px; padding:1px 9px; margin-right:.6em}
+.src .more a{display:inline-block; min-width:1.5rem; text-align:center; font-family:var(--f-num); font-weight:600}
+@media (max-width:560px){ .tbl th,.tbl td{padding-inline:11px; word-break:auto-phrase} }
+.src .k2{background:var(--sunk); color:var(--ink); border-radius:4px; padding:0 7px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="sign">
+  <div class="sign-top">
+    <p class="sign-series"><a href="study_fte-00-guide.html">FTE バッジ自習ノート</a>　第6章</p>
+    <h1>Hypervelocity Engineering</h1>
+    <p class="sign-kana">ハイパーベロシティ エンジニアリング</p>
+    <p class="sign-lead">略して HVE。AI と一緒に、速く、確かに作るための進め方を学ぶ章です。操作の手順より、考え方と言葉の整理が中心です。</p>
+  </div>
+  <div class="sign-band" aria-hidden="true"></div>
+  <nav class="sign-nav" aria-label="章の移動"><a href="study_fte-01-microsoft-iq.html">第1章<br>Microsoft IQ</a><span>つぎは第2章<br>Work IQ・Copilot（準備中）</span></nav>
+  <dl class="facts">
+    <div><dt>元になる講座</dt><dd>1.5時間</dd></div>
+    <div><dt>バッジのテスト</dt><dd>45分・80%以上</dd></div>
+    <div><dt>この章の用語</dt><dd>49語（★29語）</dd></div>
+    <div><dt>練習問題</dt><dd>20問</dd></div>
+  </dl>
+</header>
+
+</div>
+<nav class="steps" aria-label="この章の中身"><ul>
+  <li><a href="#one">ひとことで</a></li><li><a href="#points">要点</a></li><li><a href="#words">用語</a></li><li><a href="#pairs">まぎらわしい組</a></li><li><a href="#quiz">練習問題</a></li><li><a href="#hands">手を動かす</a></li><li><a href="#next">変わりそうな所</a></li><li><a href="#final">本番へ</a></li>
+</ul></nav>
+<div class="wrap">
+
+<section class="sec" id="one" aria-labelledby="h-one">
+  <div class="sec-head"><h2 id="h-one"><span class="num">1</span>ひとことで言うと</h2></div>
+  <p class="one read"><mark>HVE は、職種をこえたチームが、AI と実証ずみの部品を使って、本番で使える物を速く届けるための進め方</mark>です。</p>
+  <p class="read">新しい製品の名前ではありません<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span> 厨房にたとえると、つぎの5つがそろった状態です。お客さんが何に困っているかを、よく見る（デザイン思考）。下調べをして、手順を決めて、作って、味を見る（RPI）。生地やだしは、できのよい半完成品から始める（アクセラレーター）。守る決まりとレシピを、壁に貼っておく（AI の道具）。そして、お客さんに出してよいかは、料理長が決める（人の判断）。</p>
+  <figure class="rmap">
+    <div class="rm-body">
+      <p class="rm-ask"><small>架空のカフェの話です</small>「スマホで注文できるアプリを作って」と頼まれました</p>
+      <div class="rm-line dt">
+        <p class="rm-name"><span class="tag web">デザイン思考</span><span>何を、なぜ作るかを決める</span></p>
+        <ol>
+          <li><b>問題を見きわめる</b><small>方法1〜3</small><p>店で見ると、混むのは注文口ではなく、受け取り口だった</p></li>
+          <li><b>案をためす</b><small>方法4〜6</small><p>紙の番号札を作り、昼の1時間だけためす</p></li>
+          <li><b>動く物で確かめて、広げる</b><small>方法7〜9</small><p>本物の注文とつないだ表示板を、まず1つの店で使う</p></li>
+        </ol>
+      </div>
+      <p class="rm-change"><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 1v13M4 8l7 6 7-6"/></svg><span>どの駅からでも、RPI に乗りかえられます</span></p>
+      <div class="rm-line rpi">
+        <p class="rm-name"><span class="tag work">RPI</span><span>どう作るかを決めて、作って、確かめる</span></p>
+        <ol>
+          <li><b>調べる</b><p>いまのレジから、注文番号を取り出せるか</p></li>
+          <li><b>計画する</b><p>変える所と、完成の条件を書く</p><span class="sig">人が決める</span></li>
+          <li><b>作る</b><p>計画に書いた分だけを作る</p></li>
+          <li><b>見直す</b><p>別の目で、計画と見くらべる</p><span class="sig">人が決める</span></li>
+          <li class="goal"><b>本番で使う</b><p>待ち時間が、前より短くなったかを測る</p></li>
+        </ol>
+        <p class="rm-loop"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2v5a4 4 0 0 1-4 4H3M7 6.5 2.5 11 7 15.2"/></svg><span>わかったことは、つぎの「調べる」に生かす</span></p>
+      </div>
+      <ul class="rm-gear" aria-label="どの駅でも使うもの">
+        <li class="tool"><b>AI の道具</b>守る決まりと手順を、先に AI へ渡しておく</li>
+        <li class="acc"><b>アクセラレーター</b>白紙ではなく、実証ずみの出発点から</li>
+        <li class="team"><b>チームと人の判断</b>大事な分かれ道では、AI ではなく人が決める</li>
+      </ul>
+    </div>
+    <figcaption>作る物がはじめからはっきりしているときは、RPI から始めてかまいません<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span> 人が止めて確かめる所は、仕事に合わせて選べます<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span> 図と店の話は、このノートで作ったものです。</figcaption>
+  </figure>
+</section>
+
+<section class="sec" id="points" aria-labelledby="h-points">
+  <div class="sec-head"><h2 id="h-points"><span class="num">2</span>要点</h2>
+  <p>この講座は、くわしい目次が公開されていません。紹介文に出てくる言葉を6つのまとまりに分けて、公開文書からわかることを並べました。「ここに注意」は、テストで取りちがえやすそうだと筆者が考えた所です<span class="nb">。<a class="ref" href="#s-course" aria-label="出典4">[4]</a></span></p></div>
+  <div class="pts">
+    <article class="card pt" id="p-hve"><h3><span class="tag all">HVE の考え方</span>製品ではなく、仕事の進め方</h3>
+      <ul>
+        <li>公式の開発者ブログの説明は “<span lang="en" class="en">a high-performance, AI-accelerated approach to software that enables expert, multi-disciplinary teams to deliver production-quality outcomes at high speed</span>”。専門のちがう人のチームが、AI を使って、本番で使える品質の物を速く届ける進め方、という意味です<span class="nb">。<a class="ref" href="#s-dev1" aria-label="出典5">[5]</a></span></li>
+        <li>「まず試作して、固めるのは後で」とは考えません。評価と人の判断を、作りながら使うので、速さと確かさは両立できる、という考え方です<span class="nb">。<a class="ref" href="#s-dev2" aria-label="出典6">[6]</a></span></li>
+        <li>7月の公式ブログは、6つの原則にまとめています<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></li>
+      </ul>
+      <ol class="six">
+        <li><b>成果から始める</b><span lang="en" class="en">Outcome-Driven Engineering</span>技術ではなく、測れる成果に合わせて決める</li>
+        <li><b>みんなで使う土台</b><span lang="en" class="en">Platform Engineering</span>案件ごとに作り直さず、使い回せる土台を育てる</li>
+        <li><b>どこでも自動化</b><span lang="en" class="en">Automation Everywhere</span>環境の用意から、決まりの確認、テスト、運用まで</li>
+        <li><b>はじめから安全</b><span lang="en" class="en">Security by Design</span>後から足さず、全部の段階に組みこむ</li>
+        <li><b>AI が手伝う開発</b><span lang="en" class="en">AI-Assisted Engineering</span>下書きは AI、確かめて責任を持つのは人</li>
+        <li><b>見つづけて直す</b><span lang="en" class="en">Continuous Observability and Feedback</span>動き・費用・使う人の声を、つぎの判断に生かす</li>
+      </ol>
+      <p class="cue"><b>ここに注意：</b>HVE は「AI に全部まかせる進め方」ではありません。大事な判断の責任は、人に残します<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></p></article>
+
+    <article class="card pt" id="p-dt"><h3><span class="tag web">デザイン思考</span>何を、なぜ作るかを、先に確かめる</h3>
+      <ul>
+        <li>「ダッシュボードを作って」と頼まれても、本当の困りごとは別の所にあるかもしれません。作る前に、使う人の仕事を見て確かめます<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span></li>
+        <li>出番は、頼まれごとがあいまいなとき、関係者の意見が割れているとき、部署をまたぐとき、使ってもらえるかが大事なときです。作る物がはっきりしていれば、RPI から始めます<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span></li>
+        <li>HVE Core の公式ガイドは、3つの空間と9つの方法に分けています<span class="nb">。<a class="ref" href="#s-dt" aria-label="出典7">[7]</a><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></li>
+      </ul>
+      <div class="nine">
+        <h4>問題の空間<span>解く前に、問題を見きわめる</span></h4>
+        <ol start="1">
+          <li><b><i>1</i>スコープの対話 <small lang="en">Scope Conversations</small></b><span>関係者と、扱う範囲・制約・成功の基準をそろえる。制約は、変えられない（frozen）と変えられる（fluid）に分ける</span></li>
+          <li><b><i>2</i>デザイン リサーチ <small lang="en">Design Research</small></b><span>仕事の場で観察して、話を聞く。「言うこと」と「すること」の違いを見る</span></li>
+          <li><b><i>3</i>情報の統合 <small lang="en">Input Synthesis</small></b><span>くり返し出てくる型を見つけて、問題文にまとめる。解決策は書かない</span></li>
+        </ol>
+        <h4>解決の空間<span>たくさん出して、早く安くためす</span></h4>
+        <ol start="4">
+          <li><b><i>4</i>ブレインストーミング <small lang="en">Brainstorming</small></b><span>まず15個以上のアイデアを出し、3〜5の方向にしぼる</span></li>
+          <li><b><i>5</i>ユーザー コンセプト <small lang="en">User Concepts</small></b><span>30秒で伝わる説明にする。話し合う前に1人ずつ評価して、声の大きい人に引っぱられないようにする</span></li>
+          <li><b><i>6</i>低忠実度プロトタイプ <small lang="en">Low-Fidelity Prototypes</small></b><span>1つの案につき3〜5種類を、数分から数時間で作る。会議室ではなく、使う場所でためす</span></li>
+        </ol>
+        <h4>実装の空間<span>動く物で確かめて、広げる</span></h4>
+        <ol start="7">
+          <li><b><i>7</i>高忠実度プロトタイプ <small lang="en">High-Fidelity Prototypes</small></b><span>本物のデータで動かして、作れるかを確かめる。作り方は2〜3通りをくらべる</span></li>
+          <li><b><i>8</i>ユーザー テスト <small lang="en">User Testing</small></b><span>感想ではなく、実際の作業のようすを見る。進む・直す・前に戻る、を決める</span></li>
+          <li><b><i>9</i>広げながらの改善 <small lang="en">Iteration at Scale</small></b><span>始める前の数字を取ってから、使われ方を測り、直して広げる</span></li>
+        </ol>
+      </div>
+      <p class="rhyme"><b>合言葉（筆者の案）</b><span>聞く・見る・まとめる</span><span>出す・伝える・紙でためす</span><span>動かす・使ってもらう・広げる</span></p>
+      <p>一直線には進みません。方法8でわかったことによって、つぎに行く先が変わります<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></p>
+      <ul class="flow">
+        <li><b>方法2へ</b><span>使う人の情報が足りない</span></li>
+        <li><b>方法4へ</b><span>考え方が、困りごとに合っていない</span></li>
+        <li><b>方法6か7へ</b><span>試作の作りこみや、制約の問題</span></li>
+        <li><b>方法9へ</b><span>小さな使いにくさだけ</span></li>
+      </ul>
+      <ul>
+        <li>RPI への出口は3つあります。問題文ができたとき、考え方をためし終えたとき、作る物の仕様ができたときです。どこから出ても、まず RPI の「調べる」へ引きつぎます<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a><a class="ref" href="#s-dtrpi" aria-label="出典9">[9]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>早い段階の試作は、ざっくりが正解です。きれいに仕上がって見えるほど、見た人の本音が出にくくなります<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span></p></article>
+
+    <article class="card pt" id="p-rpi"><h3><span class="tag work">RPI</span>いきなり作らせず、工程を分ける</h3>
+      <ol class="flow">
+        <li><b>1. 調べる<br><span lang="en" class="en">Research</span></b><span>いまのしくみと公式文書を確かめ、証拠を集める</span></li>
+        <li><b>2. 計画する<br><span lang="en" class="en">Plan</span></b><span>変える所、順番、完成の条件を書く</span></li>
+        <li><b>3. 作る<br><span lang="en" class="en">Implement</span></b><span>認められた計画の分だけを作り、記録する</span></li>
+        <li><b>4. 見直す<br><span lang="en" class="en">Review</span></b><span>計画・変更・確かめた結果を見くらべる</span></li>
+      </ol>
+      <ul>
+        <li>1回の頼みでいきなり作らせると、AI は、確かめていない名前や前提を推測でうめることがあります。だから、作る前と作った後に、確かめる工程を置きます<span class="nb">。<a class="ref" href="#s-whyrpi" aria-label="出典10">[10]</a></span></li>
+        <li>計画や変更の記録は、チャットではなくファイルに残します。会話を消しても、別の日や別の人が、続きから始められます<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a><a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span></li>
+        <li>見直しは、作ったときのやり取りを引きつがない、まっさらな状態の AI にさせます。自分の仕事に、自分で丸をつけるのを防ぐためです<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span></li>
+        <li>作っている途中で見つけた別の問題は、ついでに直さず、後の宿題（<span lang="en" class="en">Follow-Up Items</span>）に分けます<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span></li>
+        <li>公式の中でも、言い方が2つあります。7月のブログは「調べる → 計画する → 作る → 見直す」を輪のように回す形で、RPIR と書きます<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span> 12月に見た HVE Core の文書は「計画する → 作る → 見直す → フォローアップ」が基本で、「調べる」は必要なときに足します<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>テストがどちらの言い方かはわかりません。講座の更新日は7月1日なので、先に4つの並びを覚えるのがよさそうです（筆者の考え）<span class="nb">。<a class="ref" href="#s-course" aria-label="出典4">[4]</a></span></p></article>
+
+    <article class="card pt" id="p-tool"><h3><span class="tag foundry">AI の道具</span>決まりと手順を、先に AI へ渡しておく</h3>
+      <ul>
+        <li>HVE Core は、HVE の進め方を GitHub Copilot で使うための、公開の道具一式です。ファイルの種類ごとに、役割が分かれています<span class="nb">。<a class="ref" href="#s-core" aria-label="出典12">[12]</a><a class="ref" href="#s-pnp" aria-label="出典13">[13]</a><a class="ref" href="#s-arts" aria-label="出典14">[14]</a></span></li>
+      </ul>
+      <div class="nine kit"><ul>
+          <li><b>インストラクション <small lang="en">instructions</small></b><span>いつも守る決まり。あてはまるファイルを読む・直すときに、自動で効く</span></li>
+          <li><b>スキル <small lang="en">skills</small></b><span>仕事の手順・資料・道具の一式。<span class="cmd">/rpi</span> のように呼ぶか、内容が合うと動く</span></li>
+          <li><b>カスタム エージェント <small lang="en">custom agents</small></b><span>役割と、使ってよい道具を決めた助手。仕事の一部を、分けて任せる</span></li>
+          <li><b>MCP サーバー <small lang="en">MCP servers</small></b><span>外のサービスへの差し込み口。つなぐかどうかは自<span class="nb">由<a class="ref" href="#s-mcp" aria-label="出典15">[15]</a></span></span></li>
+      </ul></div>
+      <ul>
+        <li>AI に何を見せるかも、道具のうちです（コンテキスト エンジニアリング）。長いチャットには前の作業の話が残り、脱線のもとになります。作業や工程が変わるときは、<span class="cmd">/clear</span> か新しいチャットで始めます。同じ工程の途中で軽くしたいときは、<span class="cmd">/compact</span> を使います<span class="nb">。<a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span></li>
+        <li>AI は使い方しだいです。公式ブログのチームでは、2倍以上速くなった作業がある一方で、使い方をまちがえて、2倍以上遅くなった作業もありました<span class="nb">。<a class="ref" href="#s-dev1" aria-label="出典5">[5]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>HVE は進め方、HVE Core はそのための道具です。HVE Core を入れなくても、HVE の考え方は使えます。</p></article>
+
+    <article class="card pt" id="p-acc"><h3><span class="tag fabric">アクセラレーター</span>白紙からではなく、実証ずみの出発点から</h3>
+      <ul>
+        <li>公式の「HVE Accelerators Hub」は、アクセラレーターを “<span lang="en" class="en">proven starting points for AI-driven development</span>”（AI を使った開発のための、実証ずみの出発点）と紹介しています。ただし、いまのページにあるのは紹介文だけで、どれを指すかの一覧はありません<span class="nb">。<a class="ref" href="#s-hub" aria-label="出典16">[16]</a></span></li>
+        <li>そこで、役割が近い公式のひな形を2つ、例として覚えておきます。1つは、Microsoft Foundry の <b>AI ソリューション テンプレート</b>です。AI チャット、会話の分析、文書づくり、複数エージェントの自動化など、用途ごとのコードと設計がそろっています<span class="nb">。<a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></span></li>
+        <li>もう1つは <b>AI ランディングゾーン</b>です。AI を本番で動かすための、Azure の土台です。エージェント用の土台と、AI モデルへの入口をまとめる土台（<span lang="en" class="en">AI Gateway</span>）があり、片方だけでも使えます<span class="nb">。<a class="ref" href="#s-ailz" aria-label="出典18">[18]</a></span> 7月の公式ブログは、これを HVE の参照実装（お手本）と呼んでいます<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></li>
+        <li>土台は、手作業ではなくコードで作ります（<span lang="en" class="en">Infrastructure as Code</span>）。同じ環境を何度でも作れて、手作業のずれを防げます<span class="nb">。<a class="ref" href="#s-iac" aria-label="出典19">[19]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>そのまま本番に出せる完成品ではありません。自分の使い方で試して、人が見守るのが前提です<span class="nb">。<a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></span> また、バッジの Q&amp;A に出てくる「<span lang="en" class="en">Industry Accelerators</span>」は、追加で学ぶ講座の呼び名です<span class="nb">。<a class="ref" href="#s-badge" aria-label="出典20">[20]</a></span></p></article>
+
+    <article class="card pt" id="p-team"><h3><span class="tag a365">チームと人の判断</span>AI が手を動かし、人が決める</h3>
+      <ul>
+        <li>12月のパートナー向けの案内は、HVE を「職種をこえたチーム作り、実行の責任の明確化、お客さんとの進め方の計画」を支えるもの、と紹介しています<span class="nb">。<a class="ref" href="#s-pc12" aria-label="出典21">[21]</a></span></li>
+        <li>エンジニアだけの話ではありません。HVE Core の公式ガイドには、事業の担当、UX デザイナー、データ サイエンティスト、セキュリティの設計者、運用の担当など、役割ごとの使い方があります<span class="nb">。<a class="ref" href="#s-roles" aria-label="出典22">[22]</a></span></li>
+        <li>人が残るのは、まちがえると高くつく判断の所です。AI に任せる範囲は、実績を見ながら少しずつ広げます<span class="nb">。<a class="ref" href="#s-cap" aria-label="出典23">[23]</a></span></li>
+        <li>心配ごとは2つに分けて考えます。セキュリティの計画は「どう攻撃されるか」、責任ある AI の計画は「ふつうに動いても、だれかに害が出ないか」です<span class="nb">。<a class="ref" href="#s-raiwhy" aria-label="出典24">[24]</a></span></li>
+        <li>AI が作った点検の結果は、認定の代わりになりません。重大な判断を、それだけで決めることもできません<span class="nb">。<a class="ref" href="#s-pnp" aria-label="出典13">[13]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>チームの人数を「4〜5人」とする第三者の解説がありますが、公式の文書では確かめられませんでした<span class="nb">。<a class="ref" href="#s-olivo" aria-label="出典25">[25]</a></span></p></article>
+  </div>
+
+  <div class="sec-head" style="margin-top:12px"><h3 id="cues">英語の問題文で見かけたら</h3><p>公式の説明に出てくる言い回しです。左の言葉を見たら、右を思い出してください。</p></div>
+  <div class="tbl"><table><thead><tr><th scope="col">英語の言い回し</th><th scope="col">思い出すもの</th></tr></thead><tbody>
+    <tr><td><span lang="en" class="en">measurable business outcomes rather than technology adoption</span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></td><td><span class="tag all">HVE の考え方</span><br>成果から始める</td></tr>
+    <tr><td><span lang="en" class="en">what to build and why / observe how people work</span><a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a><a class="ref" href="#s-dt" aria-label="出典7">[7]</a></td><td><span class="tag web">デザイン思考</span></td></tr>
+    <tr><td><span lang="en" class="en">non-negotiable: budgets, regulations, timelines</span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></td><td><span class="tag web">デザイン思考</span><br>変えられない制約（frozen）</td></tr>
+    <tr><td><span lang="en" class="en">approved tasks / without inheriting earlier reasoning</span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></td><td><span class="tag work">RPI</span><br>作る／見直す</td></tr>
+    <tr><td><span lang="en" class="en">passive file-matched rules</span><a class="ref" href="#s-arts" aria-label="出典14">[14]</a></td><td><span class="tag foundry">AI の道具</span><br>インストラクション</td></tr>
+    <tr><td><span lang="en" class="en">on-demand workflows</span><a class="ref" href="#s-arts" aria-label="出典14">[14]</a></td><td><span class="tag foundry">AI の道具</span><br>スキル</td></tr>
+    <tr><td><span lang="en" class="en">proven starting points / prebuilt, task-specific templates</span><a class="ref" href="#s-hub" aria-label="出典16">[16]</a><a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></td><td><span class="tag fabric">アクセラレーター</span></td></tr>
+    <tr><td><span lang="en" class="en">humans accountable for critical decisions</span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></td><td><span class="tag a365">チームと人の判断</span></td></tr>
+    <tr><td><span lang="en" class="en">cause harm even when functioning as built</span><a class="ref" href="#s-raiwhy" aria-label="出典24">[24]</a></td><td><span class="tag a365">チームと人の判断</span><br>責任ある AI の計画</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" id="words" aria-labelledby="h-words">
+  <div class="sec-head"><h2 id="h-words"><span class="num">3</span>用語</h2>
+  <p>49語を、日本語と英語の組で並べました。時間がないときは、★の29語からどうぞ。</p></div>
+  <div class="tools js">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg><span class="sr">用語をさがす</span><input id="q" type="search" placeholder="日本語でも英語でもさがせます" autocomplete="off"></label>
+    <div class="row" role="group" aria-label="分野でしぼる"><button type="button" class="chip" data-gsel="every" aria-pressed="true">すべて</button><button type="button" class="chip" data-gsel="hve" aria-pressed="false">HVE の考え方</button><button type="button" class="chip" data-gsel="dt" aria-pressed="false">デザイン思考</button><button type="button" class="chip" data-gsel="rpi" aria-pressed="false">RPI</button><button type="button" class="chip" data-gsel="tool" aria-pressed="false">AI の道具</button><button type="button" class="chip" data-gsel="acc" aria-pressed="false">アクセラレーター</button><button type="button" class="chip" data-gsel="team" aria-pressed="false">チームと人の判断</button></div>
+    <div class="row" role="group" aria-label="しぼりこみと暗記"><button type="button" class="chip" data-tg="star" aria-pressed="false">★だけ</button><button type="button" class="chip" data-tg="todo" aria-pressed="false">まだの語だけ</button><button type="button" class="chip" data-tg="hide" aria-pressed="false">意味をかくす</button></div>
+    <p class="count" role="status">いま <b id="shown">49</b> 語を表示　覚えた <b id="gotn">0</b> / <b>49</b> 語</p>
+  </div>
+  <div class="grps" id="termbox">
+<section class="grp" aria-labelledby="g-hve"><h3 id="g-hve">HVE の考え方</h3><div class="terms">
+<article class="term" id="t-hve" data-g="hve" data-star><h4>HVE<span class="star">★ 大事</span><small lang="en">Hypervelocity Engineering</small></h4><div><p class="def">専門のちがう人のチームが、AI を使いながら、本番で使える品質の物を速く届けるための進め方です。製品の名前ではありません。</p><p class="tip">Hyper-Velocity Engineering と、ハイフンを入れて書かれることもあります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dev1" aria-label="出典5">[5]</a><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-opmodel" data-g="hve" data-star><h4>オペレーティング モデル<span class="star">★ 大事</span><small lang="en">operating model</small></h4><div><p class="def">組織が、だれと、どんな手順で仕事を進めるかの型です。公式ブログは、HVE をこう呼んでいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-outcome" data-g="hve" data-star><h4>成果から始める<span class="star">★ 大事</span><small lang="en">Outcome-Driven Engineering</small></h4><div><p class="def">「新しい技術を入れる」ではなく「待ち時間を3割減らす」のような、測れる成果に合わせて決めることです。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-platform" data-g="hve"><h4>プラットフォーム エンジニアリング<small lang="en">Platform Engineering</small></h4><div><p class="def">案件ごとに基盤を作り直さず、みんなが自分で使える共通の土台を用意して、育てていくことです。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a><a class="ref" href="#s-plat" aria-label="出典26">[26]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-auto" data-g="hve"><h4>どこでも自動化<small lang="en">Automation Everywhere</small></h4><div><p class="def">公開の作業だけでなく、環境の用意、決まりの確認、安全の検査、テスト、運用まで、できる所は自動にすることです。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-secure" data-g="hve" data-star><h4>はじめから安全<span class="star">★ 大事</span><small lang="en">Security by Design</small></h4><div><p class="def">できあがってから守りを足すのではなく、設計から運用まで、全部の段階に安全を組みこんでおくことです。</p><p class="tip">会社の決まり（統制）を最初から入れることは、Governance by Design といいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-assist" data-g="hve"><h4>AI が手伝う開発<small lang="en">AI-Assisted Engineering</small></h4><div><p class="def">コード、文書、設計案、テストの下書きを AI が作ることです。確かめて、責任を持つのは人です。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-observe" data-g="hve"><h4>見つづけて直す<small lang="en">Continuous Observability and Feedback</small></h4><div><p class="def">動き、費用、使う人の声を見つづけて、次の判断に生かすことです。</p><p class="tip">動きの記録を自動で集めることを、テレメトリ（telemetry）といいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-dt"><h3 id="g-dt">デザイン思考</h3><div class="terms">
+<article class="term" id="t-dt" data-g="dt" data-star><h4>デザイン思考<span class="star">★ 大事</span><small lang="en">Design Thinking</small></h4><div><p class="def">使う人をよく見て、「何を、なぜ作るか」をはっきりさせる進め方です。HVE Core では、9つの方法にまとめています。</p></div><div class="t-foot"><span><a class="ref" href="#s-dt" aria-label="出典7">[7]</a><a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-spaces" data-g="dt" data-star><h4>3つの空間<span class="star">★ 大事</span><small lang="en">Problem / Solution / Implementation Space</small></h4><div><p class="def">問題の空間（方法1〜3）、解決の空間（方法4〜6）、実装の空間（方法7〜9）です。問題を見きわめてから、解決に進みます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dt" aria-label="出典7">[7]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-scope" data-g="dt" data-star><h4>スコープの対話<span class="star">★ 大事</span><small lang="en">Scope Conversations</small></h4><div><p class="def">方法1です。関係者と話して、どこまでを扱うか、何が変えられないかをそろえます。</p><p class="tip">声の上がりにくい「隠れた関係者」も探します。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-frozen" data-g="dt" data-star><h4>変えられない制約・変えられる制約<span class="star">★ 大事</span><small lang="en">frozen / fluid constraints</small></h4><div><p class="def">frozen は、法律・予算・期限など、動かせないものです。fluid は、手順や画面など、見直してよいものです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-dres" data-g="dt" data-star><h4>デザイン リサーチ<span class="star">★ 大事</span><small lang="en">Design Research</small></h4><div><p class="def">方法2です。使う人の仕事の場で、観察と聞き取りをします。言っていることと、実際にしていることの違いを見ます。</p><p class="tip">アンケートだけでは、観察の代わりになりません。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-synth" data-g="dt"><h4>情報の統合<small lang="en">Input Synthesis</small></h4><div><p class="def">方法3です。集めた事実から、くり返し出てくる型を見つけて、問題文にまとめます。</p><p class="tip">問題文（problem statement）には、解決策を書きません。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-brain" data-g="dt"><h4>ブレインストーミング<small lang="en">Brainstorming</small></h4><div><p class="def">方法4です。良し悪しは後回しにして、まず15個以上のアイデアを出し、3〜5の方向にしぼります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-concept" data-g="dt"><h4>ユーザー コンセプト<small lang="en">User Concepts</small></h4><div><p class="def">方法5です。アイデアを、30秒で伝わる説明にします。望まれるか・作れるか・採算が合うか、の3つで比べます。</p><p class="tip">3つの英語は desirability・feasibility・viability です。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-lofi" data-g="dt" data-star><h4>低忠実度プロトタイプ<span class="star">★ 大事</span><small lang="en">Low-Fidelity Prototypes</small></h4><div><p class="def">方法6です。紙や段ボールで、数分から数時間で作る、ざっくりした試作です。使う場所でためして、考えちがいを早く見つけます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-hifi" data-g="dt" data-star><h4>高忠実度プロトタイプ<span class="star">★ 大事</span><small lang="en">High-Fidelity Prototypes</small></h4><div><p class="def">方法7です。本物のデータで動く試作です。本当に作れて、現場で動くかを確かめます。</p><p class="tip">見た目をきれいに仕上げることではありません。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-utest" data-g="dt" data-star><h4>ユーザー テスト<span class="star">★ 大事</span><small lang="en">User Testing</small></h4><div><p class="def">方法8です。使う人に実際の作業をしてもらい、進む・直す・前の方法に戻る、のどれかを決めます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-scale" data-g="dt"><h4>広げながらの改善<small lang="en">Iteration at Scale</small></h4><div><p class="def">方法9です。始める前の数字（ベースライン）を取っておき、使われ方を測りながら、直して広げます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-conf" data-g="dt"><h4>確かさの印<small lang="en">confidence markers</small></h4><div><p class="def">次の工程に渡す情報につける印です。validated（確認ずみ）、assumed（たぶんそう）、unknown（わからない）などがあります。</p></div><div class="t-foot"><span><a class="ref" href="#s-dtrpi" aria-label="出典9">[9]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-rpi"><h3 id="g-rpi">RPI</h3><div class="terms">
+<article class="term" id="t-rpi" data-g="rpi" data-star><h4>RPI<span class="star">★ 大事</span><small lang="en">Research, Plan, Implement</small></h4><div><p class="def">AI と作業するときに、調べる・計画する・作る・見直す、を分けて進めるやり方です。</p><p class="tip">最後の Review まで入れて、RPIR と書かれることもあります。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-res" data-g="rpi" data-star><h4>調べる<span class="star">★ 大事</span><small lang="en">Research</small></h4><div><p class="def">作る前に、いまのしくみや公式文書を確かめて、証拠と一緒にまとめる工程です。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-plan" data-g="rpi" data-star><h4>計画する<span class="star">★ 大事</span><small lang="en">Plan</small></h4><div><p class="def">何を、どの順番で変え、どうなれば完成かを書く工程です。書いたら、作る前にいったん止まれます。</p></div><div class="t-foot"><span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-impl" data-g="rpi" data-star><h4>作る<span class="star">★ 大事</span><small lang="en">Implement</small></h4><div><p class="def">承認された計画の分だけを作り、変えた所と、確かめた結果を記録する工程です。</p><p class="tip">計画の外で見つけたことは、後の宿題として分けておきます。</p></div><div class="t-foot"><span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-review" data-g="rpi" data-star><h4>見直す<span class="star">★ 大事</span><small lang="en">Review</small></h4><div><p class="def">計画、変えた所、確かめた結果を見比べて、完成と言えるかを決める工程です。</p></div><div class="t-foot"><span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-fresh" data-g="rpi" data-star><h4>まっさらな文脈での見直し<span class="star">★ 大事</span><small lang="en">fresh-context review</small></h4><div><p class="def">作ったときのやり取りを引きつがない AI や、新しいチャットに見直しをさせることです。自分の仕事に、自分で丸をつけるのを防ぎます。</p></div><div class="t-foot"><span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a><a class="ref" href="#s-whyrpi" aria-label="出典10">[10]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-opt" data-g="rpi"><h4>足せる工程<small lang="en">Challenge / Critique / Refine</small></h4><div><p class="def">必要なときだけ足す工程です。Challenge は前提を問いただす、Critique は作る前に計画を点検する、Refine は要らない部分を削る、です。</p></div><div class="t-foot"><span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-track" data-g="rpi"><h4>記録のファイル<small lang="en">.copilot-tracking</small></h4><div><p class="def">計画、変更、見直しの結果などを、チャットではなくファイルで残す場所です。別の日や別の人が、続きから始められます。</p></div><div class="t-foot"><span><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a><a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-tool"><h3 id="g-tool">AI の道具（HVE Core）</h3><div class="terms">
+<article class="term" id="t-core" data-g="tool" data-star><h4>HVE Core<span class="star">★ 大事</span></h4><div><p class="def">HVE の進め方を GitHub Copilot で使えるようにした、道具一式です。中身が公開されていて、手を加えられます（オープンソース）。</p></div><div class="t-foot"><span><a class="ref" href="#s-core" aria-label="出典12">[12]</a><a class="ref" href="#s-pnp" aria-label="出典13">[13]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-instr" data-g="tool" data-star><h4>インストラクション<span class="star">★ 大事</span><small lang="en">instructions</small></h4><div><p class="def">「この種類のファイルを直すときは、いつもこの決まり」と書いておくファイルです。あてはまるファイルを触ると、自動で効きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-arts" aria-label="出典14">[14]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-skill" data-g="tool" data-star><h4>スキル<span class="star">★ 大事</span><small lang="en">skills</small></h4><div><p class="def">決まった仕事のやり方を、手順・資料・道具ごとまとめた物です。​/rpi のように名前で呼ぶか、内容が合うと AI が自分で使います。</p></div><div class="t-foot"><span><a class="ref" href="#s-arts" aria-label="出典14">[14]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-agent" data-g="tool" data-star><h4>カスタム エージェント<span class="star">★ 大事</span><small lang="en">custom agents</small></h4><div><p class="def">役割と、使ってよい道具を決めておいた、専門の助手です。ほかと分けて動かしたいときに使います。</p><p class="tip">ほかから仕事を任される側を、サブエージェント（subagent）といいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-arts" aria-label="出典14">[14]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ctx" data-g="tool" data-star><h4>コンテキスト エンジニアリング<span class="star">★ 大事</span><small lang="en">context engineering</small></h4><div><p class="def">AI に何を見せ、何を見せないかを整えることです。長いチャットは前の話が残って脱線しやすいので、区切りで切りかえます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-clear" data-g="tool"><h4>/clear と /compact<small lang="en">clear / compact commands</small></h4><div><p class="def">/clear は、会話の記録を全部消します。​/compact は、要約して短くします。会話を消しても、保存した計画のファイルは残ります。</p></div><div class="t-foot"><span><a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-prompt" data-g="tool"><h4>プロンプト ファイル<small lang="en">prompt files</small></h4><div><p class="def">くり返し使う頼み方を、保存しておくファイルです。HVE Core では使われなくなり、スキルに置きかわりました。</p></div><div class="t-foot"><span><a class="ref" href="#s-mig" aria-label="出典27">[27]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-adr" data-g="tool"><h4>設計の決定の記録<small lang="en">architecture decision record (ADR)</small></h4><div><p class="def">何を、なぜ選び、何を選ばなかったかを残す、短い記録です。決め直すときは、前の記録を書きかえずに、新しく足します。</p></div><div class="t-foot"><span><a class="ref" href="#s-adr" aria-label="出典28">[28]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-acc"><h3 id="g-acc">アクセラレーター</h3><div class="terms">
+<article class="term" id="t-acc" data-g="acc" data-star><h4>アクセラレーター<span class="star">★ 大事</span><small lang="en">accelerator</small></h4><div><p class="def">よくある使い道に向けて、実際に試されたコードや設計をまとめた「出発点」です。自分の条件に合わせて直して使います。</p><p class="tip">同じ言葉が、AI の計算を速くする半導体を指すこともあります。</p></div><div class="t-foot"><span><a class="ref" href="#s-hub" aria-label="出典16">[16]</a><a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-tmpl" data-g="acc"><h4>AI ソリューション テンプレート<small lang="en">AI solution templates</small></h4><div><p class="def">Microsoft Foundry から選べる、用途ごとのひな形です。AI チャット、会話の分析、文書づくり、複数エージェントの自動化などがあります。</p></div><div class="t-foot"><span><a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ailz" data-g="acc" data-star><h4>AI ランディングゾーン<span class="star">★ 大事</span><small lang="en">AI landing zone</small></h4><div><p class="def">AI を本番で動かすために、ネットワークや権限などを先に整えた、Azure の土台です。</p></div><div class="t-foot"><span><a class="ref" href="#s-ailz" aria-label="出典18">[18]</a><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-iac" data-g="acc" data-star><h4>コードとしてのインフラ<span class="star">★ 大事</span><small lang="en">Infrastructure as Code (IaC)</small></h4><div><p class="def">サーバーやネットワークの設定を、手作業ではなくファイルに書いて、自動で作ることです。同じ環境を、何度でも作れます。</p><p class="tip">書き方の代表が、Bicep と Terraform です。</p></div><div class="t-foot"><span><a class="ref" href="#s-iac" aria-label="出典19">[19]</a><a class="ref" href="#s-ailz" aria-label="出典18">[18]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-refimpl" data-g="acc"><h4>参照実装<small lang="en">reference implementation</small></h4><div><p class="def">考え方のとおりに、実際に作ってみせたお手本です。</p><p class="tip">公式ブログは、Azure AI Landing Zone をこう呼んでいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-team"><h3 id="g-team">チームと人の判断</h3><div class="terms">
+<article class="term" id="t-hitl" data-g="team" data-star><h4>ヒューマン イン ザ ループ<span class="star">★ 大事</span><small lang="en">human in the loop</small></h4><div><p class="def">まちがえると高くつく判断の所に、必ず人が入るしくみです。</p></div><div class="t-foot"><span><a class="ref" href="#s-cap" aria-label="出典23">[23]</a><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cross" data-g="team" data-star><h4>職種をこえたチーム<span class="star">★ 大事</span><small lang="en">multi-disciplinary / cross-functional team</small></h4><div><p class="def">作る人だけでなく、事業、デザイン、データ、安全の担当が、はじめから一緒に働くチームです。</p></div><div class="t-foot"><span><a class="ref" href="#s-dev1" aria-label="出典5">[5]</a><a class="ref" href="#s-pc12" aria-label="出典21">[21]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-rai" data-g="team" data-star><h4>責任ある AI の計画<span class="star">★ 大事</span><small lang="en">Responsible AI planning</small></h4><div><p class="def">攻撃がなくても、AI がふつうに動いただけで、だれかに害を与えないかを考えておくことです。</p></div><div class="t-foot"><span><a class="ref" href="#s-raiwhy" aria-label="出典24">[24]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-stride" data-g="team"><h4>セキュリティの計画<small lang="en">security planning / STRIDE</small></h4><div><p class="def">悪い人に、どう攻撃されるかを考えておくことです。STRIDE は、攻撃を6つの型に分けて洗い出す方法です。</p></div><div class="t-foot"><span><a class="ref" href="#s-raiwhy" aria-label="出典24">[24]</a><a class="ref" href="#s-secwhy" aria-label="出典29">[29]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-life" data-g="team"><h4>開発の9段階<small lang="en">lifecycle stages</small></h4><div><p class="def">HVE Core のガイドは、準備から運用までを9段階に分けて、段階ごとに使う道具と、中心になる役割を示しています。</p></div><div class="t-foot"><span><a class="ref" href="#s-life" aria-label="出典30">[30]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-coe" data-g="team"><h4>AI CoE<small lang="en">AI Center of Excellence</small></h4><div><p class="def">社内の AI の取り組みをまとめて支える、専門家のチームです。</p><p class="tip">バッジでは、HVE と同じまとまりに入っています。講座は任意です。</p></div><div class="t-foot"><span><a class="ref" href="#s-coe" aria-label="出典31">[31]</a><a class="ref" href="#s-badge" aria-label="出典20">[20]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-fde" data-g="team"><h4>FDE<small lang="en">Forward Deployed Engineering</small></h4><div><p class="def">お客さんのすぐ横で、むずかしい AI の開発を一緒に進める、Microsoft の技術者のチームです。</p><p class="tip">バッジの名前の FTE とは、別の言葉です。</p></div><div class="t-foot"><span><a class="ref" href="#s-pb5" aria-label="出典32">[32]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+  </div>
+  <p class="empty" id="empty" hidden>あてはまる用語がありません。言葉を短くするか、しぼりこみを外してください。</p>
+  <p class="read" style="font-size:.92rem;color:var(--sub)">日本語の名前は、このノートで付けたものをふくみます。テストでは英語の名前で出るかもしれないので、組で覚えるのがおすすめです。</p>
+</section>
+
+<section class="sec" id="pairs" aria-labelledby="h-pairs">
+  <div class="sec-head"><h2 id="h-pairs"><span class="num">4</span>まぎらわしい組み合わせ</h2><p>名前や役割が似ていて、選択肢に並ぶと迷いやすい10組です。</p></div>
+  <div class="pairs">
+<article class="pair"><div class="vs"><div><h3>HVE</h3><p>仕事の進め方</p></div><div><h3>HVE Core</h3><p>その進め方を GitHub Copilot で使うための道具一式</p></div></div><p><b>見分け方：</b>「〜という考え方」なら HVE、「インストールする」「スキルを呼び出す」なら HVE Core です<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a><a class="ref" href="#s-core" aria-label="出典12">[12]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>デザイン思考</h3><p>何を、なぜ作るかを決める</p></div><div><h3>RPI</h3><p>どう作るかを決めて、作って、確かめる</p></div></div><p><b>見分け方：</b>困りごとがはっきりしないならデザイン思考から、作る物が決まっているなら RPI から始めます<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>デザイン リサーチ</h3><p>人の仕事の場を観察して、話を聞く</p></div><div><h3>RPI の Research</h3><p>いまのしくみや公式文書を調べる</p></div></div><p><b>見分け方：</b>どちらも英語では Research です。相手が「人」ならデザイン リサーチ、「しくみや文書」なら RPI です<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>低忠実度の試作</h3><p>紙などで早く安く。考えが合っているかを見る</p></div><div><h3>高忠実度の試作</h3><p>本物のデータで動く。作れて、使えるかを見る</p></div></div><p><b>見分け方：</b>「高忠実度＝見た目がきれい」ではありません。どちらも、見た目の美しさは目的ではありません<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Critique</h3><p>作る前に、計画を点検する</p></div><div><h3>Review</h3><p>作った後に、結果を計画と見比べる</p></div></div><p><b>見分け方：</b>「作る前」か「作った後」かで見分けます。Critique は、必要なときだけ足す工程です<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>/clear</h3><p>会話の記録を、全部消す</p></div><div><h3>/compact</h3><p>会話の記録を、要約して短くする</p></div></div><p><b>見分け方：</b>別の作業や工程に移るときは /clear、同じ工程の途中で軽くしたいときは /compact です<span class="nb">。<a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>インストラクション</h3><p>いつも守る決まり。あてはまるファイルで自動で効く</p></div><div><h3>スキル</h3><p>仕事のやり方一式。必要なときに呼び出す</p></div></div><p><b>見分け方：</b>「〜の決まり」ならインストラクション、「〜をする手順」ならスキルです<span class="nb">。<a class="ref" href="#s-arts" aria-label="出典14">[14]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>セキュリティの計画</h3><p>悪い人に、どう攻撃されるか</p></div><div><h3>責任ある AI の計画</h3><p>攻撃がなくても、どんな害が出うるか</p></div></div><p><b>見分け方：</b>「攻撃者」が出てくれば前者、「不公平」「説明できない判断」が出てくれば後者です<span class="nb">。<a class="ref" href="#s-raiwhy" aria-label="出典24">[24]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>AI ランディング​ゾーン</h3><p>AI を安全に動かすための、Azure の土台</p></div><div><h3>AI ソリューション ​テンプレート</h3><p>チャットや文書づくりなど、用途ごとのひな形</p></div></div><p><b>見分け方：</b>家にたとえると、基礎と配管がランディングゾーン、間取りの見本がテンプレートです<span class="nb">。<a class="ref" href="#s-ailz" aria-label="出典18">[18]</a><a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>RPI</h3><p>AI と進める、調べる・計画する・作る・見直すの工程</p></div><div><h3>RPA</h3><p>決まった画面操作などを、ロボットのようにくり返すしくみ</p></div></div><p><b>見分け方：</b>1文字ちがいの別物です。RPA は robotic process automation の略です<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a><a class="ref" href="#s-rpa" aria-label="出典33">[33]</a></span></p></article>
+  </div>
+</section>
+
+<section class="sec" id="quiz" aria-labelledby="h-quiz">
+  <div class="sec-head"><h2 id="h-quiz"><span class="num">5</span>練習問題</h2>
+  <p>公開されている文書をもとに、このノートのために作った20問です。本番の問題は見ていないので、同じ問題が出るわけではありません。合格の目安は、本番の合格ラインと同じ80%（20問のうち16問）です<span class="nb">。<a class="ref" href="#s-badge" aria-label="出典20">[20]</a></span></p></div>
+  <div class="q-tools js">
+    <div class="seg"><span id="l-lang">問題文</span><div class="row" role="group" aria-labelledby="l-lang"><button type="button" class="chip" data-lang-sel="ja" aria-pressed="true">日本語</button><button type="button" class="chip" data-lang-sel="en" aria-pressed="false">English</button></div></div>
+    <div class="seg"><span id="l-mode">答え合わせ</span><div class="row" role="group" aria-labelledby="l-mode"><button type="button" class="chip" data-mode="one" aria-pressed="true">1問ずつ、すぐ見る</button><button type="button" class="chip" data-mode="all" aria-pressed="false">最後にまとめて（本番ふう）</button></div></div>
+    <p class="count">切りかえると、問題ははじめからになります。解説はどちらも日本語です。</p>
+  </div>
+  <div class="qset" id="qset" data-lang="ja">
+<article class="q" id="q1" data-g="hve"><h3 class="q-head"><span class="num">問1</span></h3>
+<p class="q-text"><span class="t" lang="ja">Hypervelocity Engineering（HVE）の説明として、いちばん近いものはどれですか。</span><span class="t" lang="en">Which statement best describes Hypervelocity Engineering (HVE)?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">大きな AI モデルの計算を速くするために設計された、Azure の新しい仮想マシンのシリーズ</span><span class="t" lang="en">A new series of Azure virtual machines designed to speed up training and inference for large AI models</span></li>
+<li data-i="2"><span class="t" lang="ja">コードを書くところから公開までを AI に任せて、人の確認を省くための製品</span><span class="t" lang="en">A product that lets AI write and release code on its own, without any review by people along the way</span></li>
+<li data-i="3"><span class="t" lang="ja">開発チームの会議の回数と長さを減らすための、時間の使い方の決まり</span><span class="t" lang="en">Time-management rules that make meetings in development teams shorter and less frequent</span></li>
+<li data-i="0"><span class="t" lang="ja">職種をこえたチームが AI を使い、本番品質の物を速く届けるための進め方</span><span class="t" lang="en">An AI-accelerated way for multi-disciplinary teams to deliver production-quality results fast</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「職種をこえたチームが AI を使い、本番品質の物を速く届けるための進め方」。HVE は製品でも部品でもなく、仕事の進め方です。英語では <b lang="en">multi-disciplinary teams</b> と <b lang="en">production-quality outcomes at high speed</b> がキーワードです<span class="nb">。<a class="ref" href="#s-dev1" aria-label="出典5">[5]</a><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which statement best describes Hypervelocity Engineering (HVE)? → An AI-accelerated way for multi-disciplinary teams to deliver production-quality results fast</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Hypervelocity Engineering（HVE）の説明として、いちばん近いものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-hve">HVE の考え方</a></p></details></article>
+<article class="q" id="q2" data-g="hve"><h3 class="q-head"><span class="num">問2</span></h3>
+<p class="q-text"><span class="t" lang="ja">「いまは試作だから、きちんとするのは後で」という考えに、HVE はどう答えますか。</span><span class="t" lang="en">A teammate says, “We’re just prototyping. We’ll harden it later.” How does HVE respond to this idea?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">試作の間は確認を省き、問題が出た所だけを、公開した後でまとめて直せばよい</span><span class="t" lang="en">Skip the checks while prototyping, and fix whatever breaks after the solution has gone live</span></li>
+<li data-i="2"><span class="t" lang="ja">設計書がすべてそろって承認されるまで、試作を始めてはいけない</span><span class="t" lang="en">Don’t start a prototype until every design document has been approved</span></li>
+<li data-i="0"><span class="t" lang="ja">評価や確認を作りながら組みこむので、速さと確かさは両立できる</span><span class="t" lang="en">Build evaluation into the work as you go, so speed and rigor don’t have to compete</span></li>
+<li data-i="3"><span class="t" lang="ja">速さと確かさは両立しないので、案件のはじめに、どちらか1つを選んでおく</span><span class="t" lang="en">Speed and rigor can’t coexist, so choose one of them at the beginning of each project</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「評価や確認を作りながら組みこむので、速さと確かさは両立できる」。公式の開発者ブログは、評価・人の判断・自動のフィードバックを「後から通す関所」ではなく「作りながら使う道具」と説明しています<span class="nb">。<a class="ref" href="#s-dev2" aria-label="出典6">[6]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">A teammate says, “We’re just prototyping. We’ll harden it later.” How does HVE respond to this idea? → Build evaluation into the work as you go, so speed and rigor don’t have to compete</span></span><span class="t2" data-for="en"><b>日本語にすると</b>「いまは試作だから、きちんとするのは後で」という考えに、HVE はどう答えますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-hve">HVE の考え方</a></p></details></article>
+<article class="q" id="q3" data-g="hve"><h3 class="q-head"><span class="num">問3</span></h3>
+<p class="q-text"><span class="t" lang="ja">従来の進め方を、HVE の考え方に近づける変更はどれですか。</span><span class="t" lang="en">Which change moves a team from traditional engineering toward HVE?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">会社の決まりや安全の確認は、本番に出した後で、まとめて行う</span><span class="t" lang="en">Check governance and security once, after the solution has been deployed to production</span></li>
+<li data-i="2"><span class="t" lang="ja">新しい案件が始まるたびに、専用の AI の基盤を一から作る</span><span class="t" lang="en">Build a separate AI platform from scratch every time a new project begins</span></li>
+<li data-i="0"><span class="t" lang="ja">環境を手作業で用意するのをやめ、コードに書いて自動で作る</span><span class="t" lang="en">Stop setting up environments by hand, and define them as code instead</span></li>
+<li data-i="3"><span class="t" lang="ja">できた変更をためておき、半年に1回だけ、まとめて公開する</span><span class="t" lang="en">Save up finished changes, and release them only twice a year</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「環境を手作業で用意するのをやめ、コードに書いて自動で作る」。ほかの3つは、公式ブログが「従来の進め方」や「避けたい進め方」に挙げているものです。手作業での用意は、コードとしてのインフラ（<b lang="en">Infrastructure as Code</b>）に変えます<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a><a class="ref" href="#s-iac" aria-label="出典19">[19]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which change moves a team from traditional engineering toward HVE? → Stop setting up environments by hand, and define them as code instead</span></span><span class="t2" data-for="en"><b>日本語にすると</b>従来の進め方を、HVE の考え方に近づける変更はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-hve">HVE の考え方</a></p></details></article>
+<article class="q" id="q4" data-g="hve"><h3 class="q-head"><span class="num">問4</span></h3>
+<p class="q-text"><span class="t" lang="ja">「成果から始める（Outcome-Driven Engineering）」に合う、最初の問いはどれですか。</span><span class="t" lang="en">Which opening question fits the principle of Outcome-Driven Engineering?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">新しく出た AI モデルを、どの業務に入れてみますか</span><span class="t" lang="en">Which business process should we try the newest AI model on?</span></li>
+<li data-i="0"><span class="t" lang="ja">お客さんの待ち時間を、どれだけ短くしたいですか</span><span class="t" lang="en">How much do we want to shorten our customers’ waiting time?</span></li>
+<li data-i="2"><span class="t" lang="ja">今年のうちに、エージェントをいくつ作りますか</span><span class="t" lang="en">How many agents should we build by the end of the year?</span></li>
+<li data-i="3"><span class="t" lang="ja">最新の基盤は、どの部署の予算で用意しますか</span><span class="t" lang="en">Which department’s budget should pay for the latest platform?</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「お客さんの待ち時間を、どれだけ短くしたいですか」。技術を入れることや、作った数ではなく、測れる成果に合わせて決めます。公式ブログには「成功は、基盤を用意したことではなく、お客さんにとっての価値で測る」という説明があります<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which opening question fits the principle of Outcome-Driven Engineering? → How much do we want to shorten our customers’ waiting time?</span></span><span class="t2" data-for="en"><b>日本語にすると</b>「成果から始める（Outcome-Driven Engineering）」に合う、最初の問いはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-hve">HVE の考え方</a></p></details></article>
+<article class="q" id="q5" data-g="dt"><h3 class="q-head"><span class="num">問5</span></h3>
+<p class="q-text"><span class="t" lang="ja">デザイン思考と RPI の役割分担として、正しいものはどれですか。</span><span class="t" lang="en">How do Design Thinking and RPI divide the work?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">デザイン思考で「何を、なぜ」を決め、RPI で計画し、作り、見直す</span><span class="t" lang="en">Design Thinking clarifies what to build and why; RPI plans, implements, and reviews it</span></li>
+<li data-i="1"><span class="t" lang="ja">デザイン思考で画面の色と形を決め、RPI で使う人への聞き取りをする</span><span class="t" lang="en">Design Thinking decides the colors and layout of screens; RPI interviews and observes the users</span></li>
+<li data-i="2"><span class="t" lang="ja">デザイン思考は完成した後に使い、RPI は問題を見つけるために最初に使う</span><span class="t" lang="en">Design Thinking is used after release; RPI is used first, to find out what the problem is</span></li>
+<li data-i="3"><span class="t" lang="ja">デザイン思考は人だけ、RPI は AI だけで進め、情報は引きつがない</span><span class="t" lang="en">Design Thinking is for people, RPI is for AI, and nothing is handed over between them</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「デザイン思考で「何を、なぜ」を決め、RPI で計画し、作り、見直す」。公式ガイドの言い方では、デザイン思考は <b lang="en">what to build and why</b> です。そこでわかったことを、RPI の「調べる」に引きつぎます<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a><a class="ref" href="#s-dtrpi" aria-label="出典9">[9]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">How do Design Thinking and RPI divide the work? → Design Thinking clarifies what to build and why; RPI plans, implements, and reviews it</span></span><span class="t2" data-for="en"><b>日本語にすると</b>デザイン思考と RPI の役割分担として、正しいものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-dt">デザイン思考</a></p></details></article>
+<article class="q" id="q6" data-g="dt"><h3 class="q-head"><span class="num">問6</span></h3>
+<p class="q-text"><span class="t" lang="ja">「売上のダッシュボードを作ってほしい」と頼まれました。だれが何に困っているのかは、はっきりしません。デザイン思考では、まず何をしますか。</span><span class="t" lang="en">A customer asks for a sales dashboard, but it isn’t clear who has which problem. What does Design Thinking do first?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">関係者と話して範囲と制約をそろえ、使う人の仕事を観察する</span><span class="t" lang="en">Talk with stakeholders to agree on scope and constraints, then observe how people work</span></li>
+<li data-i="1"><span class="t" lang="ja">きれいな画面の見本を作り、どの色と配置が好きかを選んでもらう</span><span class="t" lang="en">Create polished screen designs, and ask stakeholders to pick the colors and layout they like</span></li>
+<li data-i="2"><span class="t" lang="ja">頼まれたとおりに完成させて公開し、その後で、使いにくい所を集める</span><span class="t" lang="en">Build the dashboard exactly as requested, release it, and then collect complaints from users</span></li>
+<li data-i="3"><span class="t" lang="ja">どの AI モデルが速くて安いかを、いくつかの候補で比べる</span><span class="t" lang="en">Compare several AI models to find out which one is the fastest and the cheapest</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「関係者と話して範囲と制約をそろえ、使う人の仕事を観察する」。頼まれた物の裏に、別の困りごとがかくれていることがあります。方法1（スコープの対話）と方法2（デザイン リサーチ）で確かめます<span class="nb">。<a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a><a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">A customer asks for a sales dashboard, but it isn’t clear who has which problem. What does Design Thinking do first? → Talk with stakeholders to agree on scope and constraints, then observe how people work</span></span><span class="t2" data-for="en"><b>日本語にすると</b>「売上のダッシュボードを作ってほしい」と頼まれました。だれが何に困っているのかは、はっきりしません。デザイン思考では、まず何をしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-dt">デザイン思考</a></p></details></article>
+<article class="q" id="q7" data-g="dt"><h3 class="q-head"><span class="num">問7</span></h3>
+<p class="q-text"><span class="t" lang="ja">カフェの受け取りのしくみを見直します。方法1で frozen（変えられない）に分ける制約はどれですか。</span><span class="t" lang="en">You’re redesigning how a café hands over drinks. In Method 1, which constraint is frozen?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">注文を紙に書いてから、厨房へ渡すという手順</span><span class="t" lang="en">The habit of writing each order on paper before passing it to the kitchen</span></li>
+<li data-i="2"><span class="t" lang="ja">受け取り口の表示板に出す、文字の大きさと並べ方</span><span class="t" lang="en">The text size and layout of the display board at the pickup counter</span></li>
+<li data-i="3"><span class="t" lang="ja">朝と夕方の担当が代わるときの、引きつぎのやり方</span><span class="t" lang="en">How the morning shift hands over to the evening shift</span></li>
+<li data-i="0"><span class="t" lang="ja">食品の保管温度について、法律で決まっている基準</span><span class="t" lang="en">A food-storage temperature limit that’s required by law</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「食品の保管温度について、法律で決まっている基準」。法律・予算・期限のように動かせないものが frozen です。手順や画面、仕事の進め方は fluid（変えられる）に分けて、見直す候補にします<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You’re redesigning how a café hands over drinks. In Method 1, which constraint is frozen? → A food-storage temperature limit that’s required by law</span></span><span class="t2" data-for="en"><b>日本語にすると</b>カフェの受け取りのしくみを見直します。方法1で frozen（変えられない）に分ける制約はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-dt">デザイン思考</a></p></details></article>
+<article class="q" id="q8" data-g="dt"><h3 class="q-head"><span class="num">問8</span></h3>
+<p class="q-text"><span class="t" lang="ja">低忠実度プロトタイプの作り方と試し方として、いちばん合うものはどれですか。</span><span class="t" lang="en">Which approach best fits a low-fidelity prototype?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">本物のデータにつなぎ、性能を比べられる所まで作りこんでからためす</span><span class="t" lang="en">Connect it to real data, and start testing only after you can compare its performance</span></li>
+<li data-i="2"><span class="t" lang="ja">完成品と見分けがつかないくらい整えてから、会議室で意見を聞く</span><span class="t" lang="en">Polish it until it looks like a finished product, then ask for opinions in a meeting room</span></li>
+<li data-i="0"><span class="t" lang="ja">紙や段ボールで数分から数時間で作り、実際に使う場所でためす</span><span class="t" lang="en">Make it from paper or cardboard in minutes or hours, and test it where people work</span></li>
+<li data-i="3"><span class="t" lang="ja">すべての店に一度に配り、使われた回数を1か月かけて数える</span><span class="t" lang="en">Roll it out to every store at once, and count how often it’s used for a month</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「紙や段ボールで数分から数時間で作り、実際に使う場所でためす」。早く安く作って、考えちがいを見つけるための試作です。きれいに作りこむと、見た人が遠慮して、大事な意見が出にくくなります<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a><a class="ref" href="#s-dtwhy" aria-label="出典2">[2]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which approach best fits a low-fidelity prototype? → Make it from paper or cardboard in minutes or hours, and test it where people work</span></span><span class="t2" data-for="en"><b>日本語にすると</b>低忠実度プロトタイプの作り方と試し方として、いちばん合うものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-dt">デザイン思考</a></p></details></article>
+<article class="q" id="q9" data-g="dt"><h3 class="q-head"><span class="num">問9</span></h3>
+<p class="q-text"><span class="t" lang="ja">高忠実度プロトタイプ（方法7）で、いちばん確かめたいことは何ですか。</span><span class="t" lang="en">What is the main question that a high-fidelity prototype (Method 7) should answer?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">画面の色や飾りが、会社のブランドの決まりに合っているか</span><span class="t" lang="en">Do the colors and decorations on the screen follow the company’s brand guidelines?</span></li>
+<li data-i="2"><span class="t" lang="ja">そもそも、解決する値打ちのある問題なのか</span><span class="t" lang="en">Is this a problem that’s worth solving in the first place?</span></li>
+<li data-i="0"><span class="t" lang="ja">本物のデータと環境で、実際に作れて動くか</span><span class="t" lang="en">Can this really be built, and does it work with real data and conditions?</span></li>
+<li data-i="3"><span class="t" lang="ja">競合の製品よりも、機能の数が多くなっているか</span><span class="t" lang="en">Does it offer more features than the competing products on the market today?</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「本物のデータと環境で、実際に作れて動くか」。「高忠実度」は、見た目ではなく、本物の条件にどれだけ近いかの話です。解決する値打ちがあるかは、もっと前の「問題の空間」で見きわめます<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">What is the main question that a high-fidelity prototype (Method 7) should answer? → Can this really be built, and does it work with real data and conditions?</span></span><span class="t2" data-for="en"><b>日本語にすると</b>高忠実度プロトタイプ（方法7）で、いちばん確かめたいことは何ですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-dt">デザイン思考</a></p></details></article>
+<article class="q" id="q10" data-g="dt"><h3 class="q-head"><span class="num">問10</span></h3>
+<p class="q-text"><span class="t" lang="ja">ユーザー テスト（方法8）で、「この考え方では、困りごとが解決しない」とわかりました。公式のガイドでは、どこへ進みますか。</span><span class="t" lang="en">User testing (Method 8) shows that the core concept doesn’t solve the users’ problem. According to the guide, where should the team go next?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">方法9に進み、使われ方を見ながら少しずつ直す</span><span class="t" lang="en">On to Method 9, to improve it little by little from usage data</span></li>
+<li data-i="0"><span class="t" lang="ja">方法4に戻り、別の考え方を出し直す</span><span class="t" lang="en">Back to Method 4, to come up with different concepts</span></li>
+<li data-i="2"><span class="t" lang="ja">RPI に進み、作っている間に考え方を直す</span><span class="t" lang="en">On to RPI, to correct the concept during implementation</span></li>
+<li data-i="3"><span class="t" lang="ja">どこにも戻らず、予定どおりに公開する</span><span class="t" lang="en">Nowhere else; release it on the planned date</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「方法4に戻り、別の考え方を出し直す」。戻る先の目安は4つです。使う人の情報が足りなければ方法2、考え方が合わなければ方法4、試作の作りこみや制約の問題なら方法6か7、小さな使いにくさなら方法9です<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">User testing (Method 8) shows that the core concept doesn’t solve the users’ problem. According to the guide, where should the team go next? → Back to Method 4, to come up with different concepts</span></span><span class="t2" data-for="en"><b>日本語にすると</b>ユーザー テスト（方法8）で、「この考え方では、困りごとが解決しない」とわかりました。公式のガイドでは、どこへ進みますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-dt">デザイン思考</a></p></details></article>
+<article class="q" id="q11" data-g="rpi"><h3 class="q-head"><span class="num">問11</span></h3>
+<p class="q-text"><span class="t" lang="ja">RPI（RPIR）の4つの工程を、正しい順に並べたものはどれですか。</span><span class="t" lang="en">What is the correct order of the four RPI (RPIR) phases?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">調べる → 計画する → 作る → 見直す</span><span class="t" lang="en">Research → Plan → Implement → Review</span></li>
+<li data-i="1"><span class="t" lang="ja">計画する → 作る → 調べる → 見直す</span><span class="t" lang="en">Plan → Implement → Research → Review</span></li>
+<li data-i="2"><span class="t" lang="ja">調べる → 作る → 計画する → 見直す</span><span class="t" lang="en">Research → Implement → Plan → Review</span></li>
+<li data-i="3"><span class="t" lang="ja">作る → 見直す → 調べる → 計画する</span><span class="t" lang="en">Implement → Review → Research → Plan</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「調べる → 計画する → 作る → 見直す」。作る前に、調べることと計画することを済ませます。2026年12月の HVE Core の文書では「計画する → 作る → 見直す → フォローアップ」を基本にして、調べる工程は必要なときに足す形に変わっています<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a><a class="ref" href="#s-rpi" aria-label="出典3">[3]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">What is the correct order of the four RPI (RPIR) phases? → Research → Plan → Implement → Review</span></span><span class="t2" data-for="en"><b>日本語にすると</b>RPI（RPIR）の4つの工程を、正しい順に並べたものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-rpi">RPI</a></p></details></article>
+<article class="q" id="q12" data-g="rpi"><h3 class="q-head"><span class="num">問12</span></h3>
+<p class="q-text"><span class="t" lang="ja">RPI で、見直し（Review）を「まっさらな文脈」の AI にさせるのはなぜですか。</span><span class="t" lang="en">Why does RPI run the Review phase in a fresh context?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">作ったときの思いこみを引きつがずに、計画と証拠を見て判断できるから</span><span class="t" lang="en">So the reviewer can check the plan and evidence without inheriting earlier reasoning</span></li>
+<li data-i="1"><span class="t" lang="ja">新しく始めた AI のほうが物知りで、前の AI よりも正しい答えを出せるから</span><span class="t" lang="en">Because a newly started AI session knows more than the old one and gives better answers</span></li>
+<li data-i="2"><span class="t" lang="ja">人による確認が要らなくなり、そのまま本番に出せるようになるから</span><span class="t" lang="en">So that the change can go straight to production without being checked by a person</span></li>
+<li data-i="3"><span class="t" lang="ja">会話を消すと、保存した計画のファイルも一緒に消えて、片づくから</span><span class="t" lang="en">Because clearing the chat also deletes the saved plan files and keeps the project tidy</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「作ったときの思いこみを引きつがずに、計画と証拠を見て判断できるから」。作った本人が自分で丸をつけるのを防ぐためです。会話を消しても、計画や変更の記録はファイルに残ります<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a><a class="ref" href="#s-whyrpi" aria-label="出典10">[10]</a><a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Why does RPI run the Review phase in a fresh context? → So the reviewer can check the plan and evidence without inheriting earlier reasoning</span></span><span class="t2" data-for="en"><b>日本語にすると</b>RPI で、見直し（Review）を「まっさらな文脈」の AI にさせるのはなぜですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-rpi">RPI</a></p></details></article>
+<article class="q" id="q13" data-g="rpi"><h3 class="q-head"><span class="num">問13</span></h3>
+<p class="q-text"><span class="t" lang="ja">承認された計画どおりに作っている途中で、計画にない別の不具合を見つけました。RPI では、どうしますか。</span><span class="t" lang="en">While implementing an approved plan, you find an unrelated bug that isn’t in the plan. What does RPI ask you to do?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">見つけた人の責任として、その場でついでに直しておく</span><span class="t" lang="en">Fix it right away, because the person who finds a bug should repair it</span></li>
+<li data-i="2"><span class="t" lang="ja">いまの計画を捨てて、調べる所から全部やり直す</span><span class="t" lang="en">Throw away the current plan and start everything again from Research</span></li>
+<li data-i="3"><span class="t" lang="ja">みんなが混乱しないように、だれにも伝えずに進める</span><span class="t" lang="en">Say nothing and keep going, so that nobody gets confused</span></li>
+<li data-i="0"><span class="t" lang="ja">今回の範囲には入れず、後で扱うこととして記録する</span><span class="t" lang="en">Keep it out of the current scope, and record it as a follow-up item</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「今回の範囲には入れず、後で扱うこととして記録する」。計画した変更と、ついでの変更が混ざると、見直しがむずかしくなります。範囲の外で見つけたことは、フォローアップの宿題として分けておきます<span class="nb">。<a class="ref" href="#s-rpi" aria-label="出典3">[3]</a><a class="ref" href="#s-whyrpi" aria-label="出典10">[10]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">While implementing an approved plan, you find an unrelated bug that isn’t in the plan. What does RPI ask you to do? → Keep it out of the current scope, and record it as a follow-up item</span></span><span class="t2" data-for="en"><b>日本語にすると</b>承認された計画どおりに作っている途中で、計画にない別の不具合を見つけました。RPI では、どうしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-rpi">RPI</a></p></details></article>
+<article class="q" id="q14" data-g="tool"><h3 class="q-head"><span class="num">問14</span></h3>
+<p class="q-text"><span class="t" lang="ja">長いチャットで1つの作業を終えました。同じチャットで関係のない作業を頼むと、AI が前の作業の続きのように動きます。どうしますか。</span><span class="t" lang="en">You finished a task in a long chat. When you ask for an unrelated task in the same chat, the AI acts as if it were still on the old one. What should you do?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">前の作業のやり取りを、もう一度全部はり付けて思い出させる</span><span class="t" lang="en">Paste the whole earlier conversation again so that it remembers everything</span></li>
+<li data-i="2"><span class="t" lang="ja">/compact で要約して、新しい作業にも前の話を引きつぐ</span><span class="t" lang="en">Use /compact, so that a summary of the old task carries over into the new one</span></li>
+<li data-i="0"><span class="t" lang="ja">/clear か新しいチャットで始め、必要な資料だけを見せる</span><span class="t" lang="en">Use /clear or a new chat, and give it only the files it needs</span></li>
+<li data-i="3"><span class="t" lang="ja">同じ頼みを、言い方を変えずに、何度もくり返して送る</span><span class="t" lang="en">Send exactly the same request again and again until it understands</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「/clear か新しいチャットで始め、必要な資料だけを見せる」。作業が変わるときは、文脈も切りかえます。/compact は、同じ作業の途中で会話を軽くしたいときの方法です<span class="nb">。<a class="ref" href="#s-ctx" aria-label="出典11">[11]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You finished a task in a long chat. When you ask for an unrelated task in the same chat, the AI acts as if it were still on the old one. What should you do? → Use /clear or a new chat, and give it only the files it needs</span></span><span class="t2" data-for="en"><b>日本語にすると</b>長いチャットで1つの作業を終えました。同じチャットで関係のない作業を頼むと、AI が前の作業の続きのように動きます。どうしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-tool">AI の道具</a></p></details></article>
+<article class="q" id="q15" data-g="tool"><h3 class="q-head"><span class="num">問15</span></h3>
+<p class="q-text"><span class="t" lang="ja">HVE Core の説明として、正しいものはどれですか。</span><span class="t" lang="en">Which statement about HVE Core is correct?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">HVE の講座を終えた人だけに配られる、非公開の試験対策アプリ</span><span class="t" lang="en">A private exam-prep app that’s given only to people who finish the HVE course</span></li>
+<li data-i="2"><span class="t" lang="ja">Azure で動くサーバーの、処理の速さを測るための有料サービス</span><span class="t" lang="en">A paid service that measures how fast Azure servers respond</span></li>
+<li data-i="0"><span class="t" lang="ja">スキルや決まりなどを集めた、GitHub Copilot 用の公開の道具一式</span><span class="t" lang="en">An open-source set of skills, instructions, and agents for GitHub Copilot</span></li>
+<li data-i="3"><span class="t" lang="ja">どの AI でも同じように動く、Microsoft の新しいプログラミング言語</span><span class="t" lang="en">A new programming language from Microsoft that runs the same way in every AI tool</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「スキルや決まりなどを集めた、GitHub Copilot 用の公開の道具一式」。進め方が HVE、それを GitHub Copilot で使うための道具一式が HVE Core です。オープンソースなので、だれでも中身を読めます<span class="nb">。<a class="ref" href="#s-core" aria-label="出典12">[12]</a><a class="ref" href="#s-pnp" aria-label="出典13">[13]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Which statement about HVE Core is correct? → An open-source set of skills, instructions, and agents for GitHub Copilot</span></span><span class="t2" data-for="en"><b>日本語にすると</b>HVE Core の説明として、正しいものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-tool">AI の道具</a></p></details></article>
+<article class="q" id="q16" data-g="tool"><h3 class="q-head"><span class="num">問16</span></h3>
+<p class="q-text"><span class="t" lang="ja">「Markdown の文書を直すときは、いつもこの書き方の決まりを守る」を、あてはまるファイルで自動で効かせます。どれを使いますか。</span><span class="t" lang="en">You want Copilot to follow your writing rules automatically whenever it edits a Markdown file. Which one should you use?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">スキル</span><span class="t" lang="en">A skill</span></li>
+<li data-i="0"><span class="t" lang="ja">インストラクション</span><span class="t" lang="en">Instructions</span></li>
+<li data-i="2"><span class="t" lang="ja">カスタム エージェント</span><span class="t" lang="en">A custom agent</span></li>
+<li data-i="3"><span class="t" lang="ja">MCP サーバー</span><span class="t" lang="en">An MCP server</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「インストラクション」。決まりを、あてはまるファイルに自動で当てるのがインストラクションです。スキルは仕事の手順一式、カスタム エージェントは役割と道具を決めた助手、MCP サーバーは外のサービスへの差し込み口です<span class="nb">。<a class="ref" href="#s-arts" aria-label="出典14">[14]</a><a class="ref" href="#s-mcp" aria-label="出典15">[15]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want Copilot to follow your writing rules automatically whenever it edits a Markdown file. Which one should you use? → Instructions</span></span><span class="t2" data-for="en"><b>日本語にすると</b>「Markdown の文書を直すときは、いつもこの書き方の決まりを守る」を、あてはまるファイルで自動で効かせます。どれを使いますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-tool">AI の道具</a></p></details></article>
+<article class="q" id="q17" data-g="acc"><h3 class="q-head"><span class="num">問17</span></h3>
+<p class="q-text"><span class="t" lang="ja">HVE で使う「アクセラレーター」の説明として、いちばん近いものはどれですか。</span><span class="t" lang="en">In HVE, what is an accelerator?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">よくある使い道に向けた、実証ずみの出発点。自分の条件に合わせて使う</span><span class="t" lang="en">A proven starting point for a common scenario, which you adapt to your needs</span></li>
+<li data-i="1"><span class="t" lang="ja">AI の計算だけを受け持つ半導体。サーバーに足すと、処理が速くなる</span><span class="t" lang="en">A chip that handles only AI calculations and makes a server faster when it’s added</span></li>
+<li data-i="2"><span class="t" lang="ja">中身を変えずに、そのまま本番へ出すことが決められている、保証つきの完成品</span><span class="t" lang="en">A finished, guaranteed product that has to go into production without any changes</span></li>
+<li data-i="3"><span class="t" lang="ja">開発者の作業時間を記録して、遅れている人に知らせる道具</span><span class="t" lang="en">A tool that tracks working hours and warns people who fall behind</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「よくある使い道に向けた、実証ずみの出発点。自分の条件に合わせて使う」。公式の HVE Accelerators Hub は <b lang="en">proven starting points</b>（実証ずみの出発点）と説明しています。半導体を指すこともある言葉なので、前後の文で見分けます<span class="nb">。<a class="ref" href="#s-hub" aria-label="出典16">[16]</a><a class="ref" href="#s-tmpl" aria-label="出典17">[17]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">In HVE, what is an accelerator? → A proven starting point for a common scenario, which you adapt to your needs</span></span><span class="t2" data-for="en"><b>日本語にすると</b>HVE で使う「アクセラレーター」の説明として、いちばん近いものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-acc">アクセラレーター</a></p></details></article>
+<article class="q" id="q18" data-g="acc"><h3 class="q-head"><span class="num">問18</span></h3>
+<p class="q-text"><span class="t" lang="ja">数週間のうちに、AI エージェントを本番で動かすための安全な Azure 環境を用意します。HVE の考え方に合う始め方はどれですか。</span><span class="t" lang="en">You need a secure Azure environment for production AI agents within a few weeks. Which starting point fits HVE?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">AI ランディングゾーンのひな形を土台にして、自社に合わせて直す</span><span class="t" lang="en">Start from an AI landing zone template, and adapt it to your organization</span></li>
+<li data-i="1"><span class="t" lang="ja">前の案件の画面を見ながら、ネットワークや権限を1つずつ手で設定する</span><span class="t" lang="en">Set up networking and permissions by hand, one by one, by copying an earlier project’s screens</span></li>
+<li data-i="2"><span class="t" lang="ja">まず守りのない環境で公開し、事故が起きたら、権限を整える</span><span class="t" lang="en">Go live in an open environment first, and add access controls if an incident happens</span></li>
+<li data-i="3"><span class="t" lang="ja">ほかの案件で使った物は見ずに、白紙から設計を考える</span><span class="t" lang="en">Ignore earlier projects, and design everything from a blank page</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「AI ランディングゾーンのひな形を土台にして、自社に合わせて直す」。実証ずみの土台から始めて、コード（Bicep か Terraform）で同じ環境を作れるようにします。公式ブログは、Azure AI Landing Zone を HVE の参照実装としています<span class="nb">。<a class="ref" href="#s-ailz" aria-label="出典18">[18]</a><a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You need a secure Azure environment for production AI agents within a few weeks. Which starting point fits HVE? → Start from an AI landing zone template, and adapt it to your organization</span></span><span class="t2" data-for="en"><b>日本語にすると</b>数週間のうちに、AI エージェントを本番で動かすための安全な Azure 環境を用意します。HVE の考え方に合う始め方はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-acc">アクセラレーター</a></p></details></article>
+<article class="q" id="q19" data-g="team"><h3 class="q-head"><span class="num">問19</span></h3>
+<p class="q-text"><span class="t" lang="ja">HVE で、AI に任せきりにせず、人が責任を持つものはどれですか。</span><span class="t" lang="en">In HVE, what do people stay accountable for?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">設計図・文書・テストの、最初の下書きを作ること</span><span class="t" lang="en">Writing the first drafts of diagrams, documents, and tests</span></li>
+<li data-i="2"><span class="t" lang="ja">同じ環境を何度も用意するような、くり返しの作業</span><span class="t" lang="en">Repetitive work, such as setting up the same environment many times</span></li>
+<li data-i="3"><span class="t" lang="ja">公式文書の中から、関係のありそうな所を探すこと</span><span class="t" lang="en">Searching documents for parts that might be relevant</span></li>
+<li data-i="0"><span class="t" lang="ja">設計の大事な判断と、AI が作った物の確認</span><span class="t" lang="en">Critical design decisions and checking what AI produces</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「設計の大事な判断と、AI が作った物の確認」。下書きやくり返しの作業は、AI と自動化に手伝ってもらえます。大事な判断と確認は、人が受け持ちます。英語では <b lang="en">keeping humans accountable for critical decisions</b> です<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">In HVE, what do people stay accountable for? → Critical design decisions and checking what AI produces</span></span><span class="t2" data-for="en"><b>日本語にすると</b>HVE で、AI に任せきりにせず、人が責任を持つものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-team">チームと人の判断</a></p></details></article>
+<article class="q" id="q20" data-g="team"><h3 class="q-head"><span class="num">問20</span></h3>
+<p class="q-text"><span class="t" lang="ja">応募書類を AI が仕分けるしくみで、攻撃は受けていないのに、ある年代の人だけが不利になっていました。これを前もって見つけるための計画はどれですか。</span><span class="t" lang="en">An AI system that sorts job applications puts one age group at a disadvantage, even though nobody attacked it. Which kind of planning is meant to catch this in advance?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">セキュリティの計画（STRIDE）</span><span class="t" lang="en">Security planning (STRIDE)</span></li>
+<li data-i="2"><span class="t" lang="ja">スプリントの計画</span><span class="t" lang="en">Sprint planning</span></li>
+<li data-i="0"><span class="t" lang="ja">責任ある AI の計画</span><span class="t" lang="en">Responsible AI planning</span></li>
+<li data-i="3"><span class="t" lang="ja">サーバーの容量の計画</span><span class="t" lang="en">Server capacity planning</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「責任ある AI の計画」。「攻撃されたら？」を考えるのがセキュリティの計画、「ふつうに動いても害はないか？」を考えるのが責任ある AI の計画です。片方だけでは、もう片方の心配ごとが残ります<span class="nb">。<a class="ref" href="#s-raiwhy" aria-label="出典24">[24]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">An AI system that sorts job applications puts one age group at a disadvantage, even though nobody attacked it. Which kind of planning is meant to catch this in advance? → Responsible AI planning</span></span><span class="t2" data-for="en"><b>日本語にすると</b>応募書類を AI が仕分けるしくみで、攻撃は受けていないのに、ある年代の人だけが不利になっていました。これを前もって見つけるための計画はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-team">チームと人の判断</a></p></details></article>
+  <div class="card result" id="result" tabindex="-1" hidden aria-live="polite">
+    <p class="big" id="rbig"></p><p id="rmsg"></p><ul class="byg" id="rby"></ul>
+    <div class="btns"><button type="button" class="btn" id="rwrong">まちがえた問題だけ、もう一度</button><button type="button" class="btn sub" id="rretry">はじめから、もう一度</button></div>
+  </div>
+  <div class="qbar js"><p class="count">回答 <b id="qa">0</b> / <b id="qt">20</b><span id="qokw" hidden>　正解 <b id="qok">0</b></span></p><button type="button" class="btn" id="qnext">つぎの問題へ</button></div>
+  </div>
+  <p class="sr" id="live" role="status"></p>
+  <script type="application/json" id="gnames">{"hve": "HVE の考え方", "dt": "デザイン思考", "rpi": "RPI", "tool": "AI の道具", "acc": "アクセラレーター", "team": "チームと人の判断"}</script>
+</section>
+
+<section class="sec" id="hands" aria-labelledby="h-hands">
+  <div class="sec-head"><h2 id="h-hands"><span class="num">6</span>手を動かす練習</h2><p>この章の講座には、演習（ラボ）がありません<span class="nb">。<a class="ref" href="#s-course" aria-label="出典4">[4]</a></span> かわりに、開発の経験がなくてもできる物を中心に用意しました。</p></div>
+  <div class="prac">
+    <article class="card"><h3>頭の体操：いま、どの場面？（5分）</h3><p>カフェの受け取り口を直す話のつづきです。どの考え方の出番でしょうか。押すと答えが出ます。</p>
+      <ul class="sort">
+        <li><details><summary>昼のいちばん混む時間に、店員さんのそばで1時間、仕事を見せてもらう</summary><p><span class="tag web">デザイン思考</span> 方法2のデザイン リサーチです。使う人の仕事の場で、実際のようすを見ます。</p></details></li>
+        <li><details><summary>レジの説明書を読んで、注文番号がどこに残るかを確かめる</summary><p><span class="tag work">RPI</span> 作る前の「調べる」です。相手が人ではなく、しくみや文書なので、デザイン リサーチとは別です。</p></details></li>
+        <li><details><summary>厚紙で番号札を3種類作り、1日ずつ使ってもらう</summary><p><span class="tag web">デザイン思考</span> 方法6の低忠実度プロトタイプです。早く安く作って、使う場所でためします。</p></details></li>
+        <li><details><summary>公開されている「AI チャット」のひな形をもとに、問い合わせ窓口を作り始める</summary><p><span class="tag fabric">アクセラレーター</span> 実証ずみの出発点から始めています。自分の店に合わせて直し、試してから使います。</p></details></li>
+        <li><details><summary>「お客さん向けの文章は、ですます調で書く」と、AI がいつも読むファイルに書いておく</summary><p><span class="tag foundry">AI の道具</span> いつも守る決まりなので、インストラクションです。</p></details></li>
+        <li><details><summary>AI の見直しの結果を読んで、来週から全部の店で使うかを決める</summary><p><span class="tag a365">チームと人の判断</span> 影響の大きい判断なので、人が決めます。</p></details></li>
+      </ul></article>
+
+    <article class="card"><h3>紙1枚のデザイン思考（15分）</h3><p>身近な「〜がほしい」を1つ選んで、紙に5つの欄を作って書いてみてください。色のついた所は、架空のカフェの例です。</p>
+      <ol class="sheet">
+        <li><b>頼まれたこと</b><p>言われた言葉を、そのまま書きます。</p><p class="ex">スマホで注文できるアプリがほしい</p></li>
+        <li><b>見たこと</b><p>使う人のそばで見た事実だけを書きます。</p><p class="ex">昼は、店員さんがお客さんの名前を何度も呼んでいた。注文の列は短かった</p></li>
+        <li><b>本当の困りごと</b><p>1文で書きます。解決策は入れません。</p><p class="ex">昼の1時間、できた飲み物がだれの物か、すぐにわからない</p></li>
+        <li><b>変えられないこと・変えてよいこと</b><p>制約を2つに分けます。</p><p class="ex">変えられない：食品の保管温度の決まり、かけられるお金<br>変えてよい：呼び方、受け取り口の場所</p></li>
+        <li><b>ためす物を1つ</b><p>案をたくさん出してから、紙で作れる物を選びます。</p><p class="ex">大きな番号札を、厚紙で3種類作る</p></li>
+      </ol>
+      <p>公式ガイドの目安は、案を15個以上出すことです<span class="nb">。<a class="ref" href="#s-dtm" aria-label="出典8">[8]</a></span> 1人でやるときは、まず8個でもかまいません（筆者の案）。頼まれたことと、本当の困りごとがちがっていたら、この練習は成功です。</p></article>
+
+    <article class="card"><h3>AI チャットで RPI をまねる（20分）</h3><p>Copilot など、ふだん使っている AI チャットでできます。「備品の借り方の案内」のような、短い文書づくりでためしてください。開発の工程を文章づくりに置きかえた、筆者の応用です。</p>
+      <ol class="say num4">
+        <li><b>調べる</b>「〔テーマ〕の案内を作ります。まだ書かないでください。先に、わかっていること、わからないこと、私に確かめたいことを、分けて一覧にしてください」</li>
+        <li><b>計画する</b>「答えはこうです。〔答え〕　これをもとに、見出し、書く順番、どうなれば完成かを、計画として書いてください。本文はまだ書かないでください」</li>
+        <li><b>作る</b>「この計画で進めます。計画にあることだけを書いてください。ほかに気づいたことは、最後に『あとで考えること』として分けてください」</li>
+        <li><b>見直す</b>（新しいチャットを開いて）「つぎの計画と本文を見くらべて、抜けている所、計画にない所、根拠のない所を挙げてください。直さなくてかまいません。〔計画〕〔本文〕」</li>
+      </ol>
+      <p>最後に、使ってよいかを自分で決めます。いつもの頼み方とくらべて、直しの回数がどう変わったかを見てみてください。会社の情報を入れるときは、会社の決まりに従ってください。</p></article>
+
+    <article class="card"><h3>公式の無料の読み物</h3><p>どれも英語のページで、サインインは要りません。ブラウザの翻訳機能を使うと読みやすくなります。時間は、ページに出ている目安です。1つだけ選ぶなら、いちばん上がおすすめです。</p>
+      <ul class="links">
+        <li><span class="num">ブログ</span><span><a href="https://techcommunity.microsoft.com/blog/azurearchitectureblog/hypervelocity-engineering-accelerating-enterprise-ai-with-azure-ai-landing-zones/4536192" target="_blank" rel="noopener" lang="en">Hypervelocity Engineering: Accelerating Enterprise AI with Azure AI Landing Zones</a><br>6つの原則と RPIR が、1ページにまとまっています<span class="nb">。<a class="ref" href="#s-july" aria-label="出典1">[1]</a></span></span></li>
+        <li><span class="num">3分</span><span><a href="https://microsoft.github.io/hve-core/docs/design-thinking/why-design-thinking" target="_blank" rel="noopener" lang="en">Why Design Thinking</a><br>デザイン思考の使いどころと、RPI とのつながり</span></li>
+        <li><span class="num">8分</span><span><a href="https://microsoft.github.io/hve-core/docs/rpi/" target="_blank" rel="noopener" lang="en">Understanding the RPI Workflow</a><br>いまの RPI の流れ</span></li>
+        <li><span class="num">3分</span><span><a href="https://microsoft.github.io/hve-core/docs/rpi/why-rpi" target="_blank" rel="noopener" lang="en">Why the RPI Workflow Works</a><br>いきなり作らせる場合との、比べ方の表</span></li>
+        <li><span class="num">5分</span><span><a href="https://microsoft.github.io/hve-core/docs/rpi/context-engineering" target="_blank" rel="noopener" lang="en">Context Engineering</a><br>長いチャットが脱線する理由と、直し方</span></li>
+        <li><span class="num">3分</span><span><a href="https://microsoft.github.io/hve-core/docs/agents/rai-planning/why-rai-planning" target="_blank" rel="noopener" lang="en">Why RAI Planning</a><br>セキュリティの計画と、責任ある AI の計画の違い</span></li>
+      </ul></article>
+
+    <article class="card"><h3>HVE Core をためす（GitHub Copilot が使える人）</h3><p><a href="https://microsoft.github.io/hve-core/docs/getting-started/" target="_blank" rel="noopener">公式の入門ページ</a>の目安では、動くかどうかの確認が約5分、はじめての流れを通すのに15〜20分です<span class="nb">。<a class="ref" href="#s-start" aria-label="出典34">[34]</a></span> 会社のパソコンに入れるときは、先に管理者へ確かめてください。テストの準備としては、必須ではないと考えています（筆者の考え）。</p></article>
+  </div>
+</section>
+
+<section class="sec" id="next" aria-labelledby="h-next">
+  <div class="sec-head"><h2 id="h-next">変わりそうな所</h2>
+  <p>この講座に見直しの予定があるかを探しましたが、案内は見つけられませんでした。一方で HVE Core は、道具の名前と使い方が、もう大きく変わっています。古い名前が出てきてもこまらないように、2026年12月の名前との対応を見ておくと安心です<span class="nb">。<a class="ref" href="#s-mig" aria-label="出典27">[27]</a></span></p></div>
+  <div class="tbl"><table><thead><tr><th scope="col">前の名前</th><th scope="col">いまの名前</th></tr></thead><tbody>
+    <tr><td><span lang="en" class="en">RPI Agent</span></td><td><b class="en">/rpi</b><br>全部の工程を進める</td></tr>
+    <tr><td><span lang="en" class="en">Task Researcher / Planner / Implementor / Reviewer</span></td><td><b class="en">/rpi</b> の中の工程<br>調べる・計画する・作る・見直す</td></tr>
+    <tr><td><span lang="en" class="en">DT Coach</span></td><td><b class="en">/design-thinking</b><br>デザイン思考を、質問しながら進める</td></tr>
+    <tr><td><span lang="en" class="en">ADR Creator</span></td><td><b class="en">/architecture</b><br>設計の決定の記録を作る</td></tr>
+    <tr><td>プロンプト ファイル<br><span lang="en" class="en">prompt files</span></td><td>スキル<br><span lang="en" class="en">skills</span></td></tr>
+  </tbody></table></div>
+  <p class="read">前の言い方では、4つのエージェントを切りかえながら進め、工程ごとに会話を消します<span class="nb">。<a class="ref" href="#s-olivo" aria-label="出典25">[25]</a></span> 名前は変わっても、「工程を分ける」「記録はファイルに残す」「見直しは別の目で」という考え方は同じです。テストには、名前より考え方のほうを先に固めるのがよさそうです（筆者の考え）。</p>
+</section>
+
+<section class="sec" id="final" aria-labelledby="h-final">
+  <div class="sec-head"><h2 id="h-final">本番のテストへ</h2><p>名前の終わりが <b lang="en">Frontier Engineer Assessment</b> のほうを開いてください。講座の中の「<span lang="en">Post-training Skills Assessment</span>」は講座を終えた印で、バッジのテストとは別の物です<span class="nb">。<a class="ref" href="#s-test" aria-label="出典35">[35]</a><a class="ref" href="#s-course" aria-label="出典4">[4]</a></span> 日本語版の講座の目次には、テストは載っていません<span class="nb">。<a class="ref" href="#s-courseja" aria-label="出典36">[36]</a></span></p></div>
+  <div class="card final">
+    <div>
+      <ul class="ready js" aria-label="受ける前のチェック">
+        <li><span class="st" id="r-star">まだ</span><span>★の用語を「覚えた」にした（<span data-v></span>）</span></li>
+        <li><span class="st" id="r-ja">まだ</span><span>練習問題を日本語で80%以上（<span data-v></span>）</span></li>
+        <li><span class="st" id="r-en">まだ</span><span>練習問題を英語で80%以上（<span data-v></span>）</span></li>
+      </ul>
+      <p>テストは45分、合格ラインは80%、受け直しは10回までです。サインインが必要です。HVE と AI CoE のまとまりで必須なのは、このテスト1本だけです<span class="nb">。<a class="ref" href="#s-test" aria-label="出典35">[35]</a><a class="ref" href="#s-badge" aria-label="出典20">[20]</a></span></p>
+      <div class="btns"><a class="btn" href="https://skillupwithlevelup.com/course-detail/2435369" target="_blank" rel="noopener">本番のテストのページを開く</a><a class="btn sub" href="study_fte-00-guide.html">表紙にもどる</a></div>
+    </div>
+    <button type="button" class="stamp js" id="stamp" aria-pressed="false" aria-label="第6章の本番のテストに合格した">合格したら<br>押す</button>
+  </div>
+  <div class="sec-head"><h3>もう少し準備したい人へ</h3></div>
+  <ul class="extra">
+    <li><b>イベント</b><a href="https://www.skilling-hub.com/listing/on::02041::122026::pr::en::frontier-transforma" target="_blank" rel="noopener" lang="en">Frontier Transformation Engineer Summit</a>（無料・オンライン）で、HVE が取り上げられます。アジア向けの回は、2027年1月13日（水）の11:30〜17:00（日本時間）です<span class="nb">。<a class="ref" href="#s-summit" aria-label="出典37">[37]</a></span></li>
+    <li><b>録画</b><a href="https://www.skilling-hub.com/en-US/listing/on::02091::122026::pr::en::frontier-transforma-od" target="_blank" rel="noopener" lang="en">Frontier Transformation Accelerator</a>（無料・英語・サインインが必要）の第7回と第8回が、HVE のテスト対策をふくみます<span class="nb">。<a class="ref" href="#s-accel" aria-label="出典38">[38]</a></span></li>
+  </ul>
+</section>
+
+<section class="sec" id="src" aria-labelledby="h-src">
+  <div class="sec-head"><h2 id="h-src">出典</h2><p>「公式」は、Microsoft のページか、Microsoft のパートナー向け学習サイトです。「コミュニティ」と「第三者」は、補足にだけ使いました。2026年12月30日に本文を確かめました。日付は、ページに書かれている日です。</p>
+  <p>HVE の説明は、公式のページどうしでも、言い方が少しずつちがいます。この章は、講座と同じ時期の7月のブログと、12月に見られる HVE Core の文書を軸にまとめました。講座の紹介文にある <span lang="en" class="en">ecosystem capabilities</span> が何を指すかは、公開文書からはわかりませんでした。</p></div>
+  <ol class="src">
+<li id="s-july"><div><a href="https://techcommunity.microsoft.com/blog/azurearchitectureblog/hypervelocity-engineering-accelerating-enterprise-ai-with-azure-ai-landing-zones/4536192" target="_blank" rel="noopener">Hypervelocity Engineering: Accelerating Enterprise AI with Azure AI Landing Zones（公式コミュニティブログ）</a><div class="m"><span>公式</span><span>2026-07-12（ページ上の日付は 2026-07-17）</span><span>本文を確認</span></div><div class="n">operating model という位置づけ、6つの原則、RPIR の4工程、避けたい進め方、AI ランディングゾーンとの関係。</div></div></li>
+<li id="s-dtwhy"><div><a href="https://microsoft.github.io/hve-core/docs/design-thinking/why-design-thinking" target="_blank" rel="noopener">Why Design Thinking（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">使いどころ、はじめから RPI でよい場合、早い段階の試作はざっくりでよいこと。</div></div></li>
+<li id="s-rpi"><div><a href="https://microsoft.github.io/hve-core/docs/rpi/" target="_blank" rel="noopener">Understanding the RPI Workflow（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">いまの基本の流れ、足せる工程、記録の残し方。</div></div></li>
+<li id="s-course"><div><a href="https://skillupwithlevelup.com/course-detail/2460949" target="_blank" rel="noopener">Hypervelocity Engineering Framework（講座・英語版）</a><div class="m"><span>公式</span><span>更新 2026-07-01</span><span>本文を確認</span></div><div class="n">第6章の元になる講座の紹介。1.5時間、演習なし。細かい目次は公開されていない。</div></div></li>
+<li id="s-dev1"><div><a href="https://devblogs.microsoft.com/microsoft-frontier-company-engineering/accelerating-ai-development-with-github-copilot-real-world-use-cases/" target="_blank" rel="noopener">Accelerating AI Development with GitHub Copilot: Real-World Use-Cases（公式の開発者ブログ）</a><div class="m"><span>公式</span><span>2025-12-01</span><span>本文を確認</span></div><div class="n">HVE の定義。AI で2倍以上速くなった作業と、2倍以上遅くなった作業があったこと。</div></div></li>
+<li id="s-dev2"><div><a href="https://devblogs.microsoft.com/microsoft-frontier-company-engineering/separating-deterministic-extraction-from-ai-inference/" target="_blank" rel="noopener">Separating Deterministic Extraction from AI Inference in Industrial Summarization（公式の開発者ブログ）</a><div class="m"><span>公式</span><span>2026-06-19</span><span>本文を確認</span></div><div class="n">評価・人の判断・自動のフィードバックを、作りながら使う考え方。速さと確かさの両立。</div></div></li>
+<li id="s-dt"><div><a href="https://microsoft.github.io/hve-core/docs/design-thinking/" target="_blank" rel="noopener">Design Thinking Guide（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">3つの空間と9つの方法の一覧。</div></div></li>
+<li id="s-dtm"><div><a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-01-scope-conversations" target="_blank" rel="noopener">デザイン思考の方法1〜9（HVE Core 公式ドキュメント）</a>　<span class="more"><a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-01-scope-conversations" target="_blank" rel="noopener">1</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-02-design-research" target="_blank" rel="noopener">2</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-03-input-synthesis" target="_blank" rel="noopener">3</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-04-brainstorming" target="_blank" rel="noopener">4</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-05-user-concepts" target="_blank" rel="noopener">5</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-06-lofi-prototypes" target="_blank" rel="noopener">6</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-07-hifi-prototypes" target="_blank" rel="noopener">7</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-08-test-validate" target="_blank" rel="noopener">8</a> <a href="https://microsoft.github.io/hve-core/docs/design-thinking/method-09-iteration-at-scale" target="_blank" rel="noopener">9</a></span><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">方法ごとの、すること・数の目安・次に進む条件・戻る先。右の数字が、それぞれのページ。</div></div></li>
+<li id="s-dtrpi"><div><a href="https://microsoft.github.io/hve-core/docs/design-thinking/dt-rpi-integration" target="_blank" rel="noopener">DT to RPI Integration（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">デザイン思考から RPI へ引きつぐ3つの出口と、確かさの印。</div></div></li>
+<li id="s-whyrpi"><div><a href="https://microsoft.github.io/hve-core/docs/rpi/why-rpi" target="_blank" rel="noopener">Why the RPI Workflow Works（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">1回の指示で作らせる場合との比べ方。</div></div></li>
+<li id="s-ctx"><div><a href="https://microsoft.github.io/hve-core/docs/rpi/context-engineering" target="_blank" rel="noopener">Context Engineering（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">長いチャットが脱線する理由と、/clear・/compact の使い分け。</div></div></li>
+<li id="s-core"><div><a href="https://microsoft.github.io/hve-core/docs/" target="_blank" rel="noopener">HVE Core Documentation（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">何ができるか、どこで動くか。</div></div></li>
+<li id="s-pnp"><div><a href="https://pnp.github.io/blog/post/microsoft-hve-core-governed-agentic-engineering/" target="_blank" rel="noopener">Microsoft HVE Core: governed agentic engineering（Microsoft 365 &amp; Power Platform Community のブログ）</a><div class="m"><span class="k2">コミュニティ</span><span>2026-11-06</span><span>本文を確認</span></div><div class="n">HVE Core は HVE の参照実装で、オープンソースであること。AI の点検は、認定や承認の代わりにならないこと。</div></div></li>
+<li id="s-arts"><div><a href="https://microsoft.github.io/hve-core/docs/architecture/ai-artifacts" target="_blank" rel="noopener">AI Artifacts Architecture（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">インストラクション・スキル・サブエージェントの役割の違い。</div></div></li>
+<li id="s-mcp"><div><a href="https://microsoft.github.io/hve-core/docs/getting-started/mcp-configuration" target="_blank" rel="noopener">MCP Server Configuration（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">つなげる外のサービスの一覧。設定は任意。</div></div></li>
+<li id="s-hub"><div><a href="https://learn.microsoft.com/en-us/industry/playbook/" target="_blank" rel="noopener">HVE Accelerators Hub</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/industry/playbook/" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2025-11-19（更新 2025-12-19）</span><span>本文を確認</span></div><div class="n">アクセラレーターは「実証ずみの出発点」という説明。ページにあるのは紹介文だけで、一覧は載っていない。</div></div></li>
+<li id="s-tmpl"><div><a href="https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/ai-template-get-started" target="_blank" rel="noopener">Get started with an AI template</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/azure/foundry/how-to/develop/ai-template-get-started" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-07-27（更新 2026-11-09）</span><span>本文を確認</span></div><div class="n">Microsoft Foundry の用途別のひな形の一覧と、使う人の責任。</div></div></li>
+<li id="s-ailz"><div><a href="https://azure.github.io/AI-Landing-Zones/" target="_blank" rel="noopener">AI Landing Zones（公式サイト）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">AI アプリとエージェントのための Azure の土台。Bicep と Terraform のひな形。</div></div></li>
+<li id="s-iac"><div><a href="https://learn.microsoft.com/en-us/devops/deliver/what-is-infrastructure-as-code" target="_blank" rel="noopener">What is infrastructure as code (IaC)?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/devops/deliver/what-is-infrastructure-as-code" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2022-09-27（更新 2026-09-04）</span><span>本文を確認</span></div><div class="n">同じ環境を何度でも作れること、手作業のずれを防げること。</div></div></li>
+<li id="s-badge"><div><a href="https://skillupwithlevelup.com/frontier" target="_blank" rel="noopener">Frontier Transformation Engineer（バッジの公式ページ）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">合格ライン80%、受け直し10回まで。このまとまりで必須なのは HVE のテストだけであること。</div></div></li>
+<li id="s-pc12"><div><a href="https://learn.microsoft.com/en-us/partner-center/announcements/2026-december" target="_blank" rel="noopener">Partner Center announcements: December 2026</a><div class="m"><span>公式</span><span>2026年12月</span><span>本文を確認</span></div><div class="n">HVE は、職種をこえたチーム作り、実行の責任の明確化、お客さんとの進め方の計画を支えるという説明。</div></div></li>
+<li id="s-roles"><div><a href="https://microsoft.github.io/hve-core/docs/hve-guide/roles/" target="_blank" rel="noopener">Role Guides（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">役割ごとの使い方と、職種をこえた組み合わせの例。</div></div></li>
+<li id="s-cap"><div><a href="https://devblogs.microsoft.com/microsoft-frontier-company-engineering/transformation-capacity-ai-pilot-to-production/" target="_blank" rel="noopener">Transformation capacity: AI pilot to production（公式の開発者ブログ）</a><div class="m"><span>公式</span><span>2026-12-17</span><span>本文を確認</span></div><div class="n">まちがえると高くつく判断の所に、人が残るという説明。</div></div></li>
+<li id="s-raiwhy"><div><a href="https://microsoft.github.io/hve-core/docs/agents/rai-planning/why-rai-planning" target="_blank" rel="noopener">Why RAI Planning（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">セキュリティの計画と、責任ある AI の計画の、問いの違い。</div></div></li>
+<li id="s-olivo"><div><a href="https://olivomarco.github.io/genai-development-techniques/techniques/hve/" target="_blank" rel="noopener">HVE (Hypervelocity Engineering)（GenAI Development Techniques）</a><div class="m"><span class="k2">第三者</span><span>2026-10-27 時点の数字あり</span><span>本文を確認</span></div><div class="n">前の RPI の4つのエージェントの説明。4〜5人のチーム向けという記述。公式の文書ではない。</div></div></li>
+<li id="s-plat"><div><a href="https://learn.microsoft.com/en-us/platform-engineering/what-is-platform-engineering" target="_blank" rel="noopener">What is platform engineering?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/platform-engineering/what-is-platform-engineering" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2025-10-23（更新 2026-08-03）</span><span>本文を確認</span></div><div class="n">みんなが自分で使える、共通の土台という考え方。</div></div></li>
+<li id="s-mig"><div><a href="https://microsoft.github.io/hve-core/docs/getting-started/package-migration" target="_blank" rel="noopener">Migrate to the HVE Core Identity（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">なくなったエージェントやプロンプトの、いまの名前との対応。</div></div></li>
+<li id="s-adr"><div><a href="https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record" target="_blank" rel="noopener">Maintain an architecture decision record (ADR)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/azure/well-architected/architect-role/architecture-decision-record" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-04-10（更新 2026-04-13）</span><span>本文を確認</span></div><div class="n">決めたこと・理由・選ばなかった案を残し、前の記録は書きかえないこと。</div></div></li>
+<li id="s-secwhy"><div><a href="https://microsoft.github.io/hve-core/docs/agents/security/why-security-planning" target="_blank" rel="noopener">Why Security Planning（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">STRIDE を使った、脅威の洗い出し方。</div></div></li>
+<li id="s-life"><div><a href="https://microsoft.github.io/hve-core/docs/hve-guide/lifecycle/" target="_blank" rel="noopener">AI-Assisted Project Lifecycle Overview（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">準備から運用までの9段階。</div></div></li>
+<li id="s-coe"><div><a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/center-of-excellence" target="_blank" rel="noopener">Establish an AI Center of Excellence</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/azure/cloud-adoption-framework/ai/center-of-excellence" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2025-06-09（更新 2026-10-15）</span><span>本文を確認</span></div><div class="n">AI CoE の役割。</div></div></li>
+<li id="s-pb5"><div><a href="https://partner.microsoft.com/en-us/blog/article/engineering-frontier-partner-practice" target="_blank" rel="noopener">Time to market wins: Engineering the Frontier partner practice（Microsoft パートナー公式ブログ）</a><div class="m"><span>公式</span><span>2026-05-18</span><span>本文を確認</span></div><div class="n">HVE は、構想から本番までを速くする枠組みという説明。FDE チームによる90分の HVE のセッションが、バッジに必要な回とされていたこと。</div></div></li>
+<li id="s-rpa"><div><a href="https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction" target="_blank" rel="noopener">Introduction to desktop flows</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/power-automate/desktop-flows/introduction" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-23（更新 2026-08-24）</span><span>本文を確認</span></div><div class="n">RPA は robotic process automation の略で、くり返しの画面操作などを自動にすること。</div></div></li>
+<li id="s-start"><div><a href="https://microsoft.github.io/hve-core/docs/getting-started/" target="_blank" rel="noopener">Getting Started with HVE Core（HVE Core 公式ドキュメント）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">はじめての動かし方と、公式の時間の目安。</div></div></li>
+<li id="s-test"><div><a href="https://skillupwithlevelup.com/course-detail/2435369" target="_blank" rel="noopener">Hypervelocity Engineering Framework - Frontier Engineer Assessment</a><div class="m"><span>公式</span><span>更新 2026-07-01</span><span>本文を確認</span></div><div class="n">バッジに数えられるほうのテスト。45分。</div></div></li>
+<li id="s-courseja"><div><a href="https://skillupwithlevelup.com/course-detail/2671404" target="_blank" rel="noopener">Hypervelocity Engineeringフレームワーク - JP（講座・日本語版）</a><div class="m"><span>公式</span><span>更新 2026-12-18</span><span>本文を確認</span></div><div class="n">日本語版の紹介。目次は、講座の本体とアンケートだけ。</div></div></li>
+<li id="s-summit"><div><a href="https://www.skilling-hub.com/listing/on::02041::122026::pr::en::frontier-transforma" target="_blank" rel="noopener">Frontier Transformation Engineer Summit（オンラインイベント）</a><div class="m"><span>公式</span><span>2027-01-12・13 開催</span><span>本文を確認</span></div><div class="n">日程と、HVE が扱われること。</div></div></li>
+<li id="s-accel"><div><a href="https://www.skilling-hub.com/en-US/listing/on::02091::122026::pr::en::frontier-transforma-od" target="_blank" rel="noopener">Frontier Transformation Accelerator（録画）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">12月に行われた、英語の集中講座の録画。第7回と第8回が HVE のテスト対策。無料、サインインが必要。</div></div></li>
+</ol>
+</section>
+
+<footer>
+  <p>このページは、公開されている情報をもとに作った非公式の学習ノートです。講座の動画と本番のテストはサインインの先にあるため、中身は見ていません。合格を約束するものではありません。</p>
+  <p>「覚えた」・練習問題の最高点・合格スタンプは、このブラウザの中だけに残ります。</p>
+  <p><a href="study_fte-00-guide.html">FTE バッジ自習ノートの表紙</a>　<a href="../index.html">学習記録の一覧</a></p>
+</footer>
+
+</div>
+<script>
+(() => {
+  /* 進みぐあいは、このブラウザの中だけに残す（表紙と各章で同じ場所を使う） */
+  const KEY = "fte-note:v1";
+  const load = () => {
+    try{ const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.ch && typeof s.ch === "object") return s; }catch(_){}
+    return { ch:{} };
+  };
+  const update = (n, fn) => {
+    const s = load(); const c = (s.ch[n] && typeof s.ch[n] === "object") ? s.ch[n] : {};
+    fn(c); s.ch[n] = c;
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(_){}
+    return c;
+  };
+  const chapter = n => { const c = load().ch[n]; return (c && typeof c === "object") ? c : {}; };
+  const paintStamp = (b, day) => {
+    b.setAttribute("aria-pressed", String(!!day));
+    b.replaceChildren();
+    if(day){
+      const t = document.createElement("b"); t.textContent = "合格";
+      const d = document.createElement("i"); d.textContent = String(day).slice(0, 10);
+      b.append(t, d);
+    }else{ b.append("合格したら", document.createElement("br"), "押す"); }
+  };
+  const wireStamp = (b, n, after) => {
+    b.addEventListener("click", () => {
+      const c = update(n, x => {
+        if(x.stamp) delete x.stamp;
+        else{ const d = new Date(); x.stamp = d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate(); }
+      });
+      paintStamp(b, c.stamp);
+      b.classList.remove("pop"); if(c.stamp){ void b.offsetWidth; b.classList.add("pop"); }
+      if(after) after();
+    });
+  };
+  const CH = "6", $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ── ページ内の道案内：いま見ている所に印 ── */
+  const nav = all(".steps a"), secs = nav.map(a => document.querySelector(a.getAttribute("href")));
+  const mark = () => {
+    let k = -1; secs.forEach((s, i) => { if(s.getBoundingClientRect().top < innerHeight * .35) k = i; });
+    nav.forEach((a, i) => {
+      if(i === k){ if(!a.hasAttribute("aria-current")){ a.setAttribute("aria-current", "true"); const u = a.closest("ul"); u.scrollLeft = a.offsetLeft - u.clientWidth / 2 + a.offsetWidth / 2; } }
+      else a.removeAttribute("aria-current");
+    });
+  };
+  let tick = false;
+  addEventListener("scroll", () => { if(!tick){ tick = true; requestAnimationFrame(() => { tick = false; mark(); }); } }, { passive:true });
+
+  /* ── 用語 ── */
+  const terms = all(".term"), grps = all(".grp"), box = $("termbox");
+  const norm = s => s.normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, " ");
+  const known = () => { const k = chapter(CH).known; return Array.isArray(k) ? k : []; };
+  const f = { q:"", g:"every", star:false, todo:false };
+  const apply = () => {
+    const got = known(), words = norm(f.q).trim().split(" ").filter(Boolean); let n = 0;
+    terms.forEach(t => {
+      const ok = (f.g === "every" || t.dataset.g === f.g) && (!f.star || t.hasAttribute("data-star")) && (!f.todo || !got.includes(t.id)) && words.every(w => t.dataset.text.includes(w));
+      t.hidden = !ok; if(ok) n++;
+    });
+    grps.forEach(g => { g.hidden = !g.querySelector(".term:not([hidden])"); });
+    $("shown").textContent = n; $("gotn").textContent = terms.filter(t => got.includes(t.id)).length; $("empty").hidden = n > 0;
+  };
+  terms.forEach(t => {
+    t.dataset.text = norm(t.querySelector("h4").textContent + " " + t.querySelector(".def").textContent + " " + (t.querySelector(".tip")?.textContent || ""));
+    const got = t.querySelector(".got"), peek = t.querySelector(".peek");
+    got.addEventListener("click", () => {
+      const on = got.getAttribute("aria-pressed") !== "true";
+      update(CH, c => { const s = new Set(Array.isArray(c.known) ? c.known : []); on ? s.add(t.id) : s.delete(t.id); c.known = [...s]; c.terms = terms.length; });
+      paintTerms(); apply(); ready();
+    });
+    peek.addEventListener("click", () => { const o = t.classList.toggle("open"); peek.textContent = o ? "かくす" : "意味を見る"; });
+  });
+  const paintTerms = () => { const got = known(); terms.forEach(t => { const on = got.includes(t.id), b = t.querySelector(".got"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "覚えた ✓" : "覚えた"; }); };
+  $("q").addEventListener("input", e => { f.q = e.target.value; apply(); });
+  all("[data-gsel]").forEach(b => b.addEventListener("click", () => { f.g = b.dataset.gsel; all("[data-gsel]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply(); }));
+  all("[data-tg]").forEach(b => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
+    if(b.dataset.tg === "hide"){ box.classList.toggle("hide", on); terms.forEach(t => { t.classList.remove("open"); t.querySelector(".peek").textContent = "意味を見る"; }); }
+    else f[b.dataset.tg] = on;
+    apply();
+  }));
+
+  /* ── 練習問題 ── */
+  const PASS = 80, qset = $("qset"), qs = all(".q", qset), st = new Map(), G = JSON.parse($("gnames").textContent);
+  let mode = "one", review = false, active = qs.slice();
+  const lang = () => qset.dataset.lang;
+  qs.forEach(q => {
+    st.set(q, { pick:null, done:false });
+    all(".opts > li", q).forEach(li => {
+      const b = document.createElement("button"), mk = document.createElement("span"), tx = document.createElement("span");
+      b.type = "button"; b.className = "opt"; b.dataset.i = li.dataset.i; mk.className = "mk"; mk.setAttribute("aria-hidden", "true");
+      tx.append(...li.childNodes); b.append(mk, tx); li.append(b); li.classList.add("has-btn");
+      b.addEventListener("click", () => pick(q, b));
+    });
+  });
+  const shuffle = q => { const ol = q.querySelector(".opts"), a = [...ol.children]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } ol.append(...a); };
+  const isOk = q => st.get(q).pick === "0";
+  const reset = list => {
+    list.forEach(q => {
+      Object.assign(st.get(q), { pick:null, done:false }); shuffle(q);
+      all(".opt", q).forEach(b => { b.className = "opt"; b.setAttribute("aria-pressed", "false"); b.removeAttribute("aria-disabled"); b.querySelector(".mk").textContent = ""; b.querySelector(".sr")?.remove(); });
+      const e = q.querySelector(".exp"); e.hidden = true; e.open = false;
+    });
+    $("result").hidden = true; status();
+  };
+  const reveal = q => {
+    const s = st.get(q); s.done = true;
+    all(".opt", q).forEach(b => {
+      b.setAttribute("aria-disabled", "true");
+      const right = b.dataset.i === "0", mine = b.dataset.i === s.pick;
+      if(!right && !mine) return;
+      b.classList.add(right ? "ok" : "ng"); b.querySelector(".mk").textContent = right ? "○" : "×";
+      const n = document.createElement("span"); n.className = "sr"; n.textContent = right ? "（正解）" : "（選んだ答え。正解ではありません）"; b.lastElementChild.append(n);
+    });
+    const e = q.querySelector(".exp"), v = e.querySelector(".v"), ok = isOk(q);
+    v.className = "v " + (ok ? "ok" : "ng"); v.textContent = ok ? "○ 正解です。" : s.pick === null ? "× 答えていません。" : "× ちがいます。";
+    e.hidden = false; e.open = true;
+  };
+  function pick(q, b){
+    const s = st.get(q); if(s.done) return;
+    s.pick = b.dataset.i; all(".opt", q).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if(mode === "one"){ reveal(q); $("live").textContent = q.querySelector(".q-head .num").textContent + "：" + (isOk(q) ? "正解" : "ちがいます"); }
+    status(); if(mode === "one" && active.every(x => st.get(x).done)) finish(false);
+  }
+  const answered = () => active.filter(q => st.get(q).pick !== null).length;
+  function status(){
+    const a = answered(), done = active.filter(q => st.get(q).done);
+    $("qa").textContent = a; $("qt").textContent = active.length;
+    $("qok").textContent = done.filter(isOk).length; $("qokw").hidden = !done.length;
+    const all1 = a === active.length, fin = active.every(q => st.get(q).done);
+    $("qnext").textContent = fin ? "結果を見る" : (mode === "all" && all1) ? "採点する" : "つぎの問題へ";
+  }
+  function finish(jump){
+    active.forEach(q => { if(!st.get(q).done) reveal(q); });
+    const n = active.filter(isOk).length, t = active.length, p = Math.round(n / t * 100), ok = p >= PASS, r = $("result");
+    r.classList.toggle("pass", ok);
+    $("rbig").replaceChildren(document.createTextNode(p + "%"), Object.assign(document.createElement("small"), { textContent:n + " / " + t + "問" }));
+    const need = Math.ceil(t * PASS / 100) - n;
+    $("rmsg").textContent = review ? (n === t ? "まちがえた問題も、ぜんぶ正解できました。" : "あと" + (t - n) + "問です。解説を読んで、もう一度ためしてください。")
+      : ok ? "合格ライン（80%）をこえました。" + (lang() === "ja" ? "つぎは、英語の問題文でもためしてみてください。" : "英語の問題文でもこえられたので、本番の準備は順調です。")
+      : "合格ライン（80%）まで、あと" + need + "問です。下の「弱い所」を読み直して、もう一度ためしてください。";
+    const g = $("rby"); g.replaceChildren();
+    Object.keys(G).forEach(k => {
+      const x = active.filter(q => q.dataset.g === k); if(!x.length) return;
+      const y = x.filter(isOk).length, li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#p-" + k; a.textContent = G[k]; li.append(y < x.length ? a : G[k], " " + y + "/" + x.length + (y < x.length ? "（弱い所）" : "")); g.append(li);
+    });
+    $("rwrong").hidden = n === t; r.hidden = false;
+    if(!review) update(CH, c => { const key = lang() === "en" ? "bestEn" : "best"; c[key] = Math.max(Number(c[key]) || 0, p); });
+    status(); ready();
+    if(jump){ r.scrollIntoView({ block:"start" }); r.focus({ preventScroll:true }); }
+  }
+  $("qnext").addEventListener("click", () => {
+    if(active.every(q => st.get(q).done)){ $("result").scrollIntoView({ block:"start" }); return; }
+    const next = active.find(q => st.get(q).pick === null);
+    if(next) next.scrollIntoView({ block:"start" }); else if(mode === "all") finish(true);
+  });
+  const start = list => { active = list; qs.forEach(q => { q.hidden = !active.includes(q); }); reset(active); };
+  $("rretry").addEventListener("click", () => { review = false; start(qs.slice()); $("quiz").scrollIntoView(); });
+  $("rwrong").addEventListener("click", () => { const w = active.filter(q => !isOk(q)); review = true; start(w); w[0].scrollIntoView({ block:"start" }); });
+  all("[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; review = false; all("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); start(qs.slice()); }));
+  all("[data-lang-sel]").forEach(b => b.addEventListener("click", () => { qset.dataset.lang = b.dataset.langSel; review = false; all("[data-lang-sel]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); start(qs.slice()); }));
+
+  /* ── 本番の前のチェックとスタンプ ── */
+  const flag = (id, on, txt) => { const e = $(id); e.classList.toggle("on", on); e.textContent = on ? "できた" : "まだ"; e.nextElementSibling.querySelector("[data-v]").textContent = txt; };
+  const ready = () => {
+    const c = chapter(CH), got = known(), star = terms.filter(t => t.hasAttribute("data-star")), sg = star.filter(t => got.includes(t.id)).length;
+    flag("r-star", sg === star.length, "いま " + sg + " / " + star.length + "語");
+    flag("r-ja", (Number(c.best) || 0) >= PASS, c.best == null ? "まだ解いていません" : "最高 " + Number(c.best) + "%");
+    flag("r-en", (Number(c.bestEn) || 0) >= PASS, c.bestEn == null ? "まだ解いていません" : "最高 " + Number(c.bestEn) + "%");
+  };
+  const sb = $("stamp"); wireStamp(sb, CH);
+  const paint = () => { paintTerms(); apply(); ready(); paintStamp(sb, chapter(CH).stamp); };
+  addEventListener("storage", e => { if(e.key === KEY || e.key === null) paint(); });
+  addEventListener("pageshow", e => { if(e.persisted) paint(); });
+  start(qs.slice()); paint(); mark();
+})();
+</script>
+</body>
+</html>
