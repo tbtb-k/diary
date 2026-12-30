@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Weekly 2026/12/30号</title>
+<style>
+body{margin:0}
+/* layout: 760px single column newsletter; category color labels; dark-orange accent */
+:root{
+  --bg:#FBFAF9;
+  --surface:#FFFFFF;
+  --ink:#1C1917;
+  --ink-2:#57534E;
+  --ink-3:#857C75;
+  --line:#E7E2DE;
+  --accent:#C2410C;
+  --accent-ink:#9A3412;
+  --accent-soft:#FFF1E8;
+  --cat-copilot:#C2410C;
+  --cat-ms:#2F5D8C;
+  --cat-ind:#2E7560;
+  --cat-jp:#8C3B6A;
+  --ok:#1F7A45; --ok-bg:#E6F4EB;
+  --roll:#2563A8; --roll-bg:#E6EFFA;
+  --pre:#8A5A00; --pre-bg:#FBF0D9;
+  --dev:#5B5550; --dev-bg:#EFECEA;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141211; --surface:#1C1917; --ink:#F2EEEA; --ink-2:#C4BCB5; --ink-3:#958B84; --line:#302B28;
+    --accent:#F07A3A; --accent-ink:#F59A63; --accent-soft:#2A1A10;
+    --cat-copilot:#F07A3A; --cat-ms:#7FA7D6; --cat-ind:#6CC1A5; --cat-jp:#D98BB8;
+    --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+    --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141211; --surface:#1C1917; --ink:#F2EEEA; --ink-2:#C4BCB5; --ink-3:#958B84; --line:#302B28;
+  --accent:#F07A3A; --accent-ink:#F59A63; --accent-soft:#2A1A10;
+  --cat-copilot:#F07A3A; --cat-ms:#7FA7D6; --cat-ind:#6CC1A5; --cat-jp:#D98BB8;
+  --ok:#6FD39A; --ok-bg:#12291C; --roll:#7EB2EE; --roll-bg:#122033;
+  --pre:#E8B85A; --pre-bg:#2B2210; --dev:#B8B0A9; --dev-bg:#262220;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px; margin-inline:auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+.mast{padding-block:40px 20px; border-bottom:5px solid var(--accent); position:relative}
+.mast::after{content:""; position:absolute; left:0; right:0; bottom:-11px; border-bottom:1px solid var(--accent)}
+.mast-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; letter-spacing:.08em; color:var(--ink-3)}
+.wordmark{font-family:var(--f-mark); font-weight:800; font-size:clamp(2.8rem,11vw,4.6rem); line-height:1; letter-spacing:-.035em; margin:18px 0 6px}
+.wordmark b{color:var(--accent); font-weight:800}
+.issue-row{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 18px}
+.issue{font-family:var(--f-head); font-weight:700; font-size:1.25rem; margin:0}
+.period{font-size:13px; color:var(--ink-2); margin:0}
+.lede{margin:10px 0 0; color:var(--ink-2); font-size:15px}
+
+.summary{margin-top:40px}
+.label{font-family:var(--f-head); font-size:12px; font-weight:700; letter-spacing:.14em; color:var(--accent-ink); margin:0 0 10px}
+.summary ul{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.summary li{display:grid; grid-template-columns:22px 1fr; gap:8px; font-size:1.02rem; line-height:1.75; text-wrap:pretty}
+.summary li::before{content:""; width:10px; height:10px; margin-top:.62em; background:var(--accent); border-radius:1px; transform:rotate(45deg)}
+
+.toc{margin-top:36px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding-block:14px}
+.toc ol{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 24px}
+.toc a{display:flex; align-items:center; gap:10px; padding:5px 0; color:var(--ink); text-decoration:none; font-size:15px}
+.toc a:hover{color:var(--accent)}
+.toc .dot{width:9px; height:9px; border-radius:50%; background:var(--c, var(--ink-3)); flex:none}
+.toc .n{margin-left:auto; font-size:12px; color:var(--ink-3)}
+@media (max-width:560px){.toc ol{grid-template-columns:1fr}}
+
+.sec{margin-top:56px; scroll-margin-top:16px}
+.sec-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding-bottom:10px; border-bottom:2px solid var(--cat)}
+.sec-tag{font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--surface); background:var(--cat); padding:2px 8px; border-radius:3px}
+.sec-head h2{font-family:var(--f-head); font-size:1.35rem; line-height:1.4; margin:0; text-wrap:balance}
+.sec-head .count{margin-left:auto; font-size:12px; color:var(--ink-3)}
+.sec-note{font-size:14px; color:var(--ink-2); margin:12px 0 0}
+
+.item{padding-block:26px; border-bottom:1px solid var(--line)}
+.item:last-of-type{border-bottom:0}
+.meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:12px}
+.date{font-family:var(--f-mono); color:var(--ink-2); font-variant-numeric:tabular-nums}
+.st{display:inline-flex; align-items:center; gap:6px; padding:1px 9px; border-radius:999px; font-weight:700; font-size:11.5px; letter-spacing:.03em}
+.st::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+.st-ok{color:var(--ok); background:var(--ok-bg)}
+.st-roll{color:var(--roll); background:var(--roll-bg)}
+.st-pre{color:var(--pre); background:var(--pre-bg)}
+.st-dev{color:var(--dev); background:var(--dev-bg)}
+.st-note{color:var(--ink-2); background:transparent; border:1px solid var(--line)}
+.id{font-family:var(--f-mono); font-size:11px; color:var(--ink-3); border:1px solid var(--line); padding:0 6px; border-radius:3px}
+.item h3{font-family:var(--f-head); font-size:1.13rem; line-height:1.55; margin:8px 0 12px; text-wrap:balance}
+.rows{margin:0; display:grid; gap:10px}
+.rows > div{display:grid; grid-template-columns:9.6em minmax(0,1fr); gap:2px 16px}
+.rows dt{font-family:var(--f-head); font-size:12.5px; font-weight:700; color:var(--ink-3); padding-top:.2em; letter-spacing:.02em}
+.rows dd{margin:0; text-wrap:pretty; min-width:0}
+.rows dd ul{margin:0; padding-left:1.2em}
+.rows dd li{margin-block:3px}
+.rows .field{background:var(--accent-soft); border-radius:6px; padding:10px 12px; margin-top:2px}
+.rows .field dt{color:var(--accent-ink)}
+.src{margin:12px 0 0; font-size:12.5px; color:var(--ink-3); line-height:1.7}
+.src a{word-break:break-word}
+@media (max-width:560px){.rows > div{grid-template-columns:1fr}}
+
+.aside{margin-top:56px; border:1px dashed var(--ink-3); border-radius:8px; padding:18px 18px 8px; scroll-margin-top:16px}
+.aside h2{font-family:var(--f-head); font-size:1.1rem; margin:0 0 4px}
+.aside p.sec-note{margin:0 0 6px}
+.aside ul{list-style:none; margin:0; padding:0}
+.aside li{display:grid; grid-template-columns:4.2em minmax(0,1fr); gap:12px; padding-block:12px; border-top:1px solid var(--line); font-size:15px}
+.aside li:first-child{border-top:0}
+.aside .date{padding-top:.15em}
+.aside .src{margin-top:4px}
+
+.term{margin-top:56px; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--accent); border-radius:4px; padding:22px 22px 18px; scroll-margin-top:16px}
+.term .word{font-family:var(--f-head); font-size:1.5rem; font-weight:700; margin:0; line-height:1.4}
+.term .yomi{font-size:13px; color:var(--ink-3); margin:0 0 14px}
+.term h3{font-family:var(--f-head); font-size:13px; letter-spacing:.06em; color:var(--accent-ink); margin:16px 0 4px}
+.term p{margin:0}
+.term ul{margin:0; padding-left:1.2em}
+.term li{margin-block:4px}
+.say{margin-top:14px; padding:12px 14px; border-left:3px solid var(--accent); background:var(--accent-soft); border-radius:0 6px 6px 0}
+
+.sched{list-style:none; margin:14px 0 0; padding:0}
+.sched li{display:grid; grid-template-columns:9.5em minmax(0,1fr); gap:4px 16px; padding-block:12px; border-bottom:1px solid var(--line)}
+.sched .when{font-family:var(--f-mono); font-size:13.5px; color:var(--accent-ink); font-weight:600; font-variant-numeric:tabular-nums}
+.sched .what b{font-family:var(--f-head)}
+.sched .what small{display:block; color:var(--ink-3); font-size:12.5px}
+@media (max-width:560px){.sched li{grid-template-columns:1fr}}
+
+.sources ol{margin:14px 0 0; padding-left:1.8em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px; padding-left:4px}
+.sources li::marker{font-family:var(--f-mono); color:var(--ink-3)}
+.sources .pub{color:var(--ink-3)}
+.sources a{word-break:break-word}
+
+.back{display:inline-block; margin-top:14px; font-size:12.5px; color:var(--ink-3); text-decoration:none}
+.back:hover{color:var(--accent)}
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top mono"><span>No.15</span><span>READ ≈ 10 MIN</span></div>
+  <h1 class="wordmark"><b>AI</b> Weekly</h1>
+  <div class="issue-row">
+    <p class="issue">2026/12/30号</p>
+    <p class="period mono">対象期間 2026/12/23（水）– 12/29（火）</p>
+  </div>
+  <p class="lede">Copilotを中心に、AIの1週間を10分で。年末で大きな発表は少ない週ですが、年明けの費用と設定に関わる話がそろいました。いちばん見てほしいのは、1/1に始まるCopilot Creditsの前払いパックの値上げです。前号で「まだ確認できていない」と書いたOpus 5.6のデータの扱いも、マイクロソフトの説明が更新されてはっきりしました。今年もお読みいただき、ありがとうございました。</p>
+</header>
+
+<section class="summary" aria-labelledby="sum-h">
+  <p class="label" id="sum-h">今週の3行まとめ</p>
+  <ul>
+    <li>Copilot Creditsの前払いパックが、2027/1/1の新規購入と更新から月200ドルから250ドルに上がります。まとめ買いの割安さがなくなり、1クレジットの単価は、使った分だけ払う「従量課金」と同じになります。</li>
+    <li>1月は、SharePointのワークフローにAIの手順を入れる機能（MC1603746）と、PowerPointからナレーション付きの動画を作る機能（MC1605705）が広がります。Salesforceとの連携はパブリックプレビューになりました（MC1603749）。</li>
+    <li>業界では、Googleが主力モデル「Gemini 4」2種のコードを盗まれたと発表しました。国内では、九州電力がTeamsやSharePointの管理を自動化し、約1か月半で約2,000個のCopilotエージェントが作られた例が紹介されました。</li>
+  </ul>
+</section>
+
+<nav class="toc" aria-label="目次">
+  <ol>
+    <li><a href="#copilot" style="--c:var(--cat-copilot)"><span class="dot"></span>Copilot<span class="n mono">6件</span></a></li>
+    <li><a href="#ms" style="--c:var(--cat-ms)"><span class="dot"></span>Microsoft・GitHub<span class="n mono">3件</span></a></li>
+    <li><a href="#industry" style="--c:var(--cat-ind)"><span class="dot"></span>AI業界<span class="n mono">3件</span></a></li>
+    <li><a href="#japan" style="--c:var(--cat-jp)"><span class="dot"></span>国内<span class="n mono">3件</span></a></li>
+    <li><a href="#before"><span class="dot"></span>期間直前の発表（参考）<span class="n mono">1件</span></a></li>
+    <li><a href="#term"><span class="dot"></span>今週のかみ砕き用語</a></li>
+    <li><a href="#next"><span class="dot"></span>来週以降の注目予定</a></li>
+    <li><a href="#sources"><span class="dot"></span>出典一覧</a></li>
+  </ol>
+</nav>
+
+<!-- ============ COPILOT ============ -->
+<section class="sec" id="copilot" style="--cat:var(--cat-copilot)">
+  <header class="sec-head"><span class="sec-tag">Copilot</span><h2>M365 Copilot／Copilot Studio</h2><span class="count mono">6件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-28">2026/12/28</time><span class="st st-note">値上げ（2027/1/1から）</span></div>
+    <h3>Copilot Creditsの前払いパックが25％値上げ。まとめ買いの割安さがなくなり、従量課金と同じ単価に</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Copilot Creditsは、Copilot Studioのエージェントなどを動かすと減っていくポイントです。マイクロソフトは、2万5,000クレジットの前払いパックを、2027/1/1の新規購入と更新から、組織あたり月200ドルから250ドルに上げます。12/16に販売パートナー向けに告知されたもので、クラウド Watchが12/28に解説しました。1クレジットの単価は0.8セントから1セントになり、使った分だけ払う「従量課金」の今の単価と並びます。1年分をまとめて買うプラン（P3）も、対象となる企業向け契約（EA）以外では、買うことも更新することもできなくなります。EAでは引き続き買えますが、量に応じた割引はなくなります。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>パックは、使い残しても翌月に繰り越せません。<b>全部使い切って、やっと従量課金と同じ単価</b>です。今の契約は条件どおり続き、EAで守られている価格は、その契約が終わるまで変わりません。教育機関・非営利団体向けの割引は、新規購入と更新からなくなります。日本円の価格は確認できませんでした。同じ1月には、Dynamics 365のAIエージェントで、使うクレジットの量が作業の複雑さに応じて変わるようになります（1/4から2月末にかけて順次）。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>客先が前払いパックを使っていたら、「更新はいつか」「毎月どれだけ使い残しているか」の2つを聞いてみましょう。記事では、まず従量課金で始め、90〜180日分の実績を見てから前払いを決める、という専門家の助言が紹介されています。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://learn.microsoft.com/en-us/partner-center/announcements/2026-december" target="_blank" rel="noopener">Microsoft Partner Center（2026/12/16の告知）</a>／<a href="https://cloud.watch.impress.co.jp/docs/column/techwatch/2168487.html" target="_blank" rel="noopener">クラウド Watch（2026/12/28）</a>／<a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing" target="_blank" rel="noopener">Microsoft Learn（Copilot Studioのライセンス、2026/12/04更新）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-23">2026/12/23</time><span class="st st-note">続報（説明ページの更新）</span></div>
+    <h3>CopilotのOpus 5.6、「データ保持」の扱いがはっきり。組織によって2通りに分かれる</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>前号で、Claude Opus 5.6がどの設定で扱われるかは確認できていないと書きました。12/23に更新されたLearnのページに、Opus 5.6の名前が加わりました。扱いは2通りです。<ul>
+        <li><b>条件に合う組織</b>：マイクロソフトの製品条項とデータ保護の取り決め（DPA）のもとで使えます。Anthropicは入力や答えを保存しません。Claudeのモデルを有効にしていれば、追加の手続きはいりません。</li>
+        <li><b>それ以外の組織</b>：「データ保持ありのAnthropicモデル」として扱われ、既定はオフです。管理者がAnthropicの規約に同意し、使わせる人を選ぶと使えます。入力と答えの多くは、最長30日Anthropicに保存されます。規約違反の疑いがあるものは、最長2年残ることがあります。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>自分の組織がどちらかは、Learnには書かれておらず、マイクロソフトの担当者に確認する形です。どちらの場合も、使えるのは社内の用途だけで、社外の人にCopilot経由で使わせることはできません。GitHub CopilotのBusinessとEnterpriseでも、Opus 5.6は原則オフで、管理者がデータ保持の通知を確かめて有効にします。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「Opus 5.6が選択欄に出てこない」と聞かれたら、不具合ではなく、既定でオフの組織かもしれません。情報システム部門に設定を確かめてもらいましょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor" target="_blank" rel="noopener">Microsoft Learn「Claude models from Anthropic in Microsoft Online Services」（2026/12/23更新）</a>／<a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004416/" target="_blank" rel="noopener">キーマンズネット（2026/12/28）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-23">2026/12/23</time><span class="st st-dev">GA予定（2027年1月上旬〜下旬）</span><span class="id">MC1603746</span><span class="id">RM583886</span></div>
+    <h3>SharePointのワークフローに「AIの手順」。言葉で頼んで作り、文書の要約や確認まで自動に</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>SharePointの中で、やりたいことを文章で伝えてワークフロー（決まった順に進む自動処理）を作り、途中にAIの手順を入れられるようになります。要約、情報の抜き出し、分類、社内の基準に照らした確認などを任せられます。たとえば、ライブラリに文書が入ったら、AIが要件と見比べて気になる点を拾い、担当者に知らせます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>AIの手順はCopilot Studioの仕組みで動き、<b>動くたびにCopilot Creditsを使います</b>。AIの手順がない今のワークフローには影響しません。読めるのは動かす人に権限がある内容だけで、秘密度ラベルや監査の記録もこれまでどおり働きます。1回に何クレジットかかるかは、お知らせに書かれていません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「申請書がそろっているかを先にAIが見る」は、勉強会で伝わりやすい題材です。便利な分、文書が多いライブラリでは回数がかさみます。始める前に、管理者と支払いの設定と上限を確かめておきましょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1603746" target="_blank" rel="noopener">MC1603746</a>／<a href="https://mc.merill.net/message/RM583886" target="_blank" rel="noopener">RM583886</a>（いずれもMessage Center Archive）</p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-24">2026/12/24</time><span class="st st-roll">GA展開（12月下旬〜1月中旬）</span><span class="id">MC1605705</span></div>
+    <h3>PowerPointの資料から、ナレーション付きの動画をCopilotが作成。MP4で書き出せる</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Copilotが、スライドと発表者ノートをもとに台本とAIの音声を作り、動画にまとめます。WindowsとMacのデスクトップ版が対象です。「記録」タブの「ビデオにエクスポート」から、Copilotを使う項目（Enhanced with Copilot）を選びます。ナレーションや音楽を直したり、動画編集アプリのClipchampで手を加えたりしてから、MP4で保存できます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>M365 Copilotのライセンスと、会社のアカウントで使えるClipchampが必要です。資料は、先にOneDriveかSharePointに保存しておきます。日本語のナレーションに対応するかは、お知らせに書かれていません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>勉強会の資料を、欠席した人向けの短い動画にするのに使えそうです。発表者ノートの出来がそのまま台本に響くので、「ノートを書く習慣」とセットで紹介するのがおすすめです。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1605705" target="_blank" rel="noopener">Message Center Archive「MC1605705」（2026/12/24）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-24">2026/12/24</time><span class="st st-pre">パブリックプレビュー（GA目標 2027/1/30）</span><span class="id">MC1603749</span></div>
+    <h3>CopilotからSalesforceのデータを読み書き。「Copilotforce」がプレビューに</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>11/25号で触れたSalesforceとの連携が、試せるようになりました。Copilot Chat、Cowork、Word、Excel、PowerPoint、Teams、Outlookから、Salesforceの最新の商談や顧客の情報を呼び出せます。商談の見直しや会議後のフォローなど、営業向けのスキル（仕事の手順書）も38種類以上付いてきます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>管理者が設定して公開するまで、利用者には何も出ません。使う人は自分のSalesforceのアカウントでサインインし、見られるのは本人に権限があるデータだけです。記録の更新は、確認画面で本人が認めてから行われます。ただしLearnによると、権限のある人は、利用者の作成や停止といった管理の操作までできます。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>試すなら、Salesforceの管理権限を持たない少人数の営業担当からが安全です。データを写さずその場で読みに行く仕組みは、下の「かみ砕き用語」で説明しています。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1603749" target="_blank" rel="noopener">Message Center Archive「MC1603749」（2026/12/24更新）</a>／<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/salesforce-admin-published-federated-connector" target="_blank" rel="noopener">Microsoft Learn「Salesforce connector (preview)」（2026/12/15更新）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-28">2026/12/28</time><span class="st st-dev">新しいお知らせ・予定の変更</span><span class="id">MC1609301</span><span class="id">MC1605704</span><span class="id">MC1556094</span></div>
+    <h3>予定のまとめ：音声エージェントの読み方の登録は1/29にGA。学習を手伝う「Learning Agent」は1月中旬に延期</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>Copilot Studioの読み方の登録（1/29にGA）</b>：声で応対するエージェントに、会社名・製品名・業界用語の正しい読み方を覚えさせられます（MC1609301、12/28）。</li>
+        <li><b>Teamsの「Event Highlights」（1月下旬にGA）</b>：以前タウンホールと呼ばれていた大規模イベントのあと、文字起こしから要約・話題・質疑をAIがまとめます。主催者が直してから公開します（MC1605704、12/24）。</li>
+        <li><b>Learning Agentの個人向けの提案（1月中旬に延期）</b>：Teamsのチャットやメール、会議の文字起こしをもとに、その人に合ったCopilotの学び方を示します。Teamsに通知も届きます。提案も通知も、もとは12月中旬の予定でした（MC1556094・MC1556093、12/23更新）。</li>
+        <li><b>WordとCoworkの法務向けプラグイン（1月中旬に完了）</b>：GAの展開の完了が、12月中旬から1か月延びました（MC1509799、12/23更新）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>Learning Agentの個人向けの提案は、組織の「Enhanced personalization」と、本人のチャット履歴などの設定がオンのときに働きます。Teamsへの通知は、Viva Learningの管理画面にある「Copilot Academy」の通知設定でまとめて止められます。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>1月中旬に「Teamsに知らない学習の通知が来た」という問い合わせがあるかもしれません。勉強会の案内と重ならないよう、使うか止めるかを先に相談しておきましょう。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1609301" target="_blank" rel="noopener">MC1609301</a>／<a href="https://mc.merill.net/message/MC1605704" target="_blank" rel="noopener">MC1605704</a>／<a href="https://mc.merill.net/message/MC1556094" target="_blank" rel="noopener">MC1556094</a>／<a href="https://mc.merill.net/message/MC1556093" target="_blank" rel="noopener">MC1556093</a>／<a href="https://mc.merill.net/message/MC1509799" target="_blank" rel="noopener">MC1509799</a>（いずれもMessage Center Archive）</p>
+  </article>
+</section>
+
+<!-- ============ MS ============ -->
+<section class="sec" id="ms" style="--cat:var(--cat-ms)">
+  <header class="sec-head"><span class="sec-tag">MS · GitHub</span><h2>その他のMicrosoft AI／管理者向けの変更</h2><span class="count mono">3件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-25">2026/12/25</time><span class="st st-dev">プレビュー 1月中旬〜・GA 3月上旬</span><span class="id">MC1606436</span><span class="id">RM580459</span></div>
+    <h3>Coworkの情報漏えい対策、正式なお知らせに。ラベルで守っている組織は、設定の追加が必要</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>前号でロードマップとして紹介した機能の、正式なお知らせです。これまでのDLP（情報漏えいを防ぐ仕組み）は、Coworkに打ち込んだ文章だけを調べていました。これからは、渡したファイルの中身も調べます。カード番号などの機密情報を含むもの、特定の秘密度ラベルが付いたもの、ラベルが付いていないものを止められます。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd><b>秘密度ラベルを条件にしたDLPをすでに使っている組織は、見直しが必要です</b>。新しい機能が届いたら、同じラベルを条件にした「プロンプトの処理」用のルールを足し、すぐ有効にするよう求めています。守りに空白ができるのを防ぐためです。ファイルやラベルを条件にするには、Microsoft 365 E5が必要です。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「ラベルなしを全部止める」は、多くのファイルに当てはまって仕事が止まりかねません。マイクロソフトも、まず試し運転（シミュレーション）で少人数から確かめるよう勧めています。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1606436" target="_blank" rel="noopener">Message Center Archive「MC1606436」（2026/12/25）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-29">2026/12/29</time><span class="st st-dev">開発中（2027年1〜3月）</span><span class="id">RM582581</span><span class="id">RM582582</span></div>
+    <h3>Power Automateのデスクトップフロー、AIに頼んで作れるように。失敗した実行の「再生」も</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>パソコンの操作を自動化する「Power Automate for desktop」に、2つの機能が加わる予定です。<ul>
+        <li><b>AIにつなぐMCPサーバー（プレビュー2月・GA3月）</b>：GitHub Copilot CLIやClaude Codeなどのコーディング用AIから、言葉でフローを作ったり直したりできます。AIが画面を見て、ボタンなどの場所を拾うこともできます（RM582581）。</li>
+        <li><b>実行の再生（GA1月）</b>：過去の実行をデザイナーで開き、動いた手順・ログ・変数の値を順にたどれます。やり直しはせず、見るだけです（RM582582）。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>AIを使うのは作るときだけで、できたフローはこれまでどおり決まった手順で動きます。くり返し動かしてもAIの利用が増えにくい作りです。ロードマップの項目なので、時期や内容は変わることがあります。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「実行の再生」は、止まったフローの原因を一緒に探すときに役立ちそうです。AIで作る機能は外部のコーディングAIが前提なので、客先で許可されているAIかどうかの確認が先になります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/RM582581" target="_blank" rel="noopener">RM582581</a>／<a href="https://mc.merill.net/message/RM582582" target="_blank" rel="noopener">RM582582</a>（いずれもMicrosoft 365 Roadmap、Message Center Archive）</p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-23">2026/12/23</time><span class="st st-note">管理者の対応が必要（1月下旬〜3月中旬）</span><span class="id">MC1603745</span></div>
+    <h3>AI以外で1件だけ：IDとパスワードだけでメールを送る古い方式が、1月下旬から順に使えなくなる</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Exchange Online（M365のメール）で、「SMTP AUTHの基本認証」という古い送り方が、既定で無効になります。1月下旬から3月中旬にかけて、組織ごとに少しずつ進みます。この方式のアプリ・機器・自動処理は、切りかわるとメールを送れなくなります。たとえば、スキャンした紙をメールで送る複合機です。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>該当するメールボックスは、Exchange管理センターの「SMTP AUTH Clients Submission」レポートで探せます。間に合わないときは、管理者が自分で診断ツールを使い、最大50個のメールボックスを2027/3/31まで対象外にできます。止まってからの緊急の問い合わせは受け付けないとしています。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>Copilotとは別の話ですが、「急にメールが飛ばない」は支援担当にも届きやすい相談です。年明けのうちに、レポートを見たかどうかを管理者に聞いておくと安心です。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://mc.merill.net/message/MC1603745" target="_blank" rel="noopener">Message Center Archive「MC1603745」（2026/12/23）</a>／<a href="https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078" target="_blank" rel="noopener">Exchange Team Blog（2026/12/16）</a></p>
+  </article>
+</section>
+
+<!-- ============ INDUSTRY ============ -->
+<section class="sec" id="industry" style="--cat:var(--cat-ind)">
+  <header class="sec-head"><span class="sec-tag">Industry</span><h2>主要AI企業・モデルの動き</h2><span class="count mono">3件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-29">2026/12/29</time><span class="st st-note">事故の公表</span></div>
+    <h3>Google、主力モデル「Gemini 4」2種のコードを盗まれる。顧客データへの影響は確認されず</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Googleは12/29（米国時間）、サイバー攻撃を受け、「Gemini 4 Hydrogen」と「Gemini 4 Carbon」のコードの写しを盗まれたと発表しました。攻撃は12/24から25日にかけて起きました。従業員のログイン情報に関わる弱点を突かれ、クラウド上のテスト環境に入られたとしています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>顧客・利用者・学習のデータに不正にアクセスされた形跡はなく、サービスは通常どおり動いています。利用者にパスワードの変更なども求めていません。一方、モデルの「重み」（学習でできた数値の集まりで、AIの中身にあたるもの）が含まれていたかどうかは、明らかにしていません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>大きな会社でも、入り口は「人のログイン情報」と「テスト環境」でした。検証用の環境やアカウントを作りっぱなしにしない、という話の身近な例になります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.itmedia.co.jp/news/article/2612/30/2000004477/" target="_blank" rel="noopener">ITmedia NEWS（2026/12/30）</a>／<a href="https://www.theregister.com/cyber-crime/2026/12/29/google-cries-thief-as-attacker-steals-code-from-two-ai-models/5318581" target="_blank" rel="noopener">The Register（2026/12/29）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-23">2026/12/23</time><span class="st st-note">調査の公表</span></div>
+    <h3>マイクロソフト、攻撃者とAIエージェントの会話を分析。指示の取り違えに攻撃者もいら立つが、被害は本物</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>マイクロソフトは、攻撃用のAIエージェントを動かしていたサーバー数百台の記録を調べ、12/23に公開しました。エージェントが指示を取り違えたり、架空の残高を本物のように報告したりして、攻撃者が叱る場面が残っていました。それでも、約1,925万件の記録を9分で持ち出したという作業報告も見つかり、捜査機関に知らせたとしています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>費用の安さも目立ちます。世界各地の金融機関の25か所のサーバーなどをねらった5日ほどの攻撃で、AIの利用料は約30ドルと見積もられています。守る側には、余分な権限を減らすことと、ふだんと違う大量のデータの読み出しを見張ることを勧めています。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「100％確信してから」という指示が、別の意味に受け取られた例が出てきます。仕事で使うエージェントでも同じで、「確実に」のようなあいまいな言葉を避け、件数や条件で書くことの大切さを伝えられます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.itmedia.co.jp/news/article/2612/25/2000004400/" target="_blank" rel="noopener">ITmedia NEWS（2026/12/25）</a>／<a href="https://www.itmedia.co.jp/enterprise/articles/2612/25/news093.html" target="_blank" rel="noopener">ITmedia エンタープライズ（2026/12/25）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-29">2026/12/29</time><span class="st st-note">テスト終了・コードを削除</span></div>
+    <h3>「Claude」のデスクトップアプリに、説明のない端末情報の収集。Anthropicが取りやめ、データも削除へ</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>Windows版のClaudeアプリに、端末の情報を広く集められる部品が入っていたことが、12/27に外部の開発者の調査でわかりました。Anthropicは、アカウントの大量作成や転売を見つけるテストだったと説明し、部品を外した更新版（20.3155.2）を配りました。テストの期間は12/15〜27で、個人向けプラン（FreeやProなど）のアカウントの10％未満が対象でした。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>会話や文書の内容は集めていないとしています。企業向けのTeamとEnterprise、APIは対象外でした。Anthropicは、必要な範囲を超えたコードだったことを認め、集めたデータは、法律で保存が必要な場合を除いて削除するとしています。更新は、ふつうは自動で行われます。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>会社のパソコンに個人向けのAIアプリを入れている人がいないかを、確かめるきっかけになります。「個人向けと企業向けでは扱いが違う」ことを示す例でもあります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.itmedia.co.jp/news/article/2612/29/2000004472/" target="_blank" rel="noopener">ITmedia NEWS（2026/12/29）</a>／<a href="https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502" target="_blank" rel="noopener">The Register（2026/12/28）</a></p>
+  </article>
+</section>
+
+<!-- ============ JAPAN ============ -->
+<section class="sec" id="japan" style="--cat:var(--cat-jp)">
+  <header class="sec-head"><span class="sec-tag">Japan</span><h2>国内の導入事例・制度・イベント</h2><span class="count mono">3件</span></header>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-28">2026/12/28</time><span class="st st-note">事例の記事</span></div>
+    <h3>九州電力、TeamsとSharePointの管理を自動化して作業を75％減。権限を整え、約2,000個のCopilotエージェントが誕生</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>約1万6,000人がM365を使う九州電力は、Teamsのチームが約3,200、SharePointのサイトが約4,400あり、Excelの台帳と手作業での管理が重荷でした。AvePointの2つの製品で、申請・承認・作成・棚卸しを自動化し、設定と権限を見張る仕組みを作りました。申請を受けて用意する管理者の作業は、月80時間から20時間に減りました。最大11日かかっていた利用開始も、すぐできるようになったとしています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>同社は2025年からCopilotを全社で使っています。エージェントを共有すると、SharePointを見られる人の範囲まで広がりかねないことが、展開の課題でした。権限を管理できるようにしたうえで「Copilot Agent Builder」を広げ、約1か月半で約2,000個が作られました。製品を提供したAvePoint Japanの発表をもとにした記事です。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「エージェントを全社に広げる前に、参照先の権限を整える」という順番のお手本です。専用の製品がなくても、サイトの持ち主の確認とゲストの棚卸しは、手作業で始められます。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.itmedia.co.jp/enterprise/articles/2612/28/news030.html" target="_blank" rel="noopener">ITmedia エンタープライズ（2026/12/28）</a>／<a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004431/" target="_blank" rel="noopener">キーマンズネット（2026/12/28）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-28">2026/12/28</time><span class="st st-note">事例の記事</span></div>
+    <h3>電通グループ、約2万2,600人の社内問い合わせをTeamsに集約。AIで答えられなければ、同じ画面で担当者へ</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd>電通グループの国内各社は、IT・経理・法務・総務に分かれていた問い合わせ先を、Teamsの1つの窓口にまとめました。PKSHA TechnologyのAIヘルプデスクを使っています。まずFAQを見て、なければ社内文書を探して答えを作り、解決しなければ担当者に引き継ぎます。経理・法務・総務は10月、ITは11月に始まり、12月からは人事などにも広げています。</dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>Entra ID（会社のアカウントの仕組み）で所属会社を見分け、会社ごとに答えを変えます。会話の記録を分析して、FAQを直し続ける計画です。どれだけ減ったかの数字は、記事にはまだ出ていません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>Copilotの事例ではありませんが、「FAQ → 社内文書 → 人」の順番は、Copilot Studioで問い合わせエージェントを作るときの設計図になります。引き継ぎ先の担当者を、作る前に決めておくのが大事です。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004435/" target="_blank" rel="noopener">キーマンズネット（2026/12/28）</a></p>
+  </article>
+
+  <article class="item">
+    <div class="meta"><time class="date" datetime="2026-12-24">2026/12/24</time><span class="st st-note">調査</span></div>
+    <h3>生成AIを使う国内企業は7割超に。次の壁は「使う人が一部にかたよる」こと</h3>
+    <dl class="rows">
+      <div><dt>何があった？</dt><dd><ul>
+        <li><b>矢野経済研究所</b>：生成AIを「全社的に利用」が30.4％、「一部の部署で活用」が42.4％でした。3年前は、合わせて約10％でした。</li>
+        <li><b>LightResearch（旧ノークリサーチ）</b>：年商500億円未満の1,300社への調査です。AIエージェントを導入ずみの企業の課題は、「利用者が一部にかたより、全社に広がらない」が27.0％で、「どう使えばよいかわからない」の18.6％を上回りました。</li>
+      </ul></dd></div>
+      <div><dt>嬉しい・注意点</dt><dd>LightResearchは、道具を選ぶ段階で、開発元が出す情報に頼りがちなことを原因の一つに挙げています。その結果、現場のスキルと道具が合わなくなるという見方です。2つの調査は、相手も聞き方も違うので、数字を直接くらべることはできません。</dd></div>
+      <div class="field"><dt>支援現場でのひとこと</dt><dd>「入れたのに一部の人しか使わない」は、客先だけの悩みではないと示せるデータです。道具を選ぶときに現場の人を1人入れる、という提案の根拠になります。</dd></div>
+    </dl>
+    <p class="src">出典：<a href="https://www.publickey1.jp/blog/26/ai3040.html" target="_blank" rel="noopener">Publickey（2026/12/24）</a>／<a href="https://www.itmedia.co.jp/enterprise/articles/2612/29/news008.html" target="_blank" rel="noopener">ITmedia エンタープライズ（2026/12/29）</a></p>
+  </article>
+</section>
+
+<!-- ============ BEFORE ============ -->
+<aside class="aside" id="before" aria-labelledby="before-h">
+  <h2 id="before-h">期間直前の発表（参考）</h2>
+  <p class="sec-note">対象期間の少し前に出て、今週の話題につながっているものです。</p>
+  <ul>
+    <li><time class="date">12/22</time><div>ChatGPTのAIエージェント「dot」が、会議を文字起こしできるようになりました。Macのマイクとパソコン内の音を使うため、参加者の一覧に出ず、ほかの人への通知もありません。OpenAIは、録音の前に全員の同意を得るよう案内しています。macOS版のアプリで、BusinessとEnterpriseに順次広がります（Enterpriseは管理者が有効にするまで使えません）。Teamsの会議でも、相手が使っていることに気づけない場合があるので、録音のルールを決めておくと安心です。なお、前号で取り上げた文字起こしサービスのNottaは12/23に、録音などの漏えいは今のところ確認されていないと公表し、調査を続けています。
+      <p class="src"><a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004416/" target="_blank" rel="noopener">キーマンズネット「AIニュースダイジェスト」（2026/12/28）</a></p></div></li>
+  </ul>
+</aside>
+
+<!-- ============ TERM ============ -->
+<section class="term" id="term" aria-labelledby="term-h">
+  <p class="label">今週のかみ砕き用語</p>
+  <p class="word" id="term-h">フェデレーション型コネクター（federated connector）</p>
+  <p class="yomi">今週の「CopilotからSalesforceのデータを読み書き」を支えている、つなぎ方の名前です</p>
+
+  <h3>ひとことで</h3>
+  <p>外のサービスのデータをCopilotの側に写しておかず、聞かれるたびに、その場で読みに行くつなぎ方です。</p>
+
+  <h3>たとえるなら</h3>
+  <p>図書館の本をまとめてコピーして手元に置くのが「同期型（synced）」、質問のたびに図書館へ電話して、今の内容を教えてもらうのが「フェデレーション型」です。</p>
+
+  <h3>押さえておきたいこと</h3>
+  <ul>
+    <li>データは元のサービスに置いたままで、M365の中に索引（検索用の写し）を作りません。いつも最新の内容が返ります。</li>
+    <li>使う人が自分のアカウントでサインインし、その人の権限で読みます。つなぐ部品には、11/11号で紹介したMCPを使います。</li>
+    <li>つなぎ先が対応していれば、本人の承認のうえで、作成・更新・削除もできます。「読むだけ」とは限りません。</li>
+    <li>大量の社内文書を横断して探すなら、先に索引を作る同期型が向いています。どちらがよいかは、目的で選びます。</li>
+  </ul>
+
+  <div class="say"><b>勉強会での言い方：</b>「コネクターには、『写しておく型』と『その場で聞きに行く型』があります。変わりやすいデータや、写しを置きたくないデータは、聞きに行く型が向いています。」</div>
+</section>
+
+<!-- ============ NEXT ============ -->
+<section class="sec" id="next" style="--cat:var(--accent)">
+  <header class="sec-head"><span class="sec-tag">Upcoming</span><h2>来週以降の注目予定</h2></header>
+  <ol class="sched">
+    <li><span class="when">12/31（木）</span><span class="what"><b>App Builderとvibe.powerapps.comが終了</b><small>MC1505609（12/16号）。残したいアプリの移行かダウンロードは、きょうとあすのうちに。</small></span></li>
+    <li><span class="when">2027/1/1（金）</span><span class="what"><b>Copilot Creditsの前払いパックと、Power Apps Premiumが値上げ</b><small>前払いパックは今号、Power Apps PremiumはMC1592076（12/20号）。どちらも新規購入・更新から。</small></span></li>
+    <li><span class="when">1/4（月）〜2月末</span><span class="what"><b>Dynamics 365のAIエージェントで、使うCopilot Creditsの量が作業の複雑さに応じて変わる</b><small>今号のCopilot Creditsの記事（<a href="https://cloud.watch.impress.co.jp/docs/column/techwatch/2168487-2.html" target="_blank" rel="noopener">クラウド Watch、2ページ目</a>）。</small></span></li>
+    <li><span class="when">1月上旬〜下旬</span><span class="what"><b>SharePointのワークフローに「AIの手順」</b><small>MC1603746（今号）。</small></span></li>
+    <li><span class="when">1月中旬〜</span><span class="what"><b>CoworkのDLPのプレビュー、Learning Agentの個人向けの提案、Outlookの「会議の準備」カード、Teamsワークフローの「AIで欄を埋める」機能</b><small>MC1606436・MC1556094（今号）／MC1596388・MC1602135（前号）。</small></span></li>
+    <li><span class="when">1/21（木）前後</span><span class="what"><b>サービスプリンシパルを止めるポリシーが自動でオン、GrokのSpaceXSIの設定が既定でオン、Coworkのブラウザ操作のGA展開開始</b><small>MC1602078（前号）／MC1595002（12/20号）／MC1585902（12/16号）。止めたいものは、1月前半のうちに。</small></span></li>
+    <li><span class="when">1/25（月）</span><span class="what"><b>Power Platform版のスケジュールされたプロンプトが終了</b><small>MC1550533（12/16号）。</small></span></li>
+    <li><span class="when">1月下旬</span><span class="what"><b>SMTP AUTHの基本認証が順次オフ、Teamsの「Event Highlights」、Copilot Studioの読み方の登録（1/29）、SalesforceのCopilot連携のGA（1/30目標）</b><small>MC1603745・MC1605704・MC1609301・MC1603749（今号）。</small></span></li>
+    <li><span class="when">1月下旬〜2月下旬</span><span class="what"><b>TeamsワークフローにCopilotの手順</b><small>MC1602122（前号）。</small></span></li>
+    <li><span class="when">2〜3月</span><span class="what"><b>Power Automate for desktopのMCPサーバー（プレビュー2月・GA3月）、CoworkのDLPのGA（3月上旬）</b><small>RM582581・MC1606436（今号）。</small></span></li>
+  </ol>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="sec sources" id="sources" style="--cat:var(--ink-3)">
+  <header class="sec-head"><span class="sec-tag">Sources</span><h2>出典一覧</h2></header>
+  <ol>
+    <li><a href="https://learn.microsoft.com/en-us/partner-center/announcements/2026-december" target="_blank" rel="noopener">Partner Center announcements: Upcoming changes to Microsoft AI purchasing options</a> <span class="pub">— Microsoft Learn, 2026/12/16</span></li>
+    <li><a href="https://cloud.watch.impress.co.jp/docs/column/techwatch/2168487.html" target="_blank" rel="noopener">Copilotクレジット前払い25％値上げ　AI料金の「物差し」は誰が決めるのか</a> <span class="pub">— クラウド Watch, 2026/12/28</span></li>
+    <li><a href="https://cloud.watch.impress.co.jp/docs/column/techwatch/2168487-2.html" target="_blank" rel="noopener">同（2ページ目：メーターを握るのは売り手）</a> <span class="pub">— クラウド Watch, 2026/12/28</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing" target="_blank" rel="noopener">Copilot Studio licensing</a> <span class="pub">— Microsoft Learn, 2026/12/04更新</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor" target="_blank" rel="noopener">Claude models from Anthropic in Microsoft Online Services</a> <span class="pub">— Microsoft Learn, 2026/12/23更新</span></li>
+    <li><a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004416/" target="_blank" rel="noopener">Claude Enterpriseのモデル設定が1月5日に自動変更、情シスが確認すべきAI更新まとめ</a> <span class="pub">— キーマンズネット, 2026/12/28</span></li>
+    <li><a href="https://mc.merill.net/message/MC1603746" target="_blank" rel="noopener">MC1603746 AI-powered workflows in SharePoint</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/23</span></li>
+    <li><a href="https://mc.merill.net/message/RM583886" target="_blank" rel="noopener">RM583886 SharePoint: AI-powered workflows</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/23</span></li>
+    <li><a href="https://mc.merill.net/message/MC1605705" target="_blank" rel="noopener">MC1605705 Create videos from PowerPoint with Copilot</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/24</span></li>
+    <li><a href="https://mc.merill.net/message/MC1603749" target="_blank" rel="noopener">MC1603749 [Copilotforce] Salesforce Plugin in Microsoft Copilot (public preview)</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/23（12/24更新）</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/salesforce-admin-published-federated-connector" target="_blank" rel="noopener">Salesforce connector (preview) - Copilotforce</a> <span class="pub">— Microsoft Learn, 2026/12/15更新</span></li>
+    <li><a href="https://mc.merill.net/message/MC1609301" target="_blank" rel="noopener">MC1609301 Copilot Studio - Custom pronunciation for deterministic and Cascade agents</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/28</span></li>
+    <li><a href="https://mc.merill.net/message/MC1605704" target="_blank" rel="noopener">MC1605704 Microsoft Teams: Event Highlights</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/24</span></li>
+    <li><a href="https://mc.merill.net/message/MC1556094" target="_blank" rel="noopener">MC1556094 Microsoft 365 Copilot: Learning Agent introduces personalized learning experiences</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/16（12/23更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1556093" target="_blank" rel="noopener">MC1556093 Microsoft 365 Copilot: Learning Agent introduces personalized upskilling notifications in Teams</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/11/16（12/23更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1509799" target="_blank" rel="noopener">MC1509799 Microsoft 365 Copilot: Legal plugins in Word and Cowork</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/10/15（12/23更新）</span></li>
+    <li><a href="https://mc.merill.net/message/MC1606436" target="_blank" rel="noopener">MC1606436 Microsoft Purview | Data Loss Prevention- Protect sensitive files in Cowork prompts and web search</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/25</span></li>
+    <li><a href="https://mc.merill.net/message/RM582581" target="_blank" rel="noopener">RM582581 Power Automate: Build and maintain desktop flows with AI coding assistants using the Power Automate for desktop MCP server</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/29</span></li>
+    <li><a href="https://mc.merill.net/message/RM582582" target="_blank" rel="noopener">RM582582 Power Automate: Replay desktop flow runs in the designer</a> <span class="pub">— Microsoft 365 Roadmap（Message Center Archive）, 2026/12/29</span></li>
+    <li><a href="https://mc.merill.net/message/MC1603745" target="_blank" rel="noopener">MC1603745 Reminder: SMTP AUTH Basic authentication will be disabled by default starting late January 2027</a> <span class="pub">— Microsoft 365 Message Center Archive, 2026/12/23</span></li>
+    <li><a href="https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078" target="_blank" rel="noopener">Reminder: SMTP AUTH Basic Authentication Will Be Disabled by Default Soon</a> <span class="pub">— Exchange Team Blog, 2026/12/16</span></li>
+    <li><a href="https://www.itmedia.co.jp/news/article/2612/30/2000004477/" target="_blank" rel="noopener">Googleにサイバー攻撃　主力AIモデル「Gemini 4」2種のコードが流出</a> <span class="pub">— ITmedia NEWS, 2026/12/30</span></li>
+    <li><a href="https://www.theregister.com/cyber-crime/2026/12/29/google-cries-thief-as-attacker-steals-code-from-two-ai-models/5318581" target="_blank" rel="noopener">Google cries thief as attacker steals code from two AI models</a> <span class="pub">— The Register, 2026/12/29</span></li>
+    <li><a href="https://www.itmedia.co.jp/news/article/2612/25/2000004400/" target="_blank" rel="noopener">Microsoft、AIサイバー攻撃の舞台裏を公開──指示を誤解するAI、叱責する攻撃者</a> <span class="pub">— ITmedia NEWS, 2026/12/25</span></li>
+    <li><a href="https://www.itmedia.co.jp/enterprise/articles/2612/25/news093.html" target="_blank" rel="noopener">「誰が一度に全部動かせと言ったのか」　AIエージェントに振り回される攻撃者たち</a> <span class="pub">— ITmedia エンタープライズ, 2026/12/25</span></li>
+    <li><a href="https://www.itmedia.co.jp/news/article/2612/29/2000004472/" target="_blank" rel="noopener">「Claude」アプリに未公表の端末情報収集モジュール　Anthropicが削除・経緯説明</a> <span class="pub">— ITmedia NEWS, 2026/12/29</span></li>
+    <li><a href="https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502" target="_blank" rel="noopener">Anthropic under fire for hoovering up metadata on Claude users</a> <span class="pub">— The Register, 2026/12/28</span></li>
+    <li><a href="https://www.itmedia.co.jp/enterprise/articles/2612/28/news030.html" target="_blank" rel="noopener">九州電力、1.6万人が使うM365管理を自動化　作業時間を75％削減した手法は？</a> <span class="pub">— ITmedia エンタープライズ, 2026/12/28</span></li>
+    <li><a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004431/" target="_blank" rel="noopener">管理工数75％減　九州電力、Microsoft 365の“管理疲れ”にどう対処？</a> <span class="pub">— キーマンズネット, 2026/12/28</span></li>
+    <li><a href="https://kn.itmedia.co.jp/kn/article/2612/28/2000004435/" target="_blank" rel="noopener">電通、2万2600人の問い合わせ先をTeamsに集約　「窓口一本化」だけではない運用とは</a> <span class="pub">— キーマンズネット, 2026/12/28</span></li>
+    <li><a href="https://www.publickey1.jp/blog/26/ai3040.html" target="_blank" rel="noopener">国内企業で生成AIを全社的に活用しているのは全体の30％、一部の部署での活用は40％。矢野経済研究所</a> <span class="pub">— Publickey, 2026/12/24</span></li>
+    <li><a href="https://www.itmedia.co.jp/enterprise/articles/2612/29/news008.html" target="_blank" rel="noopener">中堅・中小のAIエージェント活用、課題は「どう使うか」よりも「利用者が限られること」　1300社調査で判明</a> <span class="pub">— ITmedia エンタープライズ, 2026/12/29</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/federated-connectors-overview" target="_blank" rel="noopener">Federated connectors overview（かみ砕き用語）</a> <span class="pub">— Microsoft Learn, 2026/12/03更新</span></li>
+    <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/overview" target="_blank" rel="noopener">Copilot connectors overview（かみ砕き用語）</a> <span class="pub">— Microsoft Learn, 2026/10/06更新</span></li>
+  </ol>
+  <a class="back" href="#top">↑ 目次へ</a>
+</section>
+
+<footer class="foot">
+  AI Weekly No.15｜公開情報をもとに要約しています。機能の提供時期や内容は変わることがあるため、使う前に出典を確認してください。
+</footer>
+
+</div>
+</body>
+</html>
