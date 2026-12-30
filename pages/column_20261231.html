@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot ちょいワザ通信 No.05｜Teams の Write with Copilot</title>
+<meta name="description" content="社内の Copilot に渡すと、同じ形式の「事務局コラム」が作れる素材キット。今号は、Teams の入力欄で、書いたメッセージの言い回しや長さを Copilot に整えてもらう機能「Write with Copilot」（2026/12/31号・No.05）">
+<style>
+body{margin:0}
+/* layout: 720px single-column column page; teal accent; light/dark tokens */
+:root{
+  --bg:#F6F7F3;
+  --surface:#FFFFFF;
+  --ink:#18201C;
+  --ink-2:#47524C;
+  --ink-3:#6F7A74;
+  --line:#DCE2DD;
+  --accent:#0E7466;
+  --accent-ink:#0A5A4F;
+  --accent-soft:#E2F2EE;
+  --sun:#A8540B;
+  --sun-soft:#FCF0E1;
+  --code-bg:#F1F4F1;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif;
+  --f-head:"Hiragino Sans","Yu Gothic UI","Yu Gothic","BIZ UDPGothic","Meiryo",sans-serif;
+  --f-mark:"Segoe UI Variable Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","Consolas","SFMono-Regular","Menlo",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1412; --surface:#161D1A; --ink:#E9F0EC; --ink-2:#B5C1BA; --ink-3:#86928C; --line:#26302C;
+    --accent:#4CCDB4; --accent-ink:#7EDDCB; --accent-soft:#11302A;
+    --sun:#F0A858; --sun-soft:#2B2012; --code-bg:#1C2421;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1412; --surface:#161D1A; --ink:#E9F0EC; --ink-2:#B5C1BA; --ink-3:#86928C; --line:#26302C;
+  --accent:#4CCDB4; --accent-ink:#7EDDCB; --accent-soft:#11302A;
+  --sun:#F0A858; --sun-soft:#2B2012; --code-bg:#1C2421;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--f-body); font-size:16px; line-height:1.85;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 64px;
+  -webkit-font-smoothing:antialiased;
+  overflow-wrap:anywhere;
+}
+.wrap{max-width:720px; margin:0 auto}
+a{color:var(--accent-ink); text-underline-offset:3px}
+h2,h3{font-family:var(--f-head); line-height:1.45; margin:0}
+p{margin:0}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+/* 表紙 */
+.mast{padding:40px 0 28px; border-bottom:1px solid var(--line)}
+.mast-top{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:12.5px; color:var(--ink-3); letter-spacing:.04em}
+.mast-top .no{font-family:var(--f-mark); font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:2px 10px; border-radius:999px; letter-spacing:.06em}
+.mast-top .issue{margin:0}
+.brand{margin-top:14px; font-family:var(--f-head); font-weight:800; font-size:14px; color:var(--accent-ink); letter-spacing:.08em}
+.feature{margin-top:6px; font-size:clamp(26px, 6.2vw, 36px); font-weight:800; letter-spacing:.01em; word-break:keep-all; overflow-wrap:normal; line-break:strict}
+.feature small{display:block; margin-top:6px; font-size:.5em; font-weight:700; color:var(--ink-2); letter-spacing:.02em}
+.lead{margin-top:16px; font-size:17px; color:var(--ink-2)}
+.lead b{color:var(--ink)}
+
+/* 共通の節 */
+.sec{margin-top:44px}
+.sec-h{display:flex; align-items:baseline; gap:10px; margin-bottom:14px}
+.sec-h .num{font-family:var(--f-mark); font-weight:700; font-size:13px; color:var(--accent-ink); letter-spacing:.08em}
+.sec-h h2{font-size:21px; font-weight:800}
+.note{margin-top:10px; font-size:13px; color:var(--ink-3)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px}
+
+/* 基本情報 */
+.info{margin:0; display:grid; grid-template-columns:8.5em 1fr; gap:0; font-size:15px}
+.info dt,.info dd{padding:11px 0; border-top:1px solid var(--line); margin:0}
+.info dt:first-of-type,.info dd:first-of-type{border-top:0}
+.info dt{color:var(--ink-3); font-weight:700; font-size:13.5px; padding-right:12px}
+.st{display:inline-block; font-size:12.5px; font-weight:700; padding:1px 9px; border-radius:999px; margin-right:6px; vertical-align:1px}
+.st-ga{color:var(--accent-ink); background:var(--accent-soft)}
+.id{font-family:var(--f-mono); font-size:13px; color:var(--ink-2)}
+@media (max-width:520px){
+  .info{grid-template-columns:1fr}
+  .info dt{padding-bottom:0; border-top:1px solid var(--line)}
+  .info dd{padding-top:2px; border-top:0}
+}
+
+/* これまで／これから */
+.ba{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+.ba > div{border-radius:12px; padding:14px 16px; font-size:15px}
+.ba .before{background:var(--code-bg); color:var(--ink-2)}
+.ba .after{background:var(--accent-soft)}
+.ba b{display:block; font-family:var(--f-head); font-size:13px; letter-spacing:.06em; margin-bottom:4px}
+.ba .after b{color:var(--accent-ink)}
+@media (max-width:520px){.ba{grid-template-columns:1fr}}
+
+/* 動かせる見本 */
+.demo{margin-top:18px; border:1px dashed var(--accent); border-radius:14px; padding:16px 18px 18px; background:var(--surface)}
+.demo-cap{font-size:12.5px; color:var(--ink-3)}
+.bubble{margin:10px 0 14px auto; max-width:85%; width:fit-content; background:var(--accent-soft); border-radius:14px 14px 4px 14px; padding:9px 14px; font-size:14.5px}
+.blk{border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--bg)}
+.blk-t{font-family:var(--f-head); font-weight:800; font-size:15px; margin-bottom:8px}
+.row{display:grid; grid-template-columns:6.5em 1fr 5.2em; align-items:center; gap:10px; font-size:14px; padding:4px 0}
+.row output{text-align:right}
+.row input{width:100%; accent-color:var(--accent)}
+.res{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:14px}
+.res strong{font-size:20px; color:var(--accent-ink)}
+
+/* 使い道 */
+.scenes{display:grid; gap:12px}
+.scene h3{font-size:16.5px; font-weight:800}
+.scene .who{display:inline-block; font-size:12px; font-weight:700; color:var(--accent-ink); background:var(--accent-soft); padding:1px 9px; border-radius:999px; margin-bottom:6px}
+.scene p{margin-top:4px; font-size:15px; color:var(--ink-2)}
+
+/* 3ステップ */
+.steps{list-style:none; margin:0; padding:0; counter-reset:s; display:grid; gap:10px}
+.steps li{counter-increment:s; position:relative; padding:14px 16px 14px 58px; background:var(--surface); border:1px solid var(--line); border-radius:14px}
+.steps li::before{content:counter(s); position:absolute; left:16px; top:13px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--surface); font-family:var(--f-mark); font-weight:700; display:grid; place-items:center; font-size:15px}
+.steps b{display:block; font-family:var(--f-head)}
+.steps span{font-size:15px; color:var(--ink-2)}
+
+/* 頼み方の例・投稿文 */
+.prompt{margin-top:14px}
+.prompt-h{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px}
+.prompt-h h3{font-size:15.5px; font-weight:800}
+.ptext{margin:0; white-space:pre-wrap; font-family:var(--f-body); font-size:15px; line-height:1.8; background:var(--code-bg); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+button.copy{flex:none; font:inherit; font-size:13px; font-weight:700; color:var(--accent-ink); background:var(--surface); border:1px solid var(--accent); border-radius:999px; padding:5px 14px; cursor:pointer; min-height:34px}
+button.copy:hover{background:var(--accent-soft)}
+button.copy:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* コツ・見当たらないとき */
+.list{margin:0; padding-left:1.3em}
+.list li{margin-block:8px}
+.list li::marker{color:var(--accent)}
+.list b{font-family:var(--f-head)}
+
+/* 今週のチャレンジ */
+.challenge{background:var(--sun-soft); border-radius:16px; padding:20px 22px}
+.challenge .sec-h .num{color:var(--sun)}
+.challenge p{font-size:15.5px}
+
+/* 事務局コラムの作り方 */
+.howto .intro{font-size:15.5px}
+.ways{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
+@media (max-width:640px){.ways{grid-template-columns:1fr}}
+.way h3{font-size:16.5px; font-weight:800; margin-bottom:6px}
+.way ol{margin:0 0 12px; padding-left:1.4em; font-size:15px; color:var(--ink-2)}
+.way ol li{margin-block:4px}
+.way p{font-size:15px; color:var(--ink-2); margin-bottom:12px}
+.tag{display:inline-block; font-size:12px; font-weight:700; color:var(--surface); background:var(--accent); padding:1px 9px; border-radius:999px; margin-bottom:6px}
+.btn,button.copy.big{display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:8px 18px; border-radius:999px; font:inherit; font-size:14.5px; font-weight:700; text-decoration:none; cursor:pointer;
+  color:var(--surface); background:var(--accent); border:1px solid var(--accent)}
+.btn:hover,button.copy.big:hover{background:var(--accent-ink); border-color:var(--accent-ink)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.way .prompt{margin-top:14px}
+.peek{margin-top:12px; font-size:14px}
+.peek summary{cursor:pointer; color:var(--accent-ink); font-weight:700}
+.peek pre{max-height:320px; overflow:auto; margin-top:8px; font-size:13px}
+
+/* Copilot への指示 */
+.kitbox{border-left:4px solid var(--accent); padding:4px 0 4px 18px}
+.kitbox > p{font-size:15.5px}
+.kh{margin-top:16px; font-family:var(--f-head); font-weight:800; font-size:14px; color:var(--accent-ink); letter-spacing:.04em}
+.rules{margin:6px 0 0; padding-left:1.6em; font-size:15px}
+.rules li{margin-block:6px}
+.rules li::marker{color:var(--accent); font-family:var(--f-mark); font-weight:700}
+pre.fmt{margin:8px 0 0}
+
+/* 素材の区切り */
+.divider{margin-top:56px; padding-top:18px; border-top:2px solid var(--ink)}
+.divider .big{font-family:var(--f-head); font-weight:800; font-size:24px}
+.divider p{margin-top:4px; font-size:14px; color:var(--ink-3)}
+
+/* 出典 */
+.sources ol{margin:0; padding-left:1.6em; font-size:13.5px; line-height:1.7; color:var(--ink-2)}
+.sources li{margin-block:8px}
+.sources .pub{color:var(--ink-3)}
+
+.foot{margin-top:56px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink-3); line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast" id="top">
+  <div class="mast-top"><span class="no">No.05</span><p class="issue">2026/12/31号</p><span>事務局コラム素材キット</span></div>
+  <p class="brand">Copilot ちょいワザ通信</p>
+  <h1 class="feature">Teams のメッセージを、<wbr>送る前に整える<small>Teams の「Write with Copilot」（Copilot で書く）</small></h1>
+  <p class="lead">Teams のチャットやチャネルで書いた下書きを、<b>入力欄の中で Copilot に書き直してもらえます。</b>「ていねいに」「短く」と直し方を伝えることもできます。言い回しに迷って手が止まる時間を減らせる機能です。</p>
+</header>
+
+<section class="sec howto" id="howto">
+  <div class="sec-h"><span class="num">HOW TO</span><h2>事務局コラムの作り方</h2></div>
+  <p class="intro">このページは、社内の Microsoft 365 Copilot に渡して「事務局コラム」を作るための素材です。下の「Copilot への指示」に形式が決めてあるので、毎号同じ形のコラムができます。（この節は事務局の方向けの説明です。Copilot はこの節を使いません）</p>
+  <div class="ways">
+    <div class="card way">
+      <span class="tag">おすすめ</span>
+      <h3>A. HTML ファイルを添付する</h3>
+      <ol>
+        <li>下のボタンで、このページを HTML ファイルとして保存します。</li>
+        <li>会社の Copilot Chat で、保存したファイルを添付します。</li>
+        <li>次の1行を貼り付けて送ります。</li>
+      </ol>
+      <a class="btn" id="save" href="column_20261231.html" download="choiwaza_No05_20261231.html">このページを保存</a>
+      <div class="prompt">
+        <div class="prompt-h"><h3>添付と一緒に送る1行</h3><button class="copy" type="button" data-target="oneline">コピー</button></div>
+        <pre class="ptext" id="oneline">添付した HTML ファイルの「Copilot への指示」に従って、「素材」の内容から事務局コラムを作成してください。</pre>
+      </div>
+    </div>
+    <div class="card way">
+      <h3>B. 文章をまとめて貼り付ける</h3>
+      <p>ファイルを保存・添付できないときは、指示と素材をまとめてコピーして、Copilot Chat にそのまま貼り付けて送ります。</p>
+      <button class="copy big" type="button" data-target="kit-text">Copilot に渡す文をまとめてコピー</button>
+      <details class="peek"><summary>コピーされる文を見る（<span id="kit-len">—</span>字）</summary><pre class="ptext" id="kit-text">（このページをブラウザで開くと、ここに Copilot に渡す文ができあがります）</pre></details>
+    </div>
+  </div>
+  <p class="note">コラムができたら、［　］（号数・事務局名・問い合わせ先）を書き入れ、最後に付く「配信前に確かめてほしい点」を確認してから配信してください。</p>
+</section>
+
+<section class="sec kitbox" id="instructions" data-kit="【Copilot への指示】">
+  <div class="sec-h"><span class="num">FOR COPILOT</span><h2>Copilot への指示</h2></div>
+  <p>あなたは社内の Copilot 推進事務局の担当者です。下の【素材】だけを使って、Microsoft 365 Copilot のライセンスを持つ社員に向けた「事務局コラム」を、【形式】のとおりに書いてください。</p>
+  <p class="kh">守ること</p>
+  <ol class="rules">
+    <li>事実は【素材】に書かれていることだけを使います。素材にない機能・日付・数字・画面やボタンの名前は足しません。</li>
+    <li>素材で「記載はありません」などと書かれている点は、断定しません。</li>
+    <li>読み手は IT に詳しくない社員です。ですます調で、1文を短くします。専門用語には、ひとこと説明を添えます。</li>
+    <li>コラムの本文は全体で 800〜1,200 字にします。■の見出しは、名前も順番も変えません。</li>
+    <li>「試してみましょう」には、素材の「頼み方の例」から1つ選び、「」でくくってそのまま載せます。〈　〉は読む人が自分の仕事に合わせて書きかえる部分なので、そのまま残します。</li>
+    <li>号数・事務局名・問い合わせ先など、素材にない社内の情報は［　］のまま残します（事務局があとで書き入れます）。</li>
+    <li>URL と絵文字は入れません。</li>
+    <li>コラムのあとに線（―――）を引き、事務局向けに「配信前に確かめてほしい点」を2〜3個、箇条書きで書きます。</li>
+  </ol>
+  <p class="kh">【形式】</p>
+  <pre class="ptext fmt" id="format">件名：【Copilot 活用コラム Vol.［　］】（20字以内の見出し）
+
+（導入：2〜3文。何ができるようになったかを、ひとことで）
+
+■ 今週の機能
+（機能の名前）（使えるアプリ・場所）
+（何ができるかを2〜3文で）
+
+■ こんな場面で使えます
+・（場面1）
+・（場面2）
+・（場面3）
+
+■ 使い方
+1.（手順1）
+2.（手順2）
+3.（手順3）
+
+■ 試してみましょう
+「（頼み方の例を1つ）」
+
+■ 使うときの注意
+・（2〜3点）
+
+■ うまくいかないときは
+・（1〜2点。最後は「［問い合わせ先］までご連絡ください」で結ぶ）
+
+（結び：1〜2文。今週の5分チャレンジに誘う）
+
+［事務局名］</pre>
+</section>
+
+<div class="divider" id="material" data-kit="【素材】">
+  <p class="big">素材</p>
+  <p>ここから下が、コラムに使う事実です（2026/12/31 時点の公開情報・Copilot ちょいワザ通信 No.05）。</p>
+</div>
+
+<section class="sec" id="info" data-kit="◆ まずは基本情報">
+  <div class="sec-h"><span class="num">01</span><h2>まずは基本情報</h2></div>
+  <div class="card">
+    <dl class="info">
+      <dt>機能の名前</dt><dd>Teams の「Write with Copilot」（書いたメッセージの言い回しや長さを、入力欄の中で Copilot が整えてくれる機能。日本語のサポート記事では「Copilot で書く」「Copilot で執筆」などと訳されています）</dd>
+      <dt>使える場所</dt><dd>Microsoft Teams のチャットとチャネルの、メッセージの入力欄。サポート記事には、パソコンのアプリ・ブラウザー（Web）・スマートフォンの手順が載っています</dd>
+      <dt>使える人</dt><dd>Microsoft 365 Copilot のライセンスを持っている人</dd>
+      <dt>提供状況</dt><dd><span class="st st-ga">一般提供（GA）</span> 2026年12月中旬から世界中で順に提供が始まり、12月下旬に完了する予定と、12月8日に発表されました（この素材は12月31日時点の情報です）<br><span class="id">MC1584671</span></dd>
+      <dt>管理者の設定</dt><dd>不要です（発表では「追加の作業は必要ない」とされています）</dd>
+      <dt>日本語</dt><dd>この機能の発表には、対応言語についての記載はありません。Microsoft 365 Copilot 全体では、日本語は対応言語に入っています。ただし、新しい機能は、すべての言語ですぐに使えるとは限らないと案内されています</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="what" data-kit="◆ ひとことで言うと">
+  <div class="sec-h"><span class="num">02</span><h2>ひとことで言うと</h2></div>
+  <p>Teams でメッセージの下書きを書き、入力欄の下にある「Write with Copilot」を選ぶと、<b>Copilot が文法や言い回しを整えた文を作ってくれます。</b>短くする、ていねいにする、といった調整もできます。Teams の Copilot でメッセージを書き直す機能は前からありましたが、今回、入力欄の中で使える新しい形になりました。どう直したいかを、ふだんの言葉で Copilot に伝えることもできると発表されています。</p>
+  <div class="ba">
+    <div class="before"><b>これまで</b>言い回しに迷うと、自分で何度も打ち直すか、別の画面で Copilot に頼んで、できた文を Teams に貼り戻すことがありました。</div>
+    <div class="after"><b>これから</b>用件だけを先に書き、入力欄の中で Copilot に整えてもらいます。確かめて、そのまま送れます。</div>
+  </div>
+</section>
+
+<section class="sec" id="scenes" data-kit="◆ こんなときに便利">
+  <div class="sec-h"><span class="num">03</span><h2>こんなときに便利</h2></div>
+  <div class="scenes">
+    <div class="card scene"><span class="who">営業</span><h3>ほかの部署への急ぎのお願い</h3><p>急いで書いたお願いは、きつく見えることがあります。用件と期限を書いてから Copilot に整えてもらえば、ていねいで伝わりやすい文にしてから送れます。</p></div>
+    <div class="card scene"><span class="who">総務・人事</span><h3>チャネルでの全員へのお知らせ</h3><p>長くなったお知らせの下書きを、短くまとめ直してもらいます。「いつまでに、何をしてほしいか」が最初に来るように頼むと、読む人に伝わりやすくなります。</p></div>
+    <div class="card scene"><span class="who">管理職</span><h3>メンバーへの確認や声かけ</h3><p>期限を過ぎた仕事の確認など、言い方に気をつかう連絡に使えます。やわらかい言い方に直した案を見て、自分の言葉を足してから送ります。</p></div>
+  </div>
+  <p class="note">※ 使い方のアイデアです。決まったひな形が用意されているわけではありません。</p>
+</section>
+
+<section class="sec" id="steps" data-kit="◆ 使い方は3ステップ">
+  <div class="sec-h"><span class="num">04</span><h2>使い方は3ステップ</h2></div>
+  <ol class="steps">
+    <li><b>Teams のチャットかチャネルで、いつもどおり下書きを書く</b><span>きれいな文でなくてかまいません。用件・期限・相手にしてほしいことを、先に書いておきます。まだ送信はしません。</span></li>
+    <li><b>入力欄の下の「Write with Copilot」を選び、直し方を決める</b><span>「書き換え」（英語の画面では Rewrite）は、文法や言い回しを整えた別の文を作ります。「調整」（Adjust）は、メニューから長さや文の調子を選べます。100文字を超える下書きは自動で書き直され、100文字より短いと、どう直すかを先に選ぶ形になると発表されています。</span></li>
+    <li><b>できた文を確かめ、必要なら手直しして送信する</b><span>文の下にある左右の矢印で、作られた案を見くらべられます。やめたいときは「×」を選びます。よければ「送信」を押します。</span></li>
+  </ol>
+</section>
+
+<section class="sec" id="prompts" data-kit="◆ そのまま使える頼み方の例">
+  <div class="sec-h"><span class="num">05</span><h2>そのまま使える頼み方の例</h2></div>
+  <p>Teams の入力欄に下書きを書いて「Write with Copilot」を選んだあと、直し方を文章で入力できる欄が出たときに使う例です（発表には、入力する場所のくわしい説明はありません）。欄が見当たらないときは、「書き換え」や「調整」のメニューから近いものを選んでください。〈　〉の中は自分の仕事に合わせて変えてください。</p>
+  <div class="prompt">
+    <div class="prompt-h"><h3>① ていねいな言い方に整える</h3><button class="copy" type="button" data-target="p1">コピー</button></div>
+    <pre class="ptext" id="p1">このメッセージを、〈ほかの部署の部長〉に送れるていねいな言い方に直してください。用件・日付・人の名前は変えないでください。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-h"><h3>② 長い文を短くまとめる</h3><button class="copy" type="button" data-target="p2">コピー</button></div>
+    <pre class="ptext" id="p2">このメッセージを〈3行〉以内に短くしてください。最初の行に〈お願いしたいことと期限〉を書いてください。</pre>
+  </div>
+  <div class="prompt">
+    <div class="prompt-h"><h3>③ きつく聞こえないようにする</h3><button class="copy" type="button" data-target="p3">コピー</button></div>
+    <pre class="ptext" id="p3">このメッセージを、相手を責めているように聞こえない、やわらかい言い方に直してください。〈資料の提出が遅れていることの確認〉だとわかるように、用件ははっきり残してください。</pre>
+  </div>
+</section>
+
+<section class="sec" id="tips" data-kit="◆ うまく使うコツと注意点">
+  <div class="sec-h"><span class="num">06</span><h2>うまく使うコツと注意点</h2></div>
+  <ul class="list">
+    <li><b>大事なことは、下書きに自分で書いておく。</b>日時・場所・期限・お願いの中身を先に書いておくと、直した文が用件からずれにくくなります。</li>
+    <li><b>送ったあとのメッセージも直せる。</b>パソコンでは、送ったメッセージにマウスを重ねて「編集」を選び、「Write with Copilot」で直してから「完了」を押します。相手がもう読んでいることもあるので、大事な変更は別のメッセージでも伝えましょう。</li>
+    <li><b>スマートフォンでは入り口が少し違う。</b>入力欄の横の「アクションとアプリ」（＋のボタン）から Copilot を選びます。文の一部だけを選んで直すこともできます。</li>
+    <li><b>結果は人が確かめる。</b>書き直しで、意味や強さが変わることがあります。人の名前・日付・数字と、言いたかったことが残っているかを、送る前に自分の目で見ましょう。</li>
+    <li><b>社外秘の情報は会社のルールに沿って。</b>Copilot を使うときも、チャットに書いてよい内容かどうかは、社内のルールに従ってください。送り先に社外の人がいないかも、送る前に確かめます。</li>
+  </ul>
+</section>
+
+<section class="sec" id="notfound" data-kit="◆ うまく出てこないときは">
+  <div class="sec-h"><span class="num">07</span><h2>うまく出てこないときは</h2></div>
+  <ul class="list">
+    <li><b>入力欄の下に「Write with Copilot」がない。</b>日本語の画面では「Copilot で書く」「Copilot で執筆」など、少し違う言葉で出ていることがあります。見つからなければ、Teams を最新の版に更新して開き直してみてください。提供は2026年12月下旬に完了する予定と発表されていましたが、会社によっては届くのが少し遅れることもあります。</li>
+    <li><b>すぐに書き直されず、選択肢が出る。</b>下書きが100文字より短いときの動きです。「書き換え」や「調整」など、直し方を選んでください。</li>
+    <li><b>思ったような文にならない。</b>だれに送るのか、どのくらいの長さにしたいのかを、ひとこと足して頼み直してみてください。</li>
+    <li><b>それでも使えないとき。</b>Copilot のライセンスが割り当てられていないことがあります。社内の Copilot の問い合わせ窓口に「Teams の入力欄に Write with Copilot が出ない」と伝えてください。</li>
+  </ul>
+</section>
+
+<section class="sec challenge" id="challenge" data-kit="◆ 今週の5分チャレンジ">
+  <div class="sec-h"><span class="num">TRY</span><h2>今週の5分チャレンジ</h2></div>
+  <p>これから Teams で送る予定のメッセージを1つ選び、まず用件だけを走り書きしてみましょう。「Write with Copilot」で整えてもらい、もとの文と見くらべます。気に入ったところだけを残し、自分の言葉をひとこと足してから送ってみてください。</p>
+</section>
+
+<section class="sec sources" id="sources" data-kit="◆ 出典（事務局の確認用。コラムには載せません）">
+  <div class="sec-h"><span class="num">SOURCES</span><h2>出典</h2></div>
+  <ol>
+    <li><a href="https://mc.merill.net/message/MC1584671">MC1584671 New inline experience to rewrite and adjust your messages with Copilot in Teams</a> <span class="pub">— Microsoft 365 メッセージセンター（公開アーカイブ）、2026-12-08</span></li>
+    <li><a href="https://support.microsoft.com/en-us/teams/copilot/rewrite-and-adjust-your-messages-with-copilot-in-microsoft-teams">Rewrite and adjust your messages with Copilot in Microsoft Teams</a> <span class="pub">— Microsoft サポート、2026-12-18（2026-12-31 確認）</span></li>
+    <li><a href="https://support.microsoft.com/ja-jp/teams/copilot/rewrite-and-adjust-your-messages-with-copilot-in-microsoft-teams">Microsoft Teams の Copilot を使用してメッセージを書き換え、調整する</a> <span class="pub">— Microsoft サポート（日本語版）、2026-12-18（2026-12-31 確認）</span></li>
+    <li><a href="https://support.microsoft.com/en-us/microsoft-365-copilot/supported-languages-for-microsoft-365-copilot">Supported languages for Microsoft Copilot</a> <span class="pub">— Microsoft サポート、2026年9月更新（2026-12-31 確認）</span></li>
+    <li><a href="https://support.microsoft.com/en-us/teams/platform/frequently-asked-questions-about-copilot-in-microsoft-teams">Frequently asked questions about Copilot in Microsoft Teams</a> <span class="pub">— Microsoft サポート、2024-09-30（前からある書き直し機能の確認）</span></li>
+  </ol>
+</section>
+
+<footer class="foot">
+  Copilot ちょいワザ通信 No.05｜公開情報をもとにまとめた、事務局コラムの素材です。画面や提供時期は組織によって違うことがあります。配信の前に出典もあわせて確認してください。
+</footer>
+
+</div>
+<script>
+(function(){
+  /* 動かせる見本（.demo）。見本がない号では何もしない */
+  var yen = function(v){ return Math.round(v).toLocaleString("ja-JP") + "円"; };
+  var n = document.getElementById("d-n"), m = document.getElementById("d-m"), w = document.getElementById("d-w");
+  function calc(){
+    var one = n.value * (m.value / 60) * w.value;
+    document.getElementById("o-n").textContent = n.value + "人";
+    document.getElementById("o-m").textContent = m.value + "分";
+    document.getElementById("o-w").textContent = yen(w.value);
+    document.getElementById("r-1").textContent = yen(one);
+    document.getElementById("r-y").textContent = yen(one * 52);
+  }
+  if(n && m && w){ [n, m, w].forEach(function(el){ el.addEventListener("input", calc); }); calc(); }
+
+  /* Copilot に渡す文：data-kit の付いた節を、上から順にテキストにする */
+  function clean(s){ return s.replace(/[ \t\r\n]+/g, " ").replace(/^ +| +$/g, ""); }  /* 全角スペース（［　］）は残す */
+  function inline(el){
+    if(!el) return "";
+    var c = el.cloneNode(true);
+    c.querySelectorAll("button,[data-kit-skip]").forEach(function(x){ x.remove(); });
+    c.querySelectorAll("br").forEach(function(x){ x.replaceWith(" "); });
+    c.querySelectorAll("a[href^='http']").forEach(function(a){ a.textContent = a.textContent + "（" + a.getAttribute("href") + "）"; });
+    return clean(c.textContent);
+  }
+  function block(el, out){
+    if(el.matches("button,.sec-h,.demo,[data-kit-skip]")) return;
+    var tag = el.tagName;
+    if(tag === "DL"){
+      el.querySelectorAll("dt").forEach(function(dt){ out.push("・" + inline(dt) + "：" + inline(dt.nextElementSibling)); });
+    }else if(tag === "UL" || tag === "OL"){
+      Array.prototype.forEach.call(el.children, function(li, i){
+        var b = li.querySelector(":scope > b"), sp = li.querySelector(":scope > span:not(.pub)");
+        var t = (b && sp) ? clean(b.textContent) + "：" + inline(sp) : inline(li);
+        out.push((tag === "OL" ? (i + 1) + ". " : "・") + t);
+      });
+    }else if(el.classList.contains("prompt")){
+      out.push("・" + inline(el.querySelector("h3")) + "\n「" + el.querySelector("pre").textContent.trim() + "」");
+    }else if(el.classList.contains("scene")){
+      out.push("・" + inline(el.querySelector(".who")) + "｜" + inline(el.querySelector("h3")) + "：" + inline(el.querySelector("p")));
+    }else if(el.classList.contains("ba")){
+      Array.prototype.forEach.call(el.children, function(d){
+        var c = d.cloneNode(true), b = c.querySelector("b"), head = b ? clean(b.textContent) : "";
+        if(b) b.remove();
+        out.push(head + "：" + clean(c.textContent));
+      });
+    }else if(tag === "PRE"){
+      out.push(el.textContent.replace(/\s+$/, ""));
+    }else if(tag === "DIV" && el.children.length && !el.classList.contains("prompt-h")){
+      Array.prototype.forEach.call(el.children, function(c){ block(c, out); });
+    }else{
+      var t = inline(el);
+      if(t) out.push(t);
+    }
+  }
+  function buildKit(){
+    var out = [];
+    document.querySelectorAll("[data-kit]").forEach(function(sec){
+      if(out.length) out.push("");
+      out.push(sec.getAttribute("data-kit"));
+      Array.prototype.forEach.call(sec.children, function(c){
+        if(c.classList.contains("big")) return;
+        block(c, out);
+      });
+    });
+    return out.join("\n").trim() + "\n";
+  }
+  var kit = document.getElementById("kit-text");
+  if(kit){
+    kit.textContent = buildKit();
+    var len = document.getElementById("kit-len");
+    if(len) len.textContent = kit.textContent.length.toLocaleString("ja-JP");
+  }
+
+  /* コピーボタン */
+  document.querySelectorAll("button.copy").forEach(function(b){
+    var label = b.textContent;
+    b.addEventListener("click", function(){
+      var src = document.getElementById(b.dataset.target);
+      if(!src) return;
+      var text = src.textContent;
+      var done = function(ok){
+        b.textContent = ok ? "コピーしました" : "選んでコピーしてください";
+        setTimeout(function(){ b.textContent = label; }, 1800);
+      };
+      var fallback = function(){
+        var ok = false;
+        try{
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          ok = document.execCommand("copy"); ta.remove();
+        }catch(_){}
+        done(ok);
+      };
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+      }else{ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
