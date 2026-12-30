@@ -303,8 +303,86 @@
   .lg.in .lg-track span{transform:none}
   .lg-pct{font-family:var(--font-mono); font-size:11.5px; color:var(--sub)}
 
+  /* ───────────── SHELVES（Archive の入り口） ───────────── */
+  .shelves{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px}
+  .door{
+    position:relative; display:flex; align-items:center; gap:14px; padding:14px 18px 14px 14px;
+    text-decoration:none; color:inherit; border-radius:20px;
+    background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow);
+    transition:transform .5s var(--ease-out), box-shadow .45s ease, border-color .3s ease;
+  }
+  .door:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:oklch(var(--cat-l) var(--cat-c) var(--h) / .5)}
+  .rack{
+    --board:5px;
+    position:relative; flex:none; display:flex; align-items:flex-end; gap:2px; width:52px; height:52px; padding:9px 9px var(--board); border-radius:14px; overflow:hidden;
+    background:color-mix(in oklab, oklch(var(--cat-l) var(--cat-c) var(--h)) 13%, var(--card));
+  }
+  .rack::after{   /* 棚板 */
+    content:""; position:absolute; left:0; right:0; bottom:0; height:var(--board);
+    background:color-mix(in oklab, oklch(var(--cat-l) var(--cat-c) var(--h)) 34%, var(--card));
+  }
+  /* 本の背表紙。太さ・高さ・色あいは、ページのファイル名から決める */
+  .bk{
+    position:relative; flex:var(--bw,10) 1 0; min-width:0; height:var(--bh,80%); border-radius:2px 2px 0 0;
+    background:oklch(calc(var(--cat-l) + var(--bl,0)) calc(var(--cat-c) * var(--bc,1)) calc(var(--h) + var(--bt,0)));
+    transition:transform .5s var(--ease-out);
+  }
+  .bk.band::after{content:""; position:absolute; left:0; right:0; top:16%; height:9%; background:rgba(255,255,255,.5)}
+  .door:hover .bk{transform:translateY(-5px); transition-delay:calc(var(--i) * 16ms)}
+  .rack .cover, .shelves.mini .bk:nth-child(n+5){display:none}
+  .door-body{flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; align-items:baseline}
+  .door-name{font-size:15.5px; font-weight:700; letter-spacing:-.015em; line-height:1.45}
+  .door-n{font-family:var(--font-mono); font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums}
+  .door-desc{grid-column:1 / -1; font-size:12.5px; line-height:1.6; color:var(--sub)}
+  .door-new{display:none}
+
+  /* 大きい棚：背表紙の右に、いちばん新しいページの表紙を見せて置く */
+  .shelves:not(.mini) .door.big{flex-direction:column; align-items:stretch; gap:0; padding:10px; border-radius:22px}
+  .shelves:not(.mini) .big .rack{--board:9px; width:auto; height:172px; gap:3px; padding:20px 18px var(--board)}
+  .shelves:not(.mini) .big .bk{border-radius:3px 3px 0 0}
+  .shelves:not(.mini) .big .cover{
+    display:block; flex:none; align-self:flex-end; width:100px; height:132px; margin-left:11px; border-radius:4px 4px 0 0; overflow:hidden;
+    background:#fff; box-shadow:0 0 0 1px rgba(25,23,20,.1), 0 8px 18px -6px rgba(25,23,20,.4);
+    transform-origin:50% 100%; transition:transform .6s var(--ease-out);
+  }
+  .cover img{display:block; width:100%; height:100%; object-fit:cover; object-position:26% 0}
+  .shelves:not(.mini) .big:hover .cover{transform:translateY(-5px) scale(1.05)}
+  .shelves:not(.mini) .big .door-body{flex:1; padding:18px 10px 10px; grid-template-rows:auto 1fr auto}
+  .shelves:not(.mini) .big .door-name{font-size:22px; font-weight:800; letter-spacing:-.03em}
+  .shelves:not(.mini) .big .door-n{font-size:13px}
+  .shelves:not(.mini) .big .door-desc{margin-top:4px; font-size:13.5px; line-height:1.75}
+  .shelves:not(.mini) .big .door-new{
+    grid-column:1 / -1; display:flex; gap:10px; align-items:baseline; margin-top:14px; padding-top:12px; border-top:1px solid var(--line);
+    font-size:12.5px; min-height:33px;
+  }
+  .door-new time{flex:none; font-family:var(--font-mono); font-size:11.5px; color:oklch(calc(var(--cat-l) - .06) var(--cat-c) var(--h))}
+  .door-new span{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .shelves.wait .rack{animation:blink 1.4s ease-in-out infinite}
+  .shelves-h{margin:72px 0 16px; font-size:15px; font-weight:700; color:var(--sub)}
+
+  /* 棚を開いたときの見出し */
+  .shelf-head{flex:1 1 320px; min-width:0}
+  .shelf-head h3{margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em; line-height:1.4; overflow-wrap:anywhere; outline:none}
+  .shelf-head.open h3{font-size:clamp(24px,3vw,32px); font-weight:800; letter-spacing:-.035em}
+  .shelf-head p{margin:4px 0 0; font-size:14px; color:var(--sub)}
+  .back{
+    display:inline-flex; align-items:center; gap:7px; margin:0 0 12px; padding:6px 14px 6px 10px; border-radius:99px; text-decoration:none;
+    font-size:13px; font-weight:600; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow);
+    transition:border-color .2s ease;
+  }
+  .back:hover{border-color:var(--line-strong)}
+  .back svg{width:14px; height:14px; transition:transform .4s var(--ease-out)}
+  .back:hover svg{transform:translateX(-3px)}
+  .more{
+    display:flex; align-items:center; gap:10px; margin:34px auto 0; padding:12px 26px; border-radius:99px; cursor:pointer;
+    font-size:14px; font-weight:700; background:var(--card); border:1px solid var(--line-strong); box-shadow:var(--shadow);
+    transition:transform .4s var(--ease-out), background .25s ease, color .25s ease;
+  }
+  .more:hover{transform:translateY(-2px); background:var(--ink); color:var(--bg)}
+  .more .cnt{font-family:var(--font-mono); font-size:12px; font-weight:500; opacity:.65}
+
   /* ───────────── TOOLBAR ───────────── */
-  .toolbar{display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:28px}
+  .toolbar{display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:22px; scroll-margin-top:8px}
   .chips{position:relative; display:flex; flex-wrap:wrap; gap:6px; padding:5px; border-radius:18px;
          background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow)}
   .chip-ind{
@@ -342,7 +420,7 @@
     transition:opacity .2s;
   }
   .search input:focus ~ kbd, .search input:not(:placeholder-shown) ~ kbd{opacity:0}
-  .listbar{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:-12px 0 18px}
+  .listbar{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:18px 0}
   .result{font-family:var(--font-mono); font-size:12px; color:var(--sub); min-height:1.2em}
   .result b{color:var(--ink); font-weight:500}
   .sort{display:inline-flex; gap:2px; padding:3px; border-radius:99px;
@@ -413,6 +491,8 @@
     transition:opacity .7s ease, transform 1.2s var(--ease-out);
   }
   .thumb.loaded .shot{opacity:1}
+  /* 追加したばかりで、まだサイトに出ていないページ */
+  .thumb.soon::after{content:"公開の準備中です"; position:absolute; inset:0; z-index:1; display:grid; place-items:center; font-size:13px; color:var(--sub)}
   .card:hover .shot{transform:scale(1.05)}
   .shot iframe{
     width:1280px; height:800px; border:0; background:#fff; pointer-events:none;
@@ -468,6 +548,7 @@
   .msg b{color:var(--ink)}
   .empty{display:none; text-align:center; padding:56px 20px; color:var(--sub)}
   .empty.show{display:block; animation:fadeUp .5s var(--ease-out)}
+  .empty a{color:var(--accent); font-weight:700}
   .empty .big{font-family:var(--font-serif); font-style:italic; font-size:34px; color:var(--ink); line-height:1.2; margin-bottom:6px}
 
   /* ───────────── FOOTER ───────────── */
@@ -696,6 +777,12 @@
   }
 
   /* ───────────── RESPONSIVE ───────────── */
+  @media (max-width:940px){
+    .shelves{grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+    .shelves:not(.mini) .door.big{grid-column:1 / -1; flex-direction:row}
+    .shelves:not(.mini) .big .rack{flex:0 0 42%}
+    .shelves:not(.mini) .big .door-body{padding:8px 10px 4px 20px}
+  }
   @media (max-width:860px){
     .stats{grid-template-columns:repeat(2,1fr)}
     .nav a{display:none}
@@ -711,6 +798,12 @@
     .search{flex:1 1 100%; margin-left:0}
     .ttl{min-height:0}
     .chips{width:100%}
+    .shelves{grid-template-columns:minmax(0,1fr); gap:12px}
+    .shelves:not(.mini) .door.big{flex-direction:column}
+    .shelves:not(.mini) .big .rack{flex:none; height:132px; padding-top:14px}
+    .shelves:not(.mini) .big .cover{width:82px; height:104px}
+    .shelves:not(.mini) .big .door-body{padding:14px 8px 6px}
+    .shelves:not(.mini) .big .door-name{font-size:20px}
     .dist-bar{height:52px; border-radius:16px}
     .dist-bar .seg{border-radius:11px; padding-left:10px; font-size:13px}
     .blob{filter:blur(60px)}
@@ -871,31 +964,44 @@
     <div class="wrap">
       <div class="sec-head rv">
         <div><span class="sec-no" id="archive-no">04</span><h2>Arch<em>ive</em></h2></div>
-        <p>サムネイルをクリックすると開きます</p>
+        <p>読む人と目的ごとに、棚を分けています</p>
       </div>
 
-      <div class="toolbar rv" id="toolbar" hidden>
-        <div class="chips" id="chips" role="group" aria-label="カテゴリで絞り込み"><span class="chip-ind" id="chip-ind"></span></div>
+      <div class="toolbar rv" id="toolbar">
+        <div class="shelf-head" id="shelf-head">
+          <a class="back" id="back" href="#archive" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>棚の一覧へ</a>
+          <h3 id="shelf-name" tabindex="-1">どの棚から見ますか？</h3>
+          <p id="shelf-desc" hidden></p>
+        </div>
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input type="search" id="q" placeholder="タイトルで検索" autocomplete="off" aria-label="タイトルで検索">
+          <input type="search" id="q" placeholder="ぜんぶの棚から検索" autocomplete="off" aria-label="ぜんぶの棚から検索">
           <kbd>/</kbd>
         </label>
       </div>
-      <div class="listbar">
-        <div class="result" id="result" aria-live="polite"></div>
-        <div class="sort" id="sort" role="group" aria-label="並び順" hidden>
-          <button type="button" data-sort="name" aria-pressed="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h6"/></svg>名前順
-          </button>
-          <button type="button" data-sort="new" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>新着順
-          </button>
+
+      <div id="list" hidden>
+        <div class="chips" id="chips" role="group" aria-label="種類で絞り込み"><span class="chip-ind" id="chip-ind"></span></div>
+        <div class="listbar">
+          <div class="result" id="result" aria-live="polite"></div>
+          <div class="sort" id="sort" role="group" aria-label="並び順" hidden>
+            <button type="button" data-sort="new" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>新着順
+            </button>
+            <button type="button" data-sort="name" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h11M4 18h6"/></svg>名前順
+            </button>
+          </div>
         </div>
+
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty"><div class="big">Nothing here…</div>該当するページがありません。<span id="empty-hint">ことばを変えてみてください。</span></div>
+        <button class="more" id="more" type="button" hidden>もっと見る<span class="cnt" id="more-n"></span></button>
       </div>
 
-      <div class="grid" id="grid"></div>
-      <div class="empty" id="empty"><div class="big">Nothing here…</div>該当するページがありません。条件を変えてみてください。</div>
+      <div class="shelves-h" id="shelves-h" hidden>ほかの棚</div>
+      <div class="shelves wait" id="shelves"></div>
       <div id="msg"></div>
     </div>
   </section>
@@ -905,7 +1011,7 @@
   <div class="wrap foot-in">
     <div class="foot-note">
       <p><code>pages/</code> にHTMLを追加すると自動で並びます。</p>
-      <p>ファイル名を <code>カテゴリ_名前.html</code> にすると、カテゴリ別に集計されます。</p>
+      <p>ファイル名を <code>カテゴリ_名前.html</code> にすると、カテゴリ別に集計され、合う棚にも並びます。</p>
     </div>
     <a class="foot-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
   </div>
@@ -960,8 +1066,9 @@ function el(tag, cls, text){
   return e;
 }
 const SORT_KEY = "ls-sort";
-const state = { cat:ALL, q:"", items:[], sort:"name", dating:false, repo:null };
-try{ if(localStorage.getItem(SORT_KEY) === "new") state.sort = "new"; }catch(_){}
+/* shelf：いま開いている棚（null なら棚の一覧）／cat：棚の中の絞り込み／limit：いちどに見せる数 */
+const state = { shelf:null, cat:ALL, q:"", limit:0, items:[], sort:"new", dating:false, repo:null };
+try{ if(localStorage.getItem(SORT_KEY) === "name") state.sort = "name"; }catch(_){}
 
 function resolveRepo(){
   const m = location.hostname.match(/^([^.]+)\.github\.io$/);
@@ -1207,6 +1314,7 @@ function ensureDates(){
     saveDates();
     state.dating = false;
     $("sort").removeAttribute("aria-busy");
+    fillShelves();
     applyFilter();
   });
   return datesJob;
@@ -1268,39 +1376,196 @@ function renderBreakdown(entries, total, hue){
     track.append(fill);
     meter.append(track, el("span", "lg-pct", pct + "%"));
     b.append(el("i", "dot"), el("span", "lg-name", k), el("span", "lg-n", v), meter);
-    b.addEventListener("click", () => {
-      setCat(k);
-      $("archive").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
-    });
+    b.addEventListener("click", () => goShelf("all", { cat:k }));
     legend.append(b);
     reveal(b);
   });
   reveal(bar);
 }
 
-function renderChips(entries, total, hue){
-  const box = $("chips");
-  const make = (key, label, n) => {
+/* ── 棚（Archive の入り口） ─────────────────── */
+/* 「だれが・なんのために読むか」でページを棚に分ける。ファイルを足したときに、ここを直す必要はない：
+     has    … この棚に並べるページ。p.cat はファイル名の頭（admin_ など）、p.topic は地図係の AI が決めた星座（map.json）
+     groups … 棚を開いたときの絞り込みボタン。上から順に当てはめ、どれにも入らないページは rest にまとめる
+   1つのページが2つの棚に並んでもよい（「作り手を増やす」事例は、推進者の棚にも事例の棚にもある）。
+   どの棚にも入らないページは「そのほか」に出る。
+   棚には #shelf-admin のような URL があり、その棚だけを人に教えられる */
+const topicIs = t => p => p.topic === t, catIs = c => p => p.cat === c;
+const SHELVES = [
+  { id:"admin", big:true, hue:250, name:"AI管理者の方へ", short:"設定・ライセンス・クレジットの判断材料",
+    desc:"設定・ライセンス・クレジットの判断材料です。毎週月曜に、対応が要るお知らせを仕分けた「管理ダイジェスト」が入ります。",
+    has:p => p.cat === "admin" || p.topic === "admin",
+    groups:[["管理ダイジェスト", catIs("admin")]], rest:"調べもの" },
+  { id:"promote", big:true, hue:350, name:"AI推進者の方へ", short:"社内に広めるためのコラム素材とひな形",
+    desc:"社内に広めるための材料です。そのまま使えるコラムの素材、研修や募集要項のひな形、作り手を増やした会社の話。",
+    has:p => p.cat === "column" || p.cat === "template" || p.topic === "spread" || p.name === "research_sharepoint-html-pages.html",
+    groups:[["コラムの素材", catIs("column")], ["ひな形", catIs("template")], ["広げた会社の事例", catIs("jirei")]], rest:"調べもの" },
+  { id:"cases", big:true, hue:38, name:"エージェント事例", short:"どんな仕事に使い、何が変わったか",
+    desc:"どんな仕事に AI エージェントを使い、何が変わったのか。1社ずつ、短い記事で読めます。",
+    has:p => p.cat === "jirei",
+    groups:[["問い合わせに答える", topicIs("helpdesk")], ["仕事を任せる", topicIs("takeover")], ["作り手を増やす", topicIs("spread")]], rest:"そのほか" },
+  { id:"build", hue:150, name:"エージェントを作る方へ", desc:"Copilot Studio の手順書と、しくみづくり",
+    has:p => ["CopilotStudio", "slide"].includes(p.cat) || p.topic === "studio" || (p.topic === "make" && p.cat !== "template"),
+    groups:[["Copilot Studio", p => p.topic === "studio" || p.cat === "CopilotStudio"]], rest:"しくみづくり" },
+  { id:"use", hue:205, name:"Copilot を使う方へ", desc:"機能のちがいと、すぐ試せる小ワザ",
+    has:p => p.cat === "column" || p.topic === "copilot",
+    groups:[["ちょいワザ通信", catIs("column")]], rest:"調べもの" },
+  { id:"news", hue:285, name:"AI ニュース", desc:"毎週水曜の AI Weekly と、イベントのまとめ",
+    has:p => p.cat === "report" || p.cat === "event" || p.topic === "news",
+    groups:[["AI Weekly", catIs("report")], ["イベント", catIs("event")]], rest:"調べもの" },
+  { id:"study", hue:80, name:"資格と学び", desc:"用語集・自習ノートと、仕事の進め方",
+    has:p => p.cat === "study" || p.cat === "skill" || p.topic === "study",
+    groups:[["資格", p => p.cat === "study" || p.name.includes("badge")], ["仕事の進め方", catIs("skill")]], rest:"入門" },
+  { id:"play", hue:320, name:"ひと休み", desc:"ゲーム・診断・読みもの",
+    has:p => ["game", "tool", "manga"].includes(p.cat) || p.topic === "play",
+    groups:[["ゲーム", catIs("game")], ["診断", catIs("tool")]], rest:"読みもの" },
+  { id:"other", hue:15, name:"そのほか", desc:"まだ棚が決まっていないページ",
+    has:p => !SHELVES.some(s => s.groups && s.has(p)) },
+  { id:"all", hue:60, name:"ぜんぶ見る", desc:"全ページから、種類を選んで探せます", has:() => true },
+];
+const PAGE_FIRST = 12, PAGE_MORE = 24, PAGE_SPARE = 6;   /* はじめに見せる数／「もっと見る」で足す数／残りがこれ以下なら、ぜんぶ見せる */
+const groupOf = (s, p) => !s || !s.groups ? p.cat : (s.groups.find(([, test]) => test(p)) || [s.rest])[0];
+let thumbInfo = {};
+
+/* 棚の扉を並べる。名前と説明は、ページの一覧が届く前に出しておく */
+function renderShelves(){
+  SHELVES.forEach(s => {
+    const a = el("a", "door rv" + (s.big ? " big" : ""));
+    a.href = "#shelf-" + s.id;
+    a.style.setProperty("--h", s.hue);
+    s.rack = el("span", "rack");
+    s.rack.setAttribute("aria-hidden", "true");
+    s.count = el("span", "door-n");
+    s.latest = el("span", "door-new");
+    const body = el("span", "door-body");
+    s.about = el("span", "door-desc", s.desc);
+    body.append(el("span", "door-name", s.name), s.count, s.about);
+    if(s.big) body.append(s.latest);
+    a.append(s.rack, body);
+    a.hidden = s.id === "other";
+    s.door = a;
+    $("shelves").append(a);
+    reveal(a);
+  });
+}
+/* 扉に、背表紙・件数・いちばん新しいページを入れる */
+function fillShelves(){
+  SHELVES.forEach(s => {
+    const list = state.items.filter(s.has).sort(byNew);
+    s.total = list.length;
+    s.count.textContent = `${list.length}本`;
+    s.rack.textContent = "";
+    list.slice(0, s.big ? 15 : 4).forEach((p, i) => {
+      let r = 7;
+      for(const c of p.name) r = (r * 31 + c.charCodeAt(0)) >>> 0;
+      const pick = (n, lo, hi) => lo + (Math.floor(r / n) % 97) / 96 * (hi - lo);
+      const b = el("i", "bk" + (r % 3 === 0 ? " band" : ""));
+      const set = (k, v) => b.style.setProperty(k, v);
+      set("--i", i);
+      set("--bw", pick(3, 8, 15).toFixed(1));
+      set("--bh", pick(11, 62, 96).toFixed(0) + "%");
+      set("--bl", pick(41, -.12, .17).toFixed(3));
+      set("--bc", pick(131, .55, 1.05).toFixed(2));
+      set("--bt", s.id === "all" ? i * 85 : pick(389, -16, 16).toFixed(0));
+      s.rack.append(b);
+    });
+    if(!s.big) return;
+    const face = list.find(p => thumbInfo[p.name] && SAFE_PAGE.test(p.name));
+    if(face){
+      const cover = el("span", "cover"), img = new Image();
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => cover.remove(), { once:true });
+      img.src = thumbURL(face.name, thumbInfo[face.name]);
+      cover.append(img);
+      s.rack.append(cover);
+    }
+    s.latest.textContent = "";
+    if(list[0]?.added){
+      const t = el("time", null, fmtDate(list[0].added).slice(5));
+      t.dateTime = list[0].added;
+      s.latest.append(t, el("span", null, list[0].title));
+    }
+  });
+  $("shelves").classList.remove("wait");
+}
+
+/* URL の #shelf-… に合わせて、棚を開く・閉じる（ブラウザの「戻る」でも棚の一覧に戻れる） */
+let nextOpen = null;
+const shelfInURL = () => SHELVES.find(s => location.hash === "#shelf-" + s.id) || null;
+function goShelf(id, opt){
+  nextOpen = opt;
+  if(location.hash === "#shelf-" + id) route();
+  else location.hash = "#shelf-" + id;
+}
+function route(){
+  if(!state.items.length) return;
+  const s = shelfInURL(), opt = nextOpen || {};
+  nextOpen = null;
+  if(!s && (!state.shelf || !["", "#archive"].includes(location.hash))) return;   /* #map など、棚と関係のない移動 */
+  state.shelf = s;
+  state.cat = opt.cat || ALL;
+  state.q = opt.q || "";
+  $("q").value = state.q;
+  state.limit = PAGE_FIRST;
+  state.items.forEach(it => { it.card.hidden = true; });
+  if(s) renderChips(s);
+  applyFilter();
+  (s ? $("toolbar") : $("archive")).scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  if(s) $("shelf-name").focus({ preventScroll:true });
+}
+addEventListener("hashchange", route);
+
+/* いまの状態（棚の一覧／棚の中／ぜんぶの棚から検索）に合わせて、見出しと出すものを切りかえる */
+function paintShelf(){
+  const s = state.shelf, searching = !s && !!state.q;
+  $("list").hidden = !s && !searching;
+  $("shelves").hidden = searching;
+  $("shelves").classList.toggle("mini", !!s);
+  $("shelves-h").hidden = !s;
+  SHELVES.forEach(x => {
+    x.door.hidden = x === s || !x.total;
+    x.about.textContent = s && x.short || x.desc;
+  });
+  $("chips").hidden = !s || $("chips").querySelectorAll(".chip").length < 3;
+  $("shelf-head").classList.toggle("open", !!s);
+  $("back").hidden = !s;
+  $("shelf-name").textContent = s ? (s.id === "all" ? "ぜんぶのページ" : s.name) : searching ? `「${$("q").value.trim()}」の検索結果` : "どの棚から見ますか？";
+  $("shelf-desc").hidden = !s;
+  $("shelf-desc").textContent = s ? s.desc : "";
+  $("q").placeholder = s && s.id !== "all" ? "この棚の中を検索" : "ぜんぶの棚から検索";
+  $("q").setAttribute("aria-label", $("q").placeholder);
+  document.title = s ? `${$("shelf-name").textContent}｜Learning Shelf` : "Learning Shelf";
+}
+
+/* 棚の中の絞り込みボタン */
+let catHue = {};
+function renderChips(s){
+  const box = $("chips"), list = state.items.filter(s.has), n = {};
+  list.forEach(p => { const g = groupOf(s, p); n[g] = (n[g] || 0) + 1; });
+  const keys = s.groups ? [...s.groups.map(g => g[0]), s.rest].filter(k => n[k]) : Object.keys(catHue).filter(k => n[k]);
+  box.querySelectorAll(".chip").forEach(c => c.remove());
+  $("chip-ind").classList.remove("ready");
+  const make = (key, label, num) => {
     const b = el("button", "chip");
     b.type = "button";
     b.dataset.cat = key;
     b.setAttribute("aria-pressed", key === state.cat ? "true" : "false");
-    if(key !== ALL){
-      b.style.setProperty("--h", hue[key]);
+    if(!s.groups && key !== ALL){
+      b.style.setProperty("--h", catHue[key]);
       b.append(el("i", "dot"));
     }
-    b.append(el("span", null, label), el("span", "cnt", n));
+    b.append(el("span", null, label), el("span", "cnt", num));
     b.addEventListener("click", () => setCat(key));
     box.append(b);
   };
-  make(ALL, "すべて", total);
-  entries.forEach(([k, v]) => make(k, k, v));
-  $("toolbar").hidden = false;
-  moveIndicator();
-  requestAnimationFrame(() => $("chip-ind").classList.add("ready"));
-  if(document.fonts) document.fonts.ready.then(moveIndicator);
-  addEventListener("resize", moveIndicator);
+  make(ALL, "すべて", list.length);
+  keys.forEach(k => make(k, k, n[k]));
+  requestAnimationFrame(() => { moveIndicator(); requestAnimationFrame(() => $("chip-ind").classList.add("ready")); });
 }
+if(document.fonts) document.fonts.ready.then(() => moveIndicator());
+addEventListener("resize", () => moveIndicator());
 function moveIndicator(){
   const a = document.querySelector('#chips .chip[aria-pressed="true"]');
   const ind = $("chip-ind");
@@ -1311,6 +1576,7 @@ function moveIndicator(){
 }
 function setCat(k){
   state.cat = k;
+  state.limit = PAGE_FIRST;
   document.querySelectorAll("#chips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === k ? "true" : "false"));
   moveIndicator();
   applyFilter();
@@ -1402,6 +1668,15 @@ function renderCards(items, hue, thumbs = {}){
       shot.append(frame);
       watchThumb(thumb, () => new Promise(done => {
         frame.addEventListener("load", () => {
+          /* 追加した直後で、まだサイトに出ていないページ（GitHub の「見つかりません」が返る） */
+          try{
+            if(/^Page not found/.test(frame.contentDocument?.title || "")){
+              frame.remove();
+              thumb.classList.add("loaded", "soon");
+              done();
+              return;
+            }
+          }catch(_){}
           thumb.classList.add("loaded");
           if(it.title === it.fallback){
             try{ const t = frame.contentDocument?.title?.trim(); if(t) setTitle(it, t); }catch(_){}
@@ -1429,7 +1704,8 @@ function renderCards(items, hue, thumbs = {}){
     const idx = el("span", "pill idx", String(i + 1).padStart(2, "0"));
     it.idx = idx;
     const tag = el("span", "pill tag");
-    tag.append(el("i", "dot"), document.createTextNode(it.cat));
+    it.tag = el("span", null, it.cat);
+    tag.append(el("i", "dot"), it.tag);
     thumb.append(shot, el("div", "veil"), idx, tag);
     if(ro) ro.observe(thumb);
 
@@ -1482,15 +1758,17 @@ function bindTilt(inner){
 /* ── 並び順 ─────────────────────────────── */
 /* 新着順：追加日の新しい順。日付がわからないものは後ろに名前順で並べる */
 const byName = (a, b) => a.name.localeCompare(b.name, "ja");
-const addedAt = it => it.added ? Date.parse(it.added) : -Infinity;
+const addedAt = it => it.added ? Date.parse(it.added) : 0;
+const byNew = (a, b) => (addedAt(b) - addedAt(a)) || byName(a, b);
 function sortItems(){
-  state.items.sort(state.sort === "new" ? (a, b) => (addedAt(b) - addedAt(a)) || byName(a, b) : byName);
+  state.items.sort(state.sort === "new" ? byNew : byName);
 }
 function paintSort(){
   document.querySelectorAll("#sort button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === state.sort ? "true" : "false"));
 }
 function setSort(s){
   state.sort = s;
+  state.limit = PAGE_FIRST;
   try{ localStorage.setItem(SORT_KEY, s); }catch(_){}
   paintSort();
   if(s === "new") ensureDates();
@@ -1503,22 +1781,24 @@ function applyFilter(){
   const q = state.q;
   const items = state.items;
   const before = new Map();
-  items.forEach(it => { if(!it.card.hidden) before.set(it, it.card.getBoundingClientRect()); });
+  items.forEach(it => { if(!it.card.hidden && it.card.offsetWidth) before.set(it, it.card.getBoundingClientRect()); });
+  paintShelf();
 
   sortItems();
+  const s = state.shelf, home = !s && !q;
+  const base = s ? items.filter(s.has) : items;
+  const hits = home ? [] : base.filter(it => (state.cat === ALL || groupOf(s, it) === state.cat) && (!q || it.hay.includes(q)));
+  const limit = hits.length <= state.limit + PAGE_SPARE ? hits.length : state.limit;
+  const visible = new Set(hits.slice(0, limit));
   items.forEach((it, i) => {
     it.card.style.order = i;
-    it.idx.textContent = String(i + 1).padStart(2, "0");
+    it.card.hidden = !visible.has(it);
+    it.tag.textContent = groupOf(s, it);
   });
-
-  let shown = 0;
-  items.forEach(it => {
-    const ok = (state.cat === ALL || it.cat === state.cat) && (!q || it.hay.includes(q));
-    it.card.hidden = !ok;
-    if(ok) shown++;
-  });
+  hits.forEach((it, i) => { it.idx.textContent = String(i + 1).padStart(2, "0"); });
 
   if(!reduced){
+    let k = 0;
     items.forEach(it => {
       if(it.card.hidden) return;
       it.card.getAnimations().forEach(a => a.cancel());
@@ -1527,7 +1807,7 @@ function applyFilter(){
         it.card.classList.add("in");
         it.card.animate(
           [{ opacity:0, transform:"translateY(18px) scale(.95)" }, { opacity:1, transform:"none" }],
-          { duration:520, easing:"cubic-bezier(.16,1,.3,1)" }
+          { duration:520, delay:Math.min(k++, 11) * 40, fill:"backwards", easing:"cubic-bezier(.16,1,.3,1)" }
         );
         return;
       }
@@ -1542,26 +1822,34 @@ function applyFilter(){
     });
   }
 
-  const total = items.length;
   const r = $("result");
   r.textContent = "";
-  if(shown === total){
-    r.append(el("b", null, total), document.createTextNode(" pages"));
-  }else{
-    r.append(el("b", null, shown), document.createTextNode(` / ${total} pages`));
-  }
+  r.append(el("b", null, hits.length), document.createTextNode(hits.length === base.length ? " pages" : ` / ${base.length} pages`));
   if(state.sort === "new"){
-    const unknown = items.filter(it => !it.added).length;
+    const unknown = hits.filter(it => !it.added).length;
     if(state.dating) r.append(document.createTextNode(" · 追加日を確認中…"));
     else if(unknown) r.append(document.createTextNode(` · ${unknown}件は追加日が取れず末尾に表示`));
   }
-  $("empty").classList.toggle("show", shown === 0);
+  $("empty").classList.toggle("show", !home && !hits.length);
+  /* 棚の中で見つからないときは、ぜんぶの棚から探す近道を出す */
+  const hint = $("empty-hint");
+  hint.textContent = "";
+  if(s && s.id !== "all" && q){
+    const a = el("a", null, "ぜんぶの棚から探す");
+    a.href = "#shelf-all";
+    a.addEventListener("click", e => { e.preventDefault(); goShelf("all", { q }); });
+    hint.append(a);
+  }else hint.textContent = "ことばを変えてみてください。";
+  $("more").hidden = hits.length <= limit;
+  $("more-n").textContent = `あと ${hits.length - limit}本`;
 }
+$("more").addEventListener("click", () => { state.limit += PAGE_MORE; applyFilter(); });
 
 (() => {
   const input = $("q");
   input.addEventListener("input", () => {
     state.q = input.value.trim().toLowerCase();
+    state.limit = PAGE_FIRST;
     if(state.items.length) applyFilter();
   });
   document.addEventListener("keydown", e => {
@@ -1586,7 +1874,10 @@ async function main(){
     note("リポジトリ名が判定できませんでした。GitHub Pages のURLで開いてください。");
     return;
   }
-  showSkeleton();
+  renderShelves();
+  /* 棚の URL で開かれたときは、カードの場所を取っておく */
+  if(shelfInURL()){ $("list").hidden = false; $("shelves").hidden = true; showSkeleton(); }
+  const noShelves = () => { clearSkeleton(); $("toolbar").hidden = $("shelves").hidden = $("list").hidden = true; };
   const manifestJob = loadManifest();   /* 一覧の取得と並行して読んでおく */
 
   let files;
@@ -1594,7 +1885,7 @@ async function main(){
     const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${DIR}`);
     noteRateLimit(res);
     if(res.status === 404){
-      clearSkeleton(); stopWaiting(); hideBreakdown();
+      noShelves(); stopWaiting(); hideBreakdown();
       countUp($("s-total"), 0);
       note(`<b>${DIR}/ フォルダがまだありません。</b><br>
             GitHubで <code>Add file → Create new file</code> を開き、
@@ -1604,7 +1895,7 @@ async function main(){
     if(!res.ok) throw new Error("HTTP " + res.status);
     files = (await res.json()).filter(f => f.type === "file" && /\.html?$/i.test(f.name));
   }catch(e){
-    clearSkeleton(); stopWaiting(); hideBreakdown();
+    noShelves(); stopWaiting(); hideBreakdown();
     note(`一覧の取得に失敗しました（${e.message}）。<br>
           GitHub API の回数制限（1時間60回）か、ネットワーク制限の可能性があります。`);
     return;
@@ -1628,7 +1919,9 @@ async function main(){
   const manifest = await manifestJob;
   /* 題名は地図の材料（map.json）にあれば、それを使う（ページを1つずつ読みに行かずに済む） */
   const [siteMap, thumbs] = await Promise.all([siteMapJob, thumbsJob]);
-  const knownTitle = new Map((siteMap?.nodes || []).filter(n => n && typeof n.t === "string" && n.t).map(n => [n.f, n.t]));
+  const mapNodes = (siteMap?.nodes || []).filter(n => n && n.f);
+  const knownTitle = new Map(mapNodes.filter(n => typeof n.t === "string" && n.t).map(n => [n.f, n.t]));
+  const topicOf = new Map(mapNodes.map(n => [n.f, n.c]));
   files.sort((a,b) => a.name.localeCompare(b.name, "ja"));
   clearSkeleton();
 
@@ -1642,7 +1935,7 @@ async function main(){
     totalSize += f.size || 0;
     const fallback = prettyTitle(f.name);
     const title = knownTitle.get(f.name) || fallback;
-    return { name:f.name, url:`${DIR}/${f.name}`, cat, title, fallback, added:addedOf(f.name), hay:(title + " " + f.name + " " + cat).toLowerCase() };
+    return { name:f.name, url:`${DIR}/${f.name}`, cat, topic:topicOf.get(f.name) || "", title, fallback, added:addedOf(f.name), hay:(title + " " + f.name + " " + cat).toLowerCase() };
   });
   state.items = items;
 
@@ -1652,7 +1945,7 @@ async function main(){
   countUp($("s-size"), sv, dec, su);
 
   if(files.length === 0){
-    hideBreakdown();
+    hideBreakdown(); noShelves();
     note(`まだ空です。<code>${DIR}/</code> にHTMLをアップロードすると、ここに並びます。`);
     return;
   }
@@ -1663,13 +1956,16 @@ async function main(){
 
   if(entries.length > 1) renderBreakdown(entries, files.length, hue);
   else hideBreakdown();
-  renderChips(entries, files.length, hue);
+  catHue = hue;
+  thumbInfo = thumbs;
   sortItems();
   renderCards(items, hue, thumbs);
+  fillShelves();
   paintSort();
   $("sort").hidden = false;
-  if(state.sort === "new") ensureDates();
+  ensureDates();
   applyFilter();
+  if(shelfInURL()) route();
 
   /* 本当のタイトルを集めてから、流れる帯を表示 */
   await Promise.race([loadTitles(items.filter(it => it.title === it.fallback)), new Promise(r => setTimeout(r, 3500))]);
