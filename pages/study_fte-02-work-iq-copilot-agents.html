@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="ja" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Frontier Transformation Engineer（FTE）バッジのテスト対策ノート第2章。Copilot の4つの使い方と Work IQ、料金とライセンス（USL・UBB）、守りと管理、宣言型とカスタム エンジン、Copilot Studio のハーネス、つなぎ方、エージェントの統制の要点と、日英の用語56語、まぎらわしい組み合わせ、英語でも解ける練習問題21問を、出典つきでまとめた非公式の教材です（2026年12月30日確認）。">
+<style>
+  *{box-sizing:border-box}
+  html{color-scheme:light dark}
+  body{margin:0}
+  img{max-width:100%}
+</style>
+<title>FTE バッジ自習ノート 第2章 Work IQ・Copilot・エージェント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<script>
+  /* 一覧ページ（Learning Shelf）で選んだライト／ダークを引き継ぐ */
+  try{ const t = localStorage.getItem("ls-theme"); if(t === "light" || t === "dark") document.documentElement.dataset.theme = t; }catch(_){}
+  document.documentElement.classList.remove("no-js");
+</script>
+<style>
+:root{
+  --bg:#F0F2F4; --surface:#FFFFFF; --sunk:#E5E9ED; --ink:#18222F; --sub:#475463; --faint:#5C6876; --line:#D0D7DE;
+  --rail:#C4351D; --rail-soft:#FBE8E3;
+  --link:#1E4C92;
+  --btn:#18222F; --btn-ink:#FFFFFF;
+  --mark:#FFE58A;
+  --ok:#17693F; --ok-soft:#DDF1E5; --ng:#874600; --ng-soft:#FBECD4;
+  --work:#2858B8; --work-soft:#E3EBFA;
+  --fabric:#0B6B50; --fabric-soft:#DBF0E8;
+  --foundry:#7438AD; --foundry-soft:#EFE5FA;
+  --web:#994C00; --web-soft:#FBEAD6;
+  --watch:#3F4F63; --watch-soft:#E1E7EE;
+  --bar:rgba(240,242,244,.94);
+  --f-num:"Barlow","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E131A; --surface:#161D26; --sunk:#1E2732; --ink:#E7ECF2; --sub:#AEB9C6; --faint:#94A1B0; --line:#2D3845;
+    --rail:#FF7F65; --rail-soft:#3A1F1A;
+    --link:#9CC0F5;
+    --btn:#E7ECF2; --btn-ink:#0E131A;
+    --mark:rgba(255,205,80,.32);
+    --ok:#74D6A0; --ok-soft:#15311F; --ng:#F2B76F; --ng-soft:#36260F;
+    --work:#92B6FF; --work-soft:#1A2946; --fabric:#66D2B0; --fabric-soft:#113029; --foundry:#CDA6F6; --foundry-soft:#2C1E40;
+    --web:#F3B06A; --web-soft:#38260F; --watch:#AEBDCF; --watch-soft:#212C39;
+    --bar:rgba(14,19,26,.94);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#161D26; --sunk:#1E2732; --ink:#E7ECF2; --sub:#AEB9C6; --faint:#94A1B0; --line:#2D3845;
+  --rail:#FF7F65; --rail-soft:#3A1F1A;
+  --link:#9CC0F5;
+  --btn:#E7ECF2; --btn-ink:#0E131A;
+  --mark:rgba(255,205,80,.32);
+  --ok:#74D6A0; --ok-soft:#15311F; --ng:#F2B76F; --ng-soft:#36260F;
+  --work:#92B6FF; --work-soft:#1A2946; --fabric:#66D2B0; --fabric-soft:#113029; --foundry:#CDA6F6; --foundry-soft:#2C1E40;
+  --web:#F3B06A; --web-soft:#38260F; --watch:#AEBDCF; --watch-soft:#212C39;
+  --bar:rgba(14,19,26,.94);
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%; scroll-padding-top:4.2rem}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:1rem; line-height:1.85;
+  --pl:max(16px, env(safe-area-inset-left, 0px)); --pr:max(16px, env(safe-area-inset-right, 0px));
+  padding:clamp(16px, 4vw, 40px) var(--pr) 64px var(--pl);
+}
+.wrap{max-width:53rem; margin:0 auto}
+.wrap > * + *{margin-top:clamp(40px, 7vw, 64px)}
+h1,h2,h3,h4{margin:0; line-height:1.45; text-wrap:balance; word-break:auto-phrase}
+p{margin:0} ul,ol,dl,dd{margin:0; padding:0}
+p,li,dd{text-wrap:pretty}
+a{color:var(--link); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--link); outline-offset:3px; border-radius:4px}
+.num,.en,.ref,small[lang=en]{font-family:var(--f-num)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+mark{background:linear-gradient(transparent 58%, var(--mark) 58%); color:inherit}
+.nb{white-space:nowrap}
+.ref{font-size:.75rem; margin-left:2px; text-decoration:none; padding:2px 1px}
+.ref:hover{text-decoration:underline}
+
+.sec{display:grid; gap:20px; grid-template-columns:minmax(0,1fr)}
+.sec > *{min-width:0}
+.sec-head{display:grid; gap:6px; max-width:44rem}
+.sec-head h2{font-size:clamp(1.3rem, 4.6vw, 1.7rem); font-weight:700; display:flex; gap:.55em; align-items:baseline}
+.sec-head h2 .num{color:var(--rail); font-weight:700; font-size:1.15em; line-height:1}
+.sec-head p{color:var(--sub)}
+.read{max-width:44rem}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:clamp(16px, 4vw, 24px)}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.4em; min-height:44px; padding:8px 18px; border-radius:8px;
+  border:1px solid var(--btn); background:var(--btn); color:var(--btn-ink); font-weight:700; font-size:.95rem; line-height:1.4; text-decoration:none; cursor:pointer;
+}
+.btn:hover{opacity:.88}
+.btn.sub{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn.sub:hover{border-color:var(--ink); opacity:1}
+.btns{display:flex; flex-wrap:wrap; gap:10px}
+.tag{display:inline-block; font-family:var(--f-num); font-weight:600; font-size:.82rem; line-height:1.5; padding:1px 9px; border-radius:5px; white-space:nowrap}
+.tag.work{background:var(--work-soft); color:var(--work)} .tag.fabric{background:var(--fabric-soft); color:var(--fabric)}
+.tag.foundry{background:var(--foundry-soft); color:var(--foundry)} .tag.web{background:var(--web-soft); color:var(--web)}
+.tag.a365{background:var(--watch-soft); color:var(--watch)} .tag.all{background:var(--sunk); color:var(--ink)}
+
+/* 合格スタンプ */
+.stamp{
+  width:84px; height:84px; flex:none; border-radius:50%; border:2px dashed var(--faint); background:transparent; color:var(--faint);
+  display:grid; place-content:center; text-align:center; font-size:.75rem; line-height:1.45; cursor:pointer; padding:0; transition:transform .18s ease;
+}
+.stamp:hover{border-color:var(--rail); color:var(--rail)}
+.stamp b{display:block; font-size:1.35rem; line-height:1.15; letter-spacing:.06em}
+.stamp i{display:block; font-style:normal; font-family:var(--f-num); font-weight:600; font-size:.7rem; line-height:1.2}
+.stamp[aria-pressed=true]{border:3px double var(--rail); outline:2px solid var(--rail); outline-offset:-7px; color:var(--rail); transform:rotate(-9deg)}
+.stamp[aria-pressed=true]:focus-visible{outline:2px solid var(--link); outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){ .stamp.pop{animation:pop .32s ease} @keyframes pop{0%{transform:rotate(-9deg) scale(1.5); opacity:.2} 100%{transform:rotate(-9deg) scale(1); opacity:1}} }
+
+/* 出典 */
+.src{list-style:none; display:grid; gap:14px; counter-reset:s}
+.src li{counter-increment:s; display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:0 8px; font-size:.9rem; line-height:1.75}
+.src li::before{content:"[" counter(s) "]"; font-family:var(--f-num); color:var(--sub)}
+.src li > div{min-width:0; overflow-wrap:anywhere}
+.src .m{display:flex; flex-wrap:wrap; gap:2px 12px; color:var(--sub); font-size:.8rem}
+.src .n{color:var(--sub); font-size:.85rem}
+.src li:target{background:var(--rail-soft); border-radius:6px}
+footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px solid var(--line); padding-top:20px}
+.no-js .js{display:none!important}
+/* 駅名標ふうの見出し */
+.sign{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; text-align:center}
+.sign-top{padding:clamp(18px, 4.5vw, 34px) 16px clamp(16px, 4vw, 26px); display:grid; gap:10px; justify-items:center}
+.sign-series{font-size:.88rem; color:var(--sub)}
+.sign h1{font-size:clamp(2.1rem, 9.5vw, 3.7rem); line-height:1.15; font-family:var(--f-num); font-weight:700; letter-spacing:.01em}
+.sign-kana{font-size:.95rem; letter-spacing:.14em; color:var(--sub)}
+.sign-lead{font-size:1.05rem; max-width:34rem; margin-top:2px}
+.sign-band{height:30px; background:var(--rail); position:relative}
+.sign-band::after{content:"2"; position:absolute; left:50%; top:50%; translate:-50% -50%; width:44px; height:44px; border-radius:10px; background:var(--surface); border:4px solid var(--rail); color:var(--rail); display:grid; place-content:center; font:700 1.35rem/1 var(--f-num)}
+.sign-nav{display:flex; justify-content:space-between; gap:36px; padding:16px 18px 14px; font-size:.88rem; line-height:1.55}
+.sign-nav > *{flex:1 1 0; min-width:0}
+.sign-nav > :first-child{text-align:left} .sign-nav > :last-child{text-align:right; color:var(--sub)}
+.facts{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1px; background:var(--line); border-top:1px solid var(--line)}
+.facts div{background:var(--surface); padding:12px 8px; display:grid; gap:0; align-content:center}
+.facts dt{font-size:.78rem; color:var(--sub)} .facts dd{font-weight:700; font-size:1rem; line-height:1.5}
+@media (max-width:560px){ .facts{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+/* ページ内の道案内 */
+.steps{position:sticky; top:0; z-index:5; margin:clamp(40px, 7vw, 64px) calc(-1 * var(--pr)) clamp(40px, 7vw, 64px) calc(-1 * var(--pl)); background:var(--bar); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+.steps ul{list-style:none; display:flex; gap:2px; overflow-x:auto; max-width:55rem; margin:0 auto; padding:0 12px; scrollbar-width:none}
+.steps ul::-webkit-scrollbar{display:none}
+.steps a{display:block; padding:12px 10px 10px; font-size:.85rem; line-height:1.4; color:var(--sub); text-decoration:none; white-space:nowrap; border-bottom:3px solid transparent}
+.steps a:hover{color:var(--ink)}
+.steps a[aria-current]{color:var(--ink); font-weight:700; border-bottom-color:var(--rail)}
+
+/* 図：4つの IQ */
+.one{font-size:clamp(1.25rem, 5vw, 1.6rem); font-weight:700; line-height:1.65; word-break:auto-phrase; text-wrap:balance}
+.map{border:2px solid var(--watch); border-radius:14px; background:var(--surface); overflow:hidden}
+.map figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.map-watch{display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline; background:var(--watch-soft); color:var(--ink); padding:10px 16px; font-size:.9rem; line-height:1.6}
+.map-watch .n{font-family:var(--f-num); font-size:1.12rem; color:var(--watch)}
+.map-body{padding:clamp(14px, 4vw, 24px); display:grid; gap:12px; justify-items:center}
+.map-q{background:var(--sunk); border-radius:12px; padding:12px 18px; font-weight:700; text-align:center; max-width:32rem; line-height:1.7}
+.map-q small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+.map-arrow{color:var(--faint); font-size:.82rem; line-height:1.4; text-align:center}
+.map-arrow svg{display:block; margin:0 auto 2px}
+.iqs{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; width:100%}
+.iq{border-radius:10px; padding:12px; display:grid; gap:6px; align-content:start; font-size:.88rem; line-height:1.65; color:var(--ink)}
+.iq.work{background:var(--work-soft)} .iq.fabric{background:var(--fabric-soft)} .iq.foundry{background:var(--foundry-soft)} .iq.web{background:var(--web-soft)}
+.iq b.n{font-family:var(--f-num); font-size:1.12rem; line-height:1.3}
+.iq.work b.n{color:var(--work)} .iq.fabric b.n{color:var(--fabric)} .iq.foundry b.n{color:var(--foundry)} .iq.web b.n{color:var(--web)}
+.iq span{font-weight:700} .iq p{font-size:.84rem}
+.map-out{border:2px solid var(--ink); border-radius:12px; padding:10px 18px; text-align:center; line-height:1.7; max-width:32rem}
+.map-out small{display:block; color:var(--sub); font-size:.84rem}
+@media (max-width:760px){ .iqs{grid-template-columns:repeat(2, minmax(0,1fr))} }
+
+/* 要点 */
+.pts{display:grid; gap:14px}
+.pt{display:grid; gap:12px}
+.pt h3{font-size:1.12rem; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center}
+.pt h3 .tag{font-size:.95rem}
+.pt ul,.pt ol{padding-left:1.25em; display:grid; gap:8px; max-width:46rem}
+.pt li::marker{color:var(--faint)}
+.cue{font-size:.88rem; color:var(--sub); border-top:1px dashed var(--line); padding-top:10px; max-width:46rem}
+.flow{list-style:none; padding:0!important; display:grid!important; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px!important; max-width:none!important}
+.flow li{background:var(--sunk); border-radius:8px; padding:10px 12px; font-size:.88rem; line-height:1.65}
+.flow b{display:block}
+@media (max-width:700px){ .flow{grid-template-columns:1fr; } .flow li{display:grid; grid-template-columns:8.2rem minmax(0,1fr); gap:10px} }
+.tbl{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface)}
+.tbl table{border-collapse:collapse; width:100%; font-size:.92rem; line-height:1.7}
+.tbl th,.tbl td{text-align:left; vertical-align:top; padding:11px 14px; border-bottom:1px solid var(--line)}
+.tbl tr:last-child > *{border-bottom:0}
+.tbl thead th{font-size:.82rem; color:var(--sub); font-weight:400; background:var(--sunk)}
+.tbl td .en{font-size:1rem; font-weight:500; line-height:1.55}
+
+/* これから変わりそうな所 */
+.news{list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.news li{background:var(--surface); padding:13px 16px 14px; display:grid; gap:4px; font-size:.94rem; line-height:1.75}
+.news .nh{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 14px}
+.news .nh b{font-size:1.06rem}
+.news .state{font-size:.8rem; color:var(--sub); background:var(--sunk); border-radius:5px; padding:1px 9px}
+
+/* 用語 */
+.tools{display:grid; gap:10px; grid-template-columns:minmax(0,1fr)}
+.search{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:0 14px}
+.search:focus-within{border-color:var(--link)}
+.search input{flex:1; min-width:0; border:0; background:transparent; color:inherit; font:inherit; font-size:1rem; padding:11px 0; outline:0}
+.row{display:flex; flex-wrap:wrap; gap:8px}
+.chip{min-height:40px; padding:5px 13px; border-radius:20px; border:1px solid var(--line); background:var(--surface); font-size:.86rem; cursor:pointer; line-height:1.4}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--btn); color:var(--btn-ink); border-color:var(--btn)}
+.count{font-size:.88rem; color:var(--sub)}
+.count b{color:var(--ink); font-family:var(--f-num); font-size:1.05rem}
+.grp{display:grid; gap:10px} .grps{display:grid; gap:26px}
+.grp > h3{font-size:1rem}
+.terms{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+@media (max-width:720px){ .terms{grid-template-columns:1fr} }
+.term{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px 12px; display:grid; gap:6px; align-content:start; grid-template-rows:auto auto 1fr}
+.term h4{font-size:1.04rem; line-height:1.5}
+.term h4 small{display:block; font-weight:500; color:var(--sub); font-size:.9rem}
+.term .star{color:var(--rail); font-size:.78rem; font-weight:700; margin-left:.5em; white-space:nowrap}
+.term .def{font-size:.94rem; line-height:1.8}
+.term .tip{font-size:.86rem; line-height:1.75; color:var(--sub)}
+.t-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; align-self:end}
+.got,.peek{min-height:40px; padding:4px 14px; border-radius:20px; border:1px solid var(--line); background:transparent; font-size:.84rem; cursor:pointer}
+.got:hover,.peek:hover{border-color:var(--ink)}
+.got[aria-pressed=true]{background:var(--ok-soft); border-color:var(--ok); color:var(--ok); font-weight:700}
+.peek{display:none}
+.hide .term:not(.open) .def,.hide .term:not(.open) .tip{display:none}
+.hide .peek{display:inline-block}
+.empty{padding:22px; text-align:center; color:var(--sub); border:1px dashed var(--line); border-radius:10px}
+
+/* まぎらわしい組み合わせ */
+.pairs{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+@media (max-width:760px){ .pairs{grid-template-columns:1fr} }
+.pair{background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:grid; grid-template-rows:auto 1fr}
+.vs{display:grid; grid-template-columns:1fr 1fr}
+.vs > div{padding:12px 14px; display:grid; gap:4px; align-content:start; font-size:.88rem; line-height:1.65}
+.vs > div + div{border-left:1px solid var(--line)}
+.vs h3{font-size:.98rem; line-height:1.45; overflow-wrap:anywhere}
+.pair > p{border-top:1px solid var(--line); background:var(--sunk); padding:11px 14px; font-size:.9rem; line-height:1.75}
+
+/* 練習問題 */
+.qset > * + *{margin-top:14px}
+.q-tools{display:grid; gap:12px; grid-template-columns:minmax(0,1fr)}
+.seg{display:grid; gap:6px} .seg > span{font-size:.84rem; color:var(--sub)}
+.q{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:clamp(14px, 3.6vw, 22px); display:grid; gap:12px}
+.q > *{min-width:0}
+.q-head{display:flex; gap:10px; align-items:center; font-size:.95rem}
+.q-head .num{font-weight:700; font-size:1.15rem}
+.q-text{font-size:1.02rem; line-height:1.8; max-width:46rem}
+.opts{list-style:none; display:grid; gap:8px}
+.opts > li{border:1px solid var(--line); border-radius:8px; padding:11px 14px; font-size:.95rem; line-height:1.65}
+.opts > li.has-btn{padding:0; border:0}
+.opt{width:100%; min-height:48px; text-align:left; border:1px solid var(--line); border-radius:8px; background:transparent; padding:11px 14px; line-height:1.65; cursor:pointer; display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:8px}
+.opt:hover{border-color:var(--ink)}
+.opt .mk{width:1.1rem; height:1.1rem; border-radius:50%; border:2px solid var(--faint); margin-top:.28em; display:grid; place-content:center; font:700 .8rem/1 var(--f-num)}
+.opt[aria-pressed=true]{border-color:var(--ink); background:var(--sunk)}
+.opt[aria-pressed=true] .mk{border-color:var(--ink); background:var(--ink); box-shadow:inset 0 0 0 3px var(--surface)}
+.opt[aria-disabled=true]{cursor:default} .opt[aria-disabled=true]:hover{border-color:var(--line)}
+.opt.ok,.opt.ok:hover{border-color:var(--ok); background:var(--ok-soft)} .opt.ng,.opt.ng:hover{border-color:var(--ng); background:var(--ng-soft)}
+.opt.ok .mk,.opt.ng .mk{border:0; background:none; box-shadow:none; font:700 1.15rem/1 var(--f-body)} .opt.ok .mk{color:var(--ok)} .opt.ng .mk{color:var(--ng)}
+.exp{font-size:.93rem; line-height:1.8; max-width:46rem}
+.exp summary{cursor:pointer; font-weight:700}
+.exp > * + *{margin-top:8px}
+.exp .alt{background:var(--sunk); border-radius:8px; padding:10px 14px; font-size:.9rem; line-height:1.75}
+.exp .alt b:first-child{display:block; font-size:.8rem; font-weight:400; color:var(--sub)}
+.exp-g{font-size:.85rem; color:var(--sub)}
+.exp .v{font-weight:700} .exp .v.ok{color:var(--ok)} .exp .v.ng{color:var(--ng)}
+.qset [lang=en]{font-family:var(--f-num); font-weight:500}
+.qset .t[lang=en]{display:none}
+.qset[data-lang=ja] .t2[data-for=en],.qset[data-lang=en] .t2[data-for=ja]{display:none}
+.qset[data-lang=en] .t[lang=en]{display:inline; font-size:1.06em} .qset[data-lang=en] .t[lang=ja]{display:none}
+.qbar{position:sticky; bottom:0; z-index:4; display:flex; align-items:center; gap:12px; justify-content:space-between; background:var(--bar); backdrop-filter:blur(8px); border-top:1px solid var(--line); margin-inline:-16px; padding:8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); font-size:.9rem}
+.qbar .count{line-height:1.5}
+.qbar .btn{min-height:42px; padding:6px 14px; font-size:.88rem; flex:none}
+.result{display:grid; gap:14px; border-width:2px}
+.result.pass{border-color:var(--ok)} .result .big{font-family:var(--f-num); font-weight:700; font-size:clamp(2.2rem, 11vw, 3.4rem); line-height:1.1}
+.result .big small{font-size:.4em; font-weight:600; margin-left:.4em}
+.byg{list-style:none; display:flex; flex-wrap:wrap; gap:8px 14px; font-size:.9rem}
+
+/* 手を動かす・本番 */
+.prac{display:grid; gap:14px}
+.prac h3{font-size:1.08rem}
+.prac .card{display:grid; gap:12px}
+.sort{list-style:none; display:grid; gap:8px}
+.sort details{border:1px solid var(--line); border-radius:8px; padding:10px 14px; font-size:.95rem; line-height:1.7}
+.sort summary{cursor:pointer}
+.sort details p{padding-top:6px}
+.links{list-style:none; display:grid; gap:10px}
+.links li{display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:10px; font-size:.95rem; line-height:1.65}
+.links .num{color:var(--sub); font-weight:600; white-space:nowrap}
+.say{list-style:none; display:grid; gap:8px} .say li{background:var(--sunk); border-radius:8px; padding:10px 14px; font-size:.95rem; line-height:1.7}
+.final{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px 24px; align-items:center}
+.final > div{display:grid; gap:14px; min-width:0}
+.ready{list-style:none; display:grid; gap:8px; font-size:.95rem; line-height:1.7}
+.ready li{display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:10px}
+.ready [data-v]{white-space:nowrap}
+.ready .st{font-size:.8rem; text-align:center; border-radius:5px; background:var(--sunk); color:var(--sub); line-height:1.7; align-self:start; margin-top:.15em}
+.ready .st.on{background:var(--ok-soft); color:var(--ok); font-weight:700}
+@media (max-width:560px){ .final{grid-template-columns:1fr} .final .stamp{justify-self:center} }
+
+/* 図：路線図（デザイン思考と RPI の乗りかえ） */
+.rmap{margin:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden}
+.rmap figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.rm-body{padding:clamp(16px, 4vw, 26px); display:grid; gap:18px; grid-template-columns:minmax(0,1fr)}
+.rm-ask{background:var(--sunk); border-radius:12px; padding:12px 18px; font-weight:700; text-align:center; line-height:1.7; word-break:auto-phrase}
+.rm-ask small{display:block; font-weight:400; color:var(--sub); font-size:.8rem}
+.rm-line{display:grid; gap:14px; grid-template-columns:minmax(0,1fr)}
+.rm-line.dt{--c:var(--web); --n:3} .rm-line.rpi{--c:var(--work); --n:5}
+.rm-name{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:.92rem; line-height:1.6}
+.rm-name .tag{font-size:.95rem}
+.rm-line ol{list-style:none; display:grid; grid-template-columns:repeat(var(--n), minmax(0,1fr))}
+.rm-line li{position:relative; padding:32px 14px 0 0; font-size:.86rem; line-height:1.65}
+.rm-line li::before{content:""; position:absolute; top:8px; left:4px; right:-4px; height:6px; background:var(--c)}
+.rm-line li::after{content:""; box-sizing:border-box; position:absolute; top:0; left:0; width:22px; height:22px; border-radius:50%; background:var(--surface); border:5px solid var(--c)}
+.rm-line li:last-child::before{display:none}
+.rm-line li b{display:block; font-size:.96rem; line-height:1.5; word-break:auto-phrase}
+.rm-line li small{display:block; color:var(--sub); font-size:.78rem}
+.rm-line li p{color:var(--sub); padding-top:3px}
+.rm-line li.goal::after{border-color:var(--rail); border-radius:6px} .rm-line li.goal b{color:var(--rail)}
+.sig{display:inline-block; margin-top:6px; padding:1px 9px; border-radius:5px; background:var(--watch-soft); color:var(--watch); font-size:.78rem; font-weight:700; line-height:1.6; white-space:nowrap}
+.rm-change,.rm-loop{display:flex; align-items:center; gap:10px; color:var(--sub); font-size:.88rem; line-height:1.6}
+.rm-change svg,.rm-loop svg{flex:none; color:var(--faint)}
+.rm-gear{list-style:none; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+.rm-gear li{border-radius:10px; padding:11px 14px; font-size:.88rem; line-height:1.65}
+.rm-gear b{display:block; font-size:.96rem}
+.rm-gear .tool{background:var(--foundry-soft)} .rm-gear .tool b{color:var(--foundry)}
+.rm-gear .acc{background:var(--fabric-soft)} .rm-gear .acc b{color:var(--fabric)}
+.rm-gear .team{background:var(--watch-soft)} .rm-gear .team b{color:var(--watch)}
+@media (max-width:720px){
+  .rm-line ol{grid-template-columns:minmax(0,1fr)}
+  .rm-line li{padding:0 0 16px 36px; font-size:.9rem} .rm-line li:last-child{padding-bottom:0}
+  .rm-line li::before{top:14px; bottom:-14px; left:8px; right:auto; width:6px; height:auto}
+  .rm-line li::after{top:3px}
+  .rm-gear{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 6つの原則 */
+.pt .six{list-style:none; padding:0; max-width:none; grid-template-columns:repeat(2, minmax(0,1fr)); counter-reset:x}
+.six li{position:relative; counter-increment:x; background:var(--sunk); border-radius:8px; padding:10px 14px 11px 44px; font-size:.9rem; line-height:1.65}
+.six li::before{content:counter(x); position:absolute; left:15px; top:8px; font:700 1.25rem/1.5 var(--f-num); color:var(--rail)}
+.six b{display:block; font-size:1rem} .six .en{display:block; color:var(--sub); font-size:.88rem; line-height:1.5}
+@media (max-width:640px){ .pt .six{grid-template-columns:minmax(0,1fr)} }
+
+/* 名前と説明の一覧（デザイン思考の9つの方法・AI の道具） */
+.nine{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface)}
+.nine h4{background:var(--web-soft); color:var(--web); font-size:.95rem; padding:7px 14px; display:flex; flex-wrap:wrap; gap:0 12px; align-items:baseline}
+.nine h4 span{font-weight:400; font-size:.88rem}
+.pt .nine ol,.pt .nine ul{list-style:none; padding:0; gap:0; max-width:none}
+.nine li{display:grid; grid-template-columns:14.5rem minmax(0,1fr); gap:2px 16px; padding:11px 14px; border-bottom:1px solid var(--line); font-size:.92rem; line-height:1.7}
+.nine ol:last-child li:last-child,.nine ul:last-child li:last-child{border-bottom:0}
+.nine li b i{font-style:normal; font-family:var(--f-num); color:var(--web); margin-right:.5em; font-size:1.1em}
+.nine li b small{display:block; font-weight:500; color:var(--sub); font-size:.88rem; line-height:1.4}
+.nine:not(.kit) li b small{padding-left:1.15em}
+@media (max-width:640px){
+  .nine li{grid-template-columns:minmax(0,1fr)}
+  .nine li b small,.nine:not(.kit) li b small{display:inline-block; padding-left:.4em}
+}
+.rhyme{display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:.92rem; line-height:1.6}
+.rhyme b{font-size:.84rem; font-weight:400; color:var(--sub)}
+.rhyme span{border:1px solid var(--web); color:var(--web); border-radius:20px; padding:2px 13px; font-weight:700}
+.cmd{display:inline-block; font-family:var(--f-num); font-weight:600; background:var(--sunk); border-radius:4px; padding:0 7px; line-height:1.55}
+.nine .cmd{line-height:1.45}
+
+/* 紙1枚のシート・4つの頼み方 */
+.sheet{list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; counter-reset:y}
+.sheet li{counter-increment:y; position:relative; background:var(--surface); padding:12px 16px 13px 48px; display:grid; gap:4px; font-size:.95rem; line-height:1.7}
+.sheet li::before,.num4 li::before{position:absolute; left:16px; top:10px; font:700 1.25rem/1.5 var(--f-num); color:var(--rail)}
+.sheet li::before{content:counter(y)}
+.sheet .ex{background:var(--web-soft); border-radius:6px; padding:5px 12px; font-size:.9rem}
+.num4{counter-reset:z} .num4 li{counter-increment:z; position:relative; padding-left:46px} .num4 li::before{content:counter(z); top:8px}
+.num4 b{display:block}
+.extra{list-style:none; display:grid; gap:10px; max-width:46rem}
+.extra li{font-size:.95rem; line-height:1.75}
+.extra li > b{display:inline-block; font-size:.82rem; line-height:1.6; background:var(--sunk); border-radius:5px; padding:1px 9px; margin-right:.6em}
+.src .more a{display:inline-block; min-width:1.5rem; text-align:center; font-family:var(--f-num); font-weight:600}
+@media (max-width:560px){ .tbl th,.tbl td{padding-inline:11px; word-break:auto-phrase} }
+.src .k2{background:var(--sunk); color:var(--ink); border-radius:4px; padding:0 7px}
+
+/* 第2章だけで使う色 */
+:root{--rose:#A12A5E; --rose-soft:#FBE3EC}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){--rose:#F59ABF; --rose-soft:#3D1A2A} }
+:root[data-theme="dark"]{--rose:#F59ABF; --rose-soft:#3D1A2A}
+.tag.rose{background:var(--rose-soft); color:var(--rose)}
+
+/* 図：7つの駅（7つのモジュール） */
+.tour{margin:0; border:1px solid var(--line); border-radius:14px; background:var(--surface); overflow:hidden}
+.tour figcaption{padding:12px 16px; font-size:.88rem; color:var(--sub); border-top:1px solid var(--line)}
+.tour-body{padding:clamp(16px, 4vw, 26px); display:grid; gap:18px; grid-template-columns:minmax(0,1fr)}
+.tour ol{list-style:none; display:grid}
+.tour li{position:relative; display:grid; grid-template-columns:44px 11.5rem minmax(0,1fr); gap:0 14px; padding-bottom:18px; align-items:start; --c:var(--ink)}
+.tour li:last-child{padding-bottom:0}
+.tour li::before{content:""; position:absolute; left:19px; top:22px; bottom:-22px; width:6px; background:var(--c)}
+.tour li:last-child::before{display:none}
+.tour .no{position:relative; width:44px; height:44px; border-radius:50%; background:var(--surface); border:5px solid var(--c); color:var(--c); display:grid; place-content:center; font:700 1.2rem/1 var(--f-num)}
+.tour .nm{display:grid; gap:2px; justify-items:start; padding-top:3px}
+.tour .nm b{font-size:1.15rem; line-height:1.4}
+.tour li p{font-size:.92rem; line-height:1.75; padding-top:6px}
+.tour .use{--c:var(--work)} .tour .price{--c:var(--web)} .tour .safe{--c:var(--fabric)} .tour .extend{--c:var(--foundry)}
+.tour .studio{--c:var(--ink)} .tour .connect{--c:var(--rose)} .tour .govern{--c:var(--watch)}
+@media (max-width:720px){
+  .tour li{grid-template-columns:44px minmax(0,1fr); padding-bottom:20px}
+  .tour .nm{display:flex; flex-wrap:wrap; gap:2px 10px; align-items:center; min-height:44px; padding-top:0}
+  .tour li p{grid-column:2; padding-top:2px}
+}
+
+/* 3つ並びの流れ・値段の表 */
+.flow.three{grid-template-columns:repeat(3, minmax(0,1fr))}
+.flow .ref{white-space:nowrap}
+.yen{display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; max-width:46rem}
+.yen div{background:var(--surface); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 14px; align-items:baseline; padding:9px 14px; font-size:.92rem; line-height:1.6}
+.yen dd{font-family:var(--f-num); font-weight:600; font-size:1.08rem; text-align:right}
+.yen dd small{display:block; font-weight:500; font-size:.8rem; color:var(--sub); line-height:1.4}
+.yen dt small{display:block; color:var(--sub); font-size:.8rem}
+.pt .small{font-size:.86rem; color:var(--sub); max-width:46rem}
+@media (min-width:701px){ .nine.when li{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)} }
+.nine.when li b{font-weight:400}
+.nine.when li span{font-weight:700}
+.nine.when li span small{display:block; font-weight:400; color:var(--sub); font-size:.86rem}
+@media (max-width:700px){ .flow.three{grid-template-columns:1fr} }
+.rates{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; list-style:none}
+.rates li{background:var(--sunk); border-radius:8px; padding:10px 12px; font-size:.86rem; line-height:1.6}
+.rates b{display:block; font:700 1.5rem/1.3 var(--f-num)}
+.rates b small{font-size:.8rem; font-weight:500; color:var(--sub); margin-left:.25em}
+@media (max-width:640px){ .rates{grid-template-columns:repeat(2, minmax(0,1fr))} }
+.sign-lead{word-break:auto-phrase}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="sign">
+  <div class="sign-top">
+    <p class="sign-series"><a href="study_fte-00-guide.html">FTE バッジ自習ノート</a>　第2章</p>
+    <h1>Work IQ, Copilot &amp; Agents</h1>
+    <p class="sign-kana"><span class="nb">ワーク アイキュー</span>・<wbr><span class="nb">コパイロット</span>・<wbr><span class="nb">エージェント</span></p>
+    <p class="sign-lead">Copilot を会社に広げるときの、使い方、料金、守り、エージェントの作り方と見守り方を、一通り学ぶ章です。</p>
+  </div>
+  <div class="sign-band" aria-hidden="true"></div>
+  <nav class="sign-nav" aria-label="章の移動"><a href="study_fte-06-hypervelocity-engineering.html">第6章<br>Hypervelocity Engineering</a><span>つぎは第4章<br>Fabric IQ（準備中）</span></nav>
+  <dl class="facts">
+    <div><dt>元になる講座</dt><dd>16時間・演習つき</dd></div>
+    <div><dt>バッジのテスト</dt><dd>1時間・80%以上</dd></div>
+    <div><dt>この章の用語</dt><dd>56語（★31語）</dd></div>
+    <div><dt>練習問題</dt><dd>21問</dd></div>
+  </dl>
+</header>
+
+</div>
+<nav class="steps" aria-label="この章の中身"><ul>
+  <li><a href="#one">ひとことで</a></li><li><a href="#points">要点</a></li><li><a href="#words">用語</a></li><li><a href="#pairs">まぎらわしい組</a></li><li><a href="#quiz">練習問題</a></li><li><a href="#hands">手を動かす</a></li><li><a href="#next">変わりそうな所</a></li><li><a href="#final">本番へ</a></li>
+</ul></nav>
+<div class="wrap">
+
+<section class="sec" id="one" aria-labelledby="h-one">
+  <div class="sec-head"><h2 id="h-one"><span class="num">1</span>ひとことで言うと</h2></div>
+  <p class="one read"><mark>Copilot を「質問する相手」から「仕事を任せる相手」に変えて、会社の中で安心して広げるまで</mark>の章です。</p>
+  <p class="read">カフェにたとえます。はじめの Copilot は、レジの横で質問に答えてくれる、物知りな同僚でした。いまは、頼んだ仕事の段取りを立てて進め、大事な所で「これでいいですか」と聞いてくれます。お店のことをよく知っているのは、Work IQ のおかげです。手が足りない仕事には、専門の助っ人（エージェント）を作れます。助っ人が増えたら、名札と、入ってよい部屋の決まりが要ります。</p>
+  <figure class="tour">
+    <div class="tour-body">
+      <p class="rm-ask"><small>架空のカフェの話です</small>「来月、新メニューの発表会を開こう」と決まりました</p>
+      <ol>
+<li class="use"><span class="no" aria-hidden="true">1</span><div class="nm"><b>使う</b><span class="tag work">Copilot と Work IQ</span></div><p>店長が Cowork に「発表会の案内を下書きして、打ち合わせの予定も合わせて」と頼みます。先週の会議のメモは、Work IQ が見つけてきます。</p></li>
+<li class="price"><span class="no" aria-hidden="true">2</span><div class="nm"><b>払う</b><span class="tag web">料金とライセンス</span></div><p>ふだんの Copilot は、1人いくらの定額です。Cowork を使う店長の分だけ、使った量に応じて払います。</p></li>
+<li class="safe"><span class="no" aria-hidden="true">3</span><div class="nm"><b>守る</b><span class="tag fabric">守り・管理・測定</span></div><p>配る前に、給与の資料をだれでも見られる状態になっていないかを確かめて、直しておきます。</p></li>
+<li class="extend"><span class="no" aria-hidden="true">4</span><div class="nm"><b>広げる</b><span class="tag foundry">Copilot の拡張</span></div><p>新人の「朝の準備は何から？」に答える係は、Agent Builder で、言葉で説明して作ります。</p></li>
+<li class="studio"><span class="no" aria-hidden="true">5</span><div class="nm"><b>作る</b><span class="tag all">Copilot Studio</span></div><p>仕入れの請求書を照らし合わせる係は、Copilot Studio で作ります。考える仕事なので、Microsoft Copilot ハーネスを選びます。</p></li>
+<li class="connect"><span class="no" aria-hidden="true">6</span><div class="nm"><b>つなぐ</b><span class="tag rose">ツールと連携</span></div><p>豆の在庫の数は、MCP サーバーを通して、在庫のシステムから受け取ります。</p></li>
+<li class="govern"><span class="no" aria-hidden="true">7</span><div class="nm"><b>見守る</b><span class="tag a365">エージェントの統制</span></div><p>係が増えたら、名札を付けて、入ってよい部屋を決めて、Agent 365 でまとめて見ます。</p></li>
+      </ol>
+    </div>
+    <figcaption>駅の番号は、公式の講座の7つのモジュールと同じ順番です<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> 迷ったら「使う・払う・守る・広げる・作る・つなぐ・見守る」と唱えてください。合言葉と店の話は、このノートで作ったものです。</figcaption>
+  </figure>
+</section>
+
+<section class="sec" id="points" aria-labelledby="h-points">
+  <div class="sec-head"><h2 id="h-points"><span class="num">2</span>要点</h2>
+  <p>公式の目次の7つのモジュールに、1つずつ合わせています<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a><a class="ref" href="#s-courseja" aria-label="出典2">[2]</a></span> 目次は短いので、中小企業向けの同じ名前の講座の、くわしい目次も参考にしました<span class="nb">。<a class="ref" href="#s-smb" aria-label="出典3">[3]</a></span> 「ここに注意」は、テストで取りちがえやすそうだと筆者が考えた所です。</p></div>
+  <div class="pts">
+    <article class="card pt" id="p-use"><h3><span class="tag work">Copilot と Work IQ</span>聞く相手から、任せる相手へ</h3>
+      <p>いまの Copilot には、大きく4つの使い方があります<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></p>
+      <div class="nine kit"><ul>
+          <li><b>Chat <small>聞く</small></b><span>質問に答える。まとめる。下書きする</span></li>
+          <li><b>Cowork <small>任せる</small></b><span>計画を立てて、メール・会議・文書の仕事を進める。行動の前に、承認を求め<span class="nb">る<a class="ref" href="#s-cowork" aria-label="出典5">[5]</a></span></span></li>
+          <li><b>Code <small>作ってもらう</small></b><span>ほしい物を言葉で説明すると、ダッシュボードや小さな道具を作<span class="nb">る<a class="ref" href="#s-code" aria-label="出典6">[6]</a></span></span></li>
+          <li><b>Autopilot <small>任せつづける</small></b><span>クラウドでいつも動いている、自分専用のエージェント。プレビュ<span class="nb">ー<a class="ref" href="#s-auto" aria-label="出典7">[7]</a></span></span></li>
+      </ul></div>
+      <ul>
+        <li>仕事の文脈をわたすのが <b>Work IQ</b> です。メール・会議・ファイルなどから、本人が見られる範囲で、いまの質問に関係する情報を選びます<span class="nb">。<a class="ref" href="#s-wiq" aria-label="出典8">[8]</a></span> くわしくは<a href="study_fte-01-microsoft-iq.html#p-work">第1章</a>にあります。</li>
+        <li>深く調べて報告書にするなら <b>Researcher</b>、表などのデータを分析するなら <b>Analyst</b> です<span class="nb">。<a class="ref" href="#s-res" aria-label="出典9">[9]</a><a class="ref" href="#s-analyst" aria-label="出典10">[10]</a></span></li>
+        <li><b>フロンティア企業</b>（人とエージェントが組んで働く会社）への道は、3段階です。①AI が手伝う。②エージェントが「デジタルの同僚」としてチームに入る。③人が方向を決め、エージェントが業務の流れ全体を動かす<span class="nb">。<a class="ref" href="#s-wti" aria-label="出典11">[11]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>Cowork・Code・Autopilot は、Copilot のライセンスだけでは使えません。使った分を払うための設定も要ります<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></p></article>
+
+    <article class="card pt" id="p-price"><h3><span class="tag web">料金とライセンス</span>定額と、使った分の2本立て</h3>
+      <p>Copilot の入り口は、3つに分かれます。アプリの中の表示で、自分がどれかを見分けられます<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></p>
+      <div class="nine kit"><ul>
+          <li><b>Copilot Chat <small lang="en">Basic</small></b><span>対象の Microsoft 365 のライセンスに付いてくる。Web の情報で答える。Word や Excel の中では使えない</span></li>
+          <li><b>Microsoft 365 Copilot <small lang="en">Basic</small></b><span>追加のライセンスは買っていないが、Word や Excel の中でも使える。チャットは Web の情報で答える</span></li>
+          <li><b>Microsoft 365 Copilot <small lang="en">Premium</small></b><span>追加のライセンスを買う。仕事のデータも使って答え、アプリの中の機能もすべて使える</span></li>
+      </ul></div>
+      <ul>
+        <li>払い方は2つです。毎日の AI は、1人あたり定額の <b>USL</b>。長く動くエージェントや最新のモデルは、使った分だけの <b>UBB</b> です<span class="nb">。<a class="ref" href="#s-usl" aria-label="出典12">[12]</a></span> UBB は、Copilot クレジットという共通の単位で数えます<span class="nb">。<a class="ref" href="#s-ubb" aria-label="出典13">[13]</a></span></li>
+        <li>クレジットの買い方は、容量パック・事前購入プラン（P3）・従量課金制の3つです<span class="nb">。<a class="ref" href="#s-ubb" aria-label="出典13">[13]</a></span> 使ってもらう前に、管理者の設定が要ります<span class="nb">。<a class="ref" href="#s-usl" aria-label="出典12">[12]</a></span></li>
+        <li>大企業向けのプランは、E3 と E5 なら Copilot を追加で買い、E7 なら最初から入っています<span class="nb">。<a class="ref" href="#s-cmp" aria-label="出典14">[14]</a></span></li>
+        <li>導入の助けになるのは、準備の具合を調べる <span lang="en" class="en">Copilot Optimization Assessment</span> と、資料を集めた Microsoft Adoption のサイトです<span class="nb">。<a class="ref" href="#s-adopt" aria-label="出典15">[15]</a></span></li>
+      </ul>
+      <dl class="yen">
+        <div><dt>Microsoft 365 Copilot Business<small>300人未満の会社向け。<span class="nb">1人・1か<span class="nb">月<a class="ref" href="#s-pbiz" aria-label="出典16">[16]</a><a class="ref" href="#s-busblog" aria-label="出典17">[17]</a></span></span></small></dt><dd>¥3,148<small>割引中 ¥2,698</small></dd></div>
+        <div><dt>Microsoft 365 Copilot<small>大企業向け。<span class="nb">1人・1か<span class="nb">月<a class="ref" href="#s-pent" aria-label="出典18">[18]</a></span></span></small></dt><dd>¥4,497</dd></div>
+        <div><dt>Copilot Studio の容量パック<small>25,000クレジット・1か<span class="nb">月<a class="ref" href="#s-pcps" aria-label="出典19">[19]</a></span></small></dt><dd>¥29,985</dd></div>
+        <div><dt>Microsoft 365 E7<small>1人・1か月。3月の発表の価<span class="nb">格<a class="ref" href="#s-e7" aria-label="出典20">[20]</a></span></small></dt><dd>$99</dd></div>
+      </dl>
+      <p class="small">2026年12月30日に見た価格です。円の価格は税抜き、1人あたりの分は年間契約です。割引は2026年12月31日までのキャンペーンで、最初の1年だけです。</p>
+      <p class="cue"><b>ここに注意：</b>Copilot Studio の標準ハーネスで作ったエージェントは、Microsoft 365 Copilot のライセンスを持つ社員が自分の ID で使うなら、多くの機能が「<span lang="en">No charge</span>（追加料金なし）」です<span class="nb">。<a class="ref" href="#s-rates" aria-label="出典21">[21]</a></span> Microsoft Copilot ハーネスの分は、ライセンスにふくまれません<span class="nb">。<a class="ref" href="#s-gcredit" aria-label="出典22">[22]</a></span></p></article>
+
+    <article class="card pt" id="p-safe"><h3><span class="tag fabric">守り・管理・測定</span>配る前に、見せすぎを直す</h3>
+      <ul>
+        <li>管理の道具のまとまりを、<b>Copilot コントロール</b>といいます。「セキュリティとガバナンス」「管理」「測定とレポート」の3本柱です<span class="nb">。<a class="ref" href="#s-ctrl" aria-label="出典23">[23]</a></span></li>
+      </ul>
+      <p>配る前の準備は、公式の手引きでは、つぎの順番です<span class="nb">。<a class="ref" href="#s-found" aria-label="出典24">[24]</a></span></p>
+      <ol class="flow three">
+        <li><b>1. 過剰共有を直す</b><span>見せすぎのサイトを見つけて、持ち主に見直してもらう</span></li>
+        <li><b>2. ガードレールを整える</b><span>ラベルや DLP で、大事な情報の出口をふさぐ</span></li>
+        <li><b>3. 規制に合わせる</b><span>AI の規制と、監査や保存の決まりにそろえる</span></li>
+      </ol>
+      <ul>
+        <li>過剰共有が先なのは、Copilot が、本人の見られる情報を使って答えるからです<span class="nb">。<a class="ref" href="#s-priv" aria-label="出典25">[25]</a></span> 必要のない人にまで見せている資料は、答えにも出てきます。</li>
+        <li>見直しの間だけ検索と Copilot からかくすなら <b>RCD</b>、開ける人をしぼるなら <b>RAC</b>（制限付きアクセス制御）です。どちらも SAM の道具です<span class="nb">。<a class="ref" href="#s-sam" aria-label="出典26">[26]</a></span></li>
+        <li>Copilot 向けの <b>DLP</b> は、大事な情報の入ったプロンプトや、ラベルの付いたファイルを使わせないようにします。一部は E5 が要ります<span class="nb">。<a class="ref" href="#s-dlp" aria-label="出典27">[27]</a></span> だれが、いつ使ったかは、監査ログに残ります<span class="nb">。<a class="ref" href="#s-purai" aria-label="出典28">[28]</a></span></li>
+        <li>配った後は <b>Copilot Analytics</b> で測ります<span class="nb">。<a class="ref" href="#s-ana" aria-label="出典29">[29]</a></span> Copilot ダッシュボードの見方は、準備・導入・影響・センチメント（使う人の気持ち）の4つです<span class="nb">。<a class="ref" href="#s-dash" aria-label="出典30">[30]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>RCD は、見つかりにくくするだけです。アクセス権は変わらないので、見直しは別に進めます。使えるのは SharePoint のサイトだけで、OneDrive は対象外です<span class="nb">。<a class="ref" href="#s-rcd" aria-label="出典31">[31]</a></span></p></article>
+
+    <article class="card pt" id="p-extend"><h3><span class="tag foundry">Copilot の拡張</span>頭脳を借りるか、自分で用意するか</h3>
+      <ul>
+        <li><b>宣言型エージェント</b>は、指示・ナレッジ・アクションを決めるだけです。モデルと動かすしくみは Copilot のものを借りるので、置き場所の用意が要りません。守りも Microsoft 365 の中のものが効きます<span class="nb">。<a class="ref" href="#s-agents" aria-label="出典32">[32]</a></span></li>
+        <li><b>カスタム エンジン エージェント</b>は、モデルとオーケストレーター（仕事を割りふるしくみ）を自分で選びます。自由なかわりに、置き場所も守りも、自分で用意します<span class="nb">。<a class="ref" href="#s-agents" aria-label="出典32">[32]</a></span></li>
+      </ul>
+      <p>作る道具は、だれが、どこまで作りこむかで選びます。</p>
+      <div class="nine kit"><ul>
+          <li><b>Agent Builder</b><span>言葉で説明して作る。社内のチーム向け。外のサービスは動かせな<span class="nb">い<a class="ref" href="#s-ab" aria-label="出典33">[33]</a></span></span></li>
+          <li><b>Copilot Studio</b><span>画面で組み立てる。外のシステムの操作、くわしい流れ、社外の窓口ま<span class="nb">で<a class="ref" href="#s-abcs" aria-label="出典34">[34]</a></span></span></li>
+          <li><b>Work IQ Dev Tools</b><span>コードで作るときの、いまの標準の入<span class="nb">口<a class="ref" href="#s-tools" aria-label="出典35">[35]</a></span></span></li>
+          <li><b>Agents Toolkit</b><span>VS Code などに入れる道具箱。宣言型エージェントを、細かい所まで自分で作<span class="nb">る<a class="ref" href="#s-tools" aria-label="出典35">[35]</a><a class="ref" href="#s-atk" aria-label="出典36">[36]</a></span></span></li>
+          <li><b>Agents SDK</b><span>自分のエージェントを、いくつもの窓口につなぐ部<span class="nb">品<a class="ref" href="#s-sdk" aria-label="出典37">[37]</a></span></span></li>
+          <li><b>Teams SDK</b><span>Teams ならではの機能を、深く使うための部<span class="nb">品<a class="ref" href="#s-tsdk" aria-label="出典38">[38]</a></span></span></li>
+      </ul></div>
+      <ul>
+        <li>自分のアプリから Copilot の力を使うなら、<b>Copilot API</b> です。たとえば Retrieval API は、アクセス権と秘密度ラベルを守りながら、社内の情報を取り出します<span class="nb">。<a class="ref" href="#s-apis" aria-label="出典39">[39]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>10月更新の講座は、Agents Toolkit・Agents SDK・Teams SDK の3つを挙げています<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> いまの公式文書では、Teams 向けの Agents Toolkit は非推奨で、Teams SDK を使うように案内されています<span class="nb">。<a class="ref" href="#s-atk" aria-label="出典36">[36]</a></span></p></article>
+
+    <article class="card pt" id="p-studio"><h3><span class="tag all">Copilot Studio</span>先に、動かす土台を選ぶ</h3>
+      <p>エージェントを動かす土台を、<b>ハーネス</b>といいます<span class="nb">。<a class="ref" href="#s-harn" aria-label="出典40">[40]</a></span></p>
+      <div class="nine kit"><ul>
+          <li><b>Microsoft Copilot ハーネス</b><span>目標をわたすと、段取りを考えて進める。Word などのファイルも作る。例：請求書と注文書の照合</span></li>
+          <li><b>標準ハーネス</b><span>決めた流れとルールで動く。答えがぶれにくい。例：社内ヘルプデスク</span></li>
+          <li><b>Customer Conversation <span class="nb">ハーネス</span></b><span>お客さんとの電話やチャット。必要なら、人の担当者へつなぐ</span></li>
+      </ul></div>
+      <p>Microsoft Copilot ハーネスでは、教えることを、書く場所で使い分けます<span class="nb">。<a class="ref" href="#s-mc" aria-label="出典41">[41]</a><a class="ref" href="#s-skill" aria-label="出典42">[42]</a></span></p>
+      <ol class="flow">
+        <li><b>指示</b><span>毎回守ること。話し方や決まり</span></li>
+        <li><b>スキル</b><span>ある場面だけで使う、仕事の手順</span></li>
+        <li><b>ナレッジ</b><span>調べて答えるための資料</span></li>
+        <li><b>ツール</b><span>外のしくみを読んだり、動かしたりする手</span></li>
+      </ol>
+      <ul>
+        <li>指示かスキルかで迷ったら「<span lang="en" class="en">every turn</span>」テストです。毎回あてはまるなら指示、場面によるならスキルに書きます<span class="nb">。<a class="ref" href="#s-skill" aria-label="出典42">[42]</a></span></li>
+        <li>スキルは道案内なので、順番を必ず守らせることはできません<span class="nb">。<a class="ref" href="#s-mc" aria-label="出典41">[41]</a></span> 順番が大事な作業は<b>ワークフロー</b>に、毎回必ず動かしたい確認は<b>フック</b>にします<span class="nb">。<a class="ref" href="#s-wf" aria-label="出典43">[43]</a><a class="ref" href="#s-hooks" aria-label="出典44">[44]</a></span></li>
+        <li>標準ハーネスも、これからも使えます。Microsoft Copilot ハーネスへ上げると、元は残り、コピーが作られます。ナレッジや子エージェントなど、引きつがれない物もあります<span class="nb">。<a class="ref" href="#s-faq" aria-label="出典45">[45]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>強いハーネスが、いつも正解とは限りません。簡単な仕事に使うと、クレジットと待ち時間が増えるだけのこともあります<span class="nb">。<a class="ref" href="#s-choose" aria-label="出典46">[46]</a></span> Microsoft Copilot ハーネスは、作って試す段階からクレジットがかかります<span class="nb">。<a class="ref" href="#s-cpscredit" aria-label="出典47">[47]</a></span></p></article>
+
+    <article class="card pt" id="p-connect"><h3><span class="tag rose">ツールと連携</span>外のしくみと、ほかのエージェントにつなぐ</h3>
+      <div class="nine kit when"><ul>
+          <li><b>よく使うサービスで、既製の部品がある</b><span>コネク<span class="nb">タ<a class="ref" href="#s-mcp" aria-label="出典48">[48]</a></span></span></li>
+          <li><b>API がよく変わる。いくつものエージェントで使う</b><span>MCP サーバ<span class="nb">ー<a class="ref" href="#s-mcp" aria-label="出典48">[48]</a></span></span></li>
+          <li><b>やることと順番が決まっている</b><span>ワークフロ<span class="nb">ー<a class="ref" href="#s-wf" aria-label="出典43">[43]</a></span></span></li>
+          <li><b>API がなく、画面しかない古いシステム</b><span>computer us<span class="nb">e<a class="ref" href="#s-cu" aria-label="出典49">[49]</a></span></span></li>
+          <li><b>別のチームが管理しているエージェント</b><span>接続エージェン<span class="nb">ト<a class="ref" href="#s-other" aria-label="出典50">[50]</a></span></span></li>
+      </ul></div>
+      <ul>
+        <li>Microsoft Copilot ハーネスの新しいエージェントには、<b>Work IQ</b> がはじめから入っています。書きこみの操作もオンなので、要らない範囲は外します<span class="nb">。<a class="ref" href="#s-wiqcps" aria-label="出典51">[51]</a></span></li>
+        <li><b>Foundry のエージェント</b>をつなぐには、プロジェクトのエンドポイント URL、エージェント ID、Entra ID でのサインインが要ります。Foundry の側で、Activity プロトコル（通信の決まり）も有効にします<span class="nb">。<a class="ref" href="#s-foundry" aria-label="出典52">[52]</a></span></li>
+        <li><b>Fabric データ エージェント</b>をつなぐには（プレビュー）、先に公開しておきます。同じテナントで、権限のある同じアカウントを使います。F2 以上などの、有料の容量も要ります<span class="nb">。<a class="ref" href="#s-fda" aria-label="出典53">[53]</a></span></li>
+        <li>まず1つのエージェントで始めます。ツールやトピックなどの選び先が30〜40をこえると、選びまちがいが増えやすいので、分けることを考えます<span class="nb">。<a class="ref" href="#s-other" aria-label="出典50">[50]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>MCP サーバーは、信頼できるところの物だけをつなぎます<span class="nb">。<a class="ref" href="#s-addmcp" aria-label="出典54">[54]</a></span> エージェントを分けすぎると、待ち時間も増えます<span class="nb">。<a class="ref" href="#s-other" aria-label="出典50">[50]</a></span></p></article>
+
+    <article class="card pt" id="p-govern"><h3><span class="tag a365">エージェントの統制</span>自由さと守りを、3段階で決める</h3>
+      <p>公式の手引きは、作る人と仕事の大事さで、3つのゾーンに分けます<span class="nb">。<a class="ref" href="#s-zones" aria-label="出典55">[55]</a></span></p>
+      <ol class="flow three">
+        <li><b>ゾーン1<br>市民開発</b><span>だれでも作れる。個人やチーム用で、読むだけ</span></li>
+        <li><b>ゾーン2<br>パートナー開発</b><span>IT に認められた人が、ほかの部署の分も作る。IT が管理する環境と審査</span></li>
+        <li><b>ゾーン3<br>プロフェッショナル開発</b><span>専門の開発者が、会社全体の大事な仕事用に作る。いちばん強い守り</span></li>
+      </ol>
+      <ul>
+        <li>開発・テスト・本番の環境を分け、確かめた物だけを、つぎへ動かします（<b>ALM</b>）<span class="nb">。<a class="ref" href="#s-alm" aria-label="出典56">[56]</a></span> マネージド環境にすると、共有の制限などの機能が増えます<span class="nb">。<a class="ref" href="#s-menv" aria-label="出典57">[57]</a></span></li>
+        <li><b>データ ポリシー</b>で、使えるコネクタを決めます。公開先を止めたり、サインインを必須にしたりもできます<span class="nb">。<a class="ref" href="#s-dpol" aria-label="出典58">[58]</a></span></li>
+        <li>社内で使うなら、使う人の認証を付けます。「認証なし」にすると、リンクを知っている人はだれでも使えます<span class="nb">。<a class="ref" href="#s-auth" aria-label="出典59">[59]</a></span> エージェント自身にも、Entra エージェント ID が自動で付きます<span class="nb">。<a class="ref" href="#s-ident" aria-label="出典60">[60]</a></span></li>
+        <li><b>プロンプト インジェクション</b>への守りは、はじめから入っています<span class="nb">。<a class="ref" href="#s-ext" aria-label="出典61">[61]</a></span></li>
+        <li>クレジットの使いすぎは、まず環境ごとに見張ります。必要なら、エージェントごとの上限も足します<span class="nb">。<a class="ref" href="#s-gcredit" aria-label="出典22">[22]</a></span></li>
+      </ul>
+      <p class="cue"><b>ここに注意：</b>よく似た一覧が2つあります。Copilot Studio と Agent Builder の分は Power Platform の<b>インベントリ</b>、どこで作られた物もふくむテナント全体の分は Agent 365 の<b>レジストリ</b>です<span class="nb">。<a class="ref" href="#s-inv" aria-label="出典62">[62]</a><a class="ref" href="#s-reg" aria-label="出典63">[63]</a></span> エージェントをまとめて見て守る Agent 36<span class="nb">5<a class="ref" href="#s-a365" aria-label="出典64">[64]</a></span> は、第5章でくわしく扱います。</p></article>
+  </div>
+
+  <div class="sec-head" style="margin-top:12px"><h3 id="cues">英語の問題文で見かけたら</h3><p>公式の説明に出てくる言い回しです。左の言葉を見たら、右を思い出してください。</p></div>
+  <div class="tbl"><table><thead><tr><th scope="col">英語の言い回し</th><th scope="col">思い出すもの</th></tr></thead><tbody>
+    <tr><td><span lang="en" class="en">AI-operated but human-led</span><a class="ref" href="#s-wti" aria-label="出典11">[11]</a></td><td><span class="tag work">Copilot と Work IQ</span><br>フロンティア企業</td></tr>
+    <tr><td><span lang="en" class="en">You approve each action before it happens</span><a class="ref" href="#s-cowork" aria-label="出典5">[5]</a></td><td><span class="tag work">Copilot と Work IQ</span><br>Cowork</td></tr>
+    <tr><td><span lang="en" class="en">everyday AI / a fixed-price AI foundation</span><a class="ref" href="#s-usl" aria-label="出典12">[12]</a></td><td><span class="tag web">料金とライセンス</span><br>USL</td></tr>
+    <tr><td><span lang="en" class="en">agentic work that requires more time, compute, or specialized frontier models</span><a class="ref" href="#s-usl" aria-label="出典12">[12]</a></td><td><span class="tag web">料金とライセンス</span><br>UBB</td></tr>
+    <tr><td><span lang="en" class="en">temporary governance control / doesn’t change existing permissions</span><a class="ref" href="#s-rcd" aria-label="出典31">[31]</a></td><td><span class="tag fabric">守り・管理・測定</span><br>RCD</td></tr>
+    <tr><td><span lang="en" class="en">Use Copilot’s orchestrator and foundation model / No additional hosting is required</span><a class="ref" href="#s-agents" aria-label="出典32">[32]</a></td><td><span class="tag foundry">Copilot の拡張</span><br>宣言型エージェント</td></tr>
+    <tr><td><span lang="en" class="en">bring your own orchestrator and models</span><a class="ref" href="#s-agents" aria-label="出典32">[32]</a></td><td><span class="tag foundry">Copilot の拡張</span><br>カスタム エンジン</td></tr>
+    <tr><td><span lang="en" class="en">reasoning-heavy, multi-step work</span><a class="ref" href="#s-harn" aria-label="出典40">[40]</a></td><td><span class="tag all">Copilot Studio</span><br>Microsoft Copilot ハーネス</td></tr>
+    <tr><td><span lang="en" class="en">well-defined and rule-based / consistent, predictable answers</span><a class="ref" href="#s-harn" aria-label="出典40">[40]</a></td><td><span class="tag all">Copilot Studio</span><br>標準ハーネス</td></tr>
+    <tr><td><span lang="en" class="en">applies to every turn</span><a class="ref" href="#s-skill" aria-label="出典42">[42]</a></td><td><span class="tag all">Copilot Studio</span><br>スキルではなく、指示</td></tr>
+    <tr><td><span lang="en" class="en">publish and maintain agents separately / reusable</span><a class="ref" href="#s-other" aria-label="出典50">[50]</a></td><td><span class="tag rose">ツールと連携</span><br>接続エージェント</td></tr>
+    <tr><td><span lang="en" class="en">tenant-wide visibility across all platforms</span><a class="ref" href="#s-reg" aria-label="出典63">[63]</a></td><td><span class="tag a365">エージェントの統制</span><br>Agent 365 のレジストリ</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" id="words" aria-labelledby="h-words">
+  <div class="sec-head"><h2 id="h-words"><span class="num">3</span>用語</h2>
+  <p>56語を、日本語と英語の組で並べました。時間がないときは、★の31語からどうぞ。Work IQ・MCP・Agent 365・Purview など、土台の言葉は<a href="study_fte-01-microsoft-iq.html#words">第1章の用語</a>にあります。</p></div>
+  <div class="tools js">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M12.2 12.2 16 16"/></svg><span class="sr">用語をさがす</span><input id="q" type="search" placeholder="日本語でも英語でもさがせます" autocomplete="off"></label>
+    <div class="row" role="group" aria-label="分野でしぼる"><button type="button" class="chip" data-gsel="every" aria-pressed="true">すべて</button><button type="button" class="chip" data-gsel="use" aria-pressed="false">Copilot と Work IQ</button><button type="button" class="chip" data-gsel="price" aria-pressed="false">料金とライセンス</button><button type="button" class="chip" data-gsel="safe" aria-pressed="false">守り・管理・測定</button><button type="button" class="chip" data-gsel="extend" aria-pressed="false">Copilot の拡張</button><button type="button" class="chip" data-gsel="studio" aria-pressed="false">Copilot Studio</button><button type="button" class="chip" data-gsel="connect" aria-pressed="false">ツールと連携</button><button type="button" class="chip" data-gsel="govern" aria-pressed="false">エージェントの統制</button></div>
+    <div class="row" role="group" aria-label="しぼりこみと暗記"><button type="button" class="chip" data-tg="star" aria-pressed="false">★だけ</button><button type="button" class="chip" data-tg="todo" aria-pressed="false">まだの語だけ</button><button type="button" class="chip" data-tg="hide" aria-pressed="false">意味をかくす</button></div>
+    <p class="count" role="status">いま <b id="shown">56</b> 語を表示　覚えた <b id="gotn">0</b> / <b>56</b> 語</p>
+  </div>
+  <div class="grps" id="termbox">
+<section class="grp" aria-labelledby="g-use"><h3 id="g-use">Copilot と Work IQ</h3><div class="terms">
+<article class="term" id="t-cowork" data-g="use" data-star><h4>Copilot Cowork<span class="star">★ 大事</span></h4><div><p class="def">頼んだ仕事の計画を立てて、メール・会議・文書づくりなどを進めてくれる使い方です。行動の前に、人の承認を求めます。</p><p class="tip">使うには、ライセンスと従量課金の設定の両方が要ります。</p></div><div class="t-foot"><span><a class="ref" href="#s-cowork" aria-label="出典5">[5]</a><a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-code" data-g="use"><h4>Copilot Code</h4><div><p class="def">ほしい物を言葉で説明すると、ダッシュボードや小さな道具を作ってくれる使い方です。プログラミングの知識は要りません。</p></div><div class="t-foot"><span><a class="ref" href="#s-code" aria-label="出典6">[6]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-autopilot" data-g="use" data-star><h4>Autopilot<span class="star">★ 大事</span></h4><div><p class="def">クラウドでいつも動いている、1人に1つのエージェントです。予定や出来事をきっかけに、パソコンを閉じていても仕事を進めます。</p><p class="tip">2026年12月の時点では、プレビュー（Frontier）です。</p></div><div class="t-foot"><span><a class="ref" href="#s-auto" aria-label="出典7">[7]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-researcher" data-g="use" data-star><h4>Researcher と Analyst<span class="star">★ 大事</span><small lang="en">Researcher / Analyst</small></h4><div><p class="def">Copilot にはじめから入っているエージェントです。Researcher は深く調べて出典つきの報告書を作り、Analyst は表などのデータを分析します。</p></div><div class="t-foot"><span><a class="ref" href="#s-res" aria-label="出典9">[9]</a><a class="ref" href="#s-analyst" aria-label="出典10">[10]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-phases" data-g="use" data-star><h4>フロンティア企業への3段階<span class="star">★ 大事</span><small lang="en">three phases to the Frontier Firm</small></h4><div><p class="def">①AI が手伝う　②エージェントがチームに入る　③人が方向を決め、エージェントが業務の流れ全体を動かす、の順です。</p><p class="tip">エージェントを作り、任せ、見守る人を、エージェント ボス（agent boss）といいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-wti" aria-label="出典11">[11]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-scout" data-g="use"><h4>Microsoft Scout</h4><div><p class="def">パソコンに入れて使うアプリです。会話で頼むと、ファイルやブラウザーなどを操作して仕事を進めます。</p><p class="tip">2026年8月の文書では、プレビュー（Frontier）です。</p></div><div class="t-foot"><span><a class="ref" href="#s-scout" aria-label="出典65">[65]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-price"><h3 id="g-price">料金とライセンス</h3><div class="terms">
+<article class="term" id="t-chatbasic" data-g="price" data-star><h4>Copilot Chat（Basic）<span class="star">★ 大事</span><small lang="en">Copilot Chat (Basic)</small></h4><div><p class="def">対象の Microsoft 365 のライセンスに付いてくるチャットです。Web の情報で答えます。仕事のファイルは、自分でわたした分だけを使います。</p></div><div class="t-foot"><span><a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-premium" data-g="price" data-star><h4>Microsoft 365 Copilot（Premium）<span class="star">★ 大事</span><small lang="en">Microsoft 365 Copilot (Premium)</small></h4><div><p class="def">追加で買う Copilot のライセンスです。仕事のデータ（Microsoft Graph と Work IQ）も使って答え、Word や Excel などの中でも働きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-usl" data-g="price" data-star><h4>ユーザー サブスクリプション ライセンス（USL）<span class="star">★ 大事</span><small lang="en">User Subscription License (USL)</small></h4><div><p class="def">1人あたり定額のライセンスです。会議のまとめや下書きのような、毎日の AI（Everyday AI）をまかないます。</p><p class="tip">標準のモード Auto が、正確さ・速さ・費用を見て、合うモデルを選びます。</p></div><div class="t-foot"><span><a class="ref" href="#s-usl" aria-label="出典12">[12]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ubb" data-g="price" data-star><h4>使用量ベースの課金（UBB）<span class="star">★ 大事</span><small lang="en">Usage-Based Billing (UBB)</small></h4><div><p class="def">使った分だけ、Copilot クレジットで払うしくみです。Cowork・Code・Autopilot や、最新のモデルなど、高度な AI（Advanced AI）が対象です。</p></div><div class="t-foot"><span><a class="ref" href="#s-usl" aria-label="出典12">[12]</a><a class="ref" href="#s-ubb" aria-label="出典13">[13]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-copbiz" data-g="price" data-star><h4>Microsoft 365 Copilot Business<span class="star">★ 大事</span></h4><div><p class="def">中小企業向けの Copilot です。Microsoft 365 Business のプランがある、300人未満の会社が対象です。</p><p class="tip">テストの紹介ページに、主な製品として名前が出ています。</p></div><div class="t-foot"><span><a class="ref" href="#s-busblog" aria-label="出典17">[17]</a><a class="ref" href="#s-test" aria-label="出典66">[66]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-e7" data-g="price"><h4>Microsoft 365 E7<small lang="en">Microsoft 365 E7: The Frontier Suite</small></h4><div><p class="def">E5 に、Microsoft 365 Copilot・Entra Suite・Agent 365 をまとめた、企業向けのプランです。</p></div><div class="t-foot"><span><a class="ref" href="#s-cmp" aria-label="出典14">[14]</a><a class="ref" href="#s-e7" aria-label="出典20">[20]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-packs" data-g="price"><h4>容量パック<small lang="en">Copilot Credit capacity pack</small></h4><div><p class="def">クレジットを、1か月に25,000ずつ使える形で買う方法です。使い残しは、つぎの月に持ちこせません。</p></div><div class="t-foot"><span><a class="ref" href="#s-pcps" aria-label="出典19">[19]</a><a class="ref" href="#s-cpslic" aria-label="出典67">[67]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-p3" data-g="price"><h4>事前購入プラン（P3）<small lang="en">Copilot Credit Pre-Purchase Plan (P3)</small></h4><div><p class="def">クレジットをまとめて前払いして、割引を受ける方法です。割引は、最大20%です。</p></div><div class="t-foot"><span><a class="ref" href="#s-ubb" aria-label="出典13">[13]</a><a class="ref" href="#s-pcps" aria-label="出典19">[19]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-payg" data-g="price"><h4>従量課金制<small lang="en">pay-as-you-go</small></h4><div><p class="def">前もって買わずに、使った分を後から払う方法です。</p></div><div class="t-foot"><span><a class="ref" href="#s-ubb" aria-label="出典13">[13]</a><a class="ref" href="#s-pcps" aria-label="出典19">[19]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-safe"><h3 id="g-safe">守り・管理・測定</h3><div class="terms">
+<article class="term" id="t-controls" data-g="safe" data-star><h4>Copilot コントロール<span class="star">★ 大事</span><small lang="en">Copilot controls / Copilot Control System</small></h4><div><p class="def">Copilot とエージェントを管理する道具のまとまりです。「守りと統制」「管理」「測定」の3本柱です。</p><p class="tip">講座の目次には、Copilot Control System の名前で出てきます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ctrl" aria-label="出典23">[23]</a><a class="ref" href="#s-course" aria-label="出典1">[1]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-over" data-g="safe" data-star><h4>過剰共有（見せすぎ）<span class="star">★ 大事</span><small lang="en">oversharing</small></h4><div><p class="def">必要のない人まで、ファイルやサイトを見られる状態です。Copilot は本人が見られるものを使って答えるので、配る前に直します。</p></div><div class="t-foot"><span><a class="ref" href="#s-found" aria-label="出典24">[24]</a><a class="ref" href="#s-priv" aria-label="出典25">[25]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-sam" data-g="safe" data-star><h4>SharePoint の高度な管理（SAM）<span class="star">★ 大事</span><small lang="en">SharePoint Advanced Management (SAM)</small></h4><div><p class="def">見せすぎのサイトを見つけて、持ち主に見直しを頼み、見られる人をしぼるための道具です。Copilot のライセンスで使えます。</p></div><div class="t-foot"><span><a class="ref" href="#s-sam" aria-label="出典26">[26]</a><a class="ref" href="#s-found" aria-label="出典24">[24]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-rcd" data-g="safe" data-star><h4>制限付きコンテンツの検出（RCD）<span class="star">★ 大事</span><small lang="en">Restricted Content Discovery (RCD)</small></h4><div><p class="def">選んだ SharePoint サイトの中身を、全社の検索と Copilot に出さないようにする設定です。アクセス権は変わりません。</p><p class="tip">権限を見直す間の、一時的な手当てです。</p></div><div class="t-foot"><span><a class="ref" href="#s-rcd" aria-label="出典31">[31]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-label" data-g="safe" data-star><h4>秘密度ラベル<span class="star">★ 大事</span><small lang="en">sensitivity label</small></h4><div><p class="def">文書やメールに付ける「社外秘」のような印です。暗号化などの守りも付けられます。元の資料に印があれば、Copilot が作る文書にも引きつがれます。</p></div><div class="t-foot"><span><a class="ref" href="#s-label" aria-label="出典68">[68]</a><a class="ref" href="#s-purai" aria-label="出典28">[28]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-dlp" data-g="safe" data-star><h4>データ損失防止（DLP）<span class="star">★ 大事</span><small lang="en">Data Loss Prevention (DLP)</small></h4><div><p class="def">大事な情報が外へ出るのを止める、Microsoft Purview の決まりです。Copilot では、プロンプトの中身や、ラベルの付いたファイルを見て止めます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dlp" aria-label="出典27">[27]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-dspm" data-g="safe"><h4>データ セキュリティ態勢管理（DSPM）<small lang="en">Data Security Posture Management (DSPM)</small></h4><div><p class="def">会社のデータの危ない所を見つけて、直し方をすすめてくれる Purview の画面です。AI アプリやエージェントも見られます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dspm" aria-label="出典69">[69]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ana" data-g="safe"><h4>Copilot Analytics</h4><div><p class="def">使われ方と効果を測るレポートの集まりです。その中の Copilot ダッシュボードは、準備・導入・影響・使う人の気持ちを見せます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ana" aria-label="出典29">[29]</a><a class="ref" href="#s-dash" aria-label="出典30">[30]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-edp" data-g="safe"><h4>エンタープライズ データ保護（EDP）<small lang="en">Enterprise data protection (EDP)</small></h4><div><p class="def">会社で使う Copilot の、データの扱いの約束です。入力や答えが、基盤モデルの学習に使われることはありません。</p></div><div class="t-foot"><span><a class="ref" href="#s-edp" aria-label="出典70">[70]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-extend"><h3 id="g-extend">Copilot の拡張</h3><div class="terms">
+<article class="term" id="t-da" data-g="extend" data-star><h4>宣言型エージェント<span class="star">★ 大事</span><small lang="en">declarative agent</small></h4><div><p class="def">指示・ナレッジ・アクションを決めるだけで、モデルと動かすしくみは Copilot のものを借りるエージェントです。置き場所を用意しなくて済みます。</p></div><div class="t-foot"><span><a class="ref" href="#s-agents" aria-label="出典32">[32]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cea" data-g="extend" data-star><h4>カスタム エンジン エージェント<span class="star">★ 大事</span><small lang="en">custom engine agent</small></h4><div><p class="def">モデルと、仕事を割りふるしくみ（オーケストレーター）を、自分で選ぶエージェントです。決まりへの対応も、自分で受け持ちます。</p></div><div class="t-foot"><span><a class="ref" href="#s-agents" aria-label="出典32">[32]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ab" data-g="extend" data-star><h4>Agent Builder<span class="star">★ 大事</span></h4><div><p class="def">Copilot の画面で、言葉で説明して作る、いちばん手軽な道具です。社内の Q&amp;A などに向きます。外のサービスは動かせません。</p></div><div class="t-foot"><span><a class="ref" href="#s-ab" aria-label="出典33">[33]</a><a class="ref" href="#s-abcs" aria-label="出典34">[34]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-atk" data-g="extend" data-star><h4>Microsoft 365 Agents Toolkit<span class="star">★ 大事</span></h4><div><p class="def">Visual Studio Code などに入れる、開発者の道具箱です。ひな形づくり、手元でのテスト、公開までを手伝います。</p><p class="tip">前の名前は Teams Toolkit です。</p></div><div class="t-foot"><span><a class="ref" href="#s-atk" aria-label="出典36">[36]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-sdk" data-g="extend" data-star><h4>Microsoft 365 Agents SDK<span class="star">★ 大事</span></h4><div><p class="def">プログラムに組みこむ部品です。自分で作ったエージェントを、Teams・Copilot・Web・Slack など、いくつもの窓口につなぎます。</p><p class="tip">モデルや、考えるしくみは入っていません。</p></div><div class="t-foot"><span><a class="ref" href="#s-sdk" aria-label="出典37">[37]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-tsdk" data-g="extend"><h4>Teams SDK</h4><div><p class="def">Teams 向けのアプリやエージェントを作る部品です。タブやメッセージ拡張など、Teams ならではの機能を深く使えます。</p></div><div class="t-foot"><span><a class="ref" href="#s-tsdk" aria-label="出典38">[38]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-wiqd" data-g="extend"><h4>Work IQ Dev Tools<small lang="en">Work IQ Dev Tools (WIQD)</small></h4><div><p class="def">コードで作る人向けの道具です。2026年12月の公式文書は、コードで作るときの最初の選び先にしています。</p></div><div class="t-foot"><span><a class="ref" href="#s-tools" aria-label="出典35">[35]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-plugin" data-g="extend"><h4>プラグイン<small lang="en">plugin</small></h4><div><p class="def">スキル・ツール・エージェントを1つにまとめて、配ったり入れたりできるようにした包みです。</p></div><div class="t-foot"><span><a class="ref" href="#s-plug" aria-label="出典71">[71]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-studio"><h3 id="g-studio">Copilot Studio とハーネス</h3><div class="terms">
+<article class="term" id="t-harness" data-g="studio" data-star><h4>ハーネス<span class="star">★ 大事</span><small lang="en">harness</small></h4><div><p class="def">自分の設計と AI モデルの間で、エージェントを実際に動かす土台です。どれを選ぶかで、できること・使える窓口・課金が変わります。</p></div><div class="t-foot"><span><a class="ref" href="#s-harn" aria-label="出典40">[40]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-mch" data-g="studio" data-star><h4>Microsoft Copilot ハーネス<span class="star">★ 大事</span><small lang="en">Microsoft Copilot harness</small></h4><div><p class="def">よく考えて、何段階もの仕事を進めるのに向く土台です。Word や Excel などのファイルも作れます。</p><p class="tip">2026年10月に、いまの名前になりました（前の名前は GitHub Copilot ハーネス）。</p></div><div class="t-foot"><span><a class="ref" href="#s-harn" aria-label="出典40">[40]</a><a class="ref" href="#s-rename" aria-label="出典72">[72]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-stdh" data-g="studio" data-star><h4>標準ハーネス<span class="star">★ 大事</span><small lang="en">standard harness</small></h4><div><p class="def">決めた流れやルールに沿って、同じように動かす土台です。社内ヘルプデスクのような仕事に向きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-harn" aria-label="出典40">[40]</a><a class="ref" href="#s-std" aria-label="出典73">[73]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cch" data-g="studio"><h4>Customer Conversation ハーネス<small lang="en">Customer Conversation harness</small></h4><div><p class="def">電話やチャットで、お客さんに応対する仕事に向く土台です。人の担当者へつなぐこともできます。</p></div><div class="t-foot"><span><a class="ref" href="#s-harn" aria-label="出典40">[40]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-skl" data-g="studio" data-star><h4>スキル<span class="star">★ 大事</span><small lang="en">skill</small></h4><div><p class="def">あてはまる仕事のときだけ読みこまれる手順書です。毎回守る決まりは、スキルではなく指示に書きます。</p><p class="tip">Microsoft Copilot ハーネスの機能です。</p></div><div class="t-foot"><span><a class="ref" href="#s-skill" aria-label="出典42">[42]</a><a class="ref" href="#s-mc" aria-label="出典41">[41]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-topic" data-g="studio"><h4>トピック<small lang="en">topic</small></h4><div><p class="def">標準ハーネスで、会話の流れを1つずつ決めておく部品です。何をきっかけに始まり、何を聞き、何を返すかを書きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-std" aria-label="出典73">[73]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-flow" data-g="studio" data-star><h4>ワークフローとエージェント フロー<span class="star">★ 大事</span><small lang="en">workflow / agent flow</small></h4><div><p class="def">決めた手順を、順番どおりに自動で進めるしくみです。ワークフローは Microsoft Copilot ハーネス、エージェント フローは標準ハーネスで動きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-wf" aria-label="出典43">[43]</a><a class="ref" href="#s-aflow" aria-label="出典74">[74]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-hook" data-g="studio"><h4>フック<small lang="en">hook</small></h4><div><p class="def">決めた出来事が起きたら、必ずワークフローを動かすしくみです。ツールのほうは、エージェントが要ると判断したときだけ動きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-hooks" aria-label="出典44">[44]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-gorch" data-g="studio"><h4>生成オーケストレーション<small lang="en">generative orchestration</small></h4><div><p class="def">どのトピック・ツール・ナレッジを使うかを、AI が選ぶ動き方です。決めた言い回しで始まるほうは、クラシックといいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-orch" aria-label="出典75">[75]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-eval" data-g="studio"><h4>エージェントの評価<small lang="en">agent evaluation</small></h4><div><p class="def">質問をまとめて用意し、答えの正しさや質を、くり返し同じやり方で確かめるテストです。</p></div><div class="t-foot"><span><a class="ref" href="#s-eval" aria-label="出典76">[76]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-ftune" data-g="studio"><h4>Frontier Tuning</h4><div><p class="def">自分の会社の仕事の進め方に合うように、AI を調整するしくみです。</p><p class="tip">2026年11月の時点では、申しこみ制のプレビューです。</p></div><div class="t-foot"><span><a class="ref" href="#s-ftune" aria-label="出典77">[77]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-kit" data-g="studio"><h4>Copilot Agent Kit</h4><div><p class="def">エージェントのまとめてのテスト、決まりの確認、分析を助ける道具一式です。</p><p class="tip">中小企業向けの講座の目次にある Copilot Studio Kit の、いまの名前とみられます。</p></div><div class="t-foot"><span><a class="ref" href="#s-kit" aria-label="出典78">[78]</a><a class="ref" href="#s-smb" aria-label="出典3">[3]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-connect"><h3 id="g-connect">ツールと連携</h3><div class="terms">
+<article class="term" id="t-connector" data-g="connect" data-star><h4>コネクタ<span class="star">★ 大事</span><small lang="en">connector</small></h4><div><p class="def">よく使うサービスとのつなぎ方を、部品にした物です。合う既製のコネクタがあれば、まずそれを使います。</p></div><div class="t-foot"><span><a class="ref" href="#s-mcp" aria-label="出典48">[48]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-cu" data-g="connect"><h4>computer use</h4><div><p class="def">AI が画面を見て、ボタンを押し、文字を入れるツールです。つなぎ口（API）のない古いシステムも動かせます。</p></div><div class="t-foot"><span><a class="ref" href="#s-cu" aria-label="出典49">[49]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-child" data-g="connect"><h4>子エージェント<small lang="en">child agent</small></h4><div><p class="def">1つのエージェントの中に作る、小さな分担役です。設定や公開は、親と一緒です。標準ハーネスの機能です。</p></div><div class="t-foot"><span><a class="ref" href="#s-other" aria-label="出典50">[50]</a><a class="ref" href="#s-faq" aria-label="出典45">[45]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-connected" data-g="connect" data-star><h4>接続エージェント<span class="star">★ 大事</span><small lang="en">connected agent</small></h4><div><p class="def">別に作られ、設定も公開も別々のエージェントに、仕事を任せる形です。ほかのチームの物や、使い回したい物に向きます。</p></div><div class="t-foot"><span><a class="ref" href="#s-other" aria-label="出典50">[50]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+<section class="grp" aria-labelledby="g-govern"><h3 id="g-govern">エージェントの統制</h3><div class="terms">
+<article class="term" id="t-zones" data-g="govern" data-star><h4>3つのゾーン<span class="star">★ 大事</span><small lang="en">zoned governance</small></h4><div><p class="def">だれが、どれだけ大事な物を作るかで、自由さと守りを3段階に分ける考え方です。ゾーン1は個人やチーム用、ゾーン3は会社全体の大事な仕事用です。</p></div><div class="t-foot"><span><a class="ref" href="#s-zones" aria-label="出典55">[55]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-dpol" data-g="govern" data-star><h4>データ ポリシー<span class="star">★ 大事</span><small lang="en">data policy</small></h4><div><p class="def">使ってよいコネクタを「ビジネス」「非ビジネス」「ブロック」に分ける決まりです。ちがうグループのコネクタどうしでは、データをわたせません。</p><p class="tip">Power Platform 管理センターで決めます。</p></div><div class="t-foot"><span><a class="ref" href="#s-dpol" aria-label="出典58">[58]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-menv" data-g="govern"><h4>マネージド環境<small lang="en">Managed Environments</small></h4><div><p class="def">共有の制限や、毎週の使用状況の報告など、管理の機能を足した環境です。</p></div><div class="t-foot"><span><a class="ref" href="#s-menv" aria-label="出典57">[57]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-alm" data-g="govern" data-star><h4>アプリケーション ライフサイクル管理（ALM）<span class="star">★ 大事</span><small lang="en">application lifecycle management (ALM)</small></h4><div><p class="def">開発・テスト・本番の環境を分けて、確かめた物だけを、つぎの環境へ動かす進め方です。</p><p class="tip">運ぶときの入れ物を、ソリューション（solution）といいます。</p></div><div class="t-foot"><span><a class="ref" href="#s-alm" aria-label="出典56">[56]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-eid" data-g="govern"><h4>Entra エージェント ID<small lang="en">Microsoft Entra Agent ID</small></h4><div><p class="def">エージェントに付く、会社の中での身分証です。人の ID と同じように、管理や記録の対象にできます。</p></div><div class="t-foot"><span><a class="ref" href="#s-ident" aria-label="出典60">[60]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-inv" data-g="govern"><h4>エージェント インベントリ<small lang="en">agent inventory</small></h4><div><p class="def">Copilot Studio と Agent Builder で作られたエージェントの一覧です。Power Platform 管理センターなどで見ます。</p></div><div class="t-foot"><span><a class="ref" href="#s-inv" aria-label="出典62">[62]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-inj" data-g="govern" data-star><h4>プロンプト インジェクション<span class="star">★ 大事</span><small lang="en">prompt injection (UPIA / XPIA)</small></h4><div><p class="def">AI をだます指示を、まぎれこませる攻撃です。使う人が直接入れる形（UPIA）と、文書やメールなどにかくす形（XPIA）があります。</p></div><div class="t-foot"><span><a class="ref" href="#s-ext" aria-label="出典61">[61]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+<article class="term" id="t-quar" data-g="govern"><h4>検疫<small lang="en">quarantine</small></h4><div><p class="def">決まりに合わないエージェントを、消さずに止めておくことです。作る人は試せますが、ほかの窓口では使えなくなります。</p></div><div class="t-foot"><span><a class="ref" href="#s-quar" aria-label="出典79">[79]</a></span><span class="row js"><button type="button" class="peek">意味を見る</button><button type="button" class="got" aria-pressed="false">覚えた</button></span></div></article>
+</div></section>
+  </div>
+  <p class="empty" id="empty" hidden>あてはまる用語がありません。言葉を短くするか、しぼりこみを外してください。</p>
+  <p class="read" style="font-size:.92rem;color:var(--sub)">日本語の名前は、公式の日本語ページに合わせました。このノートで付けた言い方も少しあります。テストでは英語の名前で出るかもしれないので、組で覚えるのがおすすめです。</p>
+</section>
+
+<section class="sec" id="pairs" aria-labelledby="h-pairs">
+  <div class="sec-head"><h2 id="h-pairs"><span class="num">4</span>まぎらわしい組み合わせ</h2><p>名前や役割が似ていて、選択肢に並ぶと迷いやすい10組です。</p></div>
+  <div class="pairs">
+<article class="pair"><div class="vs"><div><h3>Copilot Chat（Basic）</h3><p>対象のライセンスに付いてくる。仕事の情報は、わたした分だけ</p></div><div><h3>Microsoft 365 ​Copilot（Premium）</h3><p>追加で買う。仕事のデータを自分で探して使う</p></div></div><p><b>見分け方：</b>「Work IQ で答える」「Word の中のくわしい機能」が出てきたら Premium です<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>USL</h3><p>1人あたり定額。毎日の AI</p></div><div><h3>UBB</h3><p>使った分だけ。長く動くエージェントや最新のモデル</p></div></div><p><b>見分け方：</b>どちらかを選ぶ物ではありません。USL の上に、必要な人だけ UBB を足します<span class="nb">。<a class="ref" href="#s-usl" aria-label="出典12">[12]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Microsoft 365 E5</h3><p>Copilot は、追加で買う</p></div><div><h3>Microsoft 365 E7</h3><p>Copilot・Entra Suite・Agent 365 が、はじめから入っている</p></div></div><p><b>見分け方：</b>「全部入り」と出たら E7 です<span class="nb">。<a class="ref" href="#s-cmp" aria-label="出典14">[14]</a><a class="ref" href="#s-e7" aria-label="出典20">[20]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>RCD</h3><p>サイトの中身を、検索と Copilot に出さない</p></div><div><h3>DLP（Copilot 向け）</h3><p>大事な情報が入ったプロンプトやファイルを、使わせない</p></div></div><p><b>見分け方：</b>「サイト単位で、かくす」なら RCD、「中身やラベルを見て、止める」なら DLP です<span class="nb">。<a class="ref" href="#s-rcd" aria-label="出典31">[31]</a><a class="ref" href="#s-dlp" aria-label="出典27">[27]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>宣言型 ​エージェント</h3><p>Copilot の頭脳を借りる</p></div><div><h3>カスタム エンジン ​エージェント</h3><p>頭脳を自分で選ぶ</p></div></div><p><b>見分け方：</b>「自分のモデル」「自分のオーケストレーター」と出たら、カスタム エンジンです<span class="nb">。<a class="ref" href="#s-agents" aria-label="出典32">[32]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Agent Builder</h3><p>言葉ですぐ作る。社内のチーム向け</p></div><div><h3>Copilot Studio</h3><p>外のサービスの操作、くわしい流れ、社外の窓口まで</p></div></div><p><b>見分け方：</b>外のシステムを動かすなら Copilot Studio です。コピーして移せますが、その後の直しは、もう一方に伝わりません<span class="nb">。<a class="ref" href="#s-abcs" aria-label="出典34">[34]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Agents Toolkit</h3><p>作る人の道具箱。ひな形・テスト・公開</p></div><div><h3>Agents SDK</h3><p>エージェントに組みこむ部品。いくつもの窓口につなぐ</p></div></div><p><b>見分け方：</b>できあがった物の中に残るのが SDK、作るときに使うのが Toolkit です<span class="nb">。<a class="ref" href="#s-atk" aria-label="出典36">[36]</a><a class="ref" href="#s-sdk" aria-label="出典37">[37]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>Microsoft Copilot ​ハーネス</h3><p>目標をわたす。考えながら進める</p></div><div><h3>標準ハーネス</h3><p>流れを決めておく。同じように進める</p></div></div><p><b>見分け方：</b>「長い・何段階も・判断が多い」なら前者、「短い・決まった・ぶれては困る」なら後者です<span class="nb">。<a class="ref" href="#s-choose" aria-label="出典46">[46]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>子エージェント</h3><p>親の中だけで使う分担役</p></div><div><h3>接続エージェント</h3><p>独立したエージェント。使い回せる</p></div></div><p><b>見分け方：</b>「別のチーム」「別々に公開」「再利用」と出たら、接続エージェントです<span class="nb">。<a class="ref" href="#s-other" aria-label="出典50">[50]</a></span></p></article>
+<article class="pair"><div class="vs"><div><h3>エージェント ​インベントリ</h3><p>Copilot Studio と Agent Builder の分。Power Platform 側</p></div><div><h3>エージェント ​レジストリ</h3><p>テナント全体の分。Agent 365（Microsoft 365 管理センター）</p></div></div><p><b>見分け方：</b>「どこで作られた物でも、まとめて」と出たら、Agent 365 のレジストリです<span class="nb">。<a class="ref" href="#s-inv" aria-label="出典62">[62]</a><a class="ref" href="#s-reg" aria-label="出典63">[63]</a></span></p></article>
+  </div>
+</section>
+
+<section class="sec" id="quiz" aria-labelledby="h-quiz">
+  <div class="sec-head"><h2 id="h-quiz"><span class="num">5</span>練習問題</h2>
+  <p>公開されている文書をもとに、このノートのために作った21問です。7つのモジュールから3問ずつ選びました。本番の問題は見ていないので、同じ問題が出るわけではありません。合格の目安は、本番の合格ラインと同じ80%（21問のうち17問）です<span class="nb">。<a class="ref" href="#s-badge" aria-label="出典80">[80]</a></span></p></div>
+  <div class="q-tools js">
+    <div class="seg"><span id="l-lang">問題文</span><div class="row" role="group" aria-labelledby="l-lang"><button type="button" class="chip" data-lang-sel="ja" aria-pressed="true">日本語</button><button type="button" class="chip" data-lang-sel="en" aria-pressed="false">English</button></div></div>
+    <div class="seg"><span id="l-mode">答え合わせ</span><div class="row" role="group" aria-labelledby="l-mode"><button type="button" class="chip" data-mode="one" aria-pressed="true">1問ずつ、すぐ見る</button><button type="button" class="chip" data-mode="all" aria-pressed="false">最後にまとめて（本番ふう）</button></div></div>
+    <p class="count">切りかえると、問題ははじめからになります。解説はどちらも日本語です。</p>
+  </div>
+  <div class="qset" id="qset" data-lang="ja">
+<article class="q" id="q1" data-g="use"><h3 class="q-head"><span class="num">問1</span></h3>
+<p class="q-text"><span class="t" lang="ja">「来週の打ち合わせの準備をして」と頼むと、計画を立てて、資料の下書きや予定の調整を進め、行動の前に承認を求めてくれる使い方はどれですか。</span><span class="t" lang="en">You ask Copilot to prepare for next week’s meetings. It makes a plan, drafts files, adjusts your schedule, and asks for approval before it acts. Which experience is this?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">Copilot Analytics</span><span class="t" lang="en">Copilot Analytics</span></li>
+<li data-i="2"><span class="t" lang="ja">Copilot Chat（Basic）</span><span class="t" lang="en">Copilot Chat (Basic)</span></li>
+<li data-i="3"><span class="t" lang="ja">Microsoft Purview</span><span class="t" lang="en">Microsoft Purview</span></li>
+<li data-i="0"><span class="t" lang="ja">Copilot Cowork</span><span class="t" lang="en">Copilot Cowork</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Copilot Cowork」。Cowork は、答えるだけでなく、仕事を進める使い方です。英語では <b lang="en">You approve each action before it happens</b> と説明されています。Analytics は使われ方を測るレポート、Purview はデータを守る製品です<span class="nb">。<a class="ref" href="#s-cowork" aria-label="出典5">[5]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You ask Copilot to prepare for next week’s meetings. It makes a plan, drafts files, adjusts your schedule, and asks for approval before it acts. Which experience is this? → Copilot Cowork</span></span><span class="t2" data-for="en"><b>日本語にすると</b>「来週の打ち合わせの準備をして」と頼むと、計画を立てて、資料の下書きや予定の調整を進め、行動の前に承認を求めてくれる使い方はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-use">Copilot と Work IQ</a></p></details></article>
+<article class="q" id="q2" data-g="use"><h3 class="q-head"><span class="num">問2</span></h3>
+<p class="q-text"><span class="t" lang="ja">Microsoft の2025年の調査報告は、フロンティア企業への道のりを3段階で説明しています。最後の段階はどれですか。</span><span class="t" lang="en">Microsoft’s 2025 Work Trend Index describes three phases on the way to the Frontier Firm. Which one is the final phase?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">AI が手伝い役になり、人が同じ仕事を、これまでより速く、うまくできるようになる</span><span class="t" lang="en">AI acts as an assistant, helping people do the same work better and faster than before</span></li>
+<li data-i="2"><span class="t" lang="ja">エージェントが「デジタルの同僚」としてチームに入り、人の指示で決まった仕事を受け持つ</span><span class="t" lang="en">Agents join teams as digital colleagues and take on specific tasks when people direct them to</span></li>
+<li data-i="0"><span class="t" lang="ja">人が方向を決め、エージェントが業務の流れ全体を動かし、人が必要に応じて確かめる</span><span class="t" lang="en">Humans set direction for agents that run entire business processes, checking in as needed</span></li>
+<li data-i="3"><span class="t" lang="ja">エージェントが会社の目標まで自分で決め、人は途中の確認にも、結果にも関わらない</span><span class="t" lang="en">Agents set the company’s goals on their own, and people are not involved at any point</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「人が方向を決め、エージェントが業務の流れ全体を動かし、人が必要に応じて確かめる」。「手伝い役」が第1段階、「デジタルの同僚」が第2段階です。第3段階でも、方向を決めるのは人です。合言葉は <b lang="en">AI-operated but human-led</b>（動かすのは AI、導くのは人）です<span class="nb">。<a class="ref" href="#s-wti" aria-label="出典11">[11]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Microsoft’s 2025 Work Trend Index describes three phases on the way to the Frontier Firm. Which one is the final phase? → Humans set direction for agents that run entire business processes, checking in as needed</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Microsoft の2025年の調査報告は、フロンティア企業への道のりを3段階で説明しています。最後の段階はどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-use">Copilot と Work IQ</a></p></details></article>
+<article class="q" id="q3" data-g="use"><h3 class="q-head"><span class="num">問3</span></h3>
+<p class="q-text"><span class="t" lang="ja">Web と社内の資料をたくさん調べて、出典つきの報告書にまとめてほしいと考えています。時間は少しかかってもかまいません。まず選ぶものはどれですか。</span><span class="t" lang="en">You need a cited report based on many web pages and internal files, and you don’t mind waiting a little longer. What should you choose first?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">Analyst</span><span class="t" lang="en">Analyst</span></li>
+<li data-i="2"><span class="t" lang="ja">Agent Builder</span><span class="t" lang="en">Agent Builder</span></li>
+<li data-i="0"><span class="t" lang="ja">Researcher</span><span class="t" lang="en">Researcher</span></li>
+<li data-i="3"><span class="t" lang="ja">Copilot Code</span><span class="t" lang="en">Copilot Code</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Researcher」。深く調べて報告書にするのは Researcher です。Analyst は、表などのデータの分析を受け持ちます。短い質問なら、時間のかからないふつうのチャットで足ります<span class="nb">。<a class="ref" href="#s-res" aria-label="出典9">[9]</a><a class="ref" href="#s-analyst" aria-label="出典10">[10]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You need a cited report based on many web pages and internal files, and you don’t mind waiting a little longer. What should you choose first? → Researcher</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Web と社内の資料をたくさん調べて、出典つきの報告書にまとめてほしいと考えています。時間は少しかかってもかまいません。まず選ぶものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-use">Copilot と Work IQ</a></p></details></article>
+<article class="q" id="q4" data-g="price"><h3 class="q-head"><span class="num">問4</span></h3>
+<p class="q-text"><span class="t" lang="ja">Copilot Chat（Basic）を使っている人が、社内の見積書をもとに答えてほしいと考えています。どうすればよいですか。</span><span class="t" lang="en">Someone with Copilot Chat (Basic) wants an answer based on an internal quotation file. What should they do?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">そのまま質問すれば、Work IQ が社内から見積書を探してくれる</span><span class="t" lang="en">Just ask the question, because Work IQ will find the quotation file automatically</span></li>
+<li data-i="0"><span class="t" lang="ja">見積書のファイルを、自分でプロンプトに添付して質問する</span><span class="t" lang="en">Attach the quotation file to the prompt, and then ask the question</span></li>
+<li data-i="2"><span class="t" lang="ja">Excel の中の Copilot を開いて、社内の見積書を探してもらう</span><span class="t" lang="en">Open Copilot in Excel, and let it look for the quotation file</span></li>
+<li data-i="3"><span class="t" lang="ja">Copilot ダッシュボードで、見積書を読む許可を申しこむ</span><span class="t" lang="en">Request permission to read the file in the Copilot Dashboard</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「見積書のファイルを、自分でプロンプトに添付して質問する」。Basic のチャットは、Web の情報が中心です。仕事の情報は、貼り付け・アップロード・ファイルの選択などで、自分からわたします（<b lang="en">explicitly provide</b>）。自動で仕事のデータを使うのは Premium です<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Someone with Copilot Chat (Basic) wants an answer based on an internal quotation file. What should they do? → Attach the quotation file to the prompt, and then ask the question</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Copilot Chat（Basic）を使っている人が、社内の見積書をもとに答えてほしいと考えています。どうすればよいですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-price">料金とライセンス</a></p></details></article>
+<article class="q" id="q5" data-g="price"><h3 class="q-head"><span class="num">問5</span></h3>
+<p class="q-text"><span class="t" lang="ja">社員に Copilot Cowork を使ってもらいたいと考えています。用意するものの組み合わせはどれですか。</span><span class="t" lang="en">You want employees to use Copilot Cowork. Which combination do you need?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">Microsoft 365 Copilot のライセンスと、Copilot クレジットの課金の設定</span><span class="t" lang="en">A Microsoft 365 Copilot license, plus a billing policy for Copilot Credits</span></li>
+<li data-i="1"><span class="t" lang="ja">Microsoft 365 Copilot のライセンスだけ。Cowork は追加の費用なしで使える</span><span class="t" lang="en">A Microsoft 365 Copilot license only, because Cowork doesn’t add any cost on top of it</span></li>
+<li data-i="2"><span class="t" lang="ja">Copilot クレジットだけ。1人ずつのライセンスは、だれにも要らない</span><span class="t" lang="en">Copilot Credits only, because no one needs a per-user license for it</span></li>
+<li data-i="3"><span class="t" lang="ja">Copilot Studio の作成者のライセンスと、1人1つの専用の環境</span><span class="t" lang="en">A Copilot Studio maker license, plus a separate environment per person</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Microsoft 365 Copilot のライセンスと、Copilot クレジットの課金の設定」。Cowork・Code・Autopilot は、定額のライセンス（USL）の上に、使った分の課金（UBB）が乗る形です。先に管理者が設定しないと、使えません<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a><a class="ref" href="#s-usl" aria-label="出典12">[12]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want employees to use Copilot Cowork. Which combination do you need? → A Microsoft 365 Copilot license, plus a billing policy for Copilot Credits</span></span><span class="t2" data-for="en"><b>日本語にすると</b>社員に Copilot Cowork を使ってもらいたいと考えています。用意するものの組み合わせはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-price">料金とライセンス</a></p></details></article>
+<article class="q" id="q6" data-g="price"><h3 class="q-head"><span class="num">問6</span></h3>
+<p class="q-text"><span class="t" lang="ja">従業員80人の会社が、Microsoft 365 Business Standard を使っています。社内のメールやファイルをふまえて答える Copilot を、全員に使ってもらいたいとき、まず検討するものはどれですか。</span><span class="t" lang="en">A company with 80 employees uses Microsoft 365 Business Standard. It wants everyone to have a Copilot that can draw on the company’s own emails and files. What should it consider first?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">Microsoft 365 Copilot Business</span><span class="t" lang="en">Microsoft 365 Copilot Business</span></li>
+<li data-i="1"><span class="t" lang="ja">Copilot Studio の容量パック</span><span class="t" lang="en">A Copilot Studio capacity pack</span></li>
+<li data-i="2"><span class="t" lang="ja">Microsoft Agent 365</span><span class="t" lang="en">Microsoft Agent 365</span></li>
+<li data-i="3"><span class="t" lang="ja">Microsoft Entra Suite</span><span class="t" lang="en">Microsoft Entra Suite</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Microsoft 365 Copilot Business」。Business のプランを使う、300人未満の会社向けの Copilot です。容量パックはエージェントが使うクレジット、Agent 365 はエージェントの管理、Entra Suite は ID とアクセスの製品です<span class="nb">。<a class="ref" href="#s-busblog" aria-label="出典17">[17]</a><a class="ref" href="#s-pbiz" aria-label="出典16">[16]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">A company with 80 employees uses Microsoft 365 Business Standard. It wants everyone to have a Copilot that can draw on the company’s own emails and files. What should it consider first? → Microsoft 365 Copilot Business</span></span><span class="t2" data-for="en"><b>日本語にすると</b>従業員80人の会社が、Microsoft 365 Business Standard を使っています。社内のメールやファイルをふまえて答える Copilot を、全員に使ってもらいたいとき、まず検討するものはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-price">料金とライセンス</a></p></details></article>
+<article class="q" id="q7" data-g="safe"><h3 class="q-head"><span class="num">問7</span></h3>
+<p class="q-text"><span class="t" lang="ja">ある SharePoint サイトの権限を見直しています。その間だけ、サイトの中身を全社の検索と Copilot に出したくありません。いまのアクセス権は変えません。どれを使いますか。</span><span class="t" lang="en">You’re reviewing permissions on a SharePoint site. Until you finish, its content must not appear in organization-wide search or Copilot, but permissions must stay the same. What should you use?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">制限付きアクセス制御（RAC）</span><span class="t" lang="en">Restricted access control (RAC)</span></li>
+<li data-i="2"><span class="t" lang="ja">サイトの中身をすべて削除する</span><span class="t" lang="en">Deleting all of the content stored on the site</span></li>
+<li data-i="3"><span class="t" lang="ja">Copilot のライセンスを全員から外す</span><span class="t" lang="en">Removing every Copilot license</span></li>
+<li data-i="0"><span class="t" lang="ja">制限付きコンテンツの検出（RCD）</span><span class="t" lang="en">Restricted Content Discovery (RCD)</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「制限付きコンテンツの検出（RCD）」。RCD は、アクセス権を変えずに、見つかりにくくする設定です。RAC は、サイトを開ける人を決めたグループにしぼるので、アクセスそのものが変わります<span class="nb">。<a class="ref" href="#s-rcd" aria-label="出典31">[31]</a><a class="ref" href="#s-sam" aria-label="出典26">[26]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You’re reviewing permissions on a SharePoint site. Until you finish, its content must not appear in organization-wide search or Copilot, but permissions must stay the same. What should you use? → Restricted Content Discovery (RCD)</span></span><span class="t2" data-for="en"><b>日本語にすると</b>ある SharePoint サイトの権限を見直しています。その間だけ、サイトの中身を全社の検索と Copilot に出したくありません。いまのアクセス権は変えません。どれを使いますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-safe">守り・管理・測定</a></p></details></article>
+<article class="q" id="q8" data-g="safe"><h3 class="q-head"><span class="num">問8</span></h3>
+<p class="q-text"><span class="t" lang="ja">社員が、カード番号の入った文章を Copilot に入れてしまうことがあります。その内容が外部の Web 検索に使われるのを、自動で止めたいときはどれですか。</span><span class="t" lang="en">Employees sometimes type credit card numbers into Copilot. You want to automatically stop that content from being used in external web searches. What should you configure?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">SharePoint の、持ち主によるサイト アクセス レビュー</span><span class="t" lang="en">A site access review that asks SharePoint site owners to check who has access</span></li>
+<li data-i="2"><span class="t" lang="ja">Copilot ダッシュボードの、使う人の気持ちの調査</span><span class="t" lang="en">A sentiment survey in the Copilot Dashboard</span></li>
+<li data-i="0"><span class="t" lang="ja">Copilot を対象にした、Microsoft Purview の DLP ポリシー</span><span class="t" lang="en">A Microsoft Purview DLP policy that covers Copilot</span></li>
+<li data-i="3"><span class="t" lang="ja">使われていないサイトを見つける、SharePoint のポリシー</span><span class="t" lang="en">A SharePoint policy that finds inactive sites</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Copilot を対象にした、Microsoft Purview の DLP ポリシー」。DLP は、プロンプトの中の大事な情報を見つけて、Web 検索や処理そのものを止められます。サイト アクセス レビューは、見せすぎのサイトを直すための道具です<span class="nb">。<a class="ref" href="#s-dlp" aria-label="出典27">[27]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">Employees sometimes type credit card numbers into Copilot. You want to automatically stop that content from being used in external web searches. What should you configure? → A Microsoft Purview DLP policy that covers Copilot</span></span><span class="t2" data-for="en"><b>日本語にすると</b>社員が、カード番号の入った文章を Copilot に入れてしまうことがあります。その内容が外部の Web 検索に使われるのを、自動で止めたいときはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-safe">守り・管理・測定</a></p></details></article>
+<article class="q" id="q9" data-g="safe"><h3 class="q-head"><span class="num">問9</span></h3>
+<p class="q-text"><span class="t" lang="ja">公式の手引きにそって、Copilot を安全に配る準備をします。最初の段階で行うことはどれですか。</span><span class="t" lang="en">You’re preparing a secure Copilot rollout by following Microsoft’s foundational deployment guidance. What comes first?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">AI の規制に合わせて、記録と監査のしくみを整える</span><span class="t" lang="en">Set up records and audits to meet AI regulations</span></li>
+<li data-i="2"><span class="t" lang="ja">全員に配ってから、だれが使っていないかを調べる</span><span class="t" lang="en">Deploy to everyone, and then check who isn’t using it</span></li>
+<li data-i="0"><span class="t" lang="ja">過剰共有になっているサイトやファイルを見つけて、直す</span><span class="t" lang="en">Find and remediate overshared sites and files</span></li>
+<li data-i="3"><span class="t" lang="ja">社内の業務ごとに、カスタム エンジン エージェントを作る</span><span class="t" lang="en">Build a custom engine agent for each business process</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「過剰共有になっているサイトやファイルを見つけて、直す」。順番は「過剰共有を直す → ガードレールを整える → 規制に合わせる」です。Copilot は、本人が見られる情報を使って答えるので、見せすぎがあると、それが表に出やすくなります<span class="nb">。<a class="ref" href="#s-found" aria-label="出典24">[24]</a><a class="ref" href="#s-priv" aria-label="出典25">[25]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You’re preparing a secure Copilot rollout by following Microsoft’s foundational deployment guidance. What comes first? → Find and remediate overshared sites and files</span></span><span class="t2" data-for="en"><b>日本語にすると</b>公式の手引きにそって、Copilot を安全に配る準備をします。最初の段階で行うことはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-safe">守り・管理・測定</a></p></details></article>
+<article class="q" id="q10" data-g="extend"><h3 class="q-head"><span class="num">問10</span></h3>
+<p class="q-text"><span class="t" lang="ja">自社で調整した AI モデルと、自分たちで作ったオーケストレーターを使うエージェントを、Microsoft 365 Copilot の中で使えるようにします。どの型ですか。</span><span class="t" lang="en">You want to bring an agent into Microsoft 365 Copilot that uses your own fine-tuned model and your own orchestrator. Which type of agent is it?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">宣言型エージェント</span><span class="t" lang="en">Declarative agent</span></li>
+<li data-i="0"><span class="t" lang="ja">カスタム エンジン エージェント</span><span class="t" lang="en">Custom engine agent</span></li>
+<li data-i="2"><span class="t" lang="ja">子エージェント</span><span class="t" lang="en">Child agent</span></li>
+<li data-i="3"><span class="t" lang="ja">Researcher エージェント</span><span class="t" lang="en">Researcher agent</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「カスタム エンジン エージェント」。モデルとオーケストレーターを自分で持ちこむのが、カスタム エンジンです。宣言型は、どちらも Copilot のものを使います。そのかわり、置き場所の用意が要りません<span class="nb">。<a class="ref" href="#s-agents" aria-label="出典32">[32]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want to bring an agent into Microsoft 365 Copilot that uses your own fine-tuned model and your own orchestrator. Which type of agent is it? → Custom engine agent</span></span><span class="t2" data-for="en"><b>日本語にすると</b>自社で調整した AI モデルと、自分たちで作ったオーケストレーターを使うエージェントを、Microsoft 365 Copilot の中で使えるようにします。どの型ですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-extend">Copilot の拡張</a></p></details></article>
+<article class="q" id="q11" data-g="extend"><h3 class="q-head"><span class="num">問11</span></h3>
+<p class="q-text"><span class="t" lang="ja">C# で書いたエージェントを、Teams・自社の Web サイト・Slack に、同じしくみで届けたいと考えています。どれを使いますか。</span><span class="t" lang="en">You have an agent written in C# and want to deliver it to Teams, your website, and Slack in a consistent way. What should you use?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">Microsoft 365 Agents SDK</span><span class="t" lang="en">Microsoft 365 Agents SDK</span></li>
+<li data-i="1"><span class="t" lang="ja">Agent Builder</span><span class="t" lang="en">Agent Builder</span></li>
+<li data-i="2"><span class="t" lang="ja">SharePoint Advanced Management</span><span class="t" lang="en">SharePoint Advanced Management</span></li>
+<li data-i="3"><span class="t" lang="ja">Microsoft 365 Copilot コネクタ</span><span class="t" lang="en">Microsoft 365 Copilot connectors</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Microsoft 365 Agents SDK」。Agents SDK は、作ったエージェントと、いくつもの窓口（チャネル）の間をつなぐ部品です。Copilot コネクタは、外のデータを Microsoft 365 に取りこむための物です<span class="nb">。<a class="ref" href="#s-sdk" aria-label="出典37">[37]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You have an agent written in C# and want to deliver it to Teams, your website, and Slack in a consistent way. What should you use? → Microsoft 365 Agents SDK</span></span><span class="t2" data-for="en"><b>日本語にすると</b>C# で書いたエージェントを、Teams・自社の Web サイト・Slack に、同じしくみで届けたいと考えています。どれを使いますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-extend">Copilot の拡張</a></p></details></article>
+<article class="q" id="q12" data-g="extend"><h3 class="q-head"><span class="num">問12</span></h3>
+<p class="q-text"><span class="t" lang="ja">Agent Builder で作った社内 Q&amp;A のエージェントに、外の申請システムへ登録する機能を足したくなりました。どうしますか。</span><span class="t" lang="en">You built an internal Q&amp;A agent in Agent Builder. Now it also needs to submit requests to an external system. What should you do?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">Copilot Studio にコピーして、そこで外のシステムとつなぐ</span><span class="t" lang="en">Copy it to Copilot Studio, and connect the external system there</span></li>
+<li data-i="1"><span class="t" lang="ja">Agent Builder のまま、外のシステムのアクションを足す</span><span class="t" lang="en">Stay in Agent Builder, and add an action that calls the external system</span></li>
+<li data-i="2"><span class="t" lang="ja">指示に「申請システムへ登録して」と1行だけ書き足す</span><span class="t" lang="en">Add one line to the instructions: “Submit it to the system”</span></li>
+<li data-i="3"><span class="t" lang="ja">Copilot ダッシュボードで、外部との連携をオンにする</span><span class="t" lang="en">Turn on external integrations in the Copilot Dashboard</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Copilot Studio にコピーして、そこで外のシステムとつなぐ」。Agent Builder では、外のサービスを動かすアクションを作れません。Copilot Studio へのコピーは別のエージェントになるので、その後の直しは、もう一方に伝わりません<span class="nb">。<a class="ref" href="#s-ab" aria-label="出典33">[33]</a><a class="ref" href="#s-abcs" aria-label="出典34">[34]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You built an internal Q&amp;A agent in Agent Builder. Now it also needs to submit requests to an external system. What should you do? → Copy it to Copilot Studio, and connect the external system there</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Agent Builder で作った社内 Q&amp;A のエージェントに、外の申請システムへ登録する機能を足したくなりました。どうしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-extend">Copilot の拡張</a></p></details></article>
+<article class="q" id="q13" data-g="studio"><h3 class="q-head"><span class="num">問13</span></h3>
+<p class="q-text"><span class="t" lang="ja">2つの仕事があります。A：請求書を読み、注文書と照らし合わせ、合わない物を担当者へ回す。B：社内ヘルプデスクで、決まった質問に決まった流れで答える。合うハーネスの組み合わせはどれですか。</span><span class="t" lang="en">You have two jobs. A: read invoices, match them to purchase orders, and route exceptions. B: answer set questions at an internal help desk in a set flow. Which harnesses fit best?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">A は標準ハーネス、B は Microsoft Copilot ハーネス</span><span class="t" lang="en">A: standard harness, B: Microsoft Copilot harness</span></li>
+<li data-i="2"><span class="t" lang="ja">A は Customer Conversation ハーネス、B は標準ハーネス</span><span class="t" lang="en">A: Customer Conversation harness, B: standard harness</span></li>
+<li data-i="3"><span class="t" lang="ja">A も B も、Customer Conversation ハーネス</span><span class="t" lang="en">Both A and B: Customer Conversation harness</span></li>
+<li data-i="0"><span class="t" lang="ja">A は Microsoft Copilot ハーネス、B は標準ハーネス</span><span class="t" lang="en">A: Microsoft Copilot harness, B: standard harness</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「A は Microsoft Copilot ハーネス、B は標準ハーネス」。何段階もの作業を、考えながら進める A は Microsoft Copilot ハーネス向きです。短くて流れの決まった B は、標準ハーネスのほうが、費用も待ち時間も少なくて済みます<span class="nb">。<a class="ref" href="#s-harn" aria-label="出典40">[40]</a><a class="ref" href="#s-choose" aria-label="出典46">[46]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You have two jobs. A: read invoices, match them to purchase orders, and route exceptions. B: answer set questions at an internal help desk in a set flow. Which harnesses fit best? → A: Microsoft Copilot harness, B: standard harness</span></span><span class="t2" data-for="en"><b>日本語にすると</b>2つの仕事があります。A：請求書を読み、注文書と照らし合わせ、合わない物を担当者へ回す。B：社内ヘルプデスクで、決まった質問に決まった流れで答える。合うハーネスの組み合わせはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-studio">Copilot Studio</a></p></details></article>
+<article class="q" id="q14" data-g="studio"><h3 class="q-head"><span class="num">問14</span></h3>
+<p class="q-text"><span class="t" lang="ja">Microsoft Copilot ハーネスのエージェントに、2つのことを教えます。A：返事はいつも、ていねいな言葉で書く。B：返品の相談が来たときだけ、決まった手順で調べる。それぞれ、どこに書きますか。</span><span class="t" lang="en">You’re teaching two things to an agent on the Microsoft Copilot harness. A: always reply politely. B: follow a set procedure only when a return request comes in. Where should each go?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">A はスキル、B は指示</span><span class="t" lang="en">A in a skill, B in instructions</span></li>
+<li data-i="2"><span class="t" lang="ja">A はナレッジ、B は指示</span><span class="t" lang="en">A in knowledge, B in instructions</span></li>
+<li data-i="0"><span class="t" lang="ja">A は指示、B はスキル</span><span class="t" lang="en">A in instructions, B in a skill</span></li>
+<li data-i="3"><span class="t" lang="ja">A も B も、ナレッジ</span><span class="t" lang="en">Both A and B in knowledge</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「A は指示、B はスキル」。見分け方は、公式の「<b lang="en">every turn</b>」テストです。毎回あてはまることは指示、特定の場面だけの手順はスキルに書きます。ナレッジは、調べて答えるための資料です<span class="nb">。<a class="ref" href="#s-skill" aria-label="出典42">[42]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You’re teaching two things to an agent on the Microsoft Copilot harness. A: always reply politely. B: follow a set procedure only when a return request comes in. Where should each go? → A in instructions, B in a skill</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Microsoft Copilot ハーネスのエージェントに、2つのことを教えます。A：返事はいつも、ていねいな言葉で書く。B：返品の相談が来たときだけ、決まった手順で調べる。それぞれ、どこに書きますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-studio">Copilot Studio</a></p></details></article>
+<article class="q" id="q15" data-g="studio"><h3 class="q-head"><span class="num">問15</span></h3>
+<p class="q-text"><span class="t" lang="ja">Microsoft Copilot ハーネスで作るエージェントについて、Copilot クレジットが使われ始めるのはいつですか。</span><span class="t" lang="en">For an agent built on the Microsoft Copilot harness, when does it start to consume Copilot Credits?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">公開して、最初の人が使い始めたとき</span><span class="t" lang="en">When it is published and the first person uses it</span></li>
+<li data-i="2"><span class="t" lang="ja">公開した後、使った回数が1,000回をこえたとき</span><span class="t" lang="en">After publishing, once it passes 1,000 uses</span></li>
+<li data-i="0"><span class="t" lang="ja">公開の前、作ったり試したりしている段階から</span><span class="t" lang="en">Before publishing, while you build and test it</span></li>
+<li data-i="3"><span class="t" lang="ja">使う人にライセンスがあれば、いつまでも使われない</span><span class="t" lang="en">Never, as long as its users have a license</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「公開の前、作ったり試したりしている段階から」。作る・プレビューで試す・評価する・使う、のどれにもクレジットがかかります。標準ハーネスは、公開した後から数え始めます<span class="nb">。<a class="ref" href="#s-cpscredit" aria-label="出典47">[47]</a><a class="ref" href="#s-gcredit" aria-label="出典22">[22]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">For an agent built on the Microsoft Copilot harness, when does it start to consume Copilot Credits? → Before publishing, while you build and test it</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Microsoft Copilot ハーネスで作るエージェントについて、Copilot クレジットが使われ始めるのはいつですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-studio">Copilot Studio</a></p></details></article>
+<article class="q" id="q16" data-g="connect"><h3 class="q-head"><span class="num">問16</span></h3>
+<p class="q-text"><span class="t" lang="ja">総務のエージェントから、休暇の質問だけを、人事チームのエージェントに任せたいと考えています。人事のエージェントは、人事チームが別に設定し、公開しています。どの形ですか。</span><span class="t" lang="en">An office-support agent should pass vacation questions to an agent that the HR team configures and publishes separately. Which approach fits?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">子エージェント</span><span class="t" lang="en">Child agent</span></li>
+<li data-i="0"><span class="t" lang="ja">接続エージェント</span><span class="t" lang="en">Connected agent</span></li>
+<li data-i="2"><span class="t" lang="ja">トピックの追加</span><span class="t" lang="en">A new topic</span></li>
+<li data-i="3"><span class="t" lang="ja">容量パックの追加</span><span class="t" lang="en">A new capacity pack</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「接続エージェント」。設定も公開も別々で、ほかからも使い回せるのが、接続エージェントです。子エージェントは親の中にある分担役で、別々に公開することはできません<span class="nb">。<a class="ref" href="#s-other" aria-label="出典50">[50]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">An office-support agent should pass vacation questions to an agent that the HR team configures and publishes separately. Which approach fits? → Connected agent</span></span><span class="t2" data-for="en"><b>日本語にすると</b>総務のエージェントから、休暇の質問だけを、人事チームのエージェントに任せたいと考えています。人事のエージェントは、人事チームが別に設定し、公開しています。どの形ですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-connect">ツールと連携</a></p></details></article>
+<article class="q" id="q17" data-g="connect"><h3 class="q-head"><span class="num">問17</span></h3>
+<p class="q-text"><span class="t" lang="ja">在庫システムの API は、よく変わります。複数のエージェントがこの API を使うので、つなぎ方を1か所でまとめて管理したいと考えています。どれが合いますか。</span><span class="t" lang="en">The API of your stock system changes often, and several agents use it. You want to manage the connection in one place. Which option fits best?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">MCP サーバーを用意して、どのエージェントからも使う</span><span class="t" lang="en">Provide an MCP server, and use it from every agent</span></li>
+<li data-i="1"><span class="t" lang="ja">エージェントごとに、REST API のツールを1つずつ作る</span><span class="t" lang="en">Create a separate REST API tool in each agent</span></li>
+<li data-i="2"><span class="t" lang="ja">API の説明書を、ナレッジとしてすべてのエージェントに足す</span><span class="t" lang="en">Add the API manual to every agent as knowledge</span></li>
+<li data-i="3"><span class="t" lang="ja">エージェントごとに、つなぎ方を指示の文章で書く</span><span class="t" lang="en">Describe the connection in each agent’s instructions</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「MCP サーバーを用意して、どのエージェントからも使う」。API がよく変わるとき、いくつかのエージェントで同じツールを使うときは、MCP が向いています。合う既製のコネクタがあるなら、そちらが先です<span class="nb">。<a class="ref" href="#s-mcp" aria-label="出典48">[48]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">The API of your stock system changes often, and several agents use it. You want to manage the connection in one place. Which option fits best? → Provide an MCP server, and use it from every agent</span></span><span class="t2" data-for="en"><b>日本語にすると</b>在庫システムの API は、よく変わります。複数のエージェントがこの API を使うので、つなぎ方を1か所でまとめて管理したいと考えています。どれが合いますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-connect">ツールと連携</a></p></details></article>
+<article class="q" id="q18" data-g="connect"><h3 class="q-head"><span class="num">問18</span></h3>
+<p class="q-text"><span class="t" lang="ja">Copilot Studio に Fabric データ エージェントを足そうとしましたが、一覧に出てきません。まず確かめることはどれですか。</span><span class="t" lang="en">You try to add a Fabric data agent in Copilot Studio, but it isn’t in the list. What should you check first?</span></p>
+<ol class="opts">
+<li data-i="0"><span class="t" lang="ja">公開ずみか、同じテナントか、サインインしたアカウントが正しいか</span><span class="t" lang="en">Whether it’s published, in the same tenant, and under the right account</span></li>
+<li data-i="1"><span class="t" lang="ja">エージェントの名前と説明が、すべて英語で書かれているか</span><span class="t" lang="en">Whether the agent’s name and its description are both written only in English</span></li>
+<li data-i="2"><span class="t" lang="ja">Copilot ダッシュボードで、使う人の気持ちが前より良くなっているか</span><span class="t" lang="en">Whether user sentiment has improved in the Copilot Dashboard</span></li>
+<li data-i="3"><span class="t" lang="ja">データ エージェントが、Slack などの社外の窓口にも出ているか</span><span class="t" lang="en">Whether the data agent is also available on Slack or other channels</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「公開ずみか、同じテナントか、サインインしたアカウントが正しいか」。公式の文書は、公開されて動いているか、正しいアカウントか、同じテナントか、ワークスペースの権限があるか、を確かめるように案内しています<span class="nb">。<a class="ref" href="#s-fda" aria-label="出典53">[53]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You try to add a Fabric data agent in Copilot Studio, but it isn’t in the list. What should you check first? → Whether it’s published, in the same tenant, and under the right account</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Copilot Studio に Fabric データ エージェントを足そうとしましたが、一覧に出てきません。まず確かめることはどれですか。</span></p><p class="exp-g">この問題の分野：<a href="#p-connect">ツールと連携</a></p></details></article>
+<article class="q" id="q19" data-g="govern"><h3 class="q-head"><span class="num">問19</span></h3>
+<p class="q-text"><span class="t" lang="ja">営業の担当者が、自分がもう見られる資料だけを使って、読んでまとめるだけのエージェントを、自分のチーム用に作ります。3つのゾーンのうち、どれに当たりますか。</span><span class="t" lang="en">A salesperson wants to build a read-only agent for their own team that summarizes files they can already open. Which governance zone does this belong to?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">ゾーン2（パートナー開発）</span><span class="t" lang="en">Zone 2 (Partnered Development)</span></li>
+<li data-i="2"><span class="t" lang="ja">ゾーン3（プロフェッショナル開発）</span><span class="t" lang="en">Zone 3 (Professional Development)</span></li>
+<li data-i="3"><span class="t" lang="ja">どのゾーンでも作れない</span><span class="t" lang="en">None. No zone allows this agent</span></li>
+<li data-i="0"><span class="t" lang="ja">ゾーン1（市民開発）</span><span class="t" lang="en">Zone 1 (Citizen Development)</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「ゾーン1（市民開発）」。個人やチームの中だけで使う、読むだけのエージェントは、だれでも作れるゾーン1です。ほかの部署にも配るならゾーン2、会社全体の大事な仕事ならゾーン3です<span class="nb">。<a class="ref" href="#s-zones" aria-label="出典55">[55]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">A salesperson wants to build a read-only agent for their own team that summarizes files they can already open. Which governance zone does this belong to? → Zone 1 (Citizen Development)</span></span><span class="t2" data-for="en"><b>日本語にすると</b>営業の担当者が、自分がもう見られる資料だけを使って、読んでまとめるだけのエージェントを、自分のチーム用に作ります。3つのゾーンのうち、どれに当たりますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-govern">エージェントの統制</a></p></details></article>
+<article class="q" id="q20" data-g="govern"><h3 class="q-head"><span class="num">問20</span></h3>
+<p class="q-text"><span class="t" lang="ja">Copilot Studio のエージェントが、社内の SharePoint の情報を、個人向けサービスのコネクタへ送れないようにしたいと考えています。どうしますか。</span><span class="t" lang="en">You want to prevent Copilot Studio agents from sending internal SharePoint data to a connector for a consumer service. What should you do?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">エージェントの指示に「外へ送らないで」とだけ書いておく</span><span class="t" lang="en">Write only “Don’t send any data outside the company” in the agent’s instructions</span></li>
+<li data-i="2"><span class="t" lang="ja">エージェント インベントリから、そのコネクタの名前を消す</span><span class="t" lang="en">Delete the connector’s name from the agent inventory</span></li>
+<li data-i="0"><span class="t" lang="ja">データ ポリシーで、2つのコネクタを別々のグループに分ける</span><span class="t" lang="en">Use a data policy to put the two connectors in different groups</span></li>
+<li data-i="3"><span class="t" lang="ja">エージェントの公開先を、社外の Web サイトだけにする</span><span class="t" lang="en">Publish the agent only to a public website</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「データ ポリシーで、2つのコネクタを別々のグループに分ける」。ちがうグループのコネクタどうしでは、データをわたせません。使わせたくないコネクタは、「ブロック」に入れます。指示の文章だけでは、確実に止められません<span class="nb">。<a class="ref" href="#s-dpol" aria-label="出典58">[58]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want to prevent Copilot Studio agents from sending internal SharePoint data to a connector for a consumer service. What should you do? → Use a data policy to put the two connectors in different groups</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Copilot Studio のエージェントが、社内の SharePoint の情報を、個人向けサービスのコネクタへ送れないようにしたいと考えています。どうしますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-govern">エージェントの統制</a></p></details></article>
+<article class="q" id="q21" data-g="govern"><h3 class="q-head"><span class="num">問21</span></h3>
+<p class="q-text"><span class="t" lang="ja">Copilot Studio で作った物、コードで作った物、他社の製品で作った物をふくめて、テナントのエージェントを1か所で見て、止めたり担当を変えたりしたいときは、どこを使いますか。</span><span class="t" lang="en">You want one place to see every agent in your tenant, including Copilot Studio, pro-code, and non-Microsoft agents, and to block or reassign them. Where should you go?</span></p>
+<ol class="opts">
+<li data-i="1"><span class="t" lang="ja">Power Platform 管理センターの、エージェント インベントリ</span><span class="t" lang="en">The agent inventory in the Power Platform admin center</span></li>
+<li data-i="2"><span class="t" lang="ja">Copilot Studio の、エージェントごとの分析の画面</span><span class="t" lang="en">The analytics page that Copilot Studio shows for each individual agent</span></li>
+<li data-i="0"><span class="t" lang="ja">Microsoft 365 管理センターの、Agent 365 のレジストリ</span><span class="t" lang="en">The Agent 365 registry in the Microsoft 365 admin center</span></li>
+<li data-i="3"><span class="t" lang="ja">Viva Insights の、Microsoft Copilot ダッシュボード</span><span class="t" lang="en">The Microsoft Copilot Dashboard in Viva Insights</span></li>
+</ol>
+<details class="exp"><summary>答えと解説</summary><p><span class="v"></span> 正解は「Microsoft 365 管理センターの、Agent 365 のレジストリ」。レジストリは、どこで作られたエージェントでも、まとめて一覧にします。インベントリに出るのは、Copilot Studio と Agent Builder で作られた物です<span class="nb">。<a class="ref" href="#s-reg" aria-label="出典63">[63]</a><a class="ref" href="#s-inv" aria-label="出典62">[62]</a></span></p><p class="alt"><span class="t2" data-for="ja"><b>英語で出たら</b><span lang="en">You want one place to see every agent in your tenant, including Copilot Studio, pro-code, and non-Microsoft agents, and to block or reassign them. Where should you go? → The Agent 365 registry in the Microsoft 365 admin center</span></span><span class="t2" data-for="en"><b>日本語にすると</b>Copilot Studio で作った物、コードで作った物、他社の製品で作った物をふくめて、テナントのエージェントを1か所で見て、止めたり担当を変えたりしたいときは、どこを使いますか。</span></p><p class="exp-g">この問題の分野：<a href="#p-govern">エージェントの統制</a></p></details></article>
+  <div class="card result" id="result" tabindex="-1" hidden aria-live="polite">
+    <p class="big" id="rbig"></p><p id="rmsg"></p><ul class="byg" id="rby"></ul>
+    <div class="btns"><button type="button" class="btn" id="rwrong">まちがえた問題だけ、もう一度</button><button type="button" class="btn sub" id="rretry">はじめから、もう一度</button></div>
+  </div>
+  <div class="qbar js"><p class="count">回答 <b id="qa">0</b> / <b id="qt">21</b><span id="qokw" hidden>　正解 <b id="qok">0</b></span></p><button type="button" class="btn" id="qnext">つぎの問題へ</button></div>
+  </div>
+  <p class="sr" id="live" role="status"></p>
+  <script type="application/json" id="gnames">{"use": "Copilot と Work IQ", "price": "料金とライセンス", "safe": "守り・管理・測定", "extend": "Copilot の拡張", "studio": "Copilot Studio", "connect": "ツールと連携", "govern": "エージェントの統制"}</script>
+</section>
+
+<section class="sec" id="hands" aria-labelledby="h-hands">
+  <div class="sec-head"><h2 id="h-hands"><span class="num">6</span>手を動かす練習</h2><p>講座の演習は、サインインの先にあります<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> ここでは、特別な環境がなくてもできる物を中心に用意しました。</p></div>
+  <div class="prac">
+    <article class="card"><h3>自分の Copilot を見分ける（5分）</h3><p>会社や学校で Copilot を使っている人向けです。使っていない人は、つぎへ進んでください。</p>
+      <ol class="say num4">
+        <li><b>表示を見る</b><a href="https://copilot.cloud.microsoft/" target="_blank" rel="noopener">copilot.cloud.microsoft</a> を開いて、Basic か Premium の表示をさがします<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></li>
+        <li><b>Word を開く</b>Copilot が使えるなら Microsoft 365 Copilot、使えなければ Copilot Chat のほうです。</li>
+        <li><b>Work IQ を切りかえる</b>オンとオフを選べる場合は、同じ質問を両方でためします。例：「今週の予定で、準備が要るものはどれ？」　オフにすると、メールや予定をふまえた答えにはなりません<span class="nb">。<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></li>
+      </ol></article>
+
+    <article class="card"><h3>頭の体操：どこに書く？（5分）</h3><p>カフェの店員用エージェントを、Microsoft Copilot ハーネスで作ります。つぎのことは、指示・スキル・ナレッジ・ツール・ワークフロー・フックの、どれで教えますか。押すと答えが出ます。</p>
+      <ul class="sort">
+        <li><details><summary>返事は、いつも3行までで、やさしい言葉にする</summary><p><span class="tag all">Copilot Studio</span> 指示です。毎回あてはまる決まりです。</p></details></li>
+        <li><details><summary>コーヒー豆の種類と、産地の一覧表</summary><p><span class="tag all">Copilot Studio</span> ナレッジです。調べて答えるための資料です。</p></details></li>
+        <li><details><summary>お客さんから苦情の相談が来たときの、聞き取りの進め方</summary><p><span class="tag all">Copilot Studio</span> スキルです。その場面のときだけ使う手順です。</p></details></li>
+        <li><details><summary>いま店にある牛乳の本数を、在庫のシステムから調べる</summary><p><span class="tag rose">ツールと連携</span> ツールです。コネクタか MCP サーバーでつなぎます。</p></details></li>
+        <li><details><summary>注文書を作る → 店長が承認する → 仕入れ先へ送る、を必ずこの順番で行う</summary><p><span class="tag all">Copilot Studio</span> ワークフローです。スキルでは、順番を強制できません。</p></details></li>
+        <li><details><summary>どのツールを使うときも、動く前に必ず記録を残す</summary><p><span class="tag all">Copilot Studio</span> フックです。エージェントの判断に関係なく、毎回動きます。</p></details></li>
+      </ul></article>
+
+    <article class="card"><h3>クレジットの足し算（10分）</h3><p>標準ハーネスの、公式の数え方で練習します<span class="nb">。<a class="ref" href="#s-rates" aria-label="出典21">[21]</a></span> 紙に書いてから、答えを開いてください。</p>
+      <ul class="rates">
+        <li><b>1</b>決まった答え<br><span lang="en" class="en">Classic answer</span></li>
+        <li><b>2</b>AI が作る答え<br><span lang="en" class="en">Generative answer</span></li>
+        <li><b>5</b>エージェントの行動<br><span lang="en" class="en">Agent action</span></li>
+        <li><b>10</b>社内の情報を広く調べる<br><span lang="en" class="en">Tenant graph grounding</span></li>
+      </ul>
+      <ul class="sort">
+        <li><details><summary>社内の情報を広く調べて、AI が答えを1つ作りました。何クレジットですか。</summary><p>10 ＋ 2 ＝ <b>12クレジット</b>です。公式の説明にある例と同じです。</p></details></li>
+        <li><details><summary>その質問が1日に50回、1か月に20日あると、全部で何クレジットですか。</summary><p>12 × 50 × 20 ＝ <b>12,000クレジット</b>です。25,000クレジットの容量パック1つで、足ります。</p></details></li>
+        <li><details><summary>質問する社員が全員、Microsoft 365 Copilot のライセンスを持っていて、自分の ID で使います。何クレジットですか。</summary><p>社員向けの使い方なら、この表の機能は「<span lang="en">No charge</span>」で、<b>0クレジット</b>です。ただし computer use は、この扱いに入りません。</p></details></li>
+      </ul>
+      <p>Microsoft Copilot ハーネスは、この表では計算できません。作るときも試すときも、AI の処理の量などに応じてかかります<span class="nb">。<a class="ref" href="#s-cpscredit" aria-label="出典47">[47]</a></span> 公式の<a href="https://microsoft.github.io/copilot-studio-estimator/" target="_blank" rel="noopener">見積もりツール</a>で、目安を出せます。</p></article>
+
+    <article class="card"><h3>小さなエージェントを、紙で設計する（15分）</h3><p>身近な「何度も聞かれること」を1つ選んで、5つの欄をうめてください。色のついた所は、架空のカフェの例です。</p>
+      <ol class="sheet">
+        <li><b>だれの、どんな仕事？</b><p class="ex">新人の店員が、朝の準備のやり方を確かめる</p></li>
+        <li><b>いつも守ること（指示）</b><p class="ex">3行まで。手順書にないことは「店長に聞いてください」と答える</p></li>
+        <li><b>見せる資料（ナレッジ）</b><p class="ex">朝の準備の手順書と、道具の置き場所の表。給与の資料は入れない</p></li>
+        <li><b>できること（ツール）</b><p class="ex">なし。読んで答えるだけ</p></li>
+        <li><b>使う範囲と、人が決める所（統制）</b><p class="ex">この店のメンバーだけ → ゾーン1。手順書を直すのは店長</p></li>
+      </ol>
+      <p>「できること」に外のシステムの操作が入ったら、Agent Builder ではなく Copilot Studio の出番です<span class="nb">。<a class="ref" href="#s-abcs" aria-label="出典34">[34]</a></span> Agent Builder が使える人は、書いた内容をそのまま言葉で伝えて、作ってみてください。会社の Copilot で作るときは、先に会社の決まりを確かめます。</p></article>
+
+    <article class="card"><h3>公式の無料の読み物</h3><p>どれも Microsoft Learn の日本語版で、読むだけならサインインは要りません。時間は公式の目安です。1つだけ選ぶなら、上の「使い方」か「ハーネス」がおすすめです。</p>
+      <ul class="links">
+        <li><span class="num">12分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/copilot-app-modes/" target="_blank" rel="noopener">Copilot の使い方（モード）を知る</a><br>Chat・Cowork・Code・Autopilot の違い</span></li>
+        <li><span class="num">28分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/explore-copilot-studio-agent-harnesses/" target="_blank" rel="noopener">Copilot Studio とハーネス</a></span></li>
+        <li><span class="num">37分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/create-copilot-agent/" target="_blank" rel="noopener">Copilot Chat で、最初のエージェントを作る</a></span></li>
+        <li><span class="num">54分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/purview-ai-secure-copilot/" target="_blank" rel="noopener">Purview で、Copilot のやり取りを守る</a></span></li>
+        <li><span class="num">27分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/build-connected-agent-solutions-github-copilot/" target="_blank" rel="noopener">接続エージェントを作る</a><br>題名は、ハーネスの前の名前のままです</span></li>
+        <li><span class="num">51分</span><span><a href="https://learn.microsoft.com/ja-jp/training/modules/design-governance-security-strategy-copilot-studio/" target="_blank" rel="noopener">エージェントのガバナンスとセキュリティ</a></span></li>
+      </ul>
+      <p>Copilot Studio が使える人は、このサイトの「<a href="CopilotStudio_hyojun-harness-handson.html">標準ハーネス まるごと手順書</a>」で、画面を見ながら1つ作れます。</p></article>
+  </div>
+</section>
+
+<section class="sec" id="next" aria-labelledby="h-next">
+  <div class="sec-head"><h2 id="h-next">変わりそうな所</h2>
+  <p>講座の更新日は2026年10月14日です<span class="nb">。<a class="ref" href="#s-course" aria-label="出典1">[1]</a></span> それからの2か月半で、名前がいくつも変わりました。古い名前で出てきても、右の物だとわかれば大丈夫です。</p></div>
+  <div class="tbl"><table><thead><tr><th scope="col">前の名前</th><th scope="col">いまの名前</th></tr></thead><tbody>
+    <tr><td>GitHub Copilot ハーネス</td><td><b>Microsoft Copilot ハーネス</b><a class="ref" href="#s-rename" aria-label="出典72">[72]</a></td></tr>
+    <tr><td><span lang="en" class="en">Copilot Control System</span></td><td><b>Copilot コントロール</b><br><span lang="en" class="en">Copilot controls</span><a class="ref" href="#s-ctrl" aria-label="出典23">[23]</a></td></tr>
+    <tr><td>Microsoft 365 Copilot アプリ</td><td><b>Microsoft Copilot</b>（アプリの名前<span class="nb">）<a class="ref" href="#s-ov" aria-label="出典4">[4]</a></span></td></tr>
+    <tr><td>メッセージ<br><span lang="en" class="en">messages</span></td><td><b>Copilot クレジット</b><br>Copilot Studio の数え方の単<span class="nb">位<a class="ref" href="#s-cpslic" aria-label="出典67">[67]</a></span></td></tr>
+    <tr><td><span lang="en" class="en">DSPM for AI</span></td><td><b>DSPM</b>（新しい版にまとまった<span class="nb">）<a class="ref" href="#s-dspm" aria-label="出典69">[69]</a></span></td></tr>
+    <tr><td>Agents Toolkit（Teams 向け）</td><td><b>Teams SDK</b> と、専用のコマンド ツー<span class="nb">ル<a class="ref" href="#s-atk" aria-label="出典36">[36]</a></span></td></tr>
+  </tbody></table></div>
+  <p class="read">パートナー向けの講座カタログには、内容の近い講座が2つ、「見直し中・2027年1月31日から利用可能」と出ています。1つは導入と統制の講座、もう1つは Cowork・Code などで作る講座です。どちらの目次にも、ハーネスや Agent 365 など、この章の言葉がならんでいます<span class="nb">。<a class="ref" href="#s-catgov" aria-label="出典81">[81]</a><a class="ref" href="#s-catcow" aria-label="出典82">[82]</a></span> この章の講座と入れかわるのかは、書かれていません。いまの版で受けたい人は、1月中が目安になりそうです（筆者の推測）。</p>
+</section>
+
+<section class="sec" id="final" aria-labelledby="h-final">
+  <div class="sec-head"><h2 id="h-final">本番のテストへ</h2><p>名前の終わりが <b lang="en">Frontier Engineer Assessment</b> のほうを開いてください。講座の中の「<span lang="en">Project Ready Skills Assessment</span>」は講座を終えた印で、バッジのテストとは別の物です<span class="nb">。<a class="ref" href="#s-test" aria-label="出典66">[66]</a><a class="ref" href="#s-course" aria-label="出典1">[1]</a></span></p></div>
+  <div class="card final">
+    <div>
+      <ul class="ready js" aria-label="受ける前のチェック">
+        <li><span class="st" id="r-star">まだ</span><span>★の用語を「覚えた」にした（<span data-v></span>）</span></li>
+        <li><span class="st" id="r-ja">まだ</span><span>練習問題を日本語で80%以上（<span data-v></span>）</span></li>
+        <li><span class="st" id="r-en">まだ</span><span>練習問題を英語で80%以上（<span data-v></span>）</span></li>
+      </ul>
+      <p>テストは1時間、合格ラインは80%、受け直しは10回までです。サインインが必要です<span class="nb">。<a class="ref" href="#s-test" aria-label="出典66">[66]</a><a class="ref" href="#s-badge" aria-label="出典80">[80]</a></span> 紹介ページの製品の欄は「<span lang="en">Copilot Business</span>」なので、<a href="#p-price">料金とライセンス</a>は、もう一度見ておくと安心です（筆者の考え）<span class="nb">。<a class="ref" href="#s-test" aria-label="出典66">[66]</a></span></p>
+      <div class="btns"><a class="btn" href="https://skillupwithlevelup.com/course-detail/2431760" target="_blank" rel="noopener">本番のテストのページを開く</a><a class="btn sub" href="study_fte-00-guide.html">表紙にもどる</a></div>
+    </div>
+    <button type="button" class="stamp js" id="stamp" aria-pressed="false" aria-label="第2章の本番のテストに合格した">合格したら<br>押す</button>
+  </div>
+  <div class="sec-head"><h3>もう少しくわしく知りたい人へ</h3></div>
+  <ul class="extra">
+    <li><b>このサイト</b><a href="research_copilot-studio-harnesses.html">いまの Copilot Studio のハーネスはどれ？</a>　3つのハーネスの違いと、名前の移り変わり</li>
+    <li><b>このサイト</b><a href="research_copilot-spending-policy.html">支出ポリシー入門</a>　Copilot の従量課金を、部門ごとに管理するしくみ</li>
+    <li><b>録画</b>日本語の研修の録画（無料・サインインが必要）は、<a href="study_fte-00-guide.html#ja">表紙の「日本語で学べるもの」</a>にあります。</li>
+  </ul>
+</section>
+
+<section class="sec" id="src" aria-labelledby="h-src">
+  <div class="sec-head"><h2 id="h-src">出典</h2><p>すべて、Microsoft のページか、Microsoft のパートナー向け学習サイトです。2026年12月30日に本文を確かめました。日付は、ページに書かれている日です。</p>
+  <p>この分野は動きが速く、公式のページどうしでも説明がそろっていない所があります。そのときは、更新日の新しいほうに合わせました。</p></div>
+  <ol class="src">
+<li id="s-course"><div><a href="https://skillupwithlevelup.com/course-detail/2437897" target="_blank" rel="noopener">Build Frontier Firm productivity with Work IQ, Copilot, &amp; agents（講座・英語版）</a><div class="m"><span>公式</span><span>更新 2026-10-14</span><span>本文を確認</span></div><div class="n">第2章の元になる講座の紹介と、7つのモジュールの目次。16時間、演習つき。</div></div></li>
+<li id="s-courseja"><div><a href="https://skillupwithlevelup.com/course-detail/2668539" target="_blank" rel="noopener">Work IQ、Copilot、エージェントを活用し、フロンティア企業の生産性を向上 - JP（講座・日本語版）</a><div class="m"><span>公式</span><span>更新 2026-12-10</span><span>本文を確認</span></div><div class="n">日本語版の目次。</div></div></li>
+<li id="s-smb"><div><a href="https://catalog.skillupwithlevelup.com/course/TF-CB6E586C" target="_blank" rel="noopener">Build Frontier Firm productivity with Work IQ, Copilot &amp; agents (in SMB)（パートナー向け講座カタログ）</a><div class="m"><span>公式</span><span>更新 2026-06-30</span><span>本文を確認</span></div><div class="n">中小企業向けの同じ名前の講座。モジュールごとの細かい項目が載っている。</div></div></li>
+<li id="s-ov"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/copilot-overview" target="_blank" rel="noopener">What is Microsoft Copilot?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/copilot-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-21</span><span>本文を確認</span></div><div class="n">Copilot Chat（Basic）・Microsoft 365 Copilot（Basic）・（Premium）と、従量課金の機能の違い。Work IQ のオンとオフ。</div></div></li>
+<li id="s-cowork"><div><a href="https://learn.microsoft.com/en-us/copilot/cowork/" target="_blank" rel="noopener">Copilot Cowork overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/cowork/" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-17（更新 2026-12-18）</span><span>本文を確認</span></div><div class="n">できる仕事と、行動の前に承認を求めること。</div></div></li>
+<li id="s-code"><div><a href="https://learn.microsoft.com/en-us/copilot/code/" target="_blank" rel="noopener">Copilot Code</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/code/" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-10（更新 2026-12-15）</span><span>本文を確認</span></div><div class="n">言葉で説明して、ダッシュボードや道具を作ること。</div></div></li>
+<li id="s-auto"><div><a href="https://learn.microsoft.com/en-us/copilot/autopilot/overview" target="_blank" rel="noopener">Autopilot (Frontier) overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/autopilot/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-10（更新 2026-11-24）</span><span>本文を確認</span></div><div class="n">いつも動いているクラウドのエージェント。送る・共有する・消すなどの前の確認。プレビュー。</div></div></li>
+<li id="s-wiq"><div><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/work-iq/" target="_blank" rel="noopener">What is Microsoft Work IQ?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-365/copilot/extensibility/work-iq/" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-19（更新 2026-11-20）</span><span>本文を確認</span></div><div class="n">仕事の文脈を、本人の権限の範囲でわたすしくみ。</div></div></li>
+<li id="s-res"><div><a href="https://learn.microsoft.com/en-us/copilot/manage/researcher-agent" target="_blank" rel="noopener">What is Researcher Agent in Microsoft Copilot?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/manage/researcher-agent" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-02-19（更新 2026-11-19）</span><span>本文を確認</span></div><div class="n">深く調べて出典つきの報告書を作ること。ふつうのチャットとの使い分け。</div></div></li>
+<li id="s-analyst"><div><a href="https://support.microsoft.com/en-us/microsoft-365-copilot/get-started-with-analyst-in-microsoft-365-copilot" target="_blank" rel="noopener">Get started with Analyst in Microsoft Copilot（Microsoft サポート）</a>　<a class="nb" href="https://support.microsoft.com/ja-jp/microsoft-365-copilot/get-started-with-analyst-in-microsoft-365-copilot" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>更新 2026-12-19</span><span>本文を確認</span></div><div class="n">Analyst は、データを分析するエージェントであること。</div></div></li>
+<li id="s-wti"><div><a href="https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born" target="_blank" rel="noopener">2025: The Year the Frontier Firm Is Born（Work Trend Index）</a><div class="m"><span>公式</span><span>2025-04-23</span><span>本文を確認</span></div><div class="n">フロンティア企業への3つの段階と、エージェント ボス。</div></div></li>
+<li id="s-usl"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/user-subscription-license-usage-based-billing" target="_blank" rel="noopener">Understanding the user subscription license (USL) and usage-based billing (UBB)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/user-subscription-license-usage-based-billing" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-05（更新 2026-11-03）</span><span>本文を確認</span></div><div class="n">毎日の AI は定額、高度な AI は使った分、という分け方。先に管理者の設定が要ること。</div></div></li>
+<li id="s-ubb"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/usage-based-billing-overview-copilot-credits" target="_blank" rel="noopener">Understand usage-based billing and cost management for Copilot Credits</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/usage-based-billing-overview-copilot-credits" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-10（更新 2026-12-22）</span><span>本文を確認</span></div><div class="n">Copilot クレジットの買い方と、支出の管理。</div></div></li>
+<li id="s-cmp"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/compare-copilot-e3-e5-e7" target="_blank" rel="noopener">Compare Copilot in E3, E5, and E7</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/compare-copilot-e3-e5-e7" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-28（更新 2026-11-04）</span><span>本文を確認</span></div><div class="n">E3・E5 では Copilot が追加、E7 では最初から入っていること。</div></div></li>
+<li id="s-adopt"><div><a href="https://learn.microsoft.com/en-us/copilot/adopt/enablement-resources" target="_blank" rel="noopener">Microsoft Copilot adoption and onboarding guide for IT admins</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/adopt/enablement-resources" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-04（更新 2026-11-19）</span><span>本文を確認</span></div><div class="n">導入前の診断と、Microsoft Adoption の資料。</div></div></li>
+<li id="s-pbiz"><div><a href="https://www.microsoft.com/ja-jp/copilot/pricing/business" target="_blank" rel="noopener">中小企業向けの Copilot の価格（公式サイト・日本）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">Copilot Business の価格と、割引の期間。</div></div></li>
+<li id="s-busblog"><div><a href="https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/introducing-microsoft-365-copilot-business-empowering-small-and-medium-businesse/4469700" target="_blank" rel="noopener">Introducing Microsoft 365 Copilot Business（公式コミュニティブログ）</a><div class="m"><span>公式</span><span>2025-11-18</span><span>本文を確認</span></div><div class="n">Microsoft 365 Business のプランがあり、300人未満の会社が対象という説明。</div></div></li>
+<li id="s-pent"><div><a href="https://www.microsoft.com/ja-jp/copilot/pricing/enterprise" target="_blank" rel="noopener">大企業向けの Copilot の価格（公式サイト・日本）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">Microsoft 365 Copilot の価格。</div></div></li>
+<li id="s-pcps"><div><a href="https://www.microsoft.com/ja-jp/copilot/pricing/copilot-studio" target="_blank" rel="noopener">Copilot Studio の価格（公式サイト・日本）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">25,000クレジットの容量パック、事前購入プラン、従量課金制。</div></div></li>
+<li id="s-e7"><div><a href="https://www.microsoft.com/en-us/copilot/blog/2026/03/09/powering-frontier-transformation-with-copilot-and-agents/" target="_blank" rel="noopener">Powering Frontier Transformation with Copilot and agents（公式ブログ）</a><div class="m"><span>公式</span><span>2026-03-09</span><span>本文を確認</span></div><div class="n">Microsoft 365 E7 の発表。中身と、発表のときの価格。</div></div></li>
+<li id="s-rates"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management" target="_blank" rel="noopener">Billing rates and management（Copilot Studio・標準ハーネス）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/requirements-messages-management" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24（更新 2026-12-04）</span><span>本文を確認</span></div><div class="n">1回あたりのクレジットの表と、12クレジットの例。ライセンスがある人の「No charge」の条件。</div></div></li>
+<li id="s-gcredit"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/govern-credit-consumption" target="_blank" rel="noopener">Govern Copilot Credit consumption</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/govern-credit-consumption" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-04（更新 2026-12-05）</span><span>本文を確認</span></div><div class="n">環境ごとに上限を決めること。</div></div></li>
+<li id="s-ctrl"><div><a href="https://learn.microsoft.com/en-us/copilot/implement/copilot-controls-overview" target="_blank" rel="noopener">Copilot controls overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/implement/copilot-controls-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-02-25（更新 2026-11-19）</span><span>本文を確認</span></div><div class="n">3つの柱。</div></div></li>
+<li id="s-found"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/secure-govern-copilot-foundational-deployment-guidance" target="_blank" rel="noopener">Secure &amp; Governed Data Foundation for Microsoft Copilot</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/secure-govern-copilot-foundational-deployment-guidance" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-11（更新 2026-11-19）</span><span>本文を確認</span></div><div class="n">過剰共有を直す → ガードレール → 規制、の順番。</div></div></li>
+<li id="s-priv"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy" target="_blank" rel="noopener">Data, Privacy, and Security for Microsoft Copilot</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/microsoft-365-copilot-privacy" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-09</span><span>本文を確認</span></div><div class="n">本人が見られるデータだけを使うこと。</div></div></li>
+<li id="s-sam"><div><a href="https://learn.microsoft.com/en-us/sharepoint/advanced-management" target="_blank" rel="noopener">SharePoint Advanced Management overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/sharepoint/advanced-management" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-28（更新 2026-11-20）</span><span>本文を確認</span></div><div class="n">見せすぎを見つけて直す道具の一覧。</div></div></li>
+<li id="s-dlp"><div><a href="https://learn.microsoft.com/en-us/purview/dlp-microsoft365-copilot-location-learn-about" target="_blank" rel="noopener">Microsoft Purview DLP for Microsoft 365 Copilot and Cowork</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/purview/dlp-microsoft365-copilot-location-learn-about" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-09</span><span>本文を確認</span></div><div class="n">プロンプト・Web 検索・ラベルつきファイルを止める使い方。</div></div></li>
+<li id="s-purai"><div><a href="https://learn.microsoft.com/en-us/purview/ai-m365-copilot" target="_blank" rel="noopener">Use Microsoft Purview to manage data security &amp; compliance for Microsoft 365 Copilot</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/purview/ai-m365-copilot" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-05-01（更新 2026-12-08）</span><span>本文を確認</span></div><div class="n">監査ログに残ること、ラベルの引きつぎ。</div></div></li>
+<li id="s-ana"><div><a href="https://learn.microsoft.com/en-us/viva/insights/copilot-analytics-introduction" target="_blank" rel="noopener">Copilot Analytics introduction</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/viva/insights/copilot-analytics-introduction" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-14（更新 2026-12-15）</span><span>本文を確認</span></div><div class="n">測るためのレポートの一覧。</div></div></li>
+<li id="s-dash"><div><a href="https://learn.microsoft.com/en-us/viva/insights/org-team-insights/copilot-dashboard" target="_blank" rel="noopener">Connect to the Microsoft Copilot Dashboard</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/viva/insights/org-team-insights/copilot-dashboard" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-09</span><span>本文を確認</span></div><div class="n">準備・導入・影響・センチメントの4つの見方。</div></div></li>
+<li id="s-rcd"><div><a href="https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery" target="_blank" rel="noopener">Restrict discovery of SharePoint sites and content</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/sharepoint/restricted-content-discovery" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-11（更新 2026-10-31）</span><span>本文を確認</span></div><div class="n">検索と Copilot に出さない設定。アクセス権は変えないこと、一時的な手当てであること。</div></div></li>
+<li id="s-agents"><div><a href="https://learn.microsoft.com/en-us/plugins/agents-overview" target="_blank" rel="noopener">Compare declarative and custom engine agents</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/plugins/agents-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-16</span><span>本文を確認</span></div><div class="n">2つの型の違い。</div></div></li>
+<li id="s-ab"><div><a href="https://learn.microsoft.com/en-us/plugins/agent-builder" target="_blank" rel="noopener">Agent Builder overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/plugins/agent-builder" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-12（更新 2026-11-16）</span><span>本文を確認</span></div><div class="n">言葉で作れること。外部サービスのアクションは作れないこと。</div></div></li>
+<li id="s-abcs"><div><a href="https://learn.microsoft.com/en-us/plugins/copilot-studio-experience" target="_blank" rel="noopener">Choose between Agent Builder and Copilot Studio to build your agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/plugins/copilot-studio-experience" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-23（更新 2026-11-16）</span><span>本文を確認</span></div><div class="n">使い分けと、コピーした後は別々になること。</div></div></li>
+<li id="s-tools"><div><a href="https://learn.microsoft.com/en-us/plugins/choose-plugin-development-tools" target="_blank" rel="noopener">Choose Development Tools for Your Microsoft 365 Copilot Plugin</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/plugins/choose-plugin-development-tools" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-15（更新 2026-12-17）</span><span>本文を確認</span></div><div class="n">コードで作るときの、道具の選び方。</div></div></li>
+<li id="s-atk"><div><a href="https://learn.microsoft.com/en-us/previous-versions/microsoftteams/platform/toolkit/overview-agents-toolkit" target="_blank" rel="noopener">Microsoft 365 Agents Toolkit</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/previous-versions/microsoftteams/platform/toolkit/overview-agents-toolkit" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-01-26（更新 2026-11-24）</span><span>本文を確認</span></div><div class="n">できること。Teams 向けでは、Teams SDK へ移るように案内されていること。</div></div></li>
+<li id="s-sdk"><div><a href="https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/agents-sdk-overview" target="_blank" rel="noopener">What is the Microsoft 365 Agents SDK</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-365/agents-sdk/agents-sdk-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-04-28（更新 2026-10-16）</span><span>本文を確認</span></div><div class="n">いくつもの窓口につなぐ部品。AI のモデルは選ばないこと。</div></div></li>
+<li id="s-tsdk"><div><a href="https://learn.microsoft.com/en-us/microsoftteams/platform/teams-sdk-overview" target="_blank" rel="noopener">Microsoft Teams SDK overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoftteams/platform/teams-sdk-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-03（更新 2026-12-09）</span><span>本文を確認</span></div><div class="n">Teams 向けのアプリとエージェントの部品。</div></div></li>
+<li id="s-apis"><div><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/copilot-apis-overview" target="_blank" rel="noopener">Microsoft 365 Copilot APIs Overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-365/copilot/extensibility/copilot-apis-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-16）</span><span>本文を確認</span></div><div class="n">自分のアプリから、Copilot の力を安全に使う入口。</div></div></li>
+<li id="s-harn"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/harnesses-overview" target="_blank" rel="noopener">Harnesses in Copilot Studio</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/harnesses-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-13（更新 2026-11-27）</span><span>本文を確認</span></div><div class="n">ハーネスの意味と、3つの違い。</div></div></li>
+<li id="s-mc"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/microsoft-copilot-harness-overview" target="_blank" rel="noopener">Microsoft Copilot harness overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/microsoft-copilot-harness-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">指示・スキル・ツール・メモリの役割。スキルでは順番を強制できないこと。</div></div></li>
+<li id="s-skill"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/skills-when-to-use" target="_blank" rel="noopener">Decide when to use a skill in Copilot Studio</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/skills-when-to-use" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24</span><span>本文を確認</span></div><div class="n">「毎回かどうか」で見分ける方法。</div></div></li>
+<li id="s-wf"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/workflows-experience/flows-overview" target="_blank" rel="noopener">Workflows overview（Copilot Studio）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/workflows-experience/flows-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-02（更新 2026-12-07）</span><span>本文を確認</span></div><div class="n">ワークフローは、決めた順番で動くこと。</div></div></li>
+<li id="s-hooks"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/hooks-overview" target="_blank" rel="noopener">Hooks（Copilot Studio）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/hooks-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-30（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">フックとツールの違い。</div></div></li>
+<li id="s-faq"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/faqs-copilot-harness" target="_blank" rel="noopener">FAQ for agents powered by the Microsoft Copilot harness</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/faqs-copilot-harness" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-08（更新 2026-12-09）</span><span>本文を確認</span></div><div class="n">標準ハーネスは続くこと、切りかえはコピーになること、子エージェントがないこと。</div></div></li>
+<li id="s-choose"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/choose-harness" target="_blank" rel="noopener">Compare Copilot Studio agent harnesses</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/choose-harness" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">選び方。強すぎるハーネスは、費用と待ち時間が増えること。</div></div></li>
+<li id="s-cpscredit"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/billing-credit-overview" target="_blank" rel="noopener">Overview of usage-based billing（Copilot Studio）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/billing-credit-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-04（更新 2026-12-05）</span><span>本文を確認</span></div><div class="n">ハーネスごとに、いつからクレジットがかかるか。</div></div></li>
+<li id="s-mcp"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/extend-with-model-context-protocol" target="_blank" rel="noopener">Extend agents with Model Context Protocol (MCP)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/extend-with-model-context-protocol" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24</span><span>本文を確認</span></div><div class="n">コネクタ・MCP・REST API の選び方。</div></div></li>
+<li id="s-cu"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/computer-use" target="_blank" rel="noopener">Automate web and desktop apps with computer use</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/computer-use" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-04（更新 2026-12-05）</span><span>本文を確認</span></div><div class="n">API がなくても、画面を操作できること。</div></div></li>
+<li id="s-other"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-add-other-agents" target="_blank" rel="noopener">Add other agents overview（標準ハーネス）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/authoring-add-other-agents" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-12（更新 2026-12-25）</span><span>本文を確認</span></div><div class="n">子エージェントと接続エージェントの使い分け、分ける目安。</div></div></li>
+<li id="s-wiqcps"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-work-iq" target="_blank" rel="noopener">Work IQ in Copilot Studio</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/add-work-iq" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-11（更新 2026-12-16）</span><span>本文を確認</span></div><div class="n">新しいエージェントに、はじめから入っていること。</div></div></li>
+<li id="s-foundry"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/add-agent-foundry" target="_blank" rel="noopener">Add a Foundry agent as a connected agent</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/add-agent-foundry" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-14（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">つなぐ前に用意する物。</div></div></li>
+<li id="s-fda"><div><a href="https://learn.microsoft.com/en-us/fabric/data-science/data-agent-microsoft-copilot-studio" target="_blank" rel="noopener">Consume a data agent in Microsoft Copilot Studio (preview)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/fabric/data-science/data-agent-microsoft-copilot-studio" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-30（更新 2026-12-01）</span><span>本文を確認</span></div><div class="n">つなぐ条件と、一覧に出ないときの確かめ方。プレビュー。</div></div></li>
+<li id="s-addmcp"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/tools-add-mcp-server" target="_blank" rel="noopener">Add a Model Context Protocol (MCP) server to your agent as a tool</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/agents-experience/tools-add-mcp-server" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-19（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">信頼できるサーバーだけにつなぐこと。</div></div></li>
+<li id="s-zones"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/sec-gov-phase2" target="_blank" rel="noopener">Implement a zoned governance strategy</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/sec-gov-phase2" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-01-16（更新 2026-12-29）</span><span>本文を確認</span></div><div class="n">3つのゾーンと、それぞれの守り。</div></div></li>
+<li id="s-alm"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/alm" target="_blank" rel="noopener">Establish an application lifecycle management (ALM) strategy</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/alm" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-01（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">環境を分けて、確かめた物を動かす進め方。</div></div></li>
+<li id="s-menv"><div><a href="https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">Managed environments overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/power-platform/admin/managed-environment-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-08（更新 2026-10-16）</span><span>本文を確認</span></div><div class="n">管理の機能の一覧。</div></div></li>
+<li id="s-dpol"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention" target="_blank" rel="noopener">Configure data policies for agents</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/admin-data-loss-prevention" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-01（更新 2026-12-29）</span><span>本文を確認</span></div><div class="n">コネクタの3つのグループと、止められるもの。</div></div></li>
+<li id="s-auth"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication" target="_blank" rel="noopener">Configure user authentication in Copilot Studio</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/configuration-end-user-authentication" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-21（更新 2026-10-22）</span><span>本文を確認</span></div><div class="n">認証の3つの選び方。</div></div></li>
+<li id="s-ident"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/govern-agents-identities-overview" target="_blank" rel="noopener">App registration, agent identities, and authentication</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/govern-agents-identities-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-21（更新 2026-12-25）</span><span>本文を確認</span></div><div class="n">Entra エージェント ID が付く時期。</div></div></li>
+<li id="s-ext"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/external-security-provider" target="_blank" rel="noopener">Enable external threat detection and protection</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/external-security-provider" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-01（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">2種類のプロンプト インジェクションと、はじめからある守り。</div></div></li>
+<li id="s-inv"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-agent-inventory" target="_blank" rel="noopener">Microsoft Copilot Studio Agent inventory</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/admin-agent-inventory" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-06-04（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">インベントリに載るエージェントの範囲。</div></div></li>
+<li id="s-reg"><div><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/builder/agent-registry" target="_blank" rel="noopener">Agent registry integration for Copilot Studio</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-agent-365/builder/agent-registry" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-04-28（更新 2026-10-23）</span><span>本文を確認</span></div><div class="n">テナント全体のエージェントの一覧。</div></div></li>
+<li id="s-a365"><div><a href="https://learn.microsoft.com/en-us/microsoft-agent-365/overview" target="_blank" rel="noopener">Microsoft Agent 365: The observability platform for AI</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-agent-365/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-03（更新 2026-12-09）</span><span>本文を確認</span></div><div class="n">エージェントをまとめて見て、統制するしくみ。</div></div></li>
+<li id="s-scout"><div><a href="https://learn.microsoft.com/en-us/microsoft-scout/overview" target="_blank" rel="noopener">Microsoft Scout (Frontier) overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-scout/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-08-05（更新 2026-08-21）</span><span>本文を確認</span></div><div class="n">パソコンで動く、行動するアプリ。プレビュー。</div></div></li>
+<li id="s-test"><div><a href="https://skillupwithlevelup.com/course-detail/2431760" target="_blank" rel="noopener">Build Frontier Firm productivity with Work IQ, Copilot, &amp; agents - Frontier Engineer Assessment</a><div class="m"><span>公式</span><span>更新 2026-12-11</span><span>本文を確認</span></div><div class="n">バッジに数えられるほうのテスト。1時間。主な製品の欄に Copilot Business とあること。</div></div></li>
+<li id="s-cpslic"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/billing-licensing" target="_blank" rel="noopener">Standard harness licensing（Copilot Studio）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/billing-licensing" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-04（更新 2026-12-14）</span><span>本文を確認</span></div><div class="n">「メッセージ」から Copilot クレジットへの変更と、使い残しを持ちこせないこと。</div></div></li>
+<li id="s-label"><div><a href="https://learn.microsoft.com/en-us/purview/sensitivity-labels" target="_blank" rel="noopener">Learn about sensitivity labels</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/purview/sensitivity-labels" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-10-29（更新 2026-12-08）</span><span>本文を確認</span></div><div class="n">秘密度ラベルでできること。</div></div></li>
+<li id="s-dspm"><div><a href="https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about" target="_blank" rel="noopener">Learn about Microsoft Purview Data Security Posture Management (DSPM)</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/purview/data-security-posture-management-learn-about" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-05-01（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">データの危ない所を見つける画面。AI アプリとエージェントも対象。</div></div></li>
+<li id="s-edp"><div><a href="https://learn.microsoft.com/en-us/copilot/plan/enterprise-data-protection" target="_blank" rel="noopener">Enterprise data protection in Microsoft Copilot and Microsoft Copilot Chat</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/copilot/plan/enterprise-data-protection" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-09</span><span>本文を確認</span></div><div class="n">入力や答えを、基盤モデルの学習に使わないこと。</div></div></li>
+<li id="s-plug"><div><a href="https://learn.microsoft.com/en-us/plugins/overview" target="_blank" rel="noopener">What Is a Microsoft 365 Copilot Plugin?</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/plugins/overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-16（更新 2026-12-10）</span><span>本文を確認</span></div><div class="n">スキル・ツール・エージェントをまとめた包み。</div></div></li>
+<li id="s-rename"><div><a href="https://www.microsoft.com/en-us/copilot/blog/copilot-studio/the-github-copilot-harness-in-copilot-studio-is-now-the-microsoft-copilot-harness/" target="_blank" rel="noopener">The GitHub Copilot harness in Copilot Studio is now the Microsoft Copilot harness（公式ブログ）</a><div class="m"><span>公式</span><span>2026-10-28</span><span>本文を確認</span></div><div class="n">ハーネスの名前の変更。</div></div></li>
+<li id="s-std"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/standard-harness-overview" target="_blank" rel="noopener">Standard harness overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/standard-harness-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-24（更新 2026-12-25）</span><span>本文を確認</span></div><div class="n">トピック・エージェント フローなどの部品。</div></div></li>
+<li id="s-aflow"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/flows-overview" target="_blank" rel="noopener">Agent flows overview（Copilot Studio）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/flows-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-03（更新 2026-11-12）</span><span>本文を確認</span></div><div class="n">エージェント フローは、標準ハーネスの機能であること。</div></div></li>
+<li id="s-orch"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/advanced-generative-actions" target="_blank" rel="noopener">Orchestrate agent behavior with generative AI</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/advanced-generative-actions" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-11-09（更新 2026-11-10）</span><span>本文を確認</span></div><div class="n">生成オーケストレーションとクラシックの違い。</div></div></li>
+<li id="s-eval"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-intro" target="_blank" rel="noopener">About agent evaluation（Copilot Studio）</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/analytics-agent-evaluation-intro" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-08（更新 2026-12-21）</span><span>本文を確認</span></div><div class="n">まとめて確かめるテスト。</div></div></li>
+<li id="s-ftune"><div><a href="https://devblogs.microsoft.com/microsoft365dev/frontier-tuning-opens-to-more-customers-with-new-tools-for-your-teams/" target="_blank" rel="noopener">Frontier Tuning opens to more customers, with new tools for your teams（公式の開発者ブログ）</a><div class="m"><span>公式</span><span>2026-11-18</span><span>本文を確認</span></div><div class="n">会社の仕事に合わせた調整。非公開プレビュー。</div></div></li>
+<li id="s-kit"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/kit-overview" target="_blank" rel="noopener">Copilot Agent Kit overview</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/guidance/kit-overview" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-12-15（更新 2026-12-16）</span><span>本文を確認</span></div><div class="n">テスト・決まりの確認・分析の道具一式。</div></div></li>
+<li id="s-quar"><div><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-api-quarantine" target="_blank" rel="noopener">Quarantine noncompliant agents with the Power Platform API</a>　<a class="nb" href="https://learn.microsoft.com/ja-jp/microsoft-copilot-studio/admin-api-quarantine" target="_blank" rel="noopener">日本語版</a><div class="m"><span>公式</span><span>2026-07-14（更新 2026-10-07）</span><span>本文を確認</span></div><div class="n">検疫すると、試すとき以外は使えなくなること。</div></div></li>
+<li id="s-badge"><div><a href="https://skillupwithlevelup.com/frontier" target="_blank" rel="noopener">Frontier Transformation Engineer（バッジの公式ページ）</a><div class="m"><span>公式</span><span>日付の表示なし（2026-12-30 に確認）</span><span>本文を確認</span></div><div class="n">合格ライン80%、受け直し10回まで。</div></div></li>
+<li id="s-catgov"><div><a href="https://catalog.skillupwithlevelup.com/course/TF-F189CA41" target="_blank" rel="noopener">Frontier Firm: Govern &amp; Secure the AI Estate（同）</a><div class="m"><span>公式</span><span>更新 2026-12-15</span><span>本文を確認</span></div><div class="n">見直し中、2027-01-31 から利用可能と表示。12時間。</div></div></li>
+<li id="s-catcow"><div><a href="https://catalog.skillupwithlevelup.com/course/TF-D5E62D95" target="_blank" rel="noopener">Develop Frontier Firm solutions with Copilot Cowork, Code and Managed Runtime（同）</a><div class="m"><span>公式</span><span>更新 2026-12-15</span><span>本文を確認</span></div><div class="n">見直し中、2027-01-31 から利用可能と表示。12時間。</div></div></li>
+</ol>
+</section>
+
+<footer>
+  <p>このページは、公開されている情報をもとに作った非公式の学習ノートです。講座の動画と本番のテストはサインインの先にあるため、中身は見ていません。合格を約束するものではありません。</p>
+  <p>「覚えた」・練習問題の最高点・合格スタンプは、このブラウザの中だけに残ります。</p>
+  <p><a href="study_fte-00-guide.html">FTE バッジ自習ノートの表紙</a>　<a href="../index.html">学習記録の一覧</a></p>
+</footer>
+
+</div>
+<script>
+(() => {
+  /* 進みぐあいは、このブラウザの中だけに残す（表紙と各章で同じ場所を使う） */
+  const KEY = "fte-note:v1";
+  const load = () => {
+    try{ const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && s.ch && typeof s.ch === "object") return s; }catch(_){}
+    return { ch:{} };
+  };
+  const update = (n, fn) => {
+    const s = load(); const c = (s.ch[n] && typeof s.ch[n] === "object") ? s.ch[n] : {};
+    fn(c); s.ch[n] = c;
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(_){}
+    return c;
+  };
+  const chapter = n => { const c = load().ch[n]; return (c && typeof c === "object") ? c : {}; };
+  const paintStamp = (b, day) => {
+    b.setAttribute("aria-pressed", String(!!day));
+    b.replaceChildren();
+    if(day){
+      const t = document.createElement("b"); t.textContent = "合格";
+      const d = document.createElement("i"); d.textContent = String(day).slice(0, 10);
+      b.append(t, d);
+    }else{ b.append("合格したら", document.createElement("br"), "押す"); }
+  };
+  const wireStamp = (b, n, after) => {
+    b.addEventListener("click", () => {
+      const c = update(n, x => {
+        if(x.stamp) delete x.stamp;
+        else{ const d = new Date(); x.stamp = d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate(); }
+      });
+      paintStamp(b, c.stamp);
+      b.classList.remove("pop"); if(c.stamp){ void b.offsetWidth; b.classList.add("pop"); }
+      if(after) after();
+    });
+  };
+  const CH = "2", $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ── ページ内の道案内：いま見ている所に印 ── */
+  const nav = all(".steps a"), secs = nav.map(a => document.querySelector(a.getAttribute("href")));
+  const mark = () => {
+    let k = -1; secs.forEach((s, i) => { if(s.getBoundingClientRect().top < innerHeight * .35) k = i; });
+    nav.forEach((a, i) => {
+      if(i === k){ if(!a.hasAttribute("aria-current")){ a.setAttribute("aria-current", "true"); const u = a.closest("ul"); u.scrollLeft = a.offsetLeft - u.clientWidth / 2 + a.offsetWidth / 2; } }
+      else a.removeAttribute("aria-current");
+    });
+  };
+  let tick = false;
+  addEventListener("scroll", () => { if(!tick){ tick = true; requestAnimationFrame(() => { tick = false; mark(); }); } }, { passive:true });
+
+  /* ── 用語 ── */
+  const terms = all(".term"), grps = all(".grp"), box = $("termbox");
+  const norm = s => s.normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/\s+/g, " ");
+  const known = () => { const k = chapter(CH).known; return Array.isArray(k) ? k : []; };
+  const f = { q:"", g:"every", star:false, todo:false };
+  const apply = () => {
+    const got = known(), words = norm(f.q).trim().split(" ").filter(Boolean); let n = 0;
+    terms.forEach(t => {
+      const ok = (f.g === "every" || t.dataset.g === f.g) && (!f.star || t.hasAttribute("data-star")) && (!f.todo || !got.includes(t.id)) && words.every(w => t.dataset.text.includes(w));
+      t.hidden = !ok; if(ok) n++;
+    });
+    grps.forEach(g => { g.hidden = !g.querySelector(".term:not([hidden])"); });
+    $("shown").textContent = n; $("gotn").textContent = terms.filter(t => got.includes(t.id)).length; $("empty").hidden = n > 0;
+  };
+  terms.forEach(t => {
+    t.dataset.text = norm(t.querySelector("h4").textContent + " " + t.querySelector(".def").textContent + " " + (t.querySelector(".tip")?.textContent || ""));
+    const got = t.querySelector(".got"), peek = t.querySelector(".peek");
+    got.addEventListener("click", () => {
+      const on = got.getAttribute("aria-pressed") !== "true";
+      update(CH, c => { const s = new Set(Array.isArray(c.known) ? c.known : []); on ? s.add(t.id) : s.delete(t.id); c.known = [...s]; c.terms = terms.length; });
+      paintTerms(); apply(); ready();
+    });
+    peek.addEventListener("click", () => { const o = t.classList.toggle("open"); peek.textContent = o ? "かくす" : "意味を見る"; });
+  });
+  const paintTerms = () => { const got = known(); terms.forEach(t => { const on = got.includes(t.id), b = t.querySelector(".got"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "覚えた ✓" : "覚えた"; }); };
+  $("q").addEventListener("input", e => { f.q = e.target.value; apply(); });
+  all("[data-gsel]").forEach(b => b.addEventListener("click", () => { f.g = b.dataset.gsel; all("[data-gsel]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply(); }));
+  all("[data-tg]").forEach(b => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on));
+    if(b.dataset.tg === "hide"){ box.classList.toggle("hide", on); terms.forEach(t => { t.classList.remove("open"); t.querySelector(".peek").textContent = "意味を見る"; }); }
+    else f[b.dataset.tg] = on;
+    apply();
+  }));
+
+  /* ── 練習問題 ── */
+  const PASS = 80, qset = $("qset"), qs = all(".q", qset), st = new Map(), G = JSON.parse($("gnames").textContent);
+  let mode = "one", review = false, active = qs.slice();
+  const lang = () => qset.dataset.lang;
+  qs.forEach(q => {
+    st.set(q, { pick:null, done:false });
+    all(".opts > li", q).forEach(li => {
+      const b = document.createElement("button"), mk = document.createElement("span"), tx = document.createElement("span");
+      b.type = "button"; b.className = "opt"; b.dataset.i = li.dataset.i; mk.className = "mk"; mk.setAttribute("aria-hidden", "true");
+      tx.append(...li.childNodes); b.append(mk, tx); li.append(b); li.classList.add("has-btn");
+      b.addEventListener("click", () => pick(q, b));
+    });
+  });
+  const shuffle = q => { const ol = q.querySelector(".opts"), a = [...ol.children]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } ol.append(...a); };
+  const isOk = q => st.get(q).pick === "0";
+  const reset = list => {
+    list.forEach(q => {
+      Object.assign(st.get(q), { pick:null, done:false }); shuffle(q);
+      all(".opt", q).forEach(b => { b.className = "opt"; b.setAttribute("aria-pressed", "false"); b.removeAttribute("aria-disabled"); b.querySelector(".mk").textContent = ""; b.querySelector(".sr")?.remove(); });
+      const e = q.querySelector(".exp"); e.hidden = true; e.open = false;
+    });
+    $("result").hidden = true; status();
+  };
+  const reveal = q => {
+    const s = st.get(q); s.done = true;
+    all(".opt", q).forEach(b => {
+      b.setAttribute("aria-disabled", "true");
+      const right = b.dataset.i === "0", mine = b.dataset.i === s.pick;
+      if(!right && !mine) return;
+      b.classList.add(right ? "ok" : "ng"); b.querySelector(".mk").textContent = right ? "○" : "×";
+      const n = document.createElement("span"); n.className = "sr"; n.textContent = right ? "（正解）" : "（選んだ答え。正解ではありません）"; b.lastElementChild.append(n);
+    });
+    const e = q.querySelector(".exp"), v = e.querySelector(".v"), ok = isOk(q);
+    v.className = "v " + (ok ? "ok" : "ng"); v.textContent = ok ? "○ 正解です。" : s.pick === null ? "× 答えていません。" : "× ちがいます。";
+    e.hidden = false; e.open = true;
+  };
+  function pick(q, b){
+    const s = st.get(q); if(s.done) return;
+    s.pick = b.dataset.i; all(".opt", q).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if(mode === "one"){ reveal(q); $("live").textContent = q.querySelector(".q-head .num").textContent + "：" + (isOk(q) ? "正解" : "ちがいます"); }
+    status(); if(mode === "one" && active.every(x => st.get(x).done)) finish(false);
+  }
+  const answered = () => active.filter(q => st.get(q).pick !== null).length;
+  function status(){
+    const a = answered(), done = active.filter(q => st.get(q).done);
+    $("qa").textContent = a; $("qt").textContent = active.length;
+    $("qok").textContent = done.filter(isOk).length; $("qokw").hidden = !done.length;
+    const all1 = a === active.length, fin = active.every(q => st.get(q).done);
+    $("qnext").textContent = fin ? "結果を見る" : (mode === "all" && all1) ? "採点する" : "つぎの問題へ";
+  }
+  function finish(jump){
+    active.forEach(q => { if(!st.get(q).done) reveal(q); });
+    const n = active.filter(isOk).length, t = active.length, p = Math.round(n / t * 100), ok = p >= PASS, r = $("result");
+    r.classList.toggle("pass", ok);
+    $("rbig").replaceChildren(document.createTextNode(p + "%"), Object.assign(document.createElement("small"), { textContent:n + " / " + t + "問" }));
+    const need = Math.ceil(t * PASS / 100) - n;
+    $("rmsg").textContent = review ? (n === t ? "まちがえた問題も、ぜんぶ正解できました。" : "あと" + (t - n) + "問です。解説を読んで、もう一度ためしてください。")
+      : ok ? "合格ライン（80%）をこえました。" + (lang() === "ja" ? "つぎは、英語の問題文でもためしてみてください。" : "英語の問題文でもこえられたので、本番の準備は順調です。")
+      : "合格ライン（80%）まで、あと" + need + "問です。下の「弱い所」を読み直して、もう一度ためしてください。";
+    const g = $("rby"); g.replaceChildren();
+    Object.keys(G).forEach(k => {
+      const x = active.filter(q => q.dataset.g === k); if(!x.length) return;
+      const y = x.filter(isOk).length, li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#p-" + k; a.textContent = G[k]; li.append(y < x.length ? a : G[k], " " + y + "/" + x.length + (y < x.length ? "（弱い所）" : "")); g.append(li);
+    });
+    $("rwrong").hidden = n === t; r.hidden = false;
+    if(!review) update(CH, c => { const key = lang() === "en" ? "bestEn" : "best"; c[key] = Math.max(Number(c[key]) || 0, p); });
+    status(); ready();
+    if(jump){ r.scrollIntoView({ block:"start" }); r.focus({ preventScroll:true }); }
+  }
+  $("qnext").addEventListener("click", () => {
+    if(active.every(q => st.get(q).done)){ $("result").scrollIntoView({ block:"start" }); return; }
+    const next = active.find(q => st.get(q).pick === null);
+    if(next) next.scrollIntoView({ block:"start" }); else if(mode === "all") finish(true);
+  });
+  const start = list => { active = list; qs.forEach(q => { q.hidden = !active.includes(q); }); reset(active); };
+  $("rretry").addEventListener("click", () => { review = false; start(qs.slice()); $("quiz").scrollIntoView(); });
+  $("rwrong").addEventListener("click", () => { const w = active.filter(q => !isOk(q)); review = true; start(w); w[0].scrollIntoView({ block:"start" }); });
+  all("[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; review = false; all("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); start(qs.slice()); }));
+  all("[data-lang-sel]").forEach(b => b.addEventListener("click", () => { qset.dataset.lang = b.dataset.langSel; review = false; all("[data-lang-sel]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); start(qs.slice()); }));
+
+  /* ── 本番の前のチェックとスタンプ ── */
+  const flag = (id, on, txt) => { const e = $(id); e.classList.toggle("on", on); e.textContent = on ? "できた" : "まだ"; e.nextElementSibling.querySelector("[data-v]").textContent = txt; };
+  const ready = () => {
+    const c = chapter(CH), got = known(), star = terms.filter(t => t.hasAttribute("data-star")), sg = star.filter(t => got.includes(t.id)).length;
+    flag("r-star", sg === star.length, "いま " + sg + " / " + star.length + "語");
+    flag("r-ja", (Number(c.best) || 0) >= PASS, c.best == null ? "まだ解いていません" : "最高 " + Number(c.best) + "%");
+    flag("r-en", (Number(c.bestEn) || 0) >= PASS, c.bestEn == null ? "まだ解いていません" : "最高 " + Number(c.bestEn) + "%");
+  };
+  const sb = $("stamp"); wireStamp(sb, CH);
+  const paint = () => { paintTerms(); apply(); ready(); paintStamp(sb, chapter(CH).stamp); };
+  addEventListener("storage", e => { if(e.key === KEY || e.key === null) paint(); });
+  addEventListener("pageshow", e => { if(e.persisted) paint(); });
+  start(qs.slice()); paint(); mark();
+})();
+</script>
+</body>
+</html>
