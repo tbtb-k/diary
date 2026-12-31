@@ -198,6 +198,9 @@ footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px
 .three h3{font-size:1.02rem} .three p,.three li{font-size:.92rem; line-height:1.75}
 .three .in{justify-self:start; font-size:.8rem; border-radius:5px; padding:1px 9px; background:var(--sunk); color:var(--sub)} .three .in.on{background:var(--rail-soft); color:var(--rail); font-weight:700}
 .plain{padding-left:1.25em; display:grid; gap:8px; max-width:46rem} .plain li::marker{color:var(--faint)}
+.goal{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 20px; align-items:center; padding:18px clamp(16px, 4vw, 24px) 20px; border-top:2px dashed var(--line)}
+.goal > div{display:grid; gap:4px} .goal h3{font-size:1.12rem} .goal p{font-size:.94rem; line-height:1.7} .goal .prog{font-size:.86rem; color:var(--ok); font-weight:700}
+@media (max-width:560px){ .goal{grid-template-columns:minmax(0,1fr)} .goal .btn{justify-self:start} }
 </style>
 </head>
 <body>
@@ -206,7 +209,7 @@ footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px
 <header class="hero">
   <h1><span class="en">FTE</span> バッジ自習ノート</h1>
   <p class="lead">Microsoft のパートナー向けバッジ「<span lang="en" class="en">Frontier Transformation Engineer</span>（FTE）」に必要な<mark>6本のテスト</mark>へ、1章ずつ準備するためのノートです。</p>
-  <p class="note">公式の講座の目次と、公開されている公式文書をもとに作った、非公式の教材です。内容は2026年12月30日に確かめました。6つの章が、全部読めるようになりました。章をまぜて解く「仕上げの模擬テスト」は準備中です。</p>
+  <p class="note">公式の講座の目次と、公開されている公式文書をもとに作った、非公式の教材です。内容は2026年12月30日と31日に確かめました。6つの章と、章をまぜて解く「仕上げの模擬テスト」が、全部そろいました。</p>
 </header>
 
 <section class="sec" id="board" aria-labelledby="h-board">
@@ -233,6 +236,7 @@ footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px
   <div class="stop-main"><h3><span class="sr">第6章 </span>Hypervelocity Engineering</h3><p>AI と一緒に、速く確実に作るための進め方</p><p class="meta"><span>講座 1.5時間</span><span>テスト 45分</span></p><p class="prog" hidden></p><a class="btn go" href="study_fte-06-hypervelocity-engineering.html">第6章を読む</a></div>
   <div class="stop-side"><button type="button" class="stamp js" aria-pressed="false" aria-label="第6章の本番のテストに合格した">合格したら<br>押す</button></div></li>
     </ol>
+    <div class="goal"><div><h3>仕上げの模擬テスト</h3><p>6つの章の問題をまぜて、15問か30問を解きます。終わった章だけを選んで解くこともできます。</p><p class="prog" id="mock" hidden></p></div><a class="btn" href="study_fte-07-mock-test.html">模擬テストを開く</a></div>
   </div>
 </section>
 
@@ -271,6 +275,7 @@ footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px
     <li><span>章を読みます。要点 → 用語 → まぎらわしい組み合わせ、の順に並んでいます。</span></li>
     <li><span>練習問題で80%をこえるまで解きます。日本語でこえたら、英語でもためします。</span></li>
     <li><span>まちがえた所だけ、講座の動画や公式文書で確かめます。</span></li>
+    <li><span>いくつか章が終わったら、<a href="study_fte-07-mock-test.html">仕上げの模擬テスト</a>で、章をまぜて確かめます。似た言葉の取りちがえが見つかります。</span></li>
     <li><span>本番のテストを受けて、合格したらスタンプを押します。</span></li>
   </ol>
   <h3>おすすめの順番（筆者の案）</h3>
@@ -282,7 +287,7 @@ footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px
     <tr><td class="r">1月9日〜15日</td><td class="r">2</td><td>16時間</td></tr>
     <tr><td class="r">1月16日〜22日</td><td class="r">4 と 5</td><td>20時間</td></tr>
     <tr><td class="r">1月23日〜29日</td><td class="r">3</td><td>20時間</td></tr>
-    <tr><td class="r">1月30日・31日</td><td class="r">予備の日</td><td>受け直しにあてます</td></tr>
+    <tr><td class="r">1月30日・31日</td><td class="r">予備の日</td><td>模擬テストと、受け直しにあてます</td></tr>
   </tbody></table></div>
 </section>
 
@@ -398,6 +403,9 @@ footer{color:var(--sub); font-size:.88rem; display:grid; gap:8px; border-top:1px
       if(num(c.bestEn) !== null) a.push("英語で 最高" + c.bestEn + "%");
       const p = s.querySelector(".prog"); p.textContent = a.join("　"); p.hidden = !a.length;
     });
+    const m = chapter("mock"), mk = document.getElementById("mock"), ma = [];
+    if(num(m.best) !== null) ma.push("日本語 最高" + m.best + "%"); if(num(m.bestEn) !== null) ma.push("英語 最高" + m.bestEn + "%");
+    mk.textContent = ma.join("　"); mk.hidden = !ma.length;
     document.getElementById("sum").textContent = n;
     document.getElementById("msg").textContent = n === 6 ? "6本とも合格です。おめでとうございます！" : n ? "あと" + (6 - n) + "本です。" : "まだスタンプはありません。";
   };
