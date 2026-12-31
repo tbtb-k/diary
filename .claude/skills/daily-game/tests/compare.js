@@ -3,7 +3,7 @@
 //   node .claude/skills/daily-game/tests/compare.js [ボット] [種の範囲] [選び方,選び方,…] [ゲームのHTML] [ステージ,ステージ,…] [機体,機体,…]
 //   ボット：human（ふつうの人役・はじめの値）／smart／idle
 //   選び方：taste（好み・はじめの値）／default（playtest と同じ）／first:armor（出たら必ず選ぶ）／give:armor（はじめから2段持つ）
-//   ステージ（Day 54）：sky（いつもの星空・はじめの値）／comet／jelly／heavy／bomb／xmas／all（全部）
+//   ステージ（Day 54）：sky（いつもの星空・はじめの値）／comet／jelly／heavy／bomb／newyear／xmas／all（全部）
 //   機体（Day 55）：star（スター号・はじめの値）／flare／thunder／all（全部）
 //   例）装甲とナノリペアを24回ずつ：compare.js human 1-24 taste,give:armor,give:regen
 // 4つのページで同時に回す。human は24回で15〜20秒ほど。1分で終わるくらいの回数に分けて使う
@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const { BOTS } = require('./bots.js');
 const [, , bot = 'human', range = '1-12', picks = 'taste', file = 'pages/game_hoshikuzu-survivor.html', st = 'sky', sh = 'star'] = process.argv;
-const stages = st === 'all' ? ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'xmas'] : st.split(',');
+const stages = st === 'all' ? ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'newyear', 'xmas'] : st.split(',');
 const ships = sh === 'all' ? ['star', 'flare', 'thunder'] : sh.split(',');
 const [from, to] = range.split('-').map(Number);
 

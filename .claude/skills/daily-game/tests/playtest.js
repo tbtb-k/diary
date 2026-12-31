@@ -1184,11 +1184,12 @@ let browser;
     const { ctx, page } = await open({ width: 360, height: 740 }, { mobile: true, tag: 'stage', seenHow: true, stage: 'today' });
     const dt = await page.evaluate(() => {
       const f = window.__game.stageFor, at = (i, h = 12) => f(new Date(2026, 11, 24 + i, h, 1)), ids = Array.from({ length: 366 }, (_, i) => at(i));
-      return { xmas: [ids[0], ids[1], ids[365]], five: [...new Set(ids.slice(2, 7))].length, change: ids.every((s, i) => !i || s !== ids[i - 1] || s === 'xmas'),
+      return { xmas: [ids[0], ids[1], ids[365]], ny: ids.map((s, i) => s === 'newyear' ? i : -1).filter(i => i >= 0), five: [...new Set(ids.slice(2, 7))].length, change: ids.every((s, i) => !i || s !== ids[i - 1] || s === 'xmas' || s === 'newyear'),
         sameDay: ids.every((s, i) => at(i, 0) === s && at(i, 23) === s), known: ids.every(s => window.__game.STAGES[s]), next: ids.slice(1, 8).join(',') };
     });
     check('今日のステージは日付で決まり、同じ日はいつも同じ・次の日は変わる・5日で5つ・12/24と25は雪ふる聖夜（Day 54）',
       dt.xmas.every(x => x === 'xmas') && dt.five === 5 && dt.change && dt.sameDay && dt.known, JSON.stringify(dt));
+    check('1/1〜1/3 の3日間だけ、お正月のステージ「初日の出」になる（Day 61）', dt.ny.join() === '8,9,10', dt.ny.join('・')); // 12/24 を0として数えた日
     const ti = await page.evaluate(() => {
       const G = window.__game, st = G.STAGES[G.stageFor(new Date())], n = document.getElementById('t-stage'), r = n.getBoundingClientRect(), b = document.getElementById('b-start').getBoundingClientRect();
       const txt = n.textContent; document.getElementById('b-start').click(); const g = G.state(), ban = document.getElementById('banner').textContent;
@@ -1197,24 +1198,24 @@ let browser;
     check('タイトルの「あそぶ」の上に今日のステージが出て、はじまりの札にも名前が出る。360px でもはみ出さない（Day 54）', ti.ok && ti.fit && ti.same && ti.banOk && ti.startY < 640, JSON.stringify(ti));
     // 敵の混ざり方：主役の敵が「いつもの星空」より1.4倍以上ふえる。ボス戦中のドカンは、どのステージでも出ない
     const mx = await page.evaluate(() => {
-      const G = window.__game, out = {}, main = { comet: ['darter'], jelly: ['splitter'], heavy: ['brute'], bomb: ['bomber'], xmas: ['shooter', 'bomber'] };
+      const G = window.__game, out = {}, main = { comet: ['darter'], jelly: ['splitter'], heavy: ['brute'], bomb: ['bomber'], newyear: ['splitter', 'bomber'], xmas: ['shooter', 'bomber'] };
       const at = id => { window.__hsStage = id; G.start(5, true); return G.debug.pick(200, 6000); }, base = at('sky');
       for (const id in main) { const m = at(id); out[id] = main[id].map(k => +(m[k] / base[k]).toFixed(2)); }
       window.__hsStage = 'bomb'; G.start(5, true); G.debug.setTime(299.9); G.sim(1, null); out.bossBomb = G.world().boss ? (G.debug.pick(310, 3000).bomber || 0) : -1;
       return out;
     });
     check('ステージごとに、主役の敵がいつもの1.4倍以上ふえる。ボス戦中はどのステージでもドカンが出ない（Day 54）',
-      ['comet', 'jelly', 'heavy', 'bomb', 'xmas'].every(k => mx[k].every(v => v >= 1.4)) && mx.bossBomb === 0, JSON.stringify(mx));
+      ['comet', 'jelly', 'heavy', 'bomb', 'newyear', 'xmas'].every(k => mx[k].every(v => v >= 1.4)) && mx.bossBomb === 0, JSON.stringify(mx));
     // 空の色（とクリスマスの雪）を、ステージごとに目で見るためのスクリーンショット。色がちゃんと変わったかは画面の左上あたりの点で確かめる
     const seen = {};
-    for (const id of ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'xmas']) {
+    for (const id of ['sky', 'comet', 'jelly', 'heavy', 'bomb', 'newyear', 'xmas']) {
       await page.evaluate(id => { window.__hsStage = id; const G = window.__game; G.start(11, true); G.debug.god(true); G.debug.give('orbit', 3); G.debug.give('chain', 2); G.debug.setTime(110); G.sim(26, window.__bots.smart, window.__bots.choose); G.world().xpNeed = 1e9; G.hold(false); }, id); // xpNeed：見ているあいだに3択が開かないように
       await wait(350);
       if (id === 'xmas') await wait(2000); // はじまりの札が消えてから、雪を見る
       await shot(page, `22_stage_${id}_360`);
       seen[id] = await page.evaluate(() => { const c = document.getElementById('cv'), x = c.getContext('2d'), d = x.getImageData(0, Math.round(c.height * 0.12), 60, 60).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k]; return s.map(v => Math.round(v / (d.length / 4))).join('-'); });
     }
-    check('ステージごとに空の色が変わる（6つとも別の色）（Day 54）', new Set(Object.values(seen)).size === 6, JSON.stringify(seen));
+    check('ステージごとに空の色が変わる（7つとも別の色）（Day 54）', new Set(Object.values(seen)).size === 7, JSON.stringify(seen));
     // 感想フォームにもステージの名前が入る
     await page.evaluate(() => { const G = window.__game; G.debug.god(false); G.debug.hurt(9999); });
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
@@ -1226,12 +1227,38 @@ let browser;
   const stageSim = async () => {
     const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'stagesim', dpr: 1, seenHow: true });
     const rows = [];
-    for (const id of ['comet', 'jelly', 'heavy', 'bomb', 'xmas']) rows.push(await page.evaluate(id => {
+    for (const id of ['comet', 'jelly', 'heavy', 'bomb', 'newyear', 'xmas']) rows.push(await page.evaluate(id => {
       window.__hsStage = id; const G = window.__game, B = window.__bots; G.start(1, true); const a = G.sim(460, B.idle, B.choose); G.start(1, true); const b = G.sim(460, B.smart, B.choose);
       return { id, idle: Math.round(a.t), idleClear: a.clear, t: Math.round(b.t), clear: b.clear, lv: b.level };
     }, id));
     report.stages = rows;
-    check('日がわりの5つのステージも、何もしないと3分以内に倒され、自動操作なら2分半以上もつ（Day 54）', rows.every(r => !r.idleClear && r.idle < 180 && r.t >= 150), rows.map(r => `${r.id} ${r.idle}s/${r.t}s${r.clear ? 'クリア' : ''} Lv${r.lv}`).join('・'));
+    check('日がわりの6つのステージも、何もしないと3分以内に倒され、自動操作なら2分半以上もつ（Day 54）', rows.every(r => !r.idleClear && r.idle < 180 && r.t >= 150), rows.map(r => `${r.id} ${r.idle}s/${r.t}s${r.clear ? 'クリア' : ''} Lv${r.lv}`).join('・'));
+    await ctx.close();
+  };
+  // お正月のステージ「初日の出」（Day 61）：朝日が 5:00 に向けてのぼる・ぷるぷるがおもちの姿になる（強さは同じ）・太陽の上でも敵が見える
+  const newYear = async () => {
+    const { ctx, page } = await open({ width: 390, height: 664 }, { mobile: true, tag: 'newyear', seenHow: true, stage: 'newyear' });
+    await drawn(page); await shot(page, '28_newyear_title_390');
+    const go = async (stage, t) => { await page.evaluate(([stage, t]) => { window.__hsStage = stage; const G = window.__game; G.start(4, true); G.debug.god(true); G.world().xpNeed = 1e9; G.world().spawnAcc = -1e9; G.debug.setTime(t); }, [stage, t]); await drawn(page); return page.evaluate(() => window.__game.state().sunUp); };
+    const up = []; for (const t of [0, 60, 150, 240, 299]) up.push(+(await go('newyear', t)).toFixed(2));
+    const off = await go('sky', 299);
+    check('お正月のステージでは、朝日が 0:00 から 5:00 に向けてのぼる。ほかのステージでは出ない（Day 61）', up[0] < 0.01 && up[4] > 0.98 && up.every((v, i) => !i || v > up[i - 1]) && off === 0, `${up.join('→')}／星空 ${off}`);
+    // 同じ場所にぷるぷるを1体置いて、上のほうの色をくらべる（かがみもちには、オレンジのみかんがのっている）
+    const look = async (stage, type) => { await go(stage, 30); return page.evaluate(async type => {
+      const G = window.__game, g = G.world(); G.debug.spawn(type); const e = g.enemies[g.enemies.length - 1]; e.x = g.player.x; e.y = g.player.y - 110; e.spd = 0;
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const c = document.getElementById('cv'), k = c.width / innerWidth, d = c.getContext('2d').getImageData(Math.round(c.width / 2 - 60 * k), Math.round(c.height / 2 - 190 * k), Math.round(120 * k), Math.round(140 * k)).data; let mikan = 0, body = 0;
+      for (let i = 0; i < d.length; i += 4) { if (d[i] > 225 && d[i + 1] > 120 && d[i + 1] < 185 && d[i + 2] < 110) mikan++; }
+      const q = c.getContext('2d').getImageData(Math.round(c.width / 2), Math.round(c.height / 2 - 110 * k * innerWidth / G.debug.viewMin), 1, 1).data; body = Math.min(q[0], q[1], q[2]); // 敵のまん中の明るさ（おもちは白っぽく詰まっている。ぷるぷるは中がすけて暗い）
+      return { mikan, body, hp: +e.hp.toFixed(1), r: e.r, dmg: e.dmg };
+    }, type); };
+    const m = { ny: await look('newyear', 'splitter'), sky: await look('sky', 'splitter'), nyMini: await look('newyear', 'mini'), skyMini: await look('sky', 'mini') };
+    check('お正月のステージでは、ぷるぷるがみかんつきのおもちの姿になる。強さと大きさは同じ（Day 61）',
+      m.ny.mikan > 30 && m.sky.mikan === 0 && m.nyMini.mikan === 0 && m.ny.body > 150 && m.nyMini.body > 150 && m.sky.body < 110 && m.skyMini.body < 110 && ['hp', 'r', 'dmg'].every(k => m.ny[k] === m.sky[k]), JSON.stringify(m));
+    // のぼりきった太陽の上に、いろいろな敵と弾を置いて、目で見るためのスクリーンショット
+    await go('newyear', 296);
+    await page.evaluate(() => { const G = window.__game, g = G.world(); ['drifter', 'darter', 'brute', 'shooter', 'splitter', 'bomber', 'mini', 'bomber'].forEach((id, i) => { G.debug.spawn(id); const e = g.enemies[g.enemies.length - 1]; e.x = g.player.x + (i % 4 - 1.5) * 46; e.y = g.player.y + 175 + (i >> 2) * 48; e.spd = 0; }); document.getElementById('hint').hidden = true; }); // 操作の案内は、太陽にかさなるのでかくす
+    await wait(2300); await drawn(page); await shot(page, '28_newyear_sun_390');
     await ctx.close();
   };
   // 機体えらび（Day 55）：タイトルでえらぶ・覚えている・はじめの武器とHPと速さがちがう・どの機体でも勝負になる
@@ -1428,8 +1455,10 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, ships, look1280, look360, resultView, titleView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
-  await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, newYear, ships, look1280, look360, resultView, titleView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
+  const took = [], t0 = Date.now();
+  await Promise.all([1, 2, 3].map(async () => { while (jobs.length) { const f = jobs.shift(), t = Date.now(); await f(); took.push([f.name || 'look', t - t0, Date.now() - t]); } }));
+  report.took = took; console.log('   かかった時間（はじまり+長さ）：' + took.sort((a, b) => b[2] - a[2]).map(([n, a, d]) => `${n} ${(a / 1000).toFixed(0)}+${(d / 1000).toFixed(1)}s`).join('・'));
   await heavy();
 
   await browser.close();
