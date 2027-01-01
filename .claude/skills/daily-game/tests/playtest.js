@@ -1274,11 +1274,14 @@ let browser;
     const home = () => page.evaluate(() => { document.getElementById('b-pause').click(); document.getElementById('b-quit').click(); });
     const p0 = await begin(); await home();
     await page.click('[data-ship=flare]'); const s1 = await look(); await shot(page, '23_ship_flare_360'); const p1 = await begin(); await home();
-    await page.click('[data-ship=thunder]'); const s2 = await look(); await shot(page, '23_ship_thunder_360'); const p2 = await begin();
-    check('タイトルで機体を3つからえらべる（はじめはスター号）。360×640 でもはみ出さず、「あそぶ」がスクロールなしで見える（Day 55）',
-      s0.n === 3 && s0.on === 'star' && s1.on === 'flare' && s2.on === 'thunder' && s1.d !== s0.d && s2.d !== s1.d && [s0, s1, s2].every(s => s.fit && s.startBottom <= s.h), JSON.stringify([s0, s1, s2]));
-    check('機体ごとに、はじめの武器・HP・速さがちがう（スター号は今までと同じ パルスLv1・HP100・速さ150）（Day 55）',
-      JSON.stringify(p0) === JSON.stringify({ ship: 'star', w: { pulse: 1 }, hp: 100, max: 100, spd: 150 }) && JSON.stringify(p1) === JSON.stringify({ ship: 'flare', w: { nova: 2 }, hp: 100, max: 100, spd: 150 }) && JSON.stringify(p2) === JSON.stringify({ ship: 'thunder', w: { chain: 2 }, hp: 80, max: 80, spd: 165 }), JSON.stringify([p0, p1, p2]));
+    await page.click('[data-ship=thunder]'); const s2 = await look(); await shot(page, '23_ship_thunder_360'); const p2 = await begin(); await home();
+    await page.click('[data-ship=saturn]'); const s5 = await look(); await shot(page, '23_ship_saturn_360'); const p5 = await begin(); await home();
+    await page.setViewportSize({ width: 320, height: 640 }); const s6 = await look(); await page.setViewportSize({ width: 360, height: 640 }); // いちばん細いスマホでも4枚がはみ出さない
+    await page.click('[data-ship=thunder]'); await begin();
+    check('タイトルで機体を4つからえらべる（はじめはスター号）。360×640 でもはみ出さず、「あそぶ」がスクロールなしで見える（Day 55・62）',
+      s0.n === 4 && s0.on === 'star' && s1.on === 'flare' && s2.on === 'thunder' && s5.on === 'saturn' && new Set([s0, s1, s2, s5].map(s => s.d)).size === 4 && [s0, s1, s2, s5].every(s => s.fit && s.startBottom <= s.h) && s6.fit, JSON.stringify([s0, s1, s2, s5, s6]));
+    check('機体ごとに、はじめの武器・HP・速さがちがう（スター号は今までと同じ パルスLv1・HP100・速さ150）（Day 55・62）',
+      JSON.stringify(p0) === JSON.stringify({ ship: 'star', w: { pulse: 1 }, hp: 100, max: 100, spd: 150 }) && JSON.stringify(p1) === JSON.stringify({ ship: 'flare', w: { nova: 2 }, hp: 100, max: 100, spd: 150 }) && JSON.stringify(p2) === JSON.stringify({ ship: 'thunder', w: { chain: 2 }, hp: 80, max: 80, spd: 165 }) && JSON.stringify(p5) === JSON.stringify({ ship: 'saturn', w: { orbit: 3 }, hp: 80, max: 80, spd: 150 }), JSON.stringify([p0, p1, p2, p5]));
     // 装甲・回復はその機体の最大HPが元になる。「もう1回」も読み込み直しも同じ機体。感想フォームにも入る。知らない名前が残っていたらスター号
     const hp = await page.evaluate(() => { const d = window.__game.debug; d.give('armor', 1); const m = window.__game.state().maxHp; d.hurt(9999); return m; });
     await page.waitForFunction(() => window.__game.scene === 'result', null, { timeout: 8000 }).catch(() => {});
@@ -1292,25 +1295,26 @@ let browser;
     check('えらんだ機体は「もう1回」でも読み込み直しても同じで、感想フォームにも入る。知らない名前が残っていてもスター号で遊べる（Day 55）',
       hp === 100 && fb.includes('機体：サンダー号') && again === 'thunder' && s3.on === 'thunder' && s4.on === 'star' && p4.ship === 'star', JSON.stringify({ hp, fb: (fb.match(/機体：.*/) || [''])[0], again, reload: s3.on, unknown: s4.on }));
     // 見た目：遊んでいるときの自機（機体ごとに1枚）
-    for (const id of ['star', 'flare', 'thunder']) {
+    for (const id of ['star', 'flare', 'thunder', 'saturn']) {
       await page.evaluate(id => { const G = window.__game; G.start(3, true, id); G.debug.god(true); G.sim(20, () => [0.7, -0.7], () => 0); G.hold(false); }, id);
       await wait(700); await shot(page, `23_ship_play_${id}_360`);
     }
     await ctx.close();
   };
-  const shipSim = async () => {
-    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'shipsim', dpr: 1, seenHow: true });
-    const rows = [];
-    for (const id of ['flare', 'thunder']) rows.push(await page.evaluate(id => {
-      const G = window.__game, B = window.__bots, idle = [], smart = [];
-      for (const s of [1, 2, 3, 4]) { G.start(s, true, id); idle.push(G.sim(460, B.idle, B.choose)); G.start(s, true, id); smart.push(G.sim(460, B.smart, B.choose)); }
-      const avg = a => Math.round(a.reduce((x, y) => x + y.t, 0) / a.length);
-      return { id, idle: avg(idle), idleMax: Math.round(Math.max(...idle.map(x => x.t))), smart: avg(smart), clear: smart.filter(x => x.clear).length, boss: smart.filter(x => x.clear).map(x => Math.round(x.t - 300)) };
-    }, id));
-    report.ships = rows;
-    check('フレア号・サンダー号も、何もしないと3分以内に倒され、自動操作なら平均2分半以上・4回中2回以上クリア（Day 55）', rows.every(r => r.idleMax < 180 && r.smart >= 150 && r.clear >= 2), rows.map(r => `${r.id} ${r.idle}s/${r.smart}s クリア${r.clear}/4 ボス戦${r.boss.join('・')}秒`).join(' ／ '));
+  // 機体ごとに別のページで（同時に走らせる。Day 62）。サターン号は「敵のそばで戦う機体」なので、クリアの数は near（そばまで寄る動き）で数え、にげつづける smart では平均の秒数だけを見る
+  report.ships = [];
+  const shipSim = (id, name, day, near) => ({ async ['shipSim_' + id]() {
+    const { ctx, page } = await open({ width: 390, height: 844 }, { mobile: true, tag: 'shipsim-' + id, dpr: 1, seenHow: true });
+    const r = await page.evaluate(([id, near]) => {
+      const G = window.__game, B = window.__bots, run = (bot, s) => { G.start(s, true, id); return G.sim(460, bot, B.choose); }, all = bot => [1, 2, 3, 4].map(s => run(bot, s));
+      const idle = all(B.idle), smart = all(B.smart), best = near ? all(B.near) : smart;
+      const avg = a => Math.round(a.reduce((x, y) => x + y.t, 0) / a.length), clear = a => a.filter(x => x.clear);
+      return { id, idle: avg(idle), idleMax: Math.round(Math.max(...idle.map(x => x.t))), smart: avg(smart), smartClear: clear(smart).length, clear: clear(best).length, boss: clear(best).map(x => Math.round(x.t - 300)) };
+    }, [id, near]);
+    report.ships.push(r);
+    check(`${name}も、何もしないと3分以内に倒され、自動操作なら平均2分半以上・${near ? '敵のそばで戦えば' : ''}4回中2回以上クリア（Day ${day}）`, r.idleMax < 180 && r.smart >= 150 && r.clear >= 2, `${r.idle}s/${r.smart}s クリア${r.clear}/4 ボス戦${r.boss.join('・')}秒${near ? `（にげつづける動きだとクリア${r.smartClear}/4）` : ''}`);
     await ctx.close();
-  };
+  } })['shipSim_' + id];
   // 結果画面の「もう1回」（Day 56）：スマホのブラウザで実際に見える広さ（390×664・360×640）で、スクロールなしで押せる。出た直後のうっかりタップは効かない
   const resultView = async () => {
     const { ctx, page } = await open({ width: 390, height: 664 }, { mobile: true, tag: 'resultview', seenHow: true });
@@ -1455,7 +1459,7 @@ let browser;
   // 列は3本まで（Day 52：4本にすると描画が追いつかず、短い待ち時間のチェックが NG になった）
   // 長いものから順に置き、空いた列が次を取る（Day 53）
   const look360 = looks({ width: 360, height: 640, mobile: true, tag: '360' }), look1280 = looks({ width: 1280, height: 720, mobile: false, tag: '1280', dpr: 1 });
-  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim, stageLook, newYear, ships, look1280, look360, resultView, titleView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
+  const jobs = [phone, bgm, evoGems, balance, stageSim, shipSim('flare', 'フレア号', 55), shipSim('thunder', 'サンダー号', 55), shipSim('saturn', 'サターン号', 62, true), stageLook, newYear, ships, look1280, look360, resultView, titleView, smooth, noStorage, armor, laser, orbit, beam, dmgShare, bossHeal];
   const took = [], t0 = Date.now();
   await Promise.all([1, 2, 3].map(async () => { while (jobs.length) { const f = jobs.shift(), t = Date.now(); await f(); took.push([f.name || 'look', t - t0, Date.now() - t]); } }));
   report.took = took; console.log('   かかった時間（はじまり+長さ）：' + took.sort((a, b) => b[2] - a[2]).map(([n, a, d]) => `${n} ${(a / 1000).toFixed(0)}+${(d / 1000).toFixed(1)}s`).join('・'));

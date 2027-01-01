@@ -105,11 +105,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .t-stage b{font-size:14.5px}
 .t-stage em{display:block;font-style:normal;font-size:12px;color:var(--dim)}
 /* 機体えらび（Day 55） */
-.ships{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ships{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ship{--c:var(--cyan);display:grid;justify-items:center;padding:4px 2px 7px;border-radius:14px;border:1.5px solid var(--faint);background:rgba(10,8,30,.55);transition:transform .08s}
 .ship:active{transform:scale(.96)}
-.ship canvas{position:static;width:64px;height:60px;margin:-6px 0 -8px;opacity:.6}
-.ship b{font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--dim)}
+.ship canvas{position:static;width:64px;height:60px;margin:-6px -4px -8px;opacity:.6}
+.ship b{font-size:clamp(11px,3.47vw,12.5px);line-height:1.2;white-space:nowrap;color:var(--dim)}
 .ship[aria-checked=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,rgba(10,8,30,.7));box-shadow:0 0 14px -2px var(--c)}
 .ship[aria-checked=true] canvas{opacity:1}
 .ship[aria-checked=true] b{color:var(--ink)}
@@ -397,8 +397,11 @@ h2.jp{font-family:var(--font);font-weight:800;font-size:28px}
 /* ================================================================
    版の情報（毎日の更新で、ここに1件ずつ足していく。新しい順）
    ================================================================ */
-const GAME = { day: 61, date: '2027-01-01' };
+const GAME = { day: 62, date: '2027-01-02' };
 const PATCH_NOTES = [
+  { day: 62, date: '2027-01-02', title: '4機目「サターン号」が来たよ🪐',
+    items: ['はじめから「オービット」を持っている機体だよ。まわりを回る3つの光の玉で、近づく敵をなぎはらうよ。HPは少なめだよ', '玉がとどくのは自分のまわりだけ。にげつづけるより、敵の群れのそばをすりぬけるのがコツだよ', 'タイトルの「あそぶ」の上で、いつでもえらべるよ。ほかの3機は今までと同じだよ'],
+    ask: 'サターン号で1回あそんでみてね。敵のそばをすりぬけるのは気持ちいい？ それともこわい？' },
   { day: 61, date: '2027-01-01', title: 'お正月ステージ「初日の出」🌅',
     items: ['あけましておめでとう！ 1/1〜1/3 は特別なステージだよ。遊んでいるあいだに、画面の下から朝日がのぼってくるよ', 'たおすと2つに分かれる「ぷるぷる」が、かがみもちになって出てくるよ。ちぎれたら小さなおもちに', 'ドカンも多めだよ。おもちの集まったところで爆発させて、まとめてふき飛ばしてね'],
     ask: 'ボスが出る 5:00 まで生きのびて、のぼりきった朝日を見てみてね。おもちの見やすさも教えてくれるとうれしいな' },
@@ -486,9 +489,6 @@ const PATCH_NOTES = [
   { day: 33, date: '2026-12-04', title: 'ドカンが群れでやってくる！',
     items: ['2:15 から1分ごとに、ドカン（コーラルのトゲ玉）が3〜5体かたまってやってくるよ', '1つが爆発すると、群れぜんぶが誘爆！ 自機に当たるのは1回だけだよ'],
     ask: '「ドカンの群れ！」が出たら、敵がたくさんいるところに連れこんで、まとめて誘爆させてみてね！' },
-  { day: 32, date: '2026-12-03', title: '★をタップするだけで感想が送れるよ',
-    items: ['結果画面に「きょうのおもしろさは？」の★1〜5を置いたよ', '★をタップすると、その数が入った感想フォームが開くよ。あとは「Submit」を押すだけ（ひとこと足してくれたらもっとうれしい！）'],
-    ask: '1回遊んだら、結果画面の★をタップして感想を送ってみてね！' },
 ];
 const REPO = 'tbtb-k/diary';
 
@@ -608,6 +608,7 @@ const SHIPS = {
   star: { name: 'スター号', w: 'pulse', lv: 1, color: '#3ef2ff', hp: 100, spd: 1, d: 'ねらって撃つよ。まよったらコレ！' },
   flare: { name: 'フレア号', w: 'nova', lv: 2, color: '#ff4fb0', hp: 100, spd: 1, d: '光の輪で、まわりをまとめてドーン！' },
   thunder: { name: 'サンダー号', w: 'chain', lv: 2, color: '#ffd84a', hp: 80, spd: 1.1, d: '雷がはねるよ。速いけど、もろい！' },
+  saturn: { name: 'サターン号', w: 'orbit', lv: 3, color: '#b48cff', hp: 80, spd: 1, d: '光の玉がまわるよ。敵のそばがとくい！' }, // Day 62
 };
 let shipId = store.get('hs-ship', 'star');
 if (!Object.keys(SHIPS).includes(shipId)) shipId = 'star';
@@ -1778,6 +1779,11 @@ function shipArt(x, ship) {
   } else if (ship === SHIPS.thunder) {
     x.fillStyle = '#ffd84a';
     for (const m of [1, -1]) { x.beginPath(); x.moveTo(5, 8 * m); x.lineTo(-7, 19 * m); x.lineTo(-6, 13 * m); x.lineTo(-17, 15 * m); x.lineTo(-5, 7 * m); x.closePath(); x.fill(); }
+  } else if (ship === SHIPS.saturn) {
+    // 土星の輪（少しかたむける）。機体の向こうがわにかくれるところは描かない
+    x.save(); x.rotate(0.3); x.lineCap = 'round';
+    for (const [w, c] of [[3.4, '#b48cff'], [1.2, '#efe4ff']]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.ellipse(0, 0, 7, 22, 0, 0.95, TAU - 0.95); x.stroke(); }
+    x.restore();
   }
   x.beginPath(); x.moveTo(17, 0); x.lineTo(7, 6); x.lineTo(9, 0); x.lineTo(7, -6); x.closePath();
   x.fillStyle = '#eafcff'; x.fill();

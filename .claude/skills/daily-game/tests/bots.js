@@ -4,11 +4,11 @@
 const BOTS = `
 window.__bots = {
   idle: () => [0, 0],
-  smart(G) {
+  smart(G, away = 150) {
     const p = G.player; let fx = 0, fy = 0, threat = 0;
     for (const e of G.enemies) {
       if (e.dead) continue;
-      const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy, R = 150 + e.r * 2;
+      const dx = p.x - e.x, dy = p.y - e.y, d2 = dx * dx + dy * dy, R = away + e.r * 2;
       if (d2 < R * R) {
         const d = Math.sqrt(d2) || 1, w = (R - d) / R, m = e.type === 'boss' ? 4 : e.type === 'elite' ? 2 : 1;
         fx += dx / d * w * w * m; fy += dy / d * w * w * m; threat += w * m;
@@ -25,6 +25,8 @@ window.__bots = {
     const t = G.t * 0.3; fx += Math.cos(t) * 0.12; fy += Math.sin(t) * 0.12;
     const l = Math.hypot(fx, fy); return l > 0.05 ? [fx / l, fy / l] : [0, 0];
   },
+  // near：smart と同じ動きで、敵のそばまで寄る（にげはじめる間合いが 150 → 100）。サターン号のように近くで戦う機体を計るのに使う（Day 62）
+  near: G => window.__bots.smart(G, 100),
   // human：「ふつうの人」役（Day 52）。0.2秒ごとに向きを決め、0.2秒おくれて動き、向きが少しぶれる。宝箱は矢印を見て遠くからでも取りに行く。強化は好み（武器と、持っているものがやや好き）で選ぶ
   // 本物の人の腕前に合わせた物ではないので、クリア数は「前の日とくらべる」ためだけに使う（合否には使わない）
   rand(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
